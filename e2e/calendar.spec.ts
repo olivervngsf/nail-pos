@@ -168,3 +168,30 @@ test("calendar: search finds clients by phone / #number / name, Tab switches, En
   await expect(page).toHaveURL(/\/clients\/c1/);
   expect(errors).toEqual([]);
 });
+
+test("calendar: dragging a booking shows its new time + tech; dragging empty time shows New booking", async ({ page }) => {
+  test.skip(test.info().project.name === "phone", "mouse drag; phones use long-press + the Move bar");
+  await page.goto("/calendar");
+  const b = page.locator('[data-testid="cal-block"][data-name="Rosa Diaz"]');
+  await expect(b).toBeVisible();
+  const box = (await b.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 8 + 66, { steps: 6 });
+  await expect(page.getByTestId("drag-label")).toContainText("→");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByTestId("drag-label")).toHaveCount(0);
+  // Empty time at the end of the day: ghost says New booking + how long
+  const grid = page.getByTestId("cal-grid");
+  const g0 = (await grid.boundingBox())!;
+  await grid.hover({ position: { x: 40, y: g0.height - 80 } });          // scrolls the end of the day into view
+  const g = (await grid.boundingBox())!;
+  await page.mouse.move(g.x + 40, g.y + g.height - 80);
+  await page.mouse.down();
+  await page.mouse.move(g.x + 40, g.y + g.height - 20, { steps: 5 });
+  await expect(page.getByTestId("drag-ghost")).toContainText("New booking");
+  await expect(page.getByTestId("drag-ghost")).toContainText(/· (\d+h( \d+ min)?|\d+ min)/);
+  await page.mouse.up();
+});

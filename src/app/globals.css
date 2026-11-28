@@ -2451,3 +2451,14 @@ button.tm-tile:hover { border-color: var(--line); }
 @keyframes setPageIn { from { opacity: 0; } to { opacity: 1; } }
 .set-win .set-win-b > .col, .set-win .set-win-b > .set-list { animation: setPageIn var(--t-mid) var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .set-win .set-win-b > .col, .set-win .set-win-b > .set-list { animation: none; } }
+
+/* Calendar · drag details (Live design): ghost while dragging, dark time label, column tint, floating walk-in card */
+.cal-app .cb.ghost { border: 2px dashed #2A55B0; background: rgba(42,85,176,.08); color: #2A55B0; z-index: 3; display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; box-sizing: border-box; font-size: 11.5px; animation: cbIn .12s ease both; }
+.cal-app .cb.ghost b { font-size: 12.5px; color: #1C3F8C; }
+.cal-app .cb.ghost .gl { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-tint { position: absolute; top: 0; bottom: 0; background: rgba(42,85,176,.05); pointer-events: none; z-index: 0; }
+.cal-dlabel { position: absolute; z-index: 8; background: #16161A; color: #fff; font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 7px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,.2); font-variant-numeric: tabular-nums; animation: fadeUp .12s ease both; }
+.cal-dlabel.hit { background: #B42318; }
+.cal-float { position: fixed; z-index: 80; pointer-events: none; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.06); padding: 9px 12px; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 2px; transform: rotate(-2deg); max-width: 260px; }
+.cal-float span { font-size: 12px; color: #2A55B0; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .cal-app .cb.ghost, .cal-dlabel { animation: none; } .cal-float { transform: none; } }

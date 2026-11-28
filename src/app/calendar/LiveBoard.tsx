@@ -2,6 +2,7 @@
 // Calendar left panel = Live board (design: Calendar · Live). Waitlist (longest wait first, numbered, drag onto a tech)
 // + every tech's state right now with a live countdown and progress bar. Facts only: the desk decides who's next.
 import { useEffect, useState } from "react";
+import { clearDragImage, setDraggingWalkIn } from "@/lib/booking/drag";
 import { useTranslations } from "next-intl";
 import type { Appt } from "@/lib/booking/appts";
 import { fmtMin } from "@/lib/booking/grid";
@@ -38,7 +39,10 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
           {waiting.length > 0 && <span className="cap" style={{ fontSize: 11.5 }}>{t("lbWaitSum", { longest: waitLabel(longest), avg: waitLabel(avg) })}</span>}</div>
         {sorted.map((a, i) => (
           <button key={a.id} type="button" className="lb-wrow flow" draggable data-testid="wait-card" data-name={a.client?.name ?? ""}
-            onDragStart={(e) => { e.dataTransfer.setData("text/walkin", a.id); e.dataTransfer.effectAllowed = "move"; }}
+            onDragStart={(e) => { e.dataTransfer.setData("text/walkin", a.id); e.dataTransfer.effectAllowed = "move";
+              setDraggingWalkIn({ id: a.id, name: a.client?.name || t("walkIn"), minutes: a.services.reduce((x, s) => x + s.minutes, 0) || 45 });
+              const img = clearDragImage(); if (img) e.dataTransfer.setDragImage(img, 0, 0); }}
+            onDragEnd={() => setDraggingWalkIn(null)}
             onClick={() => onSeat(a)} aria-label={`${a.client?.name || t("walkIn")} · ${t("waitingMin", { n: waits[i] })}`}>
             <span className="lb-pos">{i + 1}</span>
             <span className="lb-mid"><b className="lb-n">{a.client?.name || t("walkIn")} <span className="cap" style={{ fontWeight: 500 }}>{a.note}</span></b>
