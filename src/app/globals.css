@@ -1423,8 +1423,17 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
   .chip { min-width: 44px; justify-content: center; }
 }
 .seg button { white-space: nowrap; }
-/* Close day · open tickets: name + amount on line one, buttons drop to line two when there is no room. */
-.cd-open-row .grow { min-width: 150px; }
+/* Close day · open tickets: one line when there is room; else name + amount on line one and
+   both buttons together on line two, under the name, sharing the width (never one button alone). */
+.cd-open-list { container-type: inline-size; }
+.cd-open-row { flex-wrap: wrap; row-gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+.cd-open-row .grow { min-width: 0; }
+.cd-open-acts { display: flex; gap: 8px; flex: none; }
+.cd-open-acts .btn { white-space: nowrap; }
+@container (max-width: 579px) {
+  .cd-open-row .cd-open-acts:not(.tag) { flex-basis: 100%; padding-left: 44px; }
+  .cd-open-row .cd-open-acts .btn { flex: 1; justify-content: center; }
+}
 /* Payout sheet on narrow screens: swipe sideways, the name column stays put. */
 @media (max-width: 1099px) {
   .po-table > * > tr:not(.po-more) > th, .po-table > * > tr:not(.po-more) > td { white-space: nowrap; padding-left: 16px; }
@@ -1433,7 +1442,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 }
 @media (max-width: 599px) {
   .cd-body { padding: 14px; }
-  .cd-open-row { padding-top: 10px; padding-bottom: 10px; }
   /* rows with chips or buttons on the right: let the right side drop under the label */
   .set-app .row, .ad-app .row { flex-wrap: wrap; row-gap: 6px; padding-top: 8px; padding-bottom: 8px; }
   .set-app .row .g, .ad-app .row .g { min-width: 150px; }

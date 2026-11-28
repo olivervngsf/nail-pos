@@ -149,16 +149,16 @@ export default function CloseDay() {
                   <div className="h2">1 · {t("openTitle")}</div>
                   <div className="cap" style={{ fontSize: 14, marginTop: -6 }}>{t("openSub")}</div>
                   {sum.open.length === 0 ? <div className="note">{t("noOpen")}</div> : (
-                    <ListGroup style={{ boxShadow: "none", border: "1px solid var(--line)" }}>
+                    <ListGroup className="cd-open-list" style={{ boxShadow: "none", border: "1px solid var(--line)" }}>
                       {sum.open.map((o) => (
-                        <div className="row cd-open-row" key={o.id} style={{ minHeight: 58, flexWrap: "wrap", rowGap: 8 }}>
+                        <div className="row cd-open-row" key={o.id} style={{ minHeight: 58 }}>
                           <Avatar name={o.client || "#"} />
                           <span className="grow"><b>{o.client || t("walkIn")} · #{o.number}</b><span className="cap" style={{ display: "block" }}>{[o.services, o.staff].filter(Boolean).join(" · ")}</span></span>
                           <b className="num" style={{ marginRight: 8 }}>{$(o.total_cents)}</b>
-                          {left[o.id] ? <span className="tag jade fade">{t("leftOpen", { reason: left[o.id] })}</span> : <>
+                          {left[o.id] ? <span className="tag jade fade cd-open-acts">{t("leftOpen", { reason: left[o.id] })}</span> : <span className="cd-open-acts">
                             <Link className="btn primary sm" href={`/checkout/${o.id}`}>{t("takePayment")}</Link>
                             <Button size="sm" data-testid={`leave-${o.number}`} onClick={() => setLeft({ ...left, [o.id]: t("paysTomorrow") })}>{t("leaveOpen")}</Button>
-                          </>}
+                          </span>}
                         </div>
                       ))}
                     </ListGroup>
