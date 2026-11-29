@@ -50,6 +50,23 @@ export function groupMenu(menu: MenuItem[]): [string, MenuItem[]][] {
   return [...out.entries()];
 }
 
+/** Shortcut codes (Oliver, Nov 29): group letter + place in the group, from the menu as it is NOW ("G3" = 3rd gel
+ *  service). Two groups starting with the same letter: the later one takes 2 letters ("MA"), then 3. Changes when the
+ *  menu order changes, so it is a quick label, never stored. */
+export function menuCodes(menu: MenuItem[]): Map<string, string> {
+  const out = new Map<string, string>();
+  const used = new Set<string>();
+  for (const [cat, items] of groupMenu(menu)) {
+    const letters = cat.toUpperCase().replace(/[^A-Z0-9]/g, "") || "S";
+    let n = 1, key = letters.slice(0, 1);
+    while (used.has(key) && n < letters.length) key = letters.slice(0, ++n);
+    if (used.has(key)) { let i = 2; while (used.has(`${letters.slice(0, 1)}${i}-`)) i++; key = `${letters.slice(0, 1)}${i}-`; }
+    used.add(key);
+    items.forEach((m, i) => out.set(m.id, `${key}${i + 1}`));
+  }
+  return out;
+}
+
 export const sampleInfo = (): SalonInfo => ({
   name: "Lotus Test Nails", phone: "(408) 555-0100", address: "123 Main St, San Jose, CA 95112", state: "CA", time_zone: "America/Los_Angeles", can_edit: true,
   hours: defaultHours().map((h, i) => ({ weekday: i, on: h.on, open: h.open, close: h.close })),
