@@ -2459,3 +2459,61 @@ button.tm-tile:hover { border-color: var(--line); }
 @keyframes setPageIn { from { opacity: 0; } to { opacity: 1; } }
 .set-win .set-win-b > .col, .set-win .set-win-b > .set-list { animation: setPageIn var(--t-mid) var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .set-win .set-win-b > .col, .set-win .set-win-b > .set-list { animation: none; } }
+
+/* Settings → Service menu (Nov 29, board "Service Menu Redesign", design A). Everything inside the Settings window:
+   computers 1180+ = list + the picked service side by side; smaller = the service is its own page (‹ Service menu). */
+.mn { display: flex; flex-direction: column; gap: 16px; width: 100%; min-width: 0; padding-bottom: 40px; }
+.mn.is-split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.mn-list { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.mn-top { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 4px 0 8px; }
+.mn-find { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px; background: var(--fill); color: var(--ink-soft); }
+.mn-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); }
+.mn-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.mn-chips::-webkit-scrollbar { display: none; }
+.mn-chips .chip { flex: none; white-space: nowrap; }
+.mn-count { padding: 0 2px; }
+.mn-group { display: flex; flex-direction: column; gap: 6px; scroll-margin-top: 120px; }
+.mn-gh { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 2px; }
+.mn-gn { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+.mn-gadd { margin-left: auto; }
+.mn-row { min-height: 60px; gap: 10px; }
+.mn-row.on { background: var(--fill); }
+.mn-rt { flex: 1; min-width: 0; }
+.mn-rt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mn-meta { display: flex; align-items: center; gap: 6px; }
+.mn-off { font-size: 11px; font-weight: 600; color: #B5470A; background: #FDEEE6; border-radius: 999px; padding: 1px 7px; }
+.mn-edit { display: flex; flex-direction: column; min-width: 0; }
+.mn.is-split .mn-edit { position: sticky; top: 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); max-height: calc(var(--vh) - 220px); overflow: auto; }
+.mn-eh { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 0; }
+.mn.is-split .mn-eh { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.mn-et { font-size: 15px; }
+.mn-eb { display: flex; flex-direction: column; gap: 16px; padding: 8px 0 0; }
+.mn.is-split .mn-eb { padding: 16px; }
+.mn-newg { display: flex; gap: 8px; align-items: center; }
+.mn-newg .inp { flex: 1; min-width: 0; }
+.mn-num { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 14px; }
+.mn-num + .mn-num { border-top: 1px solid var(--line); }
+.mn-num label { flex: 1; font-weight: 600; }
+.mn-pm { width: 44px; height: 44px; padding: 0; font-size: 20px; flex: none; }
+.mn-val { display: inline-flex; align-items: center; justify-content: center; width: 76px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mn-val input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: inherit; text-align: center; color: var(--ink); border-radius: 8px; padding: 6px 0; }
+.mn-val input:focus { background: var(--fill); }
+.mn-sw { padding: 12px 14px; gap: 12px; }
+.mn-sw + .mn-sw { border-top: 1px solid var(--line); }
+.mn-sw .g b { display: block; }
+.mn-rm { display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; margin-top: 8px; }
+.mn-rm-btn { width: 100%; }
+.mn-rm-b { display: flex; gap: 8px; justify-content: flex-end; }
+/* Its own page (tablets + phones, and narrow computer windows): the window's bar steps aside for ‹ Service menu. */
+.set-win .col:has(.mn.is-paging) > .bar { display: none; }
+.mn.is-paging .mn-eh { position: sticky; top: 0; z-index: 2; background: var(--paper); }
+@media (max-width: 599px) {
+  .mn-add .mn-add-t { display: none; }
+  .mn-add { width: 44px; height: 44px; padding: 0; border-radius: 999px; font-size: 22px; }
+  .mn-val { width: 64px; }
+}
+@media (pointer: coarse) { .mn-chips .chip { height: 38px; padding: 0 14px; font-size: 14px; } }
+.mn-code { flex: none; min-width: 36px; height: 24px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px;
+  background: #EEEBFB; color: #5B47D6; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.mn-rm .mn-rm-btn, .mn-rm .si-danger { color: var(--red); }
+@media (max-width: 899px) { .mn-top, .mn.is-paging .mn-eh { background: var(--surface); } }

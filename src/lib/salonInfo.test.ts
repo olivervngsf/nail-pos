@@ -20,3 +20,15 @@ describe("salon info", () => {
     expect(groupMenu(menu)[0][0]).toBe(first.cat);
   });
 });
+
+describe("menuCodes", () => {
+  it("group letter + place in the group, clashing letters take more", async () => {
+    const { menuCodes } = await import("./salonInfo");
+    const it = (id: string, cat: string) => ({ id, cat, name: id, minutes: 30, cents: 100, from: false, online: true });
+    const c = menuCodes([it("a", "Gel color"), it("b", "Manicures"), it("c", "Gel color"), it("d", "Massage")]);
+    expect(c.get("a")).toBe("G1");
+    expect(c.get("c")).toBe("G2");
+    expect(c.get("b")).toBe("M1");
+    expect(c.get("d")).toBe("MA1");
+  });
+});
