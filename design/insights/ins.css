@@ -243,3 +243,13 @@
 .tip{position:absolute;top:-6px;min-width:168px;padding:10px 12px;border-radius:12px;background:#16161A;color:#fff;font-size:12px;line-height:17px;box-shadow:0 10px 24px rgba(0,0,0,.22);pointer-events:none}
 .tip b{display:block;font-size:17px;line-height:22px;font-variant-numeric:tabular-nums}
 .tip span{opacity:.75}
+
+/* drawer breathing room (Dec 1) */
+.ns .drawer .drawer-b{padding:24px 28px 32px;gap:28px}
+.dsec{gap:10px}
+.dsec + .dsec{border-top:1px solid var(--line);padding-top:24px}
+.dsec .eyebrow{margin-bottom:4px}
+.ns .drawer .hb{grid-template-columns:104px minmax(0,1fr) 76px;gap:14px;padding:7px 0}
+.ns .drawer .dv{grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) 76px;padding:7px 0}
+.ns .drawer .insight{padding:14px 16px}
+@container (max-width:599px){.ns .drawer .drawer-b{padding:20px 20px 28px;gap:24px}.ns .drawer .dv{grid-template-columns:104px minmax(0,1fr) minmax(0,1fr) 64px}}
