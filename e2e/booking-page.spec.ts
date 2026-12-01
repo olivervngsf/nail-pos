@@ -77,3 +77,15 @@ test("booking page → calendar, no double booking, kiosk, staff phone, settings
 
   expect(errors).toEqual([]);
 });
+
+test("booking page settings: Show Book on Google drawer", async ({ page }) => {
+  await page.goto("/settings/booking-page");
+  await page.getByTestId("bp-google").click();
+  const d = page.getByTestId("google-setup");
+  await expect(d).toBeVisible();
+  await expect(page.getByTestId("g-link")).toContainText("/demo?src=google");
+  await expect(page.getByTestId("g-open")).toHaveAttribute("href", "https://business.google.com/");
+  await expect(page.getByTestId("g-state")).toBeVisible();
+  await page.getByTestId("g-done").click();
+  await expect(d).toBeHidden();
+});
