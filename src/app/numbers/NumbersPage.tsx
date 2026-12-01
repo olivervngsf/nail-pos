@@ -1,49 +1,23 @@
 "use client";
-// Owner Numbers (Main Screens · Numbers, Owner Numbers board K1–K2): Today / This week / This month, top 5 KPIs vs the period
-// before (by now), chart this vs last + one plain fact, more numbers, per-staff table, CSV export. Owner + manager only.
-import { useMemo, useState } from "react";
+// /numbers = Owner Insights (Numbers v2, Dec 1, owner only; see Insights.tsx). KpiTiles + KpiChart below are the 5 KPI tiles
+// + chart that Today shows owners and managers (Main Screens · Today H1).
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { Button, LeftMenu, OfflineBanner, StatTile, SyncPill, TopBar } from "@/components/kit";
-import { useDesk, type Desk } from "@/lib/desk";
+import { StatTile } from "@/components/kit";
+import { useDesk } from "@/lib/desk";
 import { formatCents } from "@/lib/money";
-import { buckets, kpis, more, periods, series, soFar, staffCsv, staffTable, trend, type Facts, type KpiKey, type Period } from "@/lib/numbers/kpis";
-import { useNumbers } from "@/lib/numbers/load";
+import { buckets, kpis, more, periods, series, soFar, staffTable, trend, type Facts, type KpiKey, type Period } from "@/lib/numbers/kpis";
+import Insights from "./Insights";
 
 export default function NumbersPage() {
   const { desk, err } = useDesk();
   if (err) return <main className="pad"><p className="hint err">{err}</p></main>;
   if (!desk) return <div className="app" aria-busy="true" />;
-  return <Numbers desk={desk} />;
+  return <Insights desk={desk} />; // Numbers v2 = Owner Insights (owner only). KpiTiles + KpiChart below stay for Today.
 }
 
 const $0 = (c: number) => formatCents(Math.round(c / 100) * 100).replace(/\.00$/, "");
 const KEYS: KpiKey[] = ["sales", "ticket", "return", "perhour", "wait"];
-
-function Numbers({ desk }: { desk: Desk }) {
-  const t = useTranslations("numbers");
-  const admin = desk.mode === "demo" || desk.me.role === "owner" || desk.me.role === "manager";
-  const [per, setPer] = useState<Period>("week");
-  const [k, setK] = useState<KpiKey>("sales");
-  const { facts, now, savedAt, err } = useNumbers(desk.salonId, desk.mode === "live" && admin, per);
-  const initials = desk.salonName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-  return (
-    <div className="app nm-app">
-      <LeftMenu active="Today" salonInitials={initials} me={desk.me.display_name[0]} />
-      <div className="col">
-        <TopBar back={{ href: "/today", label: t("back") }} title={t("title")}>
-          {admin && <span className="seg">{(["day", "week", "month"] as Period[]).map((p) => (
-            <button key={p} type="button" className={per === p ? "on" : ""} aria-pressed={per === p} onClick={() => setPer(p)} data-testid={`per-${p}`}>{t(p)}</button>))}</span>}
-          <SyncPill />
-        </TopBar>
-        <OfflineBanner />
-        {desk.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        {!admin ? <main style={{ padding: 24 }}><p className="hint err">{t("ownerOnly")}</p></main>
-          : !facts ? <main style={{ padding: 24 }} aria-busy="true">{err && <p className="hint err">{err}</p>}</main>
-          : <Board facts={facts} now={now} per={per} k={k} setK={setK} savedAt={savedAt} salon={desk.salonName} />}
-      </div>
-    </div>
-  );
-}
 
 export function useKpiView(facts: Facts, now: Date, per: Period) {
   return useMemo(() => {
@@ -120,51 +94,5 @@ export function KpiChart({ facts, now, per, k }: { facts: Facts; now: Date; per:
       </div>
       <div className="cap nm-fact" data-testid="nm-fact">{fact}</div>
     </div>
-  );
-}
-
-function Board({ facts, now, per, k, setK, savedAt, salon }: { facts: Facts; now: Date; per: Period; k: KpiKey; setK: (k: KpiKey) => void; savedAt: string | null; salon: string }) {
-  const t = useTranslations("numbers");
-  const { cur } = useKpiView(facts, now, per);
-  const m = more(facts, cur, per);
-  const rows = staffTable(facts, cur);
-  const pl = t(per);
-  const csv = () => {
-    const blob = new Blob([staffCsv(rows, `${cur.from.toISOString().slice(0, 10)}..${new Date(cur.to.getTime() - 1).toISOString().slice(0, 10)}`)], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = `${salon.replace(/\W+/g, "-").toLowerCase()}-numbers-${per}.csv`; a.click();
-  };
-  const busiest = m.busiest ? (per === "day" ? m.busiest.from.toLocaleTimeString(undefined, { hour: "numeric" }) : `${m.busiest.from.toLocaleDateString(undefined, { weekday: "short" })} ${m.busiest.from.toLocaleTimeString(undefined, { hour: "numeric" })}`) : "—";
-  const moreRows: [string, string, string][] = [
-    [t("m_rebooked"), m.rebookedPct === null ? "—" : `${m.rebookedPct}%`, ""],
-    [t("m_noShows"), String(m.noShows), m.noShowCents ? t("m_lost", { amt: $0(m.noShowCents) }) : ""],
-    [t("m_new"), String(m.newClients), m.topSource ? t("m_from", { n: facts.tickets.filter((x) => x.newClient && x.source === m.topSource && new Date(x.paidAt) >= cur.from && new Date(x.paidAt) < cur.to).length, src: m.topSource }) : ""],
-    [t("m_tips"), $0(m.tips), m.tipPct === null ? "" : t("m_tipPct", { n: m.tipPct })],
-    [t("m_fees"), $0(m.fees), ""],
-    [t("m_gift"), `${$0(m.giftSold)} / ${$0(m.giftUsed)}`, ""],
-    [t("m_busiest"), busiest, ""],
-  ];
-  return (
-    <main className="nm">
-      <div className="nm-row"><span className="cap">{t(`vs_${periods(per, now).vs}`, { day: periods(per, now).cmp.from.toLocaleDateString(undefined, { weekday: "long" }) })}</span><span style={{ flex: 1 }} />
-        <Button size="sm" onClick={csv} data-testid="nm-export">{t("export")}</Button></div>
-      <KpiTiles facts={facts} now={now} per={per} k={k} setK={setK} lostN={facts.lost.length} />
-      <div className="nm-mid">
-        <KpiChart facts={facts} now={now} per={per} k={k} />
-        <div className="group nm-more">
-          <div className="eyebrow" style={{ padding: "12px 16px 6px" }}>{t("more", { p: pl.toLowerCase() })}</div>
-          {moreRows.map(([n, v, s]) => <div key={n} className="row xs"><span style={{ flex: 1 }}>{n}</span><b>{v}</b><span className="cap" style={{ width: 92, textAlign: "right" }}>{s}</span></div>)}
-        </div>
-      </div>
-      <div className="group nm-staff">
-        <table className="dtable" data-testid="nm-staff">
-          <thead><tr><th>{t("staffHead", { p: pl.toLowerCase() })}</th><th>{t("s_sales")}</th><th>{t("s_hours")}</th><th>{t("s_perhour")}</th><th>{t("s_ticket")}</th><th>{t("s_rebook")}</th><th>{t("s_tips")}</th><th>{t("s_turns")}</th></tr></thead>
-          <tbody>{rows.length === 0 ? <tr><td colSpan={8} className="cap">{t("noStaff")}</td></tr> : rows.map((r) => (
-            <tr key={r.id}><td><b>{r.name}</b></td><td>{$0(r.sales)}</td><td>{r.hours}</td><td>{r.perHour === null ? "—" : $0(r.perHour)}</td><td>{$0(r.avgTicket)}</td>
-              <td>{r.rebookedPct === null ? "—" : `${r.rebookedPct}%`}</td><td>{$0(r.tips)}</td><td>{r.turns}</td></tr>))}</tbody>
-        </table>
-      </div>
-      <p className="cap">{t("factsOnly", { time: savedAt ? new Date(savedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "—" })}</p>
-    </main>
   );
 }

@@ -61,6 +61,9 @@ begin
   if jsonb_array_length(f->'tickets') <> 1 or (tk->>'sales')::int <> 4000 or (tk->>'tips')::int <> 900 or (tk->>'fees')::int <> 137
      or (tk->>'rebooked')::boolean is not true or (tk->>'newClient')::boolean is not true or jsonb_array_length(tk->'lines') <> 2 then
     raise exception 'FAIL ticket: %', tk; end if;
+  -- Numbers v2: each line carries the service name (Services tab).
+  if not exists (select 1 from jsonb_array_elements(tk->'lines') x where x->>'kind' = 'service' and x->>'name' = 'Gel manicure') then
+    raise exception 'FAIL line name: %', tk->'lines'; end if;
   if jsonb_array_length(f->'walkins') <> 1 or (f->'walkins'->0->>'seatedAt') is null
      or abs(extract(epoch from (f->'walkins'->0->>'seatedAt')::timestamptz - (f->'walkins'->0->>'came')::timestamptz) - 900) > 1 then raise exception 'FAIL walk-in: %', f->'walkins'; end if;
   if jsonb_array_length(f->'shifts') <> 1 or abs(extract(epoch from (f->'shifts'->0->>'to')::timestamptz - (f->'shifts'->0->>'from')::timestamptz) - 14400) > 5 then

@@ -1,7 +1,7 @@
 // Owner numbers (M11): pure functions over raw facts from the server (numbers_facts). Every number traces back to rows;
 // tested with fixed data in kpis.test.ts. Facts only — the owner decides.
 
-export type FactLine = { staff: string | null; cents: number; kind: "service" | "tip" };
+export type FactLine = { staff: string | null; cents: number; kind: "service" | "tip"; name?: string; service?: string | null };
 export type FactTicket = { id: string; paidAt: string; client: string | null; newClient: boolean; source: string | null; sales: number; tips: number; fees: number; giftSold: number; rebooked: boolean; lines: FactLine[] };
 export type FactWalkIn = { came: string; seatedAt: string | null; walkedOut: boolean; service?: string };
 export type FactShift = { staff: string; from: string; to: string };
@@ -11,8 +11,10 @@ export type Facts = {
   tickets: FactTicket[]; walkins: FactWalkIn[]; shifts: FactShift[]; noShows: FactNoShow[];
   visits: { client: string; at: string }[];               // paid visits (for "came back")
   giftUsed: { at: string; cents: number }[];
-  lost: { name: string }[];                                // lost regulars right now
+  lost: LostClient[];                                      // lost regulars right now
 };
+/** A regular past their usual visit (numbers v2 adds the details for the Clients tab; older caches have the name only). */
+export type LostClient = { name: string; id?: string; lastVisit?: string; gapDays?: number | null; last4?: string | null; textsOk?: boolean; avgCents?: number | null };
 export type Range = { from: Date; to: Date };
 export type Period = "day" | "week" | "month";
 

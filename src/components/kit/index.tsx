@@ -10,6 +10,7 @@ import { retryParked, subscribe, syncNow, type SyncState } from "@/lib/offline/o
 import { CreditRing } from "@/components/CreditRing";
 import { hide, isHidden, unhide, type Keep } from "@/lib/banners";
 import { collapseOut } from "@/lib/motion";
+import { useMe } from "@/lib/me";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -290,17 +291,21 @@ const MENU = [
   { name: "Calendar", href: "/calendar", icon: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></> },
   { name: "Checkout", href: "/checkout", icon: <><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></> },
   { name: "Clients", href: "/clients", icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7" /></> },
+  { name: "Numbers", href: "/numbers", icon: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" /> },
   { name: "Close day", href: "/close-day", icon: <><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z" /><path d="M9 8h6M9 12h6" /></> },
 ] as const;
 export type MenuItem = (typeof MENU)[number]["name"] | "Me" | "More";
 const MORE_HREF = "/me/more"; // a plain link like the other menu items (full page load keeps each screen light)
 /** Desktop left menu (design/kit/rail.py). Same on every desk screen; only the active item changes. Bottom: profile pop-up. */
 export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuItem; salonInitials?: string; me?: string }) {
+  // Numbers (Owner Insights) is the owner's own tab: only an owner's login, or a salon device the owner unlocked by PIN.
+  const who = useMe();
+  const owner = who.isDevice ? who.acting?.role === "owner" : who.me?.role === "owner";
   return (
     <nav className="rail" aria-label="Menu">
       <div className="logo">{salonInitials}</div>
-      {MENU.map((m) => (
-        <a key={m.name} href={m.href} className={cx(m.name === active && "on", m.name === "Close day" && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
+      {MENU.filter((m) => m.name !== "Numbers" || owner || active === "Numbers").map((m) => (
+        <a key={m.name} href={m.href} className={cx(m.name === active && "on", (m.name === "Close day" || m.name === "Numbers") && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{m.icon}</svg>
           {m.name}
         </a>
