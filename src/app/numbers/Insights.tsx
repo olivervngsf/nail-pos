@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Chip, Drawer, LeftMenu, OfflineBanner, Segmented, SyncPill, TopBar, Button } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
 import type { Desk } from "@/lib/desk";
+import { useMe } from "@/lib/me";
 import { formatCents } from "@/lib/money";
 import { cameBack, kpis, periods, soFar, staffCsv, staffTable, trend, type Facts, type Period, type Range } from "@/lib/numbers/kpis";
 import { HOURS, addOns, clientMix, dailySales, drivers, grades, heat, ideas, serviceStats, sources, tooEarly, weeksLate, type Grade, type ServiceStat } from "@/lib/numbers/insights";
@@ -26,7 +27,8 @@ const ini = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").
 export default function Insights({ desk }: { desk: Desk }) {
   const t = useTranslations("insights");
   const tn = useTranslations("numbers");
-  const owner = desk.mode === "demo" || desk.me.role === "owner";
+  const who = useMe(); // owner only, same rule as the left menu + the database (numbers_facts = is_owner)
+  const owner = desk.mode === "demo" || (who.me?.role === "owner" && (!who.isDevice || who.acting?.role === "owner"));
   const [per, setPer] = useState<Period>("month");
   const [tab, setTab] = useState<Tab>("overview");
   const [drill, setDrill] = useState<Drill>(null);
@@ -51,7 +53,7 @@ export default function Insights({ desk }: { desk: Desk }) {
           <SyncPill />
         </TopBar>
         <OfflineBanner />
-        {!owner ? <Lock /> : <>
+        {!owner && !who.me ? <main className="oi" aria-busy="true" /> : !owner ? <Lock /> : <>
           <div className="oi-tabs" role="tablist" aria-label={t("sections")}>
             {TABS.map((k) => <Chip key={k} role="tab" aria-selected={tab === k} on={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}>{t(`tab_${k}`)}</Chip>)}
           </div>

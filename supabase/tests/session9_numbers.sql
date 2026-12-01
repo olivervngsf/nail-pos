@@ -1,10 +1,11 @@
 -- Session 9 (M11) owner numbers in SQL: the facts come straight from the rows (paid ticket lines, tips, card fee, gift sold,
--- walk-in wait, clock-in shift, no-show, rebooked same day), owner/manager only — techs and strangers can't read them. Rolls back.
+-- walk-in wait, clock-in shift, no-show, rebooked same day), owner only (Dec 1: managers, techs and strangers can't read them). Rolls back.
 begin;
 insert into auth.users (id, phone, aud, role) values
   ('00000000-0000-0000-0000-00000000fc01', '14085550901', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-00000000fc02', '14085550902', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-00000000fc03', '14085550903', 'authenticated', 'authenticated');
+  ('00000000-0000-0000-0000-00000000fc03', '14085550903', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000fc04', '14085550904', 'authenticated', 'authenticated');
 create temp table t_out (k text primary key, v jsonb);
 grant all on t_out to authenticated, anon;
 
@@ -12,7 +13,8 @@ insert into public.platform_admins (auth_user_id) select id from auth.users on c
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000fc01","role":"authenticated"}', true);
 select public.save_setup(jsonb_build_object('salonId', '00000000-0000-0000-0000-0000000040a1', 'ownerName', 'Mai', 'salonName', 'Number Nails', 'state', 'CA', 'step', 9,
-  'staff', jsonb_build_array(jsonb_build_object('id', '00000000-0000-0000-0000-00000000407a', 'name', 'Kim', 'phone', '+14085550902', 'role', 'tech'))));
+  'staff', jsonb_build_array(jsonb_build_object('id', '00000000-0000-0000-0000-00000000407a', 'name', 'Kim', 'phone', '+14085550902', 'role', 'tech'),
+    jsonb_build_object('id', '00000000-0000-0000-0000-00000000407b', 'name', 'Lan', 'phone', '+14085550904', 'role', 'manager'))));
 reset role;
 
 -- Rows (as the app would have saved them): one paid ticket with a service, a discount, a tip, a gift card sold, card fee.
@@ -48,6 +50,11 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select public.claim_memberships();
 do $$ begin perform public.numbers_facts('00000000-0000-0000-0000-0000000040a1', now() - interval '1 day', now());
   raise exception 'FAIL: tech read numbers'; exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end $$;
+-- manager: not allowed (numbers are for the owner)
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000fc04","role":"authenticated"}', true);
+select public.claim_memberships();
+do $$ begin perform public.numbers_facts('00000000-0000-0000-0000-0000000040a1', now() - interval '1 day', now());
+  raise exception 'FAIL: manager read numbers'; exception when others then if sqlerrm not like '%not allowed%' then raise; end if; end $$;
 -- stranger: not allowed
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000fc03","role":"authenticated"}', true);
 do $$ begin perform public.numbers_facts('00000000-0000-0000-0000-0000000040a1', now() - interval '1 day', now());

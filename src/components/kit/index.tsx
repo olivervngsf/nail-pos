@@ -298,9 +298,10 @@ export type MenuItem = (typeof MENU)[number]["name"] | "Me" | "More";
 const MORE_HREF = "/me/more"; // a plain link like the other menu items (full page load keeps each screen light)
 /** Desktop left menu (design/kit/rail.py). Same on every desk screen; only the active item changes. Bottom: profile pop-up. */
 export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuItem; salonInitials?: string; me?: string }) {
-  // Numbers (Owner Insights) is the owner's own tab: only an owner's login, or a salon device the owner unlocked by PIN.
+  // Numbers (Owner Insights) is the owner's own tab: the owner's own login (on a salon device signed in with it: only while the
+  // owner is the one unlocked by PIN). The database checks the same (numbers_facts = is_owner), so a QR device never shows it.
   const who = useMe();
-  const owner = who.isDevice ? who.acting?.role === "owner" : who.me?.role === "owner";
+  const owner = who.me?.role === "owner" && (!who.isDevice || who.acting?.role === "owner");
   return (
     <nav className="rail" aria-label="Menu">
       <div className="logo">{salonInitials}</div>
