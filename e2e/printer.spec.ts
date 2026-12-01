@@ -3,8 +3,10 @@ import { expect, test } from "@playwright/test";
 test("printer settings: toggle parts, preview changes, save; staff slip lists every ticket", async ({ page }) => {
   await page.goto("/settings/printer");
   const paper = page.getByTestId("ps-paper");
-  await expect(paper).toContainText("Gel manicure - Kim");
+  await expect(paper).toContainText("Nail tech: Linh, Kim");
+  await expect(paper).toContainText("Tip - Kim");
   await page.getByRole("switch", { name: "Tech name on each service" }).click();
+  await expect(paper).not.toContainText("Nail tech:");
   await expect(paper).not.toContainText("- Kim");
   await page.getByRole("button", { name: "Staff slip" }).click();
   await expect(paper).toContainText("#1011"); // every ticket is on by default
