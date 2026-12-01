@@ -3481,6 +3481,9 @@
     "ins_tech": "Bán thêm trên {add}% số vé (cả tiệm {team}%). Hẹn lại {reb}% khách trước khi về.",
     "topServices": "Dịch vụ hàng đầu",
     "perHourVsTeam": "Mỗi giờ so với cả tiệm",
-    "close": "Đóng"
+    "close": "Đóng",
+    "noSalesYet": "{p} chưa có vé nào thanh toán. Số liệu và so sánh sẽ hiện sau lần bán đầu tiên; đây không phải là giảm.",
+    "lastTime": "Cùng lúc kỳ trước: {v}",
+    "noTickets": "chưa có vé"
   }
 }

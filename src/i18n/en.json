@@ -3481,6 +3481,9 @@
     "ins_tech": "Adds an add-on to {add}% of tickets (team {team}%). Books {reb}% of clients again before they leave.",
     "topServices": "Top services",
     "perHourVsTeam": "Per hour vs team",
-    "close": "Close"
+    "close": "Close",
+    "noSalesYet": "No paid tickets yet {p}. Numbers and changes show after the first sale; nothing here is a drop.",
+    "lastTime": "Same point last time: {v}",
+    "noTickets": "no tickets yet"
   }
 }

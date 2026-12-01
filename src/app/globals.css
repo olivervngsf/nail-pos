@@ -2464,7 +2464,7 @@ button.tm-tile:hover { border-color: var(--line); }
 @media (prefers-reduced-motion: reduce) { .set-win .set-win-b > .col, .set-win .set-win-b > .set-list { animation: none; } }
 
 /* ---------- Owner Insights = Numbers v2 (Dec 1; board https://claude.ai/artifact/4A74YqKvHnaeR8HWsPqZy1, A + B + C + D) ---------- */
-.oi { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 40px; width: 100%; max-width: 1220px; box-sizing: border-box; }
+.oi { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 40px; width: 100%; max-width: 1680px; box-sizing: border-box; }
 .oi-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 24px 0; scrollbar-width: none; }
 .oi-tabs::-webkit-scrollbar { display: none; }
 .oi-g { display: grid; gap: 16px; }

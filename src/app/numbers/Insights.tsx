@@ -14,6 +14,8 @@ import { cameBack, kpis, periods, soFar, staffCsv, staffTable, trend, type Facts
 import { HOURS, addOns, clientMix, dailySales, drivers, grades, heat, ideas, serviceStats, sources, tooEarly, weeksLate, type Grade, type ServiceStat } from "@/lib/numbers/insights";
 import { useNumbers } from "@/lib/numbers/load";
 
+// No paid ticket yet in this period: show plain counts, never "▼ 100%" or a "best day" of $0.
+const kpisEmpty = (f: Facts, r: Range) => kpis(f, r).tickets === 0;
 const $0 = (c: number) => formatCents(Math.round(c / 100) * 100).replace(/\.00$/, "");
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 type Tab = "overview" | "services" | "clients" | "team" | "marketing" | "report";
@@ -60,7 +62,8 @@ export default function Insights({ desk }: { desk: Desk }) {
           {desk.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{tn("demo")}</div>}
           {!facts ? <main className="oi" aria-busy="true">{err && <p className="hint err">{err}</p>}</main> : (
             <main className="oi" data-testid={`oi-${tab}`}>
-              {tooEarly(facts, cmp) && <div className="oi-insight" style={{ background: "var(--fill)" }} data-testid="oi-early"><StatusIcon tone="none" /><span>{t("early")}</span></div>}
+              {kpisEmpty(facts, cur) && <div className="oi-insight" style={{ background: "var(--fill)" }} data-testid="oi-nosales"><StatusIcon tone="none" /><span>{t("noSalesYet", { p: t(`per_${per}`).toLowerCase() })}</span></div>}
+              {!kpisEmpty(facts, cur) && tooEarly(facts, cmp) && <div className="oi-insight" style={{ background: "var(--fill)" }} data-testid="oi-early"><StatusIcon tone="none" /><span>{t("early")}</span></div>}
               {tab === "overview" && <Overview f={facts} cur={cur} cmp={cmp} per={per} now={now} open={setDrill} go={setTab} pick={setPicked} />}
               {tab === "services" && <Services f={facts} cur={cur} cmp={cmp} picked={picked} pick={setPicked} />}
               {tab === "clients" && <Clients f={facts} cur={cur} now={now} />}
@@ -140,7 +143,8 @@ function Overview({ f, cur, cmp, per, now, open, go, pick }: { f: Facts; cur: Ra
   const lineB = days.map((d, i) => xy(i, d.cmpCents).join(",")).join(" ");
   const area = shown.length ? `M0,150 L${shown.map((d, i) => xy(i, d.cents).join(",")).join(" L")} L${xy(shown.length - 1, 0)[0]},150 Z` : "";
   const best = shown.reduce((m, d, i) => (d.cents > (shown[m]?.cents ?? -1) ? i : m), 0);
-  const hi = hov ?? (shown.length ? best : null);
+  const empty = a.tickets === 0;
+  const hi = hov ?? (shown.length && !empty ? best : null);
   const d = hi !== null ? days[hi] : null;
   const sd = trend(a.sales, b.sales);
   const seated = a.walkIns ? Math.round(((a.walkIns - a.walkOuts) / a.walkIns) * 100) : null;
@@ -155,8 +159,9 @@ function Overview({ f, cur, cmp, per, now, open, go, pick }: { f: Facts; cur: Ra
       <div className="oi-hero-l">
         <span className="cap">{t("salesP", { p: t(`per_${per}`) })}</span>
         <span className="oi-big" data-testid="kpi-sales">{$0(a.sales)}</span>
-        {sd.pct !== null && <span className={`oi-chip ${sd.dir === "same" ? "same" : sd.good ? "up" : "down"}`}>{sd.dir === "up" ? "▲" : sd.dir === "down" ? "▼" : ""} {Math.abs(sd.pct)}% {t(`vs_${per}`)}</span>}
-        <Button size="sm" onClick={() => open("sales")} data-testid="oi-why">{t("whyMoved")} ›</Button>
+        {!empty && sd.pct !== null && <span className={`oi-chip ${sd.dir === "same" ? "same" : sd.good ? "up" : "down"}`}>{sd.dir === "up" ? "▲" : sd.dir === "down" ? "▼" : ""} {Math.abs(sd.pct)}% {t(`vs_${per}`)}</span>}
+        {empty && <span className="cap">{t("lastTime", { v: $0(b.sales) })}</span>}
+        {!empty && <Button size="sm" onClick={() => open("sales")} data-testid="oi-why">{t("whyMoved")} ›</Button>}
       </div>
       <div className="oi-chart" onMouseLeave={() => setHov(null)}>
         <svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label={t("chartAria")}>
@@ -181,7 +186,7 @@ function Overview({ f, cur, cmp, per, now, open, go, pick }: { f: Facts; cur: Ra
     </section>
 
     <div className="oi-g oi-g4 oi-kpis">
-      <button type="button" className="oi-kpi" onClick={() => open("ticket")} data-testid="kpi-ticket"><span className="oi-ico blue">$</span><span className="col"><span className="cap">{t("k_ticket")}</span><span className="v">{$0(a.avgTicket)}</span><Chg cur={a.avgTicket} prev={b.avgTicket} money /></span><span className="oi-more">›</span></button>
+      <button type="button" className="oi-kpi" onClick={() => open("ticket")} data-testid="kpi-ticket"><span className="oi-ico blue">$</span><span className="col"><span className="cap">{t("k_ticket")}</span><span className="v">{empty ? "—" : $0(a.avgTicket)}</span>{empty ? <span className="oi-same">{t("noTickets")}</span> : <Chg cur={a.avgTicket} prev={b.avgTicket} money />}</span><span className="oi-more">›</span></button>
       <button type="button" className="oi-kpi" onClick={() => open("came")} data-testid="kpi-came"><Ring pct={back ?? 0} color="#5B3FC4" label={back === null ? "—" : `${back}%`} /><span className="col"><span className="cap">{t("k_came")}</span><span className="v">{back === null ? "—" : `${back}%`}</span><span className="oi-same">{t("lostN", { n: f.lost.length })}</span></span><span className="oi-more">›</span></button>
       <button type="button" className="oi-kpi" onClick={() => open("perhour")} data-testid="kpi-perhour"><span className="oi-ico jade">⏱</span><span className="col"><span className="cap">{t("k_perhour")}</span><span className="v">{a.perHour === null ? "—" : $0(a.perHour)}</span><Chg cur={a.perHour} prev={b.perHour} money /></span><span className="oi-more">›</span></button>
       <button type="button" className="oi-kpi" onClick={() => open("wait")} data-testid="kpi-wait"><Ring pct={seated ?? 0} color="#2F9E44" label={seated === null ? "—" : `${seated}%`} /><span className="col"><span className="cap">{t("k_seated")}</span><span className="v">{a.waitAvg === null ? "—" : t("min", { n: a.waitAvg })}</span><span className={a.walkOuts ? "oi-down" : "oi-same"}>{t("walkedOut", { n: a.walkOuts })}</span></span><span className="oi-more">›</span></button>
@@ -213,7 +218,7 @@ function Overview({ f, cur, cmp, per, now, open, go, pick }: { f: Facts; cur: Ra
         })}
       </div></>}
 
-    {moved.length > 0 && (
+    {moved.length > 0 && !empty && (
       <button type="button" className="oi-card oi-tap" onClick={() => open("sales")} data-testid="oi-moved">
         <div className="oi-hd"><span className="h2">{t("moved")}</span><span className="cap">{t(`vs_${per}`)} · {sd.delta !== null ? `${sd.delta >= 0 ? "+" : "−"}${$0(Math.abs(sd.delta))}` : ""}</span><span className="oi-more">{t("details")} ›</span></div>
         <Moved rows={moved} />
@@ -391,7 +396,7 @@ function Report({ f, cur, cmp, salonId, go }: { f: Facts; cur: Range; cmp: Range
   return (<>
     <section className="oi-card oi-hero">
       <div className="oi-hero-l"><span className="cap">{t("reportFor")}</span><span className="oi-big">{$0(a.sales)}</span>
-        {sd.pct !== null && <span className={`oi-chip ${sd.good ? "up" : sd.dir === "same" ? "same" : "down"}`}>{sd.dir === "up" ? "▲" : sd.dir === "down" ? "▼" : ""} {Math.abs(sd.pct)}%</span>}</div>
+        {a.tickets > 0 && sd.pct !== null && <span className={`oi-chip ${sd.good ? "up" : sd.dir === "same" ? "same" : "down"}`}>{sd.dir === "up" ? "▲" : sd.dir === "down" ? "▼" : ""} {Math.abs(sd.pct)}%</span>}</div>
       <div className="oi-g oi-g3" style={{ gap: 10 }} data-testid="oi-grades">
         {(Object.keys(g) as (keyof typeof g)[]).map((k) => (
           <button key={k} type="button" className="oi-grade oi-tap" onClick={() => go(tab[k])}><StatusIcon tone={TONE[g[k]]} size={36} /><b>{t(`g_${k}`)}</b><span className="cap">{t(`gw_${g[k]}`)}</span></button>))}
