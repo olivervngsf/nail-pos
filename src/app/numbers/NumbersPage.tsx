@@ -32,8 +32,7 @@ function Numbers({ desk }: { desk: Desk }) {
       <div className="col">
         <TopBar back={{ href: "/today", label: t("back") }} title={t("title")}>
           {admin && <span className="seg">{(["day", "week", "month"] as Period[]).map((p) => (
-            <button key={p} type="button" className={per === p ? "on" : ""} aria-pressed={per === p} onClick={() => setPer(p)} data-testid={`per-${p}`}
-              style={{ border: 0, background: "transparent", font: "inherit", cursor: "pointer" }}>{t(p)}</button>))}</span>}
+            <button key={p} type="button" className={per === p ? "on" : ""} aria-pressed={per === p} onClick={() => setPer(p)} data-testid={`per-${p}`}>{t(p)}</button>))}</span>}
           <SyncPill />
         </TopBar>
         <OfflineBanner />
