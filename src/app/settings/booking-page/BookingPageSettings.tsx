@@ -1,6 +1,6 @@
 "use client";
 // Owner / manager: the salon's booking page. Booking board PageSettings P1–P3: link + on/off, photos (first = cover),
-// where clients book (Google later, website button, bio link, QR poster, texts, kiosk), rules, services shown online,
+// where clients book (Google = booking link on their profile, website button, bio link, QR poster, texts, kiosk), rules, services shown online,
 // bookings by source (last 30 days, from the calendar).
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { DEMO_SLUG, loadPage, photoUrl, type PageRules } from "@/lib/booking/page";
 import { pullAppts, useAppts } from "@/lib/booking/appts";
 import { addDays, at, dayKey } from "@/lib/booking/grid";
+import GoogleSetup from "./GoogleSetup";
 import { AMENITIES, DEMO_AMENITIES, amenityIcon, cleanAmenities, toggleAmenity, type AmenityKey } from "@/lib/booking/amenities";
 
 type Photo = { id: string; path: string; label: string; url?: string };
@@ -61,6 +62,7 @@ function Settings({ desk }: { desk: Desk }) {
   const [rules, setRules] = useState<PageRules>(RULES);
   const [msg, setMsg] = useState("");
   const [toast, setToast] = useState("");
+  const [gOpen, setGOpen] = useState(false);
   // Salon address + phone for the calendar preview (same data the booking page shows).
   const [info, setInfo] = useState<{ address: string | null; phone: string | null } | null>(null);
   const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 2500); };
@@ -85,6 +87,7 @@ function Settings({ desk }: { desk: Desk }) {
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [appts]);
   const maxN = Math.max(1, ...bySource.map(([, n]) => n));
+  const fromGoogle = bySource.find(([s]) => s === "google")?.[1] ?? 0;
 
   const origin = typeof window === "undefined" ? "https://polishosapp.com" : window.location.origin;
   const url = (src?: string) => `${origin}/${conf?.slug ?? slug}${src ? `?src=${src}` : ""}`;
@@ -214,7 +217,8 @@ function Settings({ desk }: { desk: Desk }) {
             <section className="card pad bp-sec">
               <h2 className="h2">{t("where")}</h2>
               <div className="group">
-                <div className="opt"><span className="bp-ico">G</span><span className="bw-grow"><b>{t("google")}</b><span className="cap">{t("googleSub")}</span></span><span className="tag">{t("notConnected")}</span></div>
+                <div className="opt"><span className="bp-ico">G</span><span className="bw-grow"><b>{t("google")}</b><span className="cap" data-testid="g-row-state">{fromGoogle ? t("gRowOn", { n: fromGoogle }) : t("googleSub")}</span></span>
+                  <button type="button" className="btn sm" data-testid="bp-google" onClick={() => setGOpen(true)}>{fromGoogle ? t("gSee") : t("gSetUp")}</button></div>
                 <div className="opt"><span className="bp-ico">www</span><span className="bw-grow"><b>{t("website")}</b><span className="cap">{t("websiteSub")}</span></span>
                   <button type="button" className="btn sm" onClick={() => void copy(`<a href="${url("website")}" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#1C1C1E;color:#fff;font:600 16px system-ui;text-decoration:none">Book now</a>`)}>{t("copyCode")}</button></div>
                 <div className="opt"><span className="bp-ico">IG</span><span className="bw-grow"><b>{t("social")}</b><span className="cap">{t("socialSub")}</span></span>
@@ -311,6 +315,7 @@ function Settings({ desk }: { desk: Desk }) {
             </section>
           </div>
         </div>)}
+      {gOpen && conf && <GoogleSetup link={url("google")} count={fromGoogle} onCopy={() => void copy(url("google"))} onClose={() => setGOpen(false)} />}
       {toast && <Toast>{toast}</Toast>}
     </>
   );

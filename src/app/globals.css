@@ -2459,3 +2459,13 @@ button.tm-tile:hover { border-color: var(--line); }
 @keyframes setPageIn { from { opacity: 0; } to { opacity: 1; } }
 .set-win .set-win-b > .col, .set-win .set-win-b > .set-list { animation: setPageIn var(--t-mid) var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .set-win .set-win-b > .col, .set-win .set-win-b > .set-list { animation: none; } }
+
+/* Settings → Booking page → Google drawer (Dec 1, PRD Book from Google Maps, option 1) */
+.g-setup { display: flex; flex-direction: column; gap: 16px; }
+.g-state { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-md); background: var(--fill); }
+.g-state.ok { background: var(--jade-soft); }
+.g-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.g-steps li { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.g-link { display: flex; gap: 8px; align-items: center; width: 100%; flex-wrap: wrap; }
+.g-link code { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 14px; }
+.g-notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
