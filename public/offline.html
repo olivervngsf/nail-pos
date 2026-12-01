@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No internet · PolishOS</title>
+<style>
+  :root { --bg: #F5F5F7; --card: #fff; --ink: #1d1d1f; --mute: #6e6e73; --line: #e5e5ea; --dark: #1d1d1f; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .card { width: 100%; max-width: 440px; background: var(--card); border-radius: 16px; padding: 28px 24px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .mark { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #f5a623; color: #b26b00; display: grid; place-items: center; font-weight: 700; font-size: 22px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 16px 0 6px; }
+  p { margin: 0 0 6px; color: var(--mute); }
+  .vi { margin-top: 2px; font-size: 15px; }
+  .acts { display: grid; gap: 10px; margin-top: 22px; }
+  a, button { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font: inherit; font-weight: 600;
+    text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .primary { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+  <main class="card" data-testid="offline-page">
+    <div class="mark" aria-hidden="true">!</div>
+    <h1>No internet</h1>
+    <p>This screen hasn't been opened on this device yet, so it can't start offline. The main screens below still work. Nothing you saved is lost.</p>
+    <p class="vi" lang="vi">Không có mạng. Màn hình này chưa mở trên máy này. Các màn hình chính bên dưới vẫn dùng được. Không mất dữ liệu.</p>
+    <div class="acts">
+      <button class="primary" type="button" onclick="location.reload()">Try again · Thử lại</button>
+      <div class="row">
+        <a href="/today">Today</a>
+        <a href="/checkout">Checkout</a>
+        <a href="/calendar">Calendar</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
