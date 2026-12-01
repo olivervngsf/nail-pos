@@ -358,7 +358,8 @@
     "rcTexted": "Đã nhắn tới {to}",
     "rcEmailed": "Đã gửi email tới {to}",
     "rcDemo": "Bản thử: không gửi tới {to}",
-    "rcPrinter": "Cài đặt máy in"
+    "rcPrinter": "Cài đặt máy in",
+    "rcTech": "Thợ nail"
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
