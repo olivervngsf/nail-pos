@@ -1097,7 +1097,16 @@
     "srMove": "di chuyển",
     "srOpenK": "mở",
     "srFilter": "lọc",
-    "srHint": "Gõ # để tìm mã khách, T- để tìm hóa đơn"
+    "srHint": "Gõ # để tìm mã khách, T- để tìm hóa đơn",
+    "dgNew": "Lịch hẹn mới",
+    "dgSeatNow": "Mời {name} vào ngay",
+    "dgBook": "Đặt lịch cho {name}",
+    "dgOverlaps": "trùng giờ",
+    "dgFloatNow": "Vào ngay với {tech}",
+    "dgFloatAt": "Đặt {time} với {tech}",
+    "dgFloatNone": "Thả vào cột của thợ",
+    "durH": "{h}h",
+    "durHM": "{h}h {m} phút"
   },
   "receiptPage": {
     "notFound": "Không tìm thấy hóa đơn.",

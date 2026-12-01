@@ -1097,7 +1097,16 @@
     "srMove": "move",
     "srOpenK": "open",
     "srFilter": "filter",
-    "srHint": "Type # for client number, T- for receipt"
+    "srHint": "Type # for client number, T- for receipt",
+    "dgNew": "New booking",
+    "dgSeatNow": "Seat {name} now",
+    "dgBook": "Book {name}",
+    "dgOverlaps": "overlaps",
+    "dgFloatNow": "Seat now with {tech}",
+    "dgFloatAt": "Book {time} with {tech}",
+    "dgFloatNone": "Drop on a tech column",
+    "durH": "{h}h",
+    "durHM": "{h}h {m} min"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",

@@ -17,6 +17,7 @@ import { getTicket } from "@/lib/checkout/store";
 import { totals } from "@/lib/checkout/ticket";
 import { SeatDrawer, WalkInDrawer, Waitlist, seatAppt, useTick } from "./WalkIns";
 import { DayPlan, LiveBoard } from "./LiveBoard";
+import { clashes, draggingWalkIn, durParts, seatsNow, setDraggingWalkIn } from "@/lib/booking/drag";
 import { OmniSearch } from "./OmniSearch";
 import { liveBoard } from "@/lib/booking/board";
 import { weekdayOrder } from "@/lib/weekStart";
@@ -237,6 +238,14 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const gridRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [dropAt, setDropAt] = useState<{ col: number; m: number } | null>(null);
+  // Walk-in being dragged from the waitlist: a floating card follows the pointer (design: Live · drag a walk-in).
+  const [wd, setWd] = useState<{ x: number; y: number; name: string; minutes: number } | null>(null);
+  useEffect(() => {
+    const over = (e: DragEvent) => { const w = draggingWalkIn(); if (w) setWd({ x: e.clientX, y: e.clientY, name: w.name, minutes: w.minutes }); };
+    const end = () => { setWd(null); setDropAt(null); setDraggingWalkIn(null); };
+    window.addEventListener("dragover", over); window.addEventListener("dragend", end); window.addEventListener("drop", end);
+    return () => { window.removeEventListener("dragover", over); window.removeEventListener("dragend", end); window.removeEventListener("drop", end); };
+  }, []);
   const [cat, setCat] = useState("");
   const [{ off: coachOff }, setCoachOff] = useStored("nailpos.calCoach", () => ({ off: false }));
   const [avail, setAvail] = useState<"all" | "busy" | "free" | "next" | "out">("all");
@@ -263,6 +272,11 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const cols = useMemo(() => [...staff.map((s) => ({ id: s.id, name: s.name, on: isToday ? s.clockedIn : true })), ...(hasAny ? [{ id: ANY, name: t("anyone"), on: true }] : [])], [staff, hasAny, t, isToday]);
   const colOf = (a: Appt) => cols.findIndex((c) => c.id === (a.staffId ?? ANY));
   const kind = (a: Appt) => blockKind(a, isToday ? nowM : -1);
+  // Drag details: "45 min" / "1h 15 min", and what's already on each tech's column (to warn about overlaps).
+  const durL = (n: number) => { const { h, m } = durParts(n); return h ? (m ? t("durHM", { h, m }) : t("durH", { h })) : t("min", { n: m }); };
+  const spans = dayList.filter((a) => live(a) && a.status !== "walked_out" && onGrid(a))
+    .map((a) => ({ id: a.id, staffId: a.staffId ?? null, start: minutesOf(a.start), end: minutesOf(a.end) }));
+  const colStaff = (ci: number) => (cols[ci] && cols[ci].id !== ANY ? cols[ci].id : null);
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: 0, online: 0, walk: 0, unconf: 0, conf: 0, here: 0, chair: 0, ready: 0, cancel: 0 };
     for (const a of dayList) {
@@ -512,12 +526,30 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                 );
               });
             })}
-            {drag?.kind === "new" && (() => { const ci = narrow ? 0 : drag.col, w = 100 / shown.length; return (
-              <div className="cb ghost" style={{ top: (drag.a - H0) * PX, height: (drag.b - drag.a) * PX, left: `calc(${ci * w}% + 3px)`, width: `calc(${w}% - 6px)` }}>
-                <b>{fmtMin(drag.a)} – {fmtMin(drag.b)}</b></div>); })()}
-            {dropAt && (() => { const ci = narrow ? 0 : dropAt.col, w = 100 / shown.length; return (
-              <div className="cb ghost" style={{ top: (dropAt.m - H0) * PX, height: 45 * PX, left: `calc(${ci * w}% + 3px)`, width: `calc(${w}% - 6px)` }}>
-                <b>{cols[dropAt.col]?.name} · {fmtMin(dropAt.m)}</b></div>); })()}
+            {drag?.kind === "new" && (() => { const ci = narrow ? 0 : drag.col, w = 100 / shown.length, hit = clashes(spans, colStaff(drag.col), drag.a, drag.b); return (<>
+              <div className="cal-tint" style={{ left: `${ci * w}%`, width: `${w}%` }} />
+              <div className="cb ghost" data-testid="drag-ghost" style={{ top: (drag.a - H0) * PX, height: (drag.b - drag.a) * PX, left: `calc(${ci * w}% + 3px)`, width: `calc(${w}% - 6px)` }}>
+                <b>{t("dgNew")}</b><span className="gl">{fmtMin(drag.a)} – {fmtMin(drag.b)} · {durL(drag.b - drag.a)}{hit ? ` · ${t("dgOverlaps")}` : ""}</span></div></>); })()}
+            {dropAt && (() => {
+              const ci = narrow ? 0 : dropAt.col, w = 100 / shown.length, mins = wd?.minutes ?? draggingWalkIn()?.minutes ?? 45, name = wd?.name ?? draggingWalkIn()?.name ?? t("walkIn");
+              const hit = clashes(spans, colStaff(dropAt.col), dropAt.m, dropAt.m + mins);
+              return (<>
+              <div className="cal-tint" style={{ left: `${ci * w}%`, width: `${w}%` }} />
+              <div className="cb ghost" data-testid="drop-ghost" style={{ top: (dropAt.m - H0) * PX, height: Math.max(22, mins * PX), left: `calc(${ci * w}% + 3px)`, width: `calc(${w}% - 6px)` }}>
+                <b>{seatsNow(dropAt.m, nowM, isToday) ? t("dgSeatNow", { name }) : t("dgBook", { name })}</b>
+                <span className="gl">{fmtMin(dropAt.m)} – {fmtMin(dropAt.m + mins)} · {durL(mins)}{hit ? ` · ${t("dgOverlaps")}` : ""}</span></div></>); })()}
+            {drag && drag.kind !== "new" && (drag.kind === "resize" || drag.moved) && (() => {
+              const a = list.find((x) => x.id === drag.id);
+              if (!a) return null;
+              const s0 = drag.kind === "move" ? clamp(drag.start + drag.dy, H0, H1 - 15) : drag.start;
+              const e0 = drag.kind === "move" ? s0 + drag.dur : drag.start + Math.max(15, drag.dur + drag.dy);
+              const col = drag.kind === "move" ? clamp(drag.col + drag.dcol, 0, cols.length - 1) : colOf(a);
+              const vi = narrow ? 0 : col, w = 100 / shown.length, hit = clashes(spans, colStaff(col), s0, e0, a.id);
+              return (<>
+                <div className="cal-tint" style={{ left: `${vi * w}%`, width: `${w}%` }} />
+                <span className={`cal-dlabel ${hit ? "hit" : ""}`} data-testid="drag-label" style={{ top: Math.max(2, (s0 - H0) * PX - 26), left: `calc(${vi * w}% + 4px)` }}>
+                  → {fmtMin(s0)} – {fmtMin(e0)} · {drag.kind === "move" ? cols[col]?.name : durL(e0 - s0)}{hit ? ` · ${t("dgOverlaps")}!` : ""}</span></>);
+            })()}
             {isToday && nowM >= H0 && nowM <= H1 && <div className="cal-now" style={{ top: (nowM - H0) * PX }} />}
           </div>
         </div>
@@ -620,6 +652,11 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       {waitOpen && <Drawer title={t("waitlist")} onClose={() => setWaitOpen(false)}>
         <Waitlist waiting={waiting} onSeat={(a) => { setWaitOpen(false); onSeat(a); }} onWalkIn={() => { setWaitOpen(false); onWalkIn(); }} />
       </Drawer>}
+      {wd && (() => { const c = dropAt ? cols[dropAt.col] : null; const ok = c && c.id !== ANY; return (
+        <div className="cal-float" data-testid="drag-float" style={{ left: wd.x + 14, top: wd.y + 14 }} aria-hidden>
+          {wd.name} · {durL(wd.minutes)}
+          <span>{ok && dropAt ? (seatsNow(dropAt.m, nowM, isToday) ? t("dgFloatNow", { tech: c!.name }) : t("dgFloatAt", { time: fmtMin(dropAt.m), tech: c!.name })) : t("dgFloatNone")}</span>
+        </div>); })()}
     </main>
   );
 }

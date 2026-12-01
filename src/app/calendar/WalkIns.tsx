@@ -3,6 +3,7 @@
 // add a walk-in at the desk, seat with a tech (turn order shown as facts — you decide, optional reason when you skip
 // the next turn), walked out. Everything saves on the device first and syncs (outbox), so it works offline.
 import { useEffect, useMemo, useState } from "react";
+import { clearDragImage, setDraggingWalkIn } from "@/lib/booking/drag";
 import { useTranslations } from "next-intl";
 import { Button, Chip, Drawer } from "@/components/kit";
 import { e164 } from "@/lib/auth";
@@ -55,7 +56,10 @@ export function Waitlist({ waiting, onSeat, onWalkIn }: { waiting: Appt[]; onSea
         const min = waitedMin(a);
         return (
           <button key={a.id} type="button" className="wcard" draggable data-testid="wait-card" data-name={a.client?.name ?? ""}
-            onDragStart={(e) => { e.dataTransfer.setData("text/walkin", a.id); e.dataTransfer.effectAllowed = "move"; }}
+            onDragStart={(e) => { e.dataTransfer.setData("text/walkin", a.id); e.dataTransfer.effectAllowed = "move";
+              setDraggingWalkIn({ id: a.id, name: a.client?.name || t("walkIn"), minutes: a.services.reduce((x, s) => x + s.minutes, 0) || 45 });
+              const img = clearDragImage(); if (img) e.dataTransfer.setDragImage(img, 0, 0); }}
+            onDragEnd={() => setDraggingWalkIn(null)}
             onClick={() => onSeat(a)} aria-label={`${a.client?.name || t("walkIn")} · ${t("waitingMin", { n: min })}`}>
             <span className="wl-row"><b style={{ flex: 1, minWidth: 0 }}>{a.client?.name || t("walkIn")}</b><span className="cap">{a.note}</span></span>
             <span className={`wl-min ${min >= 15 ? "warn" : ""}`}>{a.services.map((s) => s.name).join(" + ") || t("notSure")} · {t("waitingMin", { n: min })}</span>
