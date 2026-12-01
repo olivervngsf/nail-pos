@@ -200,3 +200,46 @@
   .moves{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .ring.lg{width:110px;height:110px}
 }
+
+/* drill-down drawer (Dec 1) */
+.ns{position:relative}
+.ns .drawer{width:480px;position:absolute;top:0;bottom:0}
+.drill-x{margin-left:auto;width:32px;height:32px;border-radius:8px;border:0;background:var(--fill);font:inherit;font-size:16px;cursor:pointer}
+.tap{cursor:pointer;transition:box-shadow var(--t-mid) var(--ease),transform var(--t-fast) var(--ease)}
+.tap:hover{box-shadow:var(--shadow-lg)}
+.more{font-size:12px;font-weight:600;color:var(--ink-soft)}
+.dv{display:grid;grid-template-columns:132px minmax(0,1fr) minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+.dv .l{display:flex;justify-content:flex-end;border-right:1px solid #C9C9D2;height:16px}
+.dv .r{display:flex;justify-content:flex-start;height:16px}
+.dv .l i{display:block;height:100%;background:#E8590C;border-radius:4px 0 0 4px}
+.dv .r i{display:block;height:100%;background:#1D4ED8;border-radius:0 4px 4px 0}
+.dv b{text-align:right;font-variant-numeric:tabular-nums}
+.insight{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:#E6F0FF;font-size:14px;line-height:20px}
+.dsec{display:flex;flex-direction:column;gap:6px}
+@container (max-width:599px){
+  .ns .drawer{width:100%}
+  .dv{grid-template-columns:96px minmax(0,1fr) minmax(0,1fr) 56px}
+}
+
+/* treemap v2: true grid, elegant */
+.tm2{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;height:280px}
+.tm2 button{border:0;border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font:inherit;cursor:pointer;overflow:hidden;min-width:0;transition:transform var(--t-fast) var(--ease),box-shadow var(--t-mid) var(--ease)}
+.tm2 button:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(22,22,26,.18)}
+.tm2 button.pk{box-shadow:0 0 0 3px #fff,0 0 0 5px #16161A}
+.tm2 .nm{font-size:13px;font-weight:600;line-height:17px;opacity:.92}
+.tm2 .v{font-size:22px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:26px}
+.tm2 .sh{font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
+.tm2 .bdg{display:inline-flex;height:20px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.22);font-size:11px;font-weight:700;align-items:center}
+.tm2 .sm .v{font-size:16px;line-height:20px}
+@container (max-width:599px){.tm2{height:340px;gap:4px}.tm2 button{padding:10px;border-radius:10px}.tm2 .v{font-size:16px}.tm2 .nm{font-size:11px;line-height:14px}}
+
+/* interactive line chart */
+.chartw{position:relative;width:100%;height:150px}
+.hov-cols{position:absolute;inset:0;display:flex}
+.hov-cols button{flex:1;border:0;background:transparent;padding:0;cursor:crosshair}
+.hov-cols button:focus-visible{outline:2px solid #1D4ED8;outline-offset:-2px}
+.guide{position:absolute;top:0;bottom:0;width:1px;background:#16161A;opacity:.35;pointer-events:none}
+.gdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#16161A;box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.tip{position:absolute;top:-6px;min-width:168px;padding:10px 12px;border-radius:12px;background:#16161A;color:#fff;font-size:12px;line-height:17px;box-shadow:0 10px 24px rgba(0,0,0,.22);pointer-events:none}
+.tip b{display:block;font-size:17px;line-height:22px;font-variant-numeric:tabular-nums}
+.tip span{opacity:.75}

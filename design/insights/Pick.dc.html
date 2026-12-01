@@ -50,21 +50,39 @@ a{color:#16161A}a:hover{color:#5E5E66}
             <span class="big" style="font-size:52px;line-height:56px">$48,260</span>
             <span><span class="chipup">▲ 8% vs Oct</span></span>
             <span class="cap2" style="margin-top:6px">■ Nov · <span style="color:#A0A0AA">┄ Oct</span></span>
+            <button class="btn" type="button" style="align-self:flex-start;margin-top:4px" onClick="{{openSales}}">Why it moved ›</button>
           </div>
-          <svg class="area" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Sales by day, November above October most days">
-            <path d="{{area}}" fill="#E6E8F4"></path>
-            <polyline points="{{lineA}}" fill="none" stroke="#16161A" stroke-width="2.2" vector-effect="non-scaling-stroke"></polyline>
-            <polyline points="{{lineB}}" fill="none" stroke="#A0A0AA" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></polyline>
-          </svg>
+          <div class="chartw" onMouseLeave="{{clearHover}}">
+            <svg class="area" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Sales by day, November above October most days">
+              <path d="{{area}}" fill="#E6E8F4"></path>
+              <polyline points="{{lineA}}" fill="none" stroke="#16161A" stroke-width="2.2" vector-effect="non-scaling-stroke"></polyline>
+              <polyline points="{{lineB}}" fill="none" stroke="#A0A0AA" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></polyline>
+            </svg>
+            <div class="hov-cols">
+              <sc-for list="{{dayCols}}" as="c" hint-placeholder-count="30"><button type="button" aria-label="{{c.label}}" onMouseEnter="{{c.hover}}" onFocus="{{c.hover}}" onClick="{{c.hover}}"></button></sc-for>
+            </div>
+            <sc-if value="{{hasHover}}" hint-placeholder-val="{{ true }}">
+              <span class="guide" style="left:{{h.x}}"></span>
+              <span class="gdot" style="left:{{h.x}};top:{{h.y}}"></span>
+              <div class="tip" style="{{h.tipStyle}}"><span>{{h.date}}</span><b>{{h.v}}</b><span>{{h.cmp}}</span><br><span>{{h.tickets}}</span></div>
+            </sc-if>
+          </div>
         </section>
         <div class="g g4">
           <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
-            <div class="stat" style="flex-direction:row;align-items:center;gap:12px;cursor:default">
+            <button class="stat tap" type="button" style="flex-direction:row;align-items:center;gap:12px" onClick="{{k.open}}">
               <span class="ring" style="background:conic-gradient({{k.col}} {{k.p}}, #ECECF2 0)"><b style="font-size:13px">{{k.p}}</b></span>
-              <span style="display:flex;flex-direction:column"><span class="cap2">{{k.label}}</span><span class="v" style="font-size:22px;line-height:28px">{{k.v}}</span><span class="{{k.tc}}">{{k.tr}}</span></span>
-            </div>
+              <span style="display:flex;flex-direction:column;flex:1"><span class="cap2">{{k.label}}</span><span class="v" style="font-size:22px;line-height:28px">{{k.v}}</span><span class="{{k.tc}}">{{k.tr}}</span></span>
+              <span class="more" aria-hidden="true">›</span>
+            </button>
           </sc-for>
         </div>
+        <section class="card pad tap" onClick="{{openSales}}">
+          <div class="hd"><span class="h2">What moved sales</span><span class="cap2">vs October · +$3,560</span><span class="more">Details ›</span></div>
+          <sc-for list="{{drivers}}" as="d" hint-placeholder-count="6">
+            <div class="dv"><span>{{d.name}}</span><span class="l"><i style="width:{{d.neg}}"></i></span><span class="r"><i style="width:{{d.pos}}"></i></span><b class="{{d.cls}}">{{d.v}}</b></div>
+          </sc-for>
+        </section>
         <span class="h2">Ideas this week</span>
         <div class="g g4">
           <article class="vi">
@@ -96,7 +114,7 @@ a{color:#16161A}a:hover{color:#5E5E66}
           </article>
         </div>
         <section class="card pad">
-          <div class="hd"><span class="h2">Busy hours</span></div>
+          <div class="hd"><span class="h2">Busy hours</span><button class="btn" type="button" onClick="{{openChairs}}">Day by day ›</button></div>
           <div class="heat" role="img" aria-label="Busy hours: Saturday late morning full, Tuesday and Wednesday afternoon quiet">
             <sc-for list="{{heat}}" as="r" hint-placeholder-count="7"><em>{{r.d}}</em><sc-for list="{{r.c}}" as="c" hint-placeholder-count="11"><span class="{{c}}"></span></sc-for></sc-for>
           </div>
@@ -107,10 +125,13 @@ a{color:#16161A}a:hover{color:#5E5E66}
 
       <sc-if value="{{isServices}}" hint-placeholder-val="{{ false }}">
         <section class="card pad">
-          <div class="hd"><span class="h2">Where sales come from</span><span class="cap2">$44,790 · tap a block</span></div>
-          <div class="tm">
+          <div class="hd"><span class="h2">Where sales come from</span><span class="cap2">$44,790 in services · block size = share</span></div>
+          <div class="tm2">
             <sc-for list="{{svcs}}" as="s" hint-placeholder-count="8">
-              <div style="flex:{{s.flex}} 1 0;background:{{s.col}};cursor:pointer" onClick="{{s.pick}}"><b>{{s.name}}</b><span>{{s.share}}</span></div>
+              <button type="button" class="{{s.tmc}}" style="grid-area:{{s.ga}};background:{{s.col}};color:{{s.fg}}" onClick="{{s.pick}}" aria-label="{{s.name}} {{s.sales}}">
+                <span class="nm">{{s.name}}</span>
+                <span style="display:flex;flex-direction:column;gap:2px"><span class="v">{{s.sales}}</span><span class="sh">{{s.share}} <span class="bdg">{{s.tr}}</span></span></span>
+              </button>
             </sc-for>
           </div>
         </section>
@@ -177,7 +198,7 @@ a{color:#16161A}a:hover{color:#5E5E66}
         <section class="card pad">
           <div class="hd"><span class="h2">Sales + tips</span><span class="cap2">■ sales <span style="color:#8E92BC">■</span> tips</span></div>
           <sc-for list="{{team}}" as="p" hint-placeholder-count="5">
-            <div class="tbar"><span class="av">{{p.ini}}</span><b style="text-align:left">{{p.name}}</b><span class="tr"><i style="width:{{p.w}}"></i><i class="tp" style="width:{{p.tw}}"></i></span><b>{{p.sales}}</b></div>
+            <div class="tbar tap" style="border-radius:10px" onClick="{{p.open}}"><span class="av">{{p.ini}}</span><b style="text-align:left">{{p.name}}</b><span class="tr"><i style="width:{{p.w}}"></i><i class="tp" style="width:{{p.tw}}"></i></span><b>{{p.sales}} ›</b></div>
           </sc-for>
         </section>
       </sc-if>
@@ -223,6 +244,28 @@ a{color:#16161A}a:hover{color:#5E5E66}
 
       <p class="foot">Facts only — you decide · saved 10:59 AM <span class="sample">Sample data</span></p>
     </main>
+    <sc-if value="{{hasDrill}}" hint-placeholder-val="{{ false }}">
+      <button class="scrim" type="button" aria-label="Close details" onClick="{{close}}"></button>
+      <aside class="drawer" role="dialog" aria-label="{{d.title}}">
+        <div class="drawer-h"><span>{{d.title}}</span><button class="drill-x" type="button" aria-label="Close" onClick="{{close}}">✕</button></div>
+        <div class="drawer-b">
+          <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><span class="big">{{d.big}}</span><span class="{{d.chip}}">{{d.chipT}}</span></div>
+          <div class="insight"><span class="si ok">i</span><span>{{d.insight}}</span></div>
+          <sc-for list="{{d.secs}}" as="s" hint-placeholder-count="3">
+            <div class="dsec">
+              <span class="eyebrow">{{s.title}}</span>
+              <sc-if value="{{s.isDiv}}" hint-placeholder-val="{{ false }}">
+                <sc-for list="{{s.rows}}" as="r" hint-placeholder-count="5"><div class="dv"><span>{{r.name}}</span><span class="l"><i style="width:{{r.neg}}"></i></span><span class="r"><i style="width:{{r.pos}}"></i></span><b class="{{r.cls}}">{{r.v}}</b></div></sc-for>
+              </sc-if>
+              <sc-if value="{{s.isBars}}" hint-placeholder-val="{{ true }}">
+                <sc-for list="{{s.rows}}" as="r" hint-placeholder-count="5"><div class="hb"><span>{{r.name}}</span><span class="tr"><i style="width:{{r.w}}"></i></span><b>{{r.v}}</b></div></sc-for>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div class="drawer-f"><button class="btn" type="button" onClick="{{close}}">Close</button><button class="btn primary" type="button" style="flex:1">{{d.act}}</button></div>
+      </aside>
+    </sc-if>
     <nav class="ns-tabs" aria-label="Menu">
       <a href="#">Today</a><a href="#">Calendar</a><a href="#">Checkout</a><a class="on" href="#">Numbers</a><a href="#">More</a>
     </nav>
@@ -230,12 +273,32 @@ a{color:#16161A}a:hover{color:#5E5E66}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["overview","services","clients","team","marketing","report"],"default":"overview"},"$preview":{"width":1280,"height":1500}}'>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["overview","services","clients","team","marketing","report"],"default":"overview"},"drill":{"editor":"enum","options":["","sales","ticket","came","chairs","walkins","tLN"],"default":""},"$preview":{"width":1280,"height":1500}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { tab: null, picked: 4 }; }
+  constructor(props) { super(props); this.state = { tab: null, picked: 4, drill: undefined, hover: 21 }; }
   renderVals() {
     const tab = this.state.tab || this.props.tab || 'overview';
     const go = (t) => () => this.setState({ tab: t });
+    const drill = this.state.drill === undefined ? (this.props.drill || null) : this.state.drill;
+    const open = (k) => () => this.setState({ drill: k });
+    const dv = (rows) => { const m = Math.max(...rows.map((r) => Math.abs(r[1]))); return rows.map(([name, v]) => ({ name, v: (v < 0 ? '−$' : '+$') + Math.abs(v).toLocaleString('en-US'), cls: v < 0 ? 'dn' : 'up', pos: v > 0 ? Math.round(v / m * 100) + '%' : '0%', neg: v < 0 ? Math.round(-v / m * 100) + '%' : '0%' })); };
+    const bars = (rows) => { const m = Math.max(...rows.map((r) => r[2])); return rows.map(([name, v, n]) => ({ name, v, w: Math.round(n / m * 100) + '%' })); };
+    const DRIVERS = [['Builder gel', 1150], ['Gel color manicure', 1020], ['Dipping powder', 700], ['Collagen pedicure', 250], ['Acrylic full set', -320], ['Pink and white', -380]];
+    const TEAM = { LN: ['Linh', '$9,820', '▲ 11%', 'Linh rebooks 31% of clients before they leave, the best on the team. Her gel manicures bring most of her sales.'], KM: ['Kim', '$8,740', '▲ 9%', 'Kim adds an add-on to 34% of tickets. If the team did the same: about +$240 a month.'], TU: ['Tuan', '$7,960', '▲ 3%', 'Tuan is your pedicure lead: 48 deluxe pedicures this month.'], MA: ['Mai', '$7,110', '▼ 2%', 'Mai had 6 fewer hours than October. Per hour she is steady at $36.'], HO: ['Hoa', '$6,420', '▲ 5%', 'Hoa sells the most collagen pedicures, your highest ticket at $91.'] };
+    const D = {
+      sales: { title: 'Sales · November', big: '$48,260', chip: 'chipup', chipT: '▲ 8% · +$3,560', insight: 'Two services did most of the growth: builder gel and gel manicures. Acrylic and pink and white are slipping, so check their price or promote them.', act: 'Promote builder gel',
+        secs: [{ title: 'What moved it vs October', isDiv: true, rows: dv(DRIVERS) }, { title: 'By week', isBars: true, rows: bars([['Nov 1–7', '$10,940', 10940], ['Nov 8–14', '$11,820', 11820], ['Nov 15–21', '$12,080', 12080], ['Nov 22–30', '$13,420', 13420]]) }, { title: 'How clients paid', isBars: true, rows: bars([['Card', '69%', 69], ['Cash', '31%', 31], ['Gift card', '3%', 3]]) }] },
+      ticket: { title: 'Avg ticket', big: '$62', chip: 'chipup', chipT: '▲ $4', insight: 'Tickets with an add-on average $78; without, $58. More add-ons is the fastest way up.', act: 'Show add-ons to the team',
+        secs: [{ title: 'With vs without add-on', isBars: true, rows: bars([['With add-on', '$78', 78], ['No add-on', '$58', 58]]) }, { title: 'By tech', isBars: true, rows: bars([['Linh', '$66', 66], ['Kim', '$64', 64], ['Tuan', '$60', 60], ['Mai', '$57', 57], ['Hoa', '$59', 59]]) }] },
+      came: { title: 'Came back', big: '64%', chip: 'chipdn', chipT: '▼ 3 pts', insight: '41 regulars are past their usual visit. Clients who rebook before leaving come back 2× more often.', act: 'Text 28 slipping regulars',
+        secs: [{ title: 'Came back within 6 weeks, by tech', isBars: true, rows: bars([['Linh', '72%', 72], ['Kim', '68%', 68], ['Tuan', '63%', 63], ['Hoa', '60%', 60], ['Mai', '55%', 55]]) }, { title: 'Rebooked before leaving', isBars: true, rows: bars([['Rebooked', '22%', 22], ['Did not', '78%', 78]]) }] },
+      chairs: { title: 'Chairs busy', big: '71%', chip: 'chipup', chipT: '▲ 4 pts', insight: 'Saturday is full by 11 AM, while Tue + Wed 1–4 PM sit at 35%. A deal only in those hours fills about 24 chair hours a week.', act: 'Make a quiet-hour deal',
+        secs: [{ title: 'By day', isBars: true, rows: bars([['Mon', '62%', 62], ['Tue', '54%', 54], ['Wed', '56%', 56], ['Thu', '70%', 70], ['Fri', '84%', 84], ['Sat', '96%', 96], ['Sun', '74%', 74]]) }] },
+      walkins: { title: 'Walk-ins seated', big: '94%', chip: 'chipdn', chipT: '9 walked out', insight: '7 of 9 walk-outs were Saturday 11 AM–1 PM, after 20+ minutes. One more tech then keeps about $540 a month.', act: 'Plan Saturday staff',
+        secs: [{ title: 'Walked out, by hour', isBars: true, rows: bars([['10 AM', '1', 1], ['11 AM', '4', 4], ['12 PM', '3', 3], ['3 PM', '1', 1]]) }, { title: 'Average wait', isBars: true, rows: bars([['Weekdays', '9 min', 9], ['Saturday', '22 min', 22], ['Sunday', '12 min', 12]]) }] }
+    };
+    Object.keys(TEAM).forEach((k) => { const t = TEAM[k]; D['t' + k] = { title: t[0] + ' · November', big: t[1], chip: t[2].startsWith('▼') ? 'chipdn' : 'chipup', chipT: t[2] + ' vs Oct', insight: t[3], act: 'Print ' + t[0] + '’s slip',
+      secs: [{ title: 'Top services', isBars: true, rows: bars([['Gel manicure', '64', 64], ['Builder gel', '18', 18], ['Dipping', '22', 22], ['Pedicure', '30', 30]]) }, { title: 'Per hour vs team', isBars: true, rows: bars([[t[0], k === 'LN' ? '$46' : k === 'KM' ? '$44' : k === 'TU' ? '$39' : k === 'MA' ? '$36' : '$33', k === 'LN' ? 46 : k === 'KM' ? 44 : k === 'TU' ? 39 : k === 'MA' ? 36 : 33], ['Team', '$38', 38]]) }] }; });
     const line = (a) => a.map((v, i) => (i * 100 / (a.length - 1)).toFixed(1) + ',' + (26 - v * 24).toFixed(1)).join(' ');
     const big = (a) => a.map((v, i) => (i * 600 / (a.length - 1)).toFixed(1) + ',' + (146 - v * 130).toFixed(1));
     const T = [['overview','Overview'],['services','Services'],['clients','Clients'],['team','Team'],['marketing','Marketing'],['report','Report card']];
@@ -244,7 +307,8 @@ class Component extends DCLogic {
     const pa = big(wave);
     const rows = [['Mon',[0,1,1,2,2,1,1,2,2,1,0]],['Tue',[0,1,1,2,1,'q','q','q',2,1,0]],['Wed',[0,1,2,2,1,'q','q','q',2,1,0]],['Thu',[1,1,2,2,2,1,2,2,3,2,1]],['Fri',[1,2,2,3,2,2,2,3,4,3,2]],['Sat',[2,3,4,4,4,3,3,3,2,2,1]],['Sun',[1,2,3,3,2,2,2,1,1,0,0]]];
     const shade = ['#ECECF2','#C9CBE0','#8E92BC','#4A4F86','#1E2257'];
-    const COLS = ['#16161A','#2B2F5C','#4A4F86','#1D4ED8','#5B3FC4','#6B6F9E','#8E92BC','#A3A6C8'];
+    const COLS = ['#1E2257','#2B3170','#3D4488','#4F57A0','#1D4ED8','#6D73B0','#9A9EC9','#E4E5F0'];
+    const GA = ['1/1/3/5','1/5/3/8','1/8/2/12','2/8/3/12','1/12/2/17','2/12/3/15','2/15/3/17','1/17/3/21'];
     const S = [
       ['Gel color manicure','$45',212,'$9,540',21,'▲ 12%','up',[.6,.62,.65,.7,.72,.78,.84,.9],'Linh · Mai'],
       ['Deluxe spa pedicure','$48',148,'$7,104',16,'▲ 4%','up',[.6,.58,.62,.6,.64,.62,.66,.65],'Tuan · Hoa'],
@@ -253,22 +317,36 @@ class Component extends DCLogic {
       ['Builder gel','$68',58,'$3,944',9,'▲ 41%','up',[.2,.25,.3,.38,.46,.55,.66,.8],'Kim · Linh'],
       ['Collagen spa pedicure','$68',44,'$2,992',7,'▲ 9%','up',[.3,.32,.3,.34,.36,.35,.38,.4],'Hoa · Tuan'],
       ['Pink and white','$70',31,'$2,170',5,'▼ 15%','dn',[.7,.66,.6,.56,.5,.46,.42,.38],'Kim · Linh'],
-      ['Other 11','',0,'$9,440',21,'','fl',[.5,.5,.5,.5,.5,.5,.5,.5],'']
+      ['Other 11','',0,'$9,440',21,'11 services','fl',[.5,.5,.5,.5,.5,.5,.5,.5],'']
     ];
-    const svcs = S.map((r, i) => ({ name: r[0], price: r[1], sold: r[2], sales: r[3], share: r[4] + '%', flex: r[4], w: Math.round(r[4] / 21 * 100) + '%', tr: r[5], cls: r[6], chip: r[6] === 'dn' ? 'chipdn' : 'chipup', lc: r[6] === 'dn' ? '#B4380A' : '#1D4ED8', pts: line(r[7]), techs: r[8], col: COLS[i], row: i === this.state.picked ? 'rk pk' : 'rk', pick: () => this.setState({ picked: i, tab: 'services' }) }));
+    const svcs = S.map((r, i) => ({ name: r[0], price: r[1], sold: r[2], sales: r[3], share: r[4] + '%', flex: r[4], w: Math.round(r[4] / 21 * 100) + '%', tr: r[5], cls: r[6], chip: r[6] === 'dn' ? 'chipdn' : 'chipup', lc: r[6] === 'dn' ? '#B4380A' : '#1D4ED8', pts: line(r[7]), techs: r[8], col: COLS[i], ga: GA[i], fg: i === 7 ? '#16161A' : '#fff', tmc: (i === this.state.picked ? 'pk' : '') + (r[4] < 8 ? ' sm' : ''), row: i === this.state.picked ? 'rk pk' : 'rk', pick: () => this.setState({ picked: i, tab: 'services' }) }));
     const team = [['LN','Linh',9820,1840],['KM','Kim',8740,1650],['TU','Tuan',7960,1480],['MA','Mai',7110,1310],['HO','Hoa',6420,1190]];
     return {
       tabs: T.map(([k, l]) => ({ label: l, on: tab === k ? 'true' : 'false', cls: tab === k ? 'chip on' : 'chip', pick: go(k) })),
       isOverview: tab === 'overview', isServices: tab === 'services', isClients: tab === 'clients', isTeam: tab === 'team', isMarketing: tab === 'marketing', isReport: tab === 'report',
       goServices: go('services'), goClients: go('clients'), goTeam: go('team'),
+      ...(() => {
+        const WD = ['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+        const money = (n) => '$' + (Math.round(n / 10) * 10).toLocaleString('en-US');
+        const dayCols = wave.map((v, i) => ({ label: 'Nov ' + (i + 1) + ', ' + money(v * 2940), hover: () => this.setState({ hover: i }) }));
+        const i = this.state.hover;
+        if (i === null || i === undefined) return { dayCols, hasHover: false, h: {}, clearHover: () => {} };
+        const a = wave[i] * 2940, b = last[i] * 2940, x = (i / 29 * 100).toFixed(2) + '%';
+        const diff = Math.round((a - b) / b * 100);
+        return { dayCols, hasHover: true, clearHover: () => this.setState({ hover: null }),
+          h: { x, y: ((146 - wave[i] * 130) / 150 * 100).toFixed(1) + '%', date: WD[i % 7] + ', Nov ' + (i + 1) + (i === 21 ? ' · best day' : ''), v: money(a), cmp: (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff) + '% vs Oct (' + money(b) + ')', tickets: Math.round(a / 62) + ' tickets · avg $62',
+            tipStyle: i > 19 ? 'left:' + x + ';transform:translateX(calc(-100% - 14px))' : 'left:' + x + ';transform:translateX(14px)' } };
+      })(),
+      hasDrill: !!(drill && D[drill]), d: D[drill] || D.sales, close: () => this.setState({ drill: null }),
+      openSales: open('sales'), openChairs: open('chairs'), drivers: dv(DRIVERS),
       area: 'M0,150 L' + pa.join(' L') + ' L600,150 Z', lineA: pa.join(' '), lineB: big(last).join(' '),
       riseLine: line([.1,.15,.22,.3,.42,.55,.7,.92]),
       tueRow: [0,1,1,2,1,0,0,0,2,1,0].map((x) => shade[x]),
       kpis: [
-        { label: 'Avg ticket', v: '$62', tr: '▲ $4', tc: 'up', p: '78%', col: '#1D4ED8' },
-        { label: 'Came back', v: '64%', tr: '▼ 3 pts', tc: 'dn', p: '64%', col: '#5B3FC4' },
-        { label: 'Chairs busy', v: '71%', tr: '▲ 4 pts', tc: 'up', p: '71%', col: '#16161A' },
-        { label: 'Walk-ins seated', v: '94%', tr: '9 walked out', tc: 'dn', p: '94%', col: '#2F9E44' }
+        { label: 'Avg ticket', v: '$62', tr: '▲ $4', tc: 'up', p: '78%', col: '#1D4ED8', open: open('ticket') },
+        { label: 'Came back', v: '64%', tr: '▼ 3 pts', tc: 'dn', p: '64%', col: '#5B3FC4', open: open('came') },
+        { label: 'Chairs busy', v: '71%', tr: '▲ 4 pts', tc: 'up', p: '71%', col: '#16161A', open: open('chairs') },
+        { label: 'Walk-ins seated', v: '94%', tr: '9 walked out', tc: 'dn', p: '94%', col: '#2F9E44', open: open('walkins') }
       ],
       heat: rows.map(([d, c]) => ({ d, c: c.map((x) => x === 'q' ? 'q' : x ? 'h' + x : '') })),
       svcs, p: svcs[this.state.picked],
@@ -280,7 +358,7 @@ class Component extends DCLogic {
         { ini: 'JT', bg: '#D6E4F5', name: 'Jessica T. ••1190', w: '50%', wk: '3 wk' },
         { ini: 'KN', bg: '#F5E3C9', name: 'Kelly N. ••9018', w: '50%', wk: '3 wk' }
       ],
-      team: team.map(([ini, name, s, t]) => ({ ini, name, sales: '$' + s.toLocaleString('en-US'), w: Math.round(s / 11700 * 100) + '%', tw: Math.round(t / 11700 * 100) + '%' })),
+      team: team.map(([ini, name, s, t]) => ({ ini, name, open: open('t' + ini), sales: '$' + s.toLocaleString('en-US'), w: Math.round(s / 11700 * 100) + '%', tw: Math.round(t / 11700 * 100) + '%' })),
       promos: [
         { ic: 'jade', sym: '%', name: 'Tue–Wed $10 off', w: '100%', got: '$1,870' },
         { ic: 'blue', sym: '✉', name: 'Builder gel text', w: '69%', got: '$1,292' },
