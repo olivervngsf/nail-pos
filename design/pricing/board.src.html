@@ -1,0 +1,287 @@
+<title>Plans Page Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*KIT*/
+/* VOICE work: a design board Oliver picks from (A–D)
+   IDEA a design board: each variation shown as real screens at 3 device sizes
+   PICTURE the plan page itself, drawn at desktop, tablet, phone
+   COLOUR PolishOS kit: paper, ink, jade for checks, orange for notes
+   TYPE Inter (kit)
+   LAYOUT header + tabs A–D; each variation = why-pick line, 3 frames, notes */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{background:#ECECF0;color:var(--ink);overflow-x:clip}
+.page{padding:24px max(4vw,16px,env(safe-area-inset-left,0px)) 60px max(4vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+.back{font-size:14px;color:var(--ink-soft);text-decoration:none}
+.top h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:8px 0 6px}
+.top p{margin:0;color:var(--ink-soft);max-width:80ch;font-size:15px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.rules .tag{height:26px;font-size:12.5px}
+.vtabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:12px 0;margin-top:14px;background:#ECECF0}
+.vtabs a{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;background:var(--paper);box-shadow:var(--shadow-sm);text-decoration:none;font-size:14px;font-weight:600}
+.vtabs a:hover{color:var(--orange)}
+.vtabs button{margin-left:auto}
+.var{background:var(--paper);border-radius:20px;box-shadow:var(--shadow);padding:22px;margin-top:20px;scroll-margin-top:70px}
+.vh{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.vh .L{font-size:28px;font-weight:700;color:var(--orange)}
+.vh h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.why{margin:6px 0 0;font-size:15px;color:var(--ink-soft)}
+.why b{color:var(--ink)}
+.frames{display:grid;grid-template-columns:minmax(0,3.1fr) minmax(0,2fr) minmax(0,1.05fr);gap:18px;align-items:start;margin-top:16px}
+@media(max-width:1000px){.frames{grid-template-columns:minmax(0,1fr)}.frames .fw.ph{max-width:340px}}
+.fw .lab{font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;display:flex;justify-content:space-between}
+.vp{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.fw.ph .vp{border-radius:26px;border:6px solid #16161A}
+.fw.tb .vp{border-radius:18px;border:6px solid #16161A}
+.scaler{transform-origin:0 0;position:absolute;top:0;left:0}
+.screen{container-type:inline-size;background:var(--surface);font-size:14px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:6px 20px;margin:14px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--ink-soft)}
+.notes li{display:flex;gap:8px;align-items:flex-start}
+.n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--orange);color:#fff;font-size:11px;font-weight:700;line-height:1}
+.pin{position:absolute;margin-left:-24px;margin-top:2px}
+body.nonotes .pin{display:none}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:12px;margin-top:14px}
+.st{border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:13.5px}
+.st b{display:block;margin-bottom:6px}
+.bn{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;font-size:13px}
+.bn.warn{background:var(--orange-soft)}
+.bn.bad{background:#FDECEC}
+.bn i{font-style:normal;font-weight:700}
+
+/* ===== the plan page (inside .screen) ===== */
+.pp{padding:28px 28px 36px;max-width:1180px;margin:0 auto}
+.pbar2{height:48px;display:flex;align-items:center;gap:10px;padding:0 20px;background:rgba(245,245,247,.9);border-bottom:1px solid var(--line);font-weight:600;font-size:16px}
+.pbar2 .sp{flex:1}
+.pp h3{font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:0;text-align:center}
+.pp .sub{color:var(--ink-soft);text-align:center;margin:6px 0 0}
+.tog{display:flex;justify-content:center;margin:16px 0 18px}
+.tog .sg{display:inline-flex;background:var(--fill);border-radius:999px;padding:3px}
+.tog .sg span{padding:7px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--ink-soft)}
+.tog .sg span.on{background:var(--paper);color:var(--ink);box-shadow:var(--shadow-sm)}
+.tog .save{margin-left:8px;align-self:center}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pc{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.pc.pick{box-shadow:0 0 0 2px var(--ink),var(--shadow)}
+.pc .nm{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px}
+.pc .rad{width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+.pc.pick .rad{border:0;background:var(--ink);box-shadow:inset 0 0 0 5px var(--ink),inset 0 0 0 7px #fff}
+.pc .pr{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.pc .pr small{font-size:13px;font-weight:500;color:var(--ink-soft);letter-spacing:0}
+.pc .who2{font-size:12.5px;color:var(--ink-soft)}
+.ck{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.ck li{display:flex;gap:7px;line-height:1.35}
+.ck li::before{content:"";flex:none;width:15px;height:15px;margin-top:1px;border-radius:50%;background:var(--jade-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.8' fill='none' stroke='%232F9E44' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.ck li.x{color:var(--muted);text-decoration:line-through}
+.ck li.x::before{background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.5 5.5l5 5m0-5l-5 5' fill='none' stroke='%238E8E96' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.pc .btn{width:100%;margin-top:auto}
+.ribbon{position:absolute;top:-10px;left:14px}
+.tag.or{background:var(--orange-soft);color:var(--orange)}
+.tag.ink{background:var(--ink);color:#fff}
+.extras{margin-top:16px;background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 16px}
+.extras h4{margin:0 0 8px;font-size:14px;font-weight:600}
+.xg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.xg div{font-size:12.5px;color:var(--ink-soft);line-height:1.35}
+.xg b{display:block;color:var(--ink);font-size:13px}
+.fee{margin-top:12px;text-align:center;font-size:12.5px;color:var(--ink-soft)}
+.fee b{color:var(--ink)}
+/* B */
+.q{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;margin-top:16px}
+.q .ql{font-weight:600;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:8px 14px;border-radius:999px;background:var(--fill);font-weight:600;font-size:13px}
+.chips span.on{background:var(--ink);color:#fff}
+.rec{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.rec .big{background:var(--paper);border-radius:var(--r-lg);box-shadow:0 0 0 2px var(--ink),var(--shadow);padding:18px;display:flex;flex-direction:column;gap:10px}
+.rec .big .pr{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.bill{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;font-size:13px}
+.bill .ln{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.bill .ln:last-of-type{border-bottom:0}
+.bill .tot{font-weight:700;font-size:16px;border-top:2px solid var(--ink);border-bottom:0;margin-top:4px;padding-top:8px}
+.others{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.others div{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:10px 12px;font-size:12.5px;color:var(--ink-soft)}
+.others b{display:block;color:var(--ink);font-size:14px}
+/* C */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px;margin-top:16px}
+.hero .pr{font-size:48px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.vs{display:flex;flex-direction:column;gap:8px}
+.vs .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:12.5px}
+.vs .b{height:14px;border-radius:7px;background:var(--fill)}
+.vs .b span{display:block;height:100%;border-radius:7px;background:var(--ink)}
+.vs .r.us .b span{background:var(--jade)}
+.vs .r b{text-align:right;font-variant-numeric:tabular-nums}
+.cmpt{width:100%;border-collapse:collapse;margin-top:16px;background:var(--paper);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);font-size:13px}
+.cmpt th,.cmpt td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:center}
+.cmpt th:first-child,.cmpt td:first-child{text-align:left}
+.cmpt thead th{background:var(--surface);font-weight:600}
+.cmpt .hl{background:var(--jade-soft)}
+.cmpt .y{color:var(--jade);font-weight:700}.cmpt .no{color:var(--muted)}
+/* D */
+.dwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.plist{display:flex;flex-direction:column;gap:8px}
+.pl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:12px 14px}
+.pl.pick{box-shadow:0 0 0 2px var(--ink)}
+.pl .rad{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.pl.pick .rad{border:0;box-shadow:inset 0 0 0 5px var(--ink)}
+.pl .t{font-weight:600}.pl .d{font-size:12.5px;color:var(--ink-soft)}
+.pl .p{font-weight:700;font-variant-numeric:tabular-nums}
+.addon{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sw2{width:34px;height:20px;border-radius:10px;background:var(--fill);position:relative}
+.sw2::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw2.on{background:var(--jade)}.sw2.on::after{left:16px}
+.zero{display:flex;gap:6px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--jade-soft);font-size:12.5px;font-weight:600}
+/* container: tablet + phone */
+@container (max-width:900px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:560px){
+  .pp{padding:18px 14px 28px}
+  .pp h3{font-size:21px}
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .cards .pc:not(.pick) .ck{display:none}
+  .xg{grid-template-columns:minmax(0,1fr)}
+  .rec,.dwrap,.others{grid-template-columns:minmax(0,1fr)}
+  .cmpt th:nth-child(2),.cmpt td:nth-child(2){display:none}
+  .hero .pr{font-size:40px}
+  .pbar2{font-size:15px;padding:0 14px}
+}
+</style>
+
+<div class="page">
+  <a class="back" href="https://claude.ai/artifact/9HZ5deX1wVYaLzG895UciU">← Back to Nail POS Hub</a>
+  <div class="top">
+    <h1>Plans page: 4 ways to show our prices</h1>
+    <p>Where a salon owner picks a plan (Settings → Plan + billing, and our public price page). Same plans in every version; only the way we show them changes. Pick one, or a mix like "A + D".</p>
+    <div class="rules"><span class="tag jade">Every price upfront</span><span class="tag jade">No hidden fees</span><span class="tag jade">Card fees = Stripe's cost, we add 0</span><span class="tag">All staff included</span><span class="tag">Owner changes · manager reads · techs never see it</span><span class="tag or">Prices = proposal, not decided</span></div>
+  </div>
+  <nav class="vtabs"><a href="#A">A · Side-by-side cards</a><a href="#B">B · Pick by salon size</a><a href="#C">C · One plan + compare</a><a href="#D">D · Build your bill</a><button class="btn" id="tn" type="button">Hide notes</button></nav>
+
+  <section class="var" id="A">
+    <div class="vh"><span class="L">A</span><h2>Side-by-side cards</h2></div>
+    <p class="why"><b>Pick this if</b> you want the familiar look (like the example you sent): every plan, every check and ✕, in one glance.</p>
+    <div class="frames" data-v="A"></div>
+    <ol class="notes"><li><span class="n">1</span>Monthly / Yearly switch; yearly shows the real saving ($468 = 2 months free on Gel).</li><li><span class="n">2</span>Gel marked "Most salons". Free shows what it doesn't have, struck through.</li><li><span class="n">3</span>Founding shows its real end: first 20 salons or Mar 31, 2027.</li><li><span class="n">4</span>Extras strip: every add-on with its price, so nothing shows up later.</li><li><span class="n">5</span>Card-fee line under everything: Stripe's rate, we add 0%.</li><li><span class="n">6</span>Phone: one card per row; only the picked card shows its full list.</li></ol>
+  </section>
+
+  <section class="var" id="B">
+    <div class="vh"><span class="L">B</span><h2>Pick by salon size</h2></div>
+    <p class="why"><b>Pick this if</b> owners find comparing hard: answer one question ("how many techs?") and get one plan plus the real year-1 total.</p>
+    <div class="frames" data-v="B"></div>
+    <ol class="notes"><li><span class="n">1</span>One question in plain words; the answer picks the plan.</li><li><span class="n">2</span>Recommended plan big, with "why this one".</li><li><span class="n">3</span>Year-1 bill: plan + reader + texts, total in bold. Matches the $887 story.</li><li><span class="n">4</span>Other plans stay one tap away, never hidden.</li></ol>
+  </section>
+
+  <section class="var" id="C">
+    <div class="vh"><span class="L">C</span><h2>One plan + compare</h2></div>
+    <p class="why"><b>Pick this if</b> you want trust first: one hero price ($49, everything), a "you vs your old POS" year-1 bar, then a full table for people who want details.</p>
+    <div class="frames" data-v="C"></div>
+    <ol class="notes"><li><span class="n">1</span>One big price. "Everything, all staff" in one line.</li><li><span class="n">2</span>Year-1 cost vs ABC + Square with hardware: the strongest selling point.</li><li><span class="n">3</span>Full table: Free · Gel · Acrylic, row by row.</li><li><span class="n">4</span>Phone hides the Free column to fit; swipe not needed.</li></ol>
+  </section>
+
+  <section class="var" id="D">
+    <div class="vh"><span class="L">D</span><h2>Build your bill</h2></div>
+    <p class="why"><b>Pick this if</b> "fully transparent" is the brand: owner picks a plan, switches add-ons on/off, and sees the exact monthly bill update, line by line.</p>
+    <div class="frames" data-v="D"></div>
+    <ol class="notes"><li><span class="n">1</span>Plans as a simple list with price on the right.</li><li><span class="n">2</span>Add-ons are switches with their price; off by default.</li><li><span class="n">3</span>Live bill: every line, total, "Hidden fees: $0".</li><li><span class="n">4</span>Card fees explained as Stripe's, paid per payment, never by us.</li></ol>
+  </section>
+
+  <section class="var" id="S">
+    <div class="vh"><span class="L">All</span><h2>States every version has</h2></div>
+    <div class="states">
+      <div class="st"><b>Offline</b><div class="bn warn"><i>!</i> You're offline. Prices shown from your last visit. Changing plans needs internet.</div></div>
+      <div class="st"><b>Card declined</b><div class="bn bad"><i>✕</i> Your card was declined. Nothing changed: you're still on Gel. Try another card.</div></div>
+      <div class="st"><b>Saving</b><div class="bn" style="background:var(--fill)"><i>…</i> Switching to Yearly. Your next bill: $468 on Jan 1.</div></div>
+      <div class="st"><b>Manager</b><div class="bn" style="background:var(--fill)"><i>🔒</i> Only the owner can change the plan. You can see it.</div></div>
+    </div>
+    <p class="why" style="margin-top:10px">EN shown; VI switch in each person's profile. Owner changes the plan; manager reads; front desk + techs never see this page.</p>
+  </section>
+</div>
+
+<template id="tA">
+  <div class="pbar2">Plan + billing<span class="sp"></span><span class="pill ok"><span class="dot"></span>Saved</span></div>
+  <div class="pp">
+    <h3>Choose your plan</h3><p class="sub">One price per salon. All staff included. Cancel any time.</p>
+    <div class="tog"><span class="pin n">1</span><div class="sg"><span>Monthly</span><span class="on">Yearly</span></div><span class="tag jade save">2 months free</span></div>
+    <div class="cards">
+      <div class="pc"><div class="nm">Base Coat<span class="rad"></span></div><div class="pr">$0 <small>/ forever</small></div><div class="who2">Try it · 1–3 staff</div>
+        <ul class="ck"><li>Booking page + calendar</li><li>Client list</li><li>Cash tickets</li><li class="x">Card reader checkout</li><li class="x">Tech pay sheet</li><li class="x">Text reminders</li></ul><a class="btn">Start free</a></div>
+      <div class="pc"><span class="ribbon tag or"><span class="pin n" style="margin-left:-20px">3</span>20 salons · ends Mar 31</span><div class="nm">Founding<span class="rad"></span></div><div class="pr">$39 <small>/ mo, locked 12 mo</small></div><div class="who2">First 20 salons</div>
+        <ul class="ck"><li>Everything in Gel</li><li>Elang sets you up in person</li><li>Price locked for 12 months</li></ul><a class="btn">Claim a spot</a></div>
+      <div class="pc pick"><span class="ribbon tag ink"><span class="pin n" style="margin-left:-20px">2</span>Most salons</span><div class="nm">Gel<span class="rad"></span></div><div class="pr">$39 <small>/ mo · $468 a year</small></div><div class="who2">1–15 techs</div>
+        <ul class="ck"><li>Card reader checkout + tips</li><li>Tech pay sheet + slips</li><li>Turn list + calendar</li><li>Confirm, reminder + receipt texts</li><li>Gift cards + loyalty</li><li>Vietnamese + English</li></ul><a class="btn primary">Choose Gel</a></div>
+      <div class="pc"><div class="nm">Acrylic<span class="rad"></span></div><div class="pr">$103 <small>/ mo · $1,236 a year</small></div><div class="who2">15+ techs or 2+ salons</div>
+        <ul class="ck"><li>Everything in Gel</li><li>All locations on one screen</li><li>1,000 promo texts / mo</li><li>Priority Vietnamese phone line</li><li>We move you off your old POS</li></ul><a class="btn">Choose Acrylic</a></div>
+    </div>
+    <div class="extras"><h4><span class="pin n">4</span>Extras, priced upfront (only if you want them)</h4><div class="xg"><div><b>Card reader S710</b>$299 once · you own it</div><div><b>Promo texts</b>2¢ each · cost shown before sending</div><div><b>Setup day</b>Included on Founding + Acrylic</div><div><b>Marketing help</b>Flat monthly price · coming soon</div></div></div>
+    <p class="fee"><span class="pin n">5</span>Card payments: <b>Stripe's rate (2.7% + 5¢ in person)</b>, paid by the salon to Stripe. PolishOS adds 0%.</p>
+  </div>
+</template>
+
+<template id="tB">
+  <div class="pbar2">Plan + billing<span class="sp"></span><span class="pill ok"><span class="dot"></span>Saved</span></div>
+  <div class="pp">
+    <h3>Which plan fits your salon?</h3><p class="sub">Answer one question. We show the plan and your full year-1 cost.</p>
+    <div class="q"><div class="ql"><span class="pin n">1</span>How many techs work at your salon?</div><div class="chips"><span>1–3</span><span class="on">4–15</span><span>16+</span><span>2+ salons</span></div></div>
+    <div class="rec">
+      <div class="big"><span class="tag ink" style="align-self:flex-start"><span class="pin n" style="margin-left:-20px">2</span>Best for you</span><div style="font-weight:600;font-size:16px">Gel</div><div class="pr">$49<small style="font-size:14px;font-weight:500;color:var(--ink-soft)"> / mo</small></div><div class="who2" style="font-size:13px;color:var(--ink-soft)">Why: you take cards and pay 4–15 techs. Gel has the card reader + tech pay sheet.</div>
+        <ul class="ck"><li>Card reader checkout + tips</li><li>Tech pay sheet + slips</li><li>Texts, gift cards, loyalty</li></ul><a class="btn primary" style="width:100%">Choose Gel</a></div>
+      <div class="bill"><div style="font-weight:600;margin-bottom:6px"><span class="pin n">3</span>Your year 1, all in</div><div class="ln"><span>Gel · 12 months</span><b>$588</b></div><div class="ln"><span>Card reader S710 (once, you own it)</span><b>$299</b></div><div class="ln"><span>Confirm + reminder texts</span><b>$0</b></div><div class="ln"><span>Setup + training</span><b>$0</b></div><div class="ln tot"><span>Year 1 total</span><span>$887</span></div><div class="fee" style="text-align:left">Card fees go to Stripe (2.7% + 5¢), not us.</div></div>
+    </div>
+    <div class="others"><div><span class="pin n">4</span><b>Base Coat · $0</b>Booking + clients, no cards</div><div><b>Founding · $39</b>First 20 salons, set up in person</div><div><b>Acrylic · $129</b>15+ techs or 2+ salons</div></div>
+  </div>
+</template>
+
+<template id="tC">
+  <div class="pbar2">Plan + billing<span class="sp"></span><span class="pill ok"><span class="dot"></span>Saved</span></div>
+  <div class="pp">
+    <h3>One price. Everything included.</h3><p class="sub">No contract. No hardware lease. No card markup.</p>
+    <div class="hero">
+      <div><span class="pin n">1</span><div style="font-weight:600">Gel · all staff</div><div class="pr">$49<small style="font-size:16px;font-weight:500;color:var(--ink-soft)"> / mo</small></div><div style="color:var(--ink-soft);font-size:13px;margin:6px 0 12px">or $468 a year (2 months free)</div><a class="btn primary">Start 30-day free pilot</a></div>
+      <div><div style="font-weight:600;margin-bottom:8px"><span class="pin n">2</span>Year 1 for a salon</div><div class="vs"><div class="r us"><span>PolishOS</span><div class="b"><span style="width:16%"></span></div><b>$887</b></div><div class="r"><span>ABC basic</span><div class="b"><span style="width:42%"></span></div><b>$2,400</b></div><div class="r"><span>ABC full</span><div class="b"><span style="width:100%"></span></div><b>$5,700</b></div></div><div class="fee" style="text-align:left">Ours: plan + reader you own. Theirs: from their own price page.</div></div>
+    </div>
+    <table class="cmpt"><thead><tr><th><span class="pin n">3</span>What you get</th><th>Base Coat $0</th><th class="hl">Gel $49</th><th>Acrylic $129</th></tr></thead><tbody>
+      <tr><td>Booking page + calendar</td><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+      <tr><td>Card reader checkout + tips</td><td class="no">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+      <tr><td>Tech pay sheet + slips</td><td class="no">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+      <tr><td>Reminder + receipt texts</td><td class="no">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+      <tr><td>Promo texts included</td><td class="no">—</td><td class="hl">2¢ each</td><td>1,000 / mo</td></tr>
+      <tr><td>All locations on one screen</td><td class="no">—</td><td class="no hl">—</td><td class="y">✓</td></tr>
+      <tr><td>Card fee markup</td><td>0%</td><td class="hl">0%</td><td>0%</td></tr>
+    </tbody></table>
+  </div>
+</template>
+
+<template id="tD">
+  <div class="pbar2">Plan + billing<span class="sp"></span><span class="pill ok"><span class="dot"></span>Saved</span></div>
+  <div class="pp">
+    <h3>Build your monthly bill</h3><p class="sub">Pick a plan, add only what you want. You see the exact total before paying.</p>
+    <div class="dwrap">
+      <div>
+        <div class="plist"><span class="pin n">1</span>
+          <div class="pl"><span class="rad"></span><div><div class="t">Base Coat</div><div class="d">Booking + clients · no cards</div></div><div class="p">$0</div></div>
+          <div class="pl"><span class="rad"></span><div><div class="t">Founding</div><div class="d">First 20 salons · locked 12 mo</div></div><div class="p">$39</div></div>
+          <div class="pl pick"><span class="rad"></span><div><div class="t">Gel <span class="tag ink" style="height:18px;font-size:11px">Most salons</span></div><div class="d">Everything · all staff</div></div><div class="p">$49</div></div>
+          <div class="pl"><span class="rad"></span><div><div class="t">Acrylic</div><div class="d">15+ techs or 2+ salons</div></div><div class="p">$129</div></div>
+        </div>
+        <div class="extras"><h4><span class="pin n">2</span>Add-ons</h4>
+          <div class="addon"><span>Promo text pack · 1,250 texts</span><b>$25</b><span class="sw2 on"></span></div>
+          <div class="addon"><span>Marketing help (coming)</span><b>$—</b><span class="sw2"></span></div>
+          <div class="addon" style="border-bottom:0"><span>Card reader S710 · once</span><b>$299</b><span class="sw2"></span></div>
+        </div>
+      </div>
+      <div class="bill"><div style="font-weight:600;margin-bottom:6px"><span class="pin n">3</span>Your monthly bill</div><div class="ln"><span>Gel plan</span><b>$49.00</b></div><div class="ln"><span>Promo text pack</span><b>$25.00</b></div><div class="ln"><span>Reminder + receipt texts</span><b>$0.00</b></div><div class="ln"><span>Setup + support</span><b>$0.00</b></div><div class="ln tot"><span>Total a month</span><span>$74.00</span></div>
+        <div class="zero">✓ Hidden fees: $0</div>
+        <div class="fee" style="text-align:left"><span class="pin n">4</span>Card fees are Stripe's (2.7% + 5¢ per payment), taken by Stripe from each payment. Never added to this bill.</div>
+        <a class="btn primary" style="width:100%;margin-top:10px">Confirm · $74/mo</a></div>
+    </div>
+  </div>
+</template>
+
+<script>{
+const sizes=[['dt','Desktop · 1280',1280,800],['tb','Tablet · 820',820,1180],['ph','Phone · 390',390,844]];
+document.querySelectorAll('.frames').forEach(f=>{const v=f.dataset.v;f.innerHTML=sizes.map(([c,l,w,h])=>`<div class="fw ${c}"><div class="lab"><span>${l}</span></div><div class="vp" data-w="${w}" data-h="${h}"><div class="scaler"><div class="screen" style="width:${w}px;min-height:${h}px"></div></div></div></div>`).join('');
+f.querySelectorAll('.screen').forEach(s=>s.append(document.getElementById('t'+v).content.cloneNode(true)));});
+const fit=()=>document.querySelectorAll('.vp').forEach(vp=>{const w=+vp.dataset.w,h=+vp.dataset.h,sc=vp.querySelector('.scaler'),scr=vp.querySelector('.screen');const k=vp.clientWidth/w;const H=Math.max(h,scr.scrollHeight);sc.style.transform=`scale(${k})`;vp.style.height=Math.round(Math.min(H,h*1.6)*k)+'px';});
+const ro=new ResizeObserver(fit);document.querySelectorAll('.vp').forEach(v=>ro.observe(v));addEventListener('load',fit);setTimeout(fit,300);
+const tn=document.getElementById('tn');tn.addEventListener('click',()=>{const h=document.body.classList.toggle('nonotes');tn.textContent=h?'Show notes':'Hide notes';});
+}</script>
