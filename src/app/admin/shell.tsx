@@ -14,7 +14,7 @@ type Gate = "loading" | "no" | "live" | "demo";
 
 export type Admin = {
   gate: Gate; data: Overview | null; err: string; hasSalon: boolean; savedAt: string | null;
-  reload: () => Promise<void>; handle: (salonId: string, kind: string) => Promise<void>; say: (t: string) => void; toast: string;
+  reload: () => Promise<void>; handle: (salonId: string, kind: string) => Promise<void>; say: (t: string, keep?: boolean) => void; toast: string;
   /** Test version only: a check-in kept on the screen (real ones go through admin_checkin). */
   checkin: (salonId: string, c: { mood: Mood; note: string; need: string; due: string | null; who: string }) => void;
 };
@@ -27,7 +27,8 @@ export function useAdmin(): Admin {
   const [err, setErr] = useState("");
   const [hasSalon, setHasSalon] = useState(false);
   const [toast, setToast] = useState("");
-  const say = useCallback((t: string) => { setToast(t); setTimeout(() => setToast(""), 3000); }, []);
+  /** keep = an error: stays until X (only place the message lives). */
+  const say = useCallback((t: string, keep?: boolean) => { setToast(t); if (!keep) setTimeout(() => setToast((c) => (c === t ? "" : c)), 3000); }, []);
 
   const reload = useCallback(async () => {
     try {
@@ -78,7 +79,7 @@ export function useAdmin(): Admin {
       return say("Handled");
     }
     try { await rpc("admin_handle", { p_salon: salonId, p_kind: kind }); say("Handled · logged"); await reload(); }
-    catch (e) { say((e as Error).message); }
+    catch (e) { say((e as Error).message, true); }
   }, [gate, reload, say]);
 
   const checkin = useCallback<Admin["checkin"]>((salonId, c) => {

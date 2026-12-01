@@ -218,7 +218,7 @@ function DeviceDrawer({ a, d, isHere, onClose, onDone }: { a: Access; d: Dev; is
         <div className="cap" style={{ marginTop: 6 }}>{t(`jobNote.${kind}`)}</div></div>
       <div className="cap">{t("setUp", { by: d.set_up_by ?? "—" })}</div>
       {a.owner
-        ? <Button data-testid="device-out" style={{ color: "var(--orange)" }} onClick={() => void out()}>{t("signOut")}</Button>
+        ? <Button data-testid="device-out" style={{ color: "var(--orange-ink)" }} onClick={() => void out()}>{t("signOut")}</Button>
         : <div className="cap">{t("ownerOut")}</div>}
       {err && <p className="hint err">{err}</p>}
     </Drawer>

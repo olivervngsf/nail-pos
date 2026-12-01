@@ -71,7 +71,7 @@ export function DeviceActions({ c, onSettings }: { c: DeviceCheck; onSettings?: 
           {t("stop", { name: c.person.name })}
         </Button>
       )}
-      <Button block data-testid="device-signout" style={{ color: "var(--orange)" }}
+      <Button block data-testid="device-signout" style={{ color: "var(--orange-ink)" }}
         onClick={async () => { forgetDevice(); clearActing(); await signOut(); location.href = "/login"; }}>{t("signOut")}</Button>
     </>
   );
