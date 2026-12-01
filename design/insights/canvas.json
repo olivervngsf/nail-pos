@@ -1,0 +1,45 @@
+{
+ "v": 3,
+ "createdOnFiles": {"v": 1, "at": "2026-12-01T18:00:00Z"},
+ "title": "Owner Insights · Numbers v2",
+ "launch": {"view": "canvas", "page": "pick"},
+ "pages": [
+  {"id": "pick", "name": "0 · Final pick: A + B + C + D"},
+  {"id": "overview", "name": "1 · Four variations (phone · tablet · desktop)"},
+  {"id": "states", "name": "2 · Owner-only, offline, too early"}
+ ],
+ "boards": {
+  "Main.dc.html": {"x": 0, "y": -1700, "w": 1280, "h": 1300, "title": "Read me · what changes + how to pick", "page": "overview"},
+  "VarA.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 1400, "title": "A · Coach · desktop 1280", "expand": "fill", "page": "overview"},
+  "VarA_tab.dc.html": {"x": 1360, "y": 0, "w": 820, "h": 2100, "title": "A · Coach · tablet 820", "page": "overview"},
+  "VarA_ph.dc.html": {"x": 2260, "y": 0, "w": 390, "h": 3400, "title": "A · Coach · phone 390", "page": "overview"},
+  "VarB.dc.html": {"x": 0, "y": 3820, "w": 1280, "h": 1400, "title": "B · Dashboard · desktop 1280", "expand": "fill", "page": "overview"},
+  "VarB_tab.dc.html": {"x": 1360, "y": 3820, "w": 820, "h": 2100, "title": "B · Dashboard · tablet 820", "page": "overview"},
+  "VarB_ph.dc.html": {"x": 2260, "y": 3820, "w": 390, "h": 3400, "title": "B · Dashboard · phone 390", "page": "overview"},
+  "VarC.dc.html": {"x": 0, "y": 7640, "w": 1280, "h": 1400, "title": "C · Menu money map · desktop 1280", "expand": "fill", "page": "overview"},
+  "VarC_tab.dc.html": {"x": 1360, "y": 7640, "w": 820, "h": 2100, "title": "C · Menu money map · tablet 820", "page": "overview"},
+  "VarC_ph.dc.html": {"x": 2260, "y": 7640, "w": 390, "h": 3400, "title": "C · Menu money map · phone 390", "page": "overview"},
+  "VarD.dc.html": {"x": 0, "y": 11460, "w": 1280, "h": 1400, "title": "D · Monday report card · desktop 1280", "expand": "fill", "page": "overview"},
+  "VarD_tab.dc.html": {"x": 1360, "y": 11460, "w": 820, "h": 2100, "title": "D · Monday report card · tablet 820", "page": "overview"},
+  "VarD_ph.dc.html": {"x": 2260, "y": 11460, "w": 390, "h": 3400, "title": "D · Monday report card · phone 390", "page": "overview"},
+  "States.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 900, "title": "States · owner-only, offline, too early, menu", "page": "states"},
+  "Pick.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 1500, "title": "Final pick · desktop 1280 (tap the tabs)", "expand": "fill", "is_interactive": true, "page": "pick"},
+  "Pick_tab.dc.html": {"x": 1360, "y": 0, "w": 820, "h": 2300, "title": "Final pick · tablet 820", "is_interactive": true, "page": "pick"},
+  "Pick_ph.dc.html": {"x": 2260, "y": 0, "w": 390, "h": 3800, "title": "Final pick · phone 390", "is_interactive": true, "page": "pick"}
+ },
+ "order": ["Main.dc.html", "VarA.dc.html", "VarA_tab.dc.html", "VarA_ph.dc.html", "VarB.dc.html", "VarB_tab.dc.html", "VarB_ph.dc.html", "VarC.dc.html", "VarC_tab.dc.html", "VarC_ph.dc.html", "VarD.dc.html", "VarD_tab.dc.html", "VarD_ph.dc.html", "States.dc.html", "Pick.dc.html", "Pick_tab.dc.html", "Pick_ph.dc.html"],
+ "notes": {
+  "tA": {"x": 0, "y": -300, "text": "A · Coach — ideas first, numbers second", "kind": "title1", "maxW": 2650, "page": "overview"},
+  "nA": {"x": 2730, "y": 0, "w": 420, "fill": "orange", "size": "m", "page": "overview", "text": "Why pick A: the owner opens it and knows what to DO in 30 seconds.\n\n1 One plain sentence sums up the month.\n2 Four idea cards: a fact, why it matters, one button (make promo text, quiet-hour deal, text lost regulars, show the team).\n3 Top services + where new clients came from + busy/quiet times sit below for proof.\n\nFacts first, you decide: no card does anything by itself."},
+  "tB": {"x": 0, "y": 3520, "text": "B · Dashboard — every number, five tabs", "kind": "title1", "maxW": 2650, "page": "overview"},
+  "nB": {"x": 2730, "y": 3820, "w": 420, "fill": "orange", "size": "m", "page": "overview", "text": "Why pick B: the owner who loves numbers gets everything in one place, like Square / Shopify.\n\n1 Tabs: Overview · Services · Clients · Team · Marketing.\n2 5 KPI tiles with a 30-day line each.\n3 Sales by day this vs last month, money breakdown (where every dollar went).\n4 Top services, busy-hours heat map, client mix, team table.\n\nRisk: more to read; weak for a low-tech owner on a phone."},
+  "tC": {"x": 0, "y": 7340, "text": "C · Menu money map — plan a promo service by service", "kind": "title1", "maxW": 2650, "page": "overview"},
+  "nC": {"x": 2730, "y": 7640, "w": 420, "fill": "orange", "size": "m", "page": "overview", "text": "Why pick C: built for promoting + advertising. Every service on the menu with what it sold, its trend and a Rising / Falling tag.\n\n1 Tap a service → Plan a promo panel: who buys it, best techs, quiet hours.\n2 Ready moves: feature on booking page, promo text with the price shown first, Instagram caption, quiet-hour deal.\n3 Phone: rows become cards, the panel opens as a sheet."},
+  "tD": {"x": 0, "y": 11160, "text": "D · Monday report card — read it on the phone in a minute", "kind": "title1", "maxW": 2650, "page": "overview"},
+  "nD": {"x": 2730, "y": 11460, "w": 420, "fill": "orange", "size": "m", "page": "overview", "text": "Why pick D: a weekly habit. Every Monday the owner gets one report card (in the app + email), like a bank app.\n\n1 Grade per area with a status icon (✓ good, ! watch, ✕ needs you): Money, Clients, Services, Busy times, Team, Marketing.\n2 Booking page funnel: views → bookings.\n3 \"Your 3 moves this week\" checklist.\n4 Email me every Monday + Share PDF (for a partner or accountant)."},
+  "tP": {"x": 0, "y": -300, "text": "Final pick — A + B + C + D in one Numbers tab", "kind": "title1", "maxW": 2650, "page": "pick"},
+  "nP": {"x": 2730, "y": 0, "w": 440, "fill": "orange", "size": "m", "page": "pick", "text": "Oliver's pick (Dec 1): all four, one screen.\n\nB = the frame: tabs Overview · Services · Clients · Team · Marketing · Report card.\nA = top of Overview: one sentence + 4 idea cards (each 2nd button jumps to its tab).\nB = KPI tiles, sales by day, busy-hours heat map.\nC = Services tab: menu ranked, tap a service → Plan a promo.\nD = Report card tab: grades, 3 moves, Monday email.\n\nClients tab: slipping regulars + sources + mix. Marketing tab: booking page funnel + promo results."},
+  "nS": {"x": 1360, "y": 0, "w": 460, "fill": "orange", "size": "m", "page": "states", "text": "Same for every variation:\n\n1 Own tab: Numbers sits in the left menu (desktop, iPad) and in the phone bottom bar, ONLY for the owner.\n2 Manager, desk, tech: no tab; a link opens the lock screen.\n3 Offline: last saved numbers + time, nothing breaks.\n4 Too early: under 7 days of data = no % compare, just counts.\n5 EN first, VI switch in each person's profile (words to translate)."}
+ },
+ "designSystems": []
+}

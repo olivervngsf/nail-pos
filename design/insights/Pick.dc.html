@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Numbers final pick</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#16161A}a:hover{color:#5E5E66}
+</style>
+</helmet>
+<div class="ns">
+<div class="ns-app">
+  <nav class="rail" aria-label="Menu">
+    <div class="logo">LD</div>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Today</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Checkout</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7"/></svg>Clients</a>
+    <a class="on" href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Numbers</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Close day</a>
+    <div style="flex:1"></div>
+    <a href="#" aria-label="My profile"><span class="av">LN</span></a>
+  </nav>
+  <div class="ns-col">
+    <header class="ns-bar">
+      <span class="ns-tog" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></span>
+      <div class="t"><b>Numbers</b><span>November · vs October</span><span class="own">Owner only</span></div>
+      <div class="seg"><span>Today</span><span>Week</span><span class="on">Month</span><span>Year</span></div>
+      <span class="pill ok"><span class="dot"></span>Saved</span>
+      <button class="btn primary" type="button">Share report</button>
+    </header>
+    <div class="sub" role="tablist" aria-label="Sections">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
+        <button class="{{t.cls}}" type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+    <main class="ns-main">
+
+      <sc-if value="{{isOverview}}" hint-placeholder-val="{{ true }}">
+        <section class="card pad" style="padding:24px">
+          <span class="eyebrow">A · November so far</span>
+          <p class="lead" style="margin-top:8px">$48,260 in sales, <span style="white-space:nowrap">▲ 8% vs October</span>. Your best month yet.</p>
+          <p class="p" style="margin-top:6px">Gel manicures and builder gel brought most of the growth. Tue + Wed afternoons are still quiet; 41 regulars haven't been back in 6+ weeks.</p>
+        </section>
+        <div class="g g5">
+          <sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+            <button class="stat" type="button"><span class="cap2">{{k.label}}</span><span class="v">{{k.v}}</span><span class="{{k.tc}}">{{k.tr}}</span>
+              <svg class="spark" width="100%" height="26" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{k.pts}}" fill="none" stroke="#16161A" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline></svg></button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="h2">Ideas for this week</span><span class="cap2">Facts first. Nothing is sent until you tap Send.</span></div>
+        <div class="g g2e">
+          <sc-for list="{{ideas}}" as="it" hint-placeholder-count="4">
+            <article class="idea">
+              <div class="k"><span class="ic" aria-hidden="true">{{it.icon}}</span><span class="eyebrow">{{it.kind}}</span></div>
+              <div class="f">{{it.fact}}</div>
+              <p class="p">{{it.why}}</p>
+              <div class="acts"><button class="btn primary" type="button" style="height:36px;font-size:14px">{{it.btn}}</button><button class="btn" type="button" onClick="{{it.go}}">{{it.btn2}}</button></div>
+            </article>
+          </sc-for>
+        </div>
+        <div class="g g2">
+          <section class="card pad">
+            <div class="hd"><span class="h2">Sales by day</span><span class="cap2">■ November · <span style="color:#A0A0AA">■</span> October</span></div>
+            <div class="bars"><sc-for list="{{days}}" as="d" hint-placeholder-count="30"><div class="c"><i class="l" style="height:{{d.b}}"></i><i style="height:{{d.a}}"></i></div></sc-for></div>
+            <div class="axis"><span>Nov 1</span><span>Nov 8</span><span>Nov 15</span><span>Nov 22</span><span>Nov 30</span></div>
+          </section>
+          <section class="card pad">
+            <div class="hd"><span class="h2">Busy hours</span><span class="cap2">tickets started</span></div>
+            <div class="heat" role="img" aria-label="Busy hours: Saturday late morning full, Tuesday and Wednesday afternoon quiet">
+              <sc-for list="{{heat}}" as="r" hint-placeholder-count="7"><em>{{r.d}}</em><sc-for list="{{r.c}}" as="c" hint-placeholder-count="11"><span class="{{c}}"></span></sc-for></sc-for>
+            </div>
+            <div class="heat-x"><span></span><span>9</span><span></span><span>11</span><span></span><span>1</span><span></span><span>3</span><span></span><span>5</span><span></span><span>7</span></div>
+            <div class="key"><i style="background:#ECECF2"></i>Quiet<i style="background:#8E92BC"></i>Busy<i style="background:#1E2257"></i>Full<i style="outline:2px dashed #E8590C;outline-offset:-2px;background:#ECECF2"></i>Quiet window to fill</div>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isServices}}" hint-placeholder-val="{{ false }}">
+        <div class="g g4">
+          <div class="stat"><span class="cap2">Sales from services</span><span class="v">$44,790</span><span class="up">▲ 8% vs Oct</span></div>
+          <div class="stat"><span class="cap2">Services sold</span><span class="v">1,046</span><span class="cap2">1.3 per visit</span></div>
+          <div class="stat"><span class="cap2">Add-on rate</span><span class="v">21%</span><span class="dn">▼ 2 pts</span></div>
+          <div class="stat"><span class="cap2">Rising · Falling</span><span class="v">4 · 2</span><span class="cap2">of 18 on the menu</span></div>
+        </div>
+        <div class="g g2">
+          <section class="card pad">
+            <div class="hd"><span class="h2">C · Every service, ranked</span><span class="cap2">tap one to plan a promo</span></div>
+            <div class="scroll"><table class="tb cards">
+              <thead><tr><th>Service</th><th>Sold</th><th>Sales</th><th class="hide-ph">8 weeks</th><th>Trend</th></tr></thead>
+              <tbody><sc-for list="{{svcs}}" as="s" hint-placeholder-count="9">
+                <tr class="{{s.row}}" onClick="{{s.pick}}" style="cursor:pointer">
+                  <td><span class="svc"><b>{{s.name}}</b><span>{{s.group}} · {{s.price}} · {{s.share}} of sales</span></span></td>
+                  <td class="x">{{s.sold}}</td><td class="r"><b>{{s.sales}}</b></td>
+                  <td class="x"><svg width="72" height="22" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{s.pts}}" fill="none" stroke="#16161A" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline></svg></td>
+                  <td class="r"><span class="tag">{{s.tag}}</span> <span class="{{s.cls}}">{{s.tr}}</span></td>
+                </tr></sc-for></tbody>
+            </table></div>
+          </section>
+          <section class="card pad" aria-label="Plan a promo">
+            <span class="eyebrow">Plan a promo</span>
+            <div class="h1" style="margin:4px 0 2px">{{p.name}}</div>
+            <p class="p">{{p.price}} · {{p.sold}} sold · <span class="{{p.cls}}">{{p.tr}}</span></p>
+            <div class="ls" style="margin-top:12px">
+              <div class="li"><span class="ic" aria-hidden="true">◎</span><span><b>Who buys it</b><br><span class="cap2">{{p.who}}</span></span><span></span></div>
+              <div class="li"><span class="ic" aria-hidden="true">★</span><span><b>Best techs for it</b><br><span class="cap2">{{p.techs}}</span></span><span></span></div>
+              <div class="li"><span class="ic" aria-hidden="true">◷</span><span><b>Open chairs for it</b><br><span class="cap2">Tue + Wed 1–4 PM · about 24 chair hours a week</span></span><span></span></div>
+            </div>
+            <div class="h2" style="margin:16px 0 8px">Ready moves</div>
+            <div class="ls">
+              <div class="li"><span class="si ok">1</span><span><b>Show it first on your booking page</b><br><span class="cap2">free · Undo any time</span></span><button class="btn" type="button">Feature</button></div>
+              <div class="li"><span class="si ok">2</span><span><b>Text clients who said yes</b><br><span class="cap2">312 people · costs $6.24 credit</span></span><button class="btn" type="button">Write text</button></div>
+              <div class="li"><span class="si ok">3</span><span><b>Post for Instagram / Facebook</b><br><span class="cap2">"{{p.caption}}"</span></span><button class="btn" type="button">Copy</button></div>
+              <div class="li"><span class="si ok">4</span><span><b>Quiet-hour deal</b><br><span class="cap2">$10 off, only Tue + Wed 1–4 PM</span></span><button class="btn" type="button">Make deal</button></div>
+            </div>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isClients}}" hint-placeholder-val="{{ false }}">
+        <div class="g g4">
+          <div class="stat"><span class="cap2">New clients</span><span class="v">96</span><span class="up">▲ 14</span></div>
+          <div class="stat"><span class="cap2">Came back</span><span class="v">64%</span><span class="dn">▼ 3 pts</span></div>
+          <div class="stat"><span class="cap2">Regulars (4+ visits)</span><span class="v">170</span><span class="up">▲ 6</span></div>
+          <div class="stat"><span class="cap2">Slipping away</span><span class="v">41</span><span class="cap2">~$3,900 a month</span></div>
+        </div>
+        <div class="g g2">
+          <section class="card pad">
+            <div class="hd"><span class="h2">Slipping away</span><span class="cap2">past their usual visit by 3+ weeks</span></div>
+            <div class="ls">
+              <sc-for list="{{lost}}" as="c" hint-placeholder-count="5">
+                <div class="li"><span class="{{c.si}}">{{c.mk}}</span><span class="svc"><b>{{c.name}}</b><span>{{c.why}}</span></span><span class="r">{{c.spend}}</span></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" type="button" style="height:36px;font-size:14px">Text the 28 who said yes</button><button class="btn" type="button">See all 41</button></div>
+          </section>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <section class="card pad">
+              <div class="hd"><span class="h2">Where new clients came from</span></div>
+              <sc-for list="{{src}}" as="r" hint-placeholder-count="4"><div class="hb"><span>{{r.name}}</span><span class="tr"><i style="width:{{r.w}}"></i></span><b>{{r.n}}</b></div></sc-for>
+            </section>
+            <section class="card pad">
+              <div class="hd"><span class="h2">Client mix</span><span class="cap2">778 visits</span></div>
+              <div class="stack" aria-hidden="true"><i style="flex:96;background:#6B6F9E"></i><i style="flex:512;background:#16161A"></i><i style="flex:170;background:#B9BBD6"></i></div>
+              <div class="key"><i style="background:#6B6F9E"></i>New 96<i style="background:#16161A"></i>Came back 512<i style="background:#B9BBD6"></i>Regulars 170</div>
+            </section>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isTeam}}" hint-placeholder-val="{{ false }}">
+        <div class="g g3">
+          <div class="stat"><span class="cap2">Most per hour</span><span class="v">Linh</span><span class="cap2">$46 an hour</span></div>
+          <div class="stat"><span class="cap2">Most add-ons</span><span class="v">Kim</span><span class="cap2">on 34% of tickets</span></div>
+          <div class="stat"><span class="cap2">Most rebooked</span><span class="v">Linh</span><span class="cap2">31% before leaving</span></div>
+        </div>
+        <section class="card pad">
+          <div class="hd"><span class="h2">Team · this month</span><button class="btn" type="button">Print for the team</button></div>
+          <div class="scroll"><table class="tb cards">
+            <thead><tr><th>Name</th><th>Sales</th><th class="hide-ph">Hours</th><th class="hide-ph">$ / hour</th><th class="hide-ph">Add-ons</th><th class="hide-ph">Rebooked</th><th>Tips</th></tr></thead>
+            <tbody><sc-for list="{{team}}" as="p" hint-placeholder-count="5">
+              <tr><td><b>{{p.name}}</b></td><td class="r"><b>{{p.sales}}</b></td><td class="x">{{p.h}}</td><td class="x">{{p.ph}}</td><td class="x">{{p.add}}</td><td class="x">{{p.reb}}</td><td class="r">{{p.tips}}</td></tr>
+            </sc-for></tbody>
+          </table></div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{isMarketing}}" hint-placeholder-val="{{ false }}">
+        <div class="g g2">
+          <section class="card pad">
+            <div class="hd"><span class="h2">Booking page</span><span class="cap2">this month</span></div>
+            <div class="fun">
+              <div style="width:100%"><span>Opened the page</span><b>2,480</b></div>
+              <div style="width:78%"><span>Picked a service</span><b>840</b></div>
+              <div style="width:56%"><span>Booked</span><b>352</b></div>
+            </div>
+            <p class="p" style="margin-top:10px">22% of all bookings came online. Link: polishosapp.com/lotus-demo</p>
+            <button class="btn" type="button" style="margin-top:8px">Copy link · Get QR</button>
+          </section>
+          <section class="card pad">
+            <div class="hd"><span class="h2">Promos you sent</span></div>
+            <div class="scroll"><table class="tb cards">
+              <thead><tr><th>Promo</th><th>Sent</th><th>Booked</th><th>Brought in</th><th class="hide-ph">Cost</th></tr></thead>
+              <tbody>
+                <tr><td><span class="svc"><b>Builder gel</b><span>Text · Nov 24</span></span></td><td class="x">312</td><td class="x">19</td><td class="r"><b>$1,292</b></td><td class="x">$6.24</td></tr>
+                <tr><td><span class="svc"><b>We miss you</b><span>Text · Nov 10</span></span></td><td class="x">28</td><td class="x">11</td><td class="r"><b>$682</b></td><td class="x">$0.56</td></tr>
+                <tr><td><span class="svc"><b>Tue–Wed $10 off</b><span>Deal · Nov 3–30</span></span></td><td class="x">—</td><td class="x">34</td><td class="r"><b>$1,870</b></td><td class="x">$340 off</td></tr>
+              </tbody>
+            </table></div>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isReport}}" hint-placeholder-val="{{ false }}">
+        <section class="card pad" style="padding:24px">
+          <span class="eyebrow">D · Monday report · week of Nov 24</span>
+          <p class="lead" style="margin-top:8px">A good week: $11,640 in sales, <span style="white-space:nowrap">▲ 6% vs last week</span>.</p>
+          <div class="g g3 g1p" style="margin-top:16px;gap:10px">
+            <sc-for list="{{areas}}" as="a" hint-placeholder-count="6"><div class="grade"><span class="{{a.si}}">{{a.mk}}</span><b>{{a.name}}</b><span class="cap2">{{a.word}}</span></div></sc-for>
+          </div>
+        </section>
+        <section class="card pad">
+          <div class="hd"><span class="h2">Your 3 moves this week</span><span class="cap2">tick when done</span></div>
+          <div class="ck"><input type="checkbox" id="pm1"><label for="pm1">Text the 9 regulars who are late for a visit<span>About $560 a visit together</span></label></div>
+          <div class="ck"><input type="checkbox" id="pm2"><label for="pm2">Keep the Tue + Wed 1–4 PM deal running<span>Brought 34 bookings in November</span></label></div>
+          <div class="ck"><input type="checkbox" id="pm3"><label for="pm3">Add one tech Sat 11 AM–1 PM<span>3 walked out last Saturday, about $180</span></label></div>
+        </section>
+        <section class="card pad" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px"><b>Email me this every Monday, 8 AM</b><p class="p">To your sign-in email · also here in the app.</p></div>
+          <button class="toggle on" type="button" role="switch" aria-checked="true" aria-label="Monday email"></button>
+        </section>
+      </sc-if>
+
+      <p class="foot">Facts only — you decide. Updates every minute; offline shows the last saved time (10:59 AM). <span class="sample">Sample data</span></p>
+    </main>
+    <nav class="ns-tabs" aria-label="Menu">
+      <a href="#">Today</a><a href="#">Calendar</a><a href="#">Checkout</a><a class="on" href="#">Numbers</a><a href="#">More</a>
+    </nav>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'overview', picked: 4 }; }
+  renderVals() {
+    const tab = this.state.tab;
+    const go = (t) => () => this.setState({ tab: t });
+    const line = (a) => a.map((v, i) => (i * 100 / (a.length - 1)).toFixed(1) + ',' + (26 - v * 24).toFixed(1)).join(' ');
+    const T = [['overview','Overview'],['services','Services'],['clients','Clients'],['team','Team'],['marketing','Marketing'],['report','Report card']];
+    const wave = [.55,.7,.6,.95,.5,.4,.62,.72,.66,1,.52,.38,.6,.74,.7,.92,.55,.42,.64,.78,.68,.98,.58,.4,.66,.8,.72,.9,.6,.5];
+    const last = [.5,.6,.55,.85,.48,.36,.55,.66,.6,.9,.5,.35,.55,.68,.62,.84,.5,.4,.58,.7,.64,.88,.5,.38,.6,.72,.66,.8,.55,.45];
+    const rows = [['Mon',[0,1,1,2,2,1,1,2,2,1,0]],['Tue',[0,1,1,2,1,'q','q','q',2,1,0]],['Wed',[0,1,2,2,1,'q','q','q',2,1,0]],['Thu',[1,1,2,2,2,1,2,2,3,2,1]],['Fri',[1,2,2,3,2,2,2,3,4,3,2]],['Sat',[2,3,4,4,4,3,3,3,2,2,1]],['Sun',[1,2,3,3,2,2,2,1,1,0,0]]];
+    const S = [
+      ['Gel color manicure','Gel color','$45',212,'$9,540','21%','Top seller','▲ 12%','up',[.6,.62,.65,.7,.72,.78,.84,.9],'Regulars 71% · new 18%','Linh 64 · Mai 52','Fresh gel for the holidays. Book in 2 taps.'],
+      ['Deluxe spa pedicure','Pedicures','$48',148,'$7,104','16%','Steady','▲ 4%','up',[.6,.58,.62,.6,.64,.62,.66,.65],'Regulars 66% · new 21%','Tuan 48 · Hoa 40','Treat your feet: deluxe spa pedicure, $48.'],
+      ['Acrylic full set','Enhancements','$48',104,'$4,992','11%','Falling','▼ 6%','dn',[.8,.78,.74,.72,.7,.66,.64,.6],'Regulars 52% · new 30%','Kim 38 · Linh 30','Full set, any shape, $48.'],
+      ['Dipping powder','Dipping','$48',96,'$4,608','10%','Rising','▲ 18%','up',[.4,.42,.48,.5,.56,.6,.64,.7],'Regulars 58% · new 27%','Mai 36 · Kim 28','Dip that lasts 3 weeks. $48.'],
+      ['Builder gel','Enhancements','$68',58,'$3,944','9%','Rising','▲ 41%','up',[.2,.25,.3,.38,.46,.55,.66,.8],'Regulars 62% · 24 new clients asked for it by name','Kim 22 · Linh 18','Strong, natural nails with builder gel. $68, book online in 2 taps.'],
+      ['Collagen spa pedicure','Pedicures','$68',44,'$2,992','7%','Hidden gem','▲ 9%','up',[.3,.32,.3,.34,.36,.35,.38,.4],'Regulars 80% · spends $91 a visit','Hoa 20 · Tuan 16','Our best pedicure: collagen spa, $68.'],
+      ['Pink and white','Enhancements','$70',31,'$2,170','5%','Falling','▼ 15%','dn',[.7,.66,.6,.56,.5,.46,.42,.38],'Regulars 74% · new 6%','Kim 14 · Linh 10','Classic pink and white, $70.'],
+      ['French tip (add-on)','Add-ons','$7',188,'$1,316','3%','Steady','▲ 2%','up',[.5,.52,.5,.54,.52,.55,.54,.56],'On 18% of gel manicures','Kim 34% of her tickets','Add a French tip for $7.']
+    ];
+    const svcs = S.map((r, i) => ({ name: r[0], group: r[1], price: r[2], sold: r[3], sales: r[4], share: r[5], tag: r[6], tr: r[7], cls: r[8], pts: line(r[9]), who: r[10], techs: r[11], caption: r[12], row: i === this.state.picked ? 'pk' : '', pick: () => this.setState({ picked: i }) }));
+    return {
+      tabs: T.map(([k, l]) => ({ label: l, on: tab === k ? 'true' : 'false', cls: tab === k ? 'chip on' : 'chip', pick: go(k) })),
+      isOverview: tab === 'overview', isServices: tab === 'services', isClients: tab === 'clients', isTeam: tab === 'team', isMarketing: tab === 'marketing', isReport: tab === 'report',
+      kpis: [
+        { label: 'Sales', v: '$48,260', tr: '▲ 8% vs Oct', tc: 'up', pts: line([.4,.5,.45,.6,.58,.7,.66,.8,.9]) },
+        { label: 'Avg ticket', v: '$62', tr: '▲ $4', tc: 'up', pts: line([.5,.48,.55,.6,.58,.62,.7,.68,.75]) },
+        { label: 'Came back', v: '64%', tr: '▼ 3 pts', tc: 'dn', pts: line([.8,.78,.76,.74,.75,.7,.68,.66,.64]) },
+        { label: 'Sales / staff hour', v: '$38', tr: '▲ $2', tc: 'up', pts: line([.5,.55,.52,.6,.62,.6,.66,.7,.72]) },
+        { label: 'Walk-in wait', v: '14 min', tr: '9 walked out', tc: 'dn', pts: line([.3,.4,.35,.5,.45,.6,.55,.62,.6]) }
+      ],
+      ideas: [
+        { icon: '↗', kind: 'Promote', fact: 'Builder gel ▲ 41% — your fastest riser', why: '58 sold at $68. Clients who get it spend $84 a visit, $22 more than average.', btn: 'Make promo text', btn2: 'Plan in Services', go: go('services') },
+        { icon: '◷', kind: 'Fill quiet hours', fact: 'Tue + Wed 1–4 PM: chairs 35% full', why: 'About 24 empty chair hours a week. A deal only in those hours fills them without cutting Saturday prices.', btn: 'Make a quiet-hour deal', btn2: 'See promos', go: go('marketing') },
+        { icon: '↺', kind: 'Bring back', fact: '41 regulars not back in 6+ weeks', why: 'They used to come every 3 weeks and spent about $3,900 a month together. 28 said yes to texts.', btn: 'Text 28 clients', btn2: 'See who', go: go('clients') },
+        { icon: '+', kind: 'Sell more', fact: 'French tip on 18% of gel manicures', why: 'Kim adds it on 34% of hers. If the team matched Kim: about +$240 a month.', btn: 'Show the team', btn2: 'Add-ons by tech', go: go('team') }
+      ],
+      days: wave.map((v, i) => ({ a: Math.round(v * 100) + '%', b: Math.round(last[i] * 100) + '%' })),
+      heat: rows.map(([d, c]) => ({ d, c: c.map((x) => x === 'q' ? 'q' : x ? 'h' + x : '') })),
+      svcs, p: svcs[this.state.picked],
+      lost: [
+        { si: 'si bd', mk: '✕', name: 'Thanh Pham ••4821', why: 'Every 3 weeks · last came Oct 2 · Gel manicure with Linh', spend: '$58' },
+        { si: 'si wt', mk: '!', name: 'Jessica Tran ••1190', why: 'Every 2 weeks · last came Oct 20 · Builder gel with Kim', spend: '$84' },
+        { si: 'si wt', mk: '!', name: 'Maria Lopez ••7702', why: 'Every 4 weeks · last came Oct 5 · Deluxe pedicure', spend: '$66' },
+        { si: 'si wt', mk: '!', name: 'Anh Vo ••3356', why: 'Every 3 weeks · last came Oct 14 · Dip powder with Mai', spend: '$52' },
+        { si: 'si wt', mk: '!', name: 'Kelly Nguyen ••9018', why: 'Every 3 weeks · last came Oct 16 · Acrylic fill', spend: '$45' }
+      ],
+      src: [ { name: 'Walk-in', n: 41, w: '100%' }, { name: 'Booking page', n: 28, w: '68%' }, { name: 'Google', n: 15, w: '37%' }, { name: 'Friend sent them', n: 12, w: '29%' } ],
+      team: [
+        { name: 'Linh', sales: '$9,820', h: '213', ph: '$46', add: '28%', reb: '31%', tips: '$1,840' },
+        { name: 'Kim', sales: '$8,740', h: '199', ph: '$44', add: '34%', reb: '27%', tips: '$1,650' },
+        { name: 'Tuan', sales: '$7,960', h: '204', ph: '$39', add: '19%', reb: '22%', tips: '$1,480' },
+        { name: 'Mai', sales: '$7,110', h: '198', ph: '$36', add: '15%', reb: '18%', tips: '$1,310' },
+        { name: 'Hoa', sales: '$6,420', h: '195', ph: '$33', add: '12%', reb: '14%', tips: '$1,190' }
+      ],
+      areas: [
+        { si: 'si ok', mk: '✓', name: 'Money', word: 'Good' }, { si: 'si wt', mk: '!', name: 'Clients', word: 'Watch' }, { si: 'si ok', mk: '✓', name: 'Services', word: 'Good' },
+        { si: 'si wt', mk: '!', name: 'Busy times', word: 'Watch' }, { si: 'si ok', mk: '✓', name: 'Team', word: 'Good' }, { si: 'si ok', mk: '✓', name: 'Marketing', word: 'Good' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
