@@ -129,7 +129,6 @@ function Book({ me }: { me: Me }) {
     if (client && slot !== null && lastId) {
       const id = lastId;
       setToast({ text: t("bookedToast", { name: client.name.split(" ")[0], when: when(day, slot) }), undo: () => { setToast(null); void undo(id); } });
-      setTimeout(() => setToast(null), 8000);
     }
     setClient(null); setSvc(null); setSlot(null); setNewPhone(""); setNewName(""); setDay(today); setStep("day");
   };

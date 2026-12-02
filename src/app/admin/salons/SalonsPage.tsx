@@ -72,7 +72,7 @@ export default function SalonsPage() {
   const run = async (fn: string, args: Record<string, unknown>, done: string) => {
     if (admin.gate !== "live") { admin.say("Test version: sign in as an admin to save this."); return false; }
     try { await rpc(fn, args); admin.say(done); await admin.reload(); return true; }
-    catch (e) { admin.say((e as Error).message); return false; }
+    catch (e) { admin.say((e as Error).message, true); return false; }
   };
   const newCode = async (s: SalonFacts) => { if (await run("admin_new_code", { p_salon: s.salon_id }, `New code for ${s.salon_name}`)) void loadInvites(); };
   const closeAdd = () => { setAdding(false); if (q.get("add")) router.replace("/admin/salons"); };

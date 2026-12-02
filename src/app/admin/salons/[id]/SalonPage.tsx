@@ -51,7 +51,7 @@ function useCached<T>(admin: Admin, key: string, fn: string, id: string, sample:
       try { localStorage.setItem(key, JSON.stringify(x)); } catch { /* private mode */ }
     } catch (e) {
       try { const c = JSON.parse(localStorage.getItem(key) ?? "null"); if (c) return setD(c); } catch { /* ignore */ }
-      admin.say((e as Error).message);
+      admin.say((e as Error).message, true);
     }
   }, [admin, id, key, fn, sample]);
   useEffect(() => { void load(); }, [admin.gate]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -287,7 +287,7 @@ function TextingTab({ s, sig, admin, tone, word }: { s: SalonFacts; sig: Signals
     if (t === texting) return;
     if (admin.gate !== "live") return admin.say("Test version: sign in as an admin to change this.");
     try { await rpc("admin_set_texting", { p_salon: s.salon_id, p_status: t }); admin.say("Texting status saved"); await admin.reload(); }
-    catch (e) { admin.say((e as Error).message); }
+    catch (e) { admin.say((e as Error).message, true); }
   };
   const daily = sig?.texts_daily ?? [];
   const max = Math.max(1, ...daily.map((x) => x.n));
@@ -381,7 +381,7 @@ function CallNote({ admin, salonId, onSaved }: { admin: Admin; salonId: string; 
     try {
       if (admin.gate === "live") await rpc("admin_note", { p_salon: salonId, p_text: t });
       setText(""); onSaved(t); admin.say("Note saved");
-    } catch (e) { admin.say((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { admin.say((e as Error).message, true); } finally { setBusy(false); }
   };
   return (
     <div className="card pad" style={{ display: "flex", flexDirection: "column", gap: 8 }}>

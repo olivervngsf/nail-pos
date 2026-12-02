@@ -33,7 +33,8 @@ export default function ClientsTable() {
   const [edit, setEdit] = useState<"new" | "edit" | null>(null);
   const [toast, setToast] = useState("");
   const [loadErr, setLoadErr] = useState("");
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
+  /** keep = an error: stays until X. */
+  const say = (s: string, keep?: boolean) => { setToast(s); if (!keep) setTimeout(() => setToast((c) => (c === s ? "" : c)), 3000); };
 
   const load = useCallback(async () => {
     if (!who) return;
@@ -42,7 +43,7 @@ export default function ClientsTable() {
   useEffect(() => { const h = setTimeout(() => void load(), q ? 250 : 0); return () => clearTimeout(h); }, [load, q]);
   const openOne = useCallback(async (id: string) => {
     if (!who) return;
-    try { setP(await getProfile(who, id)); } catch (e) { say((e as Error).message); }
+    try { setP(await getProfile(who, id)); } catch (e) { say((e as Error).message, true); }
   }, [who]);
   useEffect(() => { if (sel) void openOne(sel); else setP(null); }, [sel, openOne]);
   useEffect(() => {

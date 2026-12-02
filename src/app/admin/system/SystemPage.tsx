@@ -44,7 +44,7 @@ export default function SystemPage() {
       setF((x) => x && { ...x, checks: [...x.checks.filter((r) => r.key !== c.key), { key: c.key, status, note, at: new Date().toISOString(), by: "You" }] });
     } else {
       try { await rpc("admin_check_set", { p_key: c.key, p_status: status, p_note: note }); await load(); }
-      catch (e) { return admin.say((e as Error).message); }
+      catch (e) { return admin.say((e as Error).message, true); }
     }
     setEdit(null); admin.say(`${c.title}: ${STATUS_LABEL[status]}`);
   };
@@ -55,7 +55,7 @@ export default function SystemPage() {
       return;
     }
     try { await rpc("admin_cost_set", { p_month: f.month, p_name: name, p_cents: cents }); await load(); }
-    catch (e) { admin.say((e as Error).message); }
+    catch (e) { admin.say((e as Error).message, true); }
   };
 
   const monthName = f ? new Date(`${f.month}T12:00:00`).toLocaleDateString("en-US", { month: "short" }) : "";

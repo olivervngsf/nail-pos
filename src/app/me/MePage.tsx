@@ -35,7 +35,8 @@ export default function MePage() {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [phone, setPhone] = useState("");
   const [toast, setToast] = useState("");
-  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 3000); };
+  /** keep = an error: stays until X. */
+  const say = (m: string, keep?: boolean) => { setToast(m); if (!keep) setTimeout(() => setToast((c) => (c === m ? "" : c)), 3000); };
 
   useEffect(() => {
     if (!me) return;
@@ -53,20 +54,20 @@ export default function MePage() {
     if (!dirty) return;
     setBusy(true);
     try { if (SMS_ON) await rpc("save_my_name", { p_salon: me.salonId, p_name: name.trim() }); setSaved(name.trim()); say(t("saved")); }
-    catch (e) { say((e as Error).message); }
+    catch (e) { say((e as Error).message, true); }
     setBusy(false);
   };
   const pickPhoto = async (f: File | undefined) => {
     if (!f) return;
     setPhotoBusy(true);
     try { await setMyPhoto(f); say(t("photoSaved")); }
-    catch (e) { const m = (e as Error).message; say(m === "offline" ? t("photoOffline") : m === "photo" ? t("photoBad") : m); }
+    catch (e) { const m = (e as Error).message; say(m === "offline" ? t("photoOffline") : m === "photo" ? t("photoBad") : m, true); }
     setPhotoBusy(false);
     if (file.current) file.current.value = "";
   };
   const dropPhoto = async () => {
     setPhotoBusy(true);
-    try { await removeMyPhoto(); say(t("photoRemoved")); } catch (e) { say((e as Error).message === "offline" ? t("photoOffline") : (e as Error).message); }
+    try { await removeMyPhoto(); say(t("photoRemoved")); } catch (e) { say((e as Error).message === "offline" ? t("photoOffline") : (e as Error).message, true); }
     setPhotoBusy(false);
   };
 

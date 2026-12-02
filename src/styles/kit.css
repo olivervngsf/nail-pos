@@ -2,7 +2,10 @@
 /* Nail POS — premium look (v4, Nov 17): compact, calm, Apple-like. Colors from Nail Salon OS DS.
    Desktop/mouse = compact controls; touch screens (pointer:coarse) keep 44px+ targets for staff. */
 :root{
-  --ink:#16161A; --ink-soft:#5E5E66; --muted:#8E8E96; --line:#E8E8EE;
+  --ink:#16161A; --ink-soft:#5E5E66; --muted:#6E6E76; --line:#E8E8EE;
+  /* GUIdance fix (Dec 1): --muted was #8E8E96 = 3.25:1, under WCAG 4.5:1 for text. --line-strong = edges of fields, chips, switches (3:1, WCAG 1.4.11);
+     --line stays for dividers. *-ink = orange/green when used as WORDS (bright --orange/--jade = icons + fills only). */
+  --line-strong:#86868E; --orange-ink:#B5470A; --jade-ink:#1F7A33;
   --paper:#FFFFFF; --surface:#F6F6F8; --fill:#F0F0F4;
   --jade:#2F9E44; --jade-soft:#EAF5EC; --orange:#E8590C; --orange-soft:#FDEEE6; --red:#E03131;
   --r-sm:9px; --r-md:12px; --r-lg:16px;
@@ -24,7 +27,7 @@ a{color:var(--ink)} a:hover{color:var(--ink-soft)}
 b,strong{font-weight:600} /* browsers default <b> to bold: semibold is our default */
 .bold{font-weight:700} /* intentional bold only */
 .cap{font-size:13px;line-height:18px;color:var(--ink-soft);letter-spacing:0}
-.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
 .h1{font-size:26px;line-height:32px;font-weight:600;letter-spacing:-0.03em}
 .h2{font-size:18px;line-height:24px;font-weight:600;letter-spacing:-0.02em}
 .money{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
@@ -33,7 +36,7 @@ b,strong{font-weight:600} /* browsers default <b> to bold: semibold is our defau
 .app{width:1280px;height:800px;display:flex;background:var(--surface);overflow:hidden}
 .rail{width:76px;background:rgba(255,255,255,.72);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0}
 .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(180deg,#34343C,#121216);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 6px rgba(22,22,26,.25);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;margin-bottom:12px}
-.rail a{width:60px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:var(--r-sm);font-size:11px;color:var(--ink-soft);text-decoration:none;transition:background var(--t-mid) var(--ease)}
+.rail a{width:60px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:var(--r-sm);font-size:12px;color:var(--ink-soft);text-decoration:none;transition:background var(--t-mid) var(--ease)}
 .rail a:hover{background:var(--fill)}
 .rail a.on{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
 .col{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -106,26 +109,26 @@ b,strong{font-weight:600} /* browsers default <b> to bold: semibold is our defau
 /* ===== v2 shared components (Nov 16) — one version each; never redefine inside a screen ===== */
 /* Forms */
 .lbl{font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;display:block}
-.inp{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper);box-shadow:0 1px 2px rgba(22,22,26,.04);padding:0 12px;font:inherit;font-size:15px;color:var(--ink);box-sizing:border-box;transition:border-color var(--t-mid),box-shadow var(--t-mid)}
-.inp:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(22,22,26,.10)}
+.inp{width:100%;height:40px;border-radius:10px;border:1px solid var(--line-strong);background:var(--paper);box-shadow:0 1px 2px rgba(22,22,26,.04);padding:0 12px;font:inherit;font-size:15px;color:var(--ink);box-sizing:border-box;transition:border-color var(--t-mid),box-shadow var(--t-mid)}
+.inp:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
 @media (pointer:coarse){.inp{height:48px;font-size:17px}}
 .inp.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(224,49,49,.10)}
 /* Dropdown: square with a soft corner (same family as .btn.primary), own chevron. select.inp = form size 40; .sel = compact toolbar size 32. Never a pill. */
 select.inp,.sel{-webkit-appearance:none;appearance:none;background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%2316161A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px;padding-right:34px;cursor:pointer;text-overflow:ellipsis}
-.sel{display:inline-flex;align-items:center;height:32px;width:auto;padding-left:12px;border-radius:8px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(22,22,26,.04);font:inherit;font-size:13px;font-weight:600;color:var(--ink);transition:border-color var(--t-mid),box-shadow var(--t-mid),background-color var(--t-mid)}
-select.inp:hover,.sel:hover{border-color:rgba(22,22,26,.22)}
-.sel:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(22,22,26,.10)}
+.sel{display:inline-flex;align-items:center;height:32px;width:auto;padding-left:12px;border-radius:8px;border:1px solid var(--line-strong);box-shadow:0 1px 2px rgba(22,22,26,.04);font:inherit;font-size:13px;font-weight:600;color:var(--ink);transition:border-color var(--t-mid),box-shadow var(--t-mid),background-color var(--t-mid)}
+select.inp:hover,.sel:hover{border-color:var(--ink-soft)}
+.sel:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
 @media (pointer:coarse){.sel{height:40px;font-size:16px;border-radius:10px}}
 .hint{font-size:13px;line-height:18px;color:var(--ink-soft);margin-top:6px}
 .hint.err{color:var(--red)}
 /* Chip: filters + quick picks. 36px. .on = chosen, .sug = AI suggestion (dashed) */
-.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;transition:background var(--t-mid),border-color var(--t-mid),color var(--t-mid)}
-.chip:hover{border-color:#D4D4DC}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--paper);font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;transition:background var(--t-mid),border-color var(--t-mid),color var(--t-mid)}
+.chip:hover{border-color:var(--ink-soft)}
 @media (pointer:coarse){.chip{height:36px;font-size:14px}}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .chip.sug{border-style:dashed}
 /* Switch (on/off). .sw and .toggle are the same */
-.sw,.toggle{width:44px;height:26px;border-radius:13px;background:#D1D1D6;position:relative;flex:none;border:0;cursor:pointer;transition:background var(--t-mid)}
+.sw,.toggle{width:44px;height:26px;border-radius:13px;background:var(--line-strong);position:relative;flex:none;border:0;cursor:pointer;transition:background var(--t-mid)}
 .sw::after,.toggle::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform var(--t-mid) var(--ease)}
 .sw.on,.toggle.on{background:var(--jade)}
 .sw.on::after,.toggle.on::after{transform:translateX(18px)}
@@ -228,11 +231,11 @@ select.inp:hover,.sel:hover{border-color:rgba(22,22,26,.22)}
 .minibars .b span{font-size:12px;color:var(--ink-soft)}
 /* Phone tab bar (tech app): 64px, bottom */
 .ptabs{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;border-top:1px solid var(--line);background:rgba(255,255,255,.92)}
-.ptabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;font:inherit;font-size:11px;color:var(--ink-soft);cursor:pointer}
+.ptabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;font:inherit;font-size:12px;color:var(--ink-soft);cursor:pointer}
 .ptabs button.on{color:var(--ink);font-weight:600}
 /* Phone day timeline: 58px per hour; blocks share the calendar's states */
 .dtl{position:absolute;left:0;right:0}
-.dtl-h{position:absolute;left:12px;width:34px;font-size:11px;color:var(--ink-soft);transform:translateY(-7px)}
+.dtl-h{position:absolute;left:12px;width:34px;font-size:12px;color:var(--ink-soft);transform:translateY(-7px)}
 .dtl-line{position:absolute;left:52px;right:16px;height:1px;background:var(--line)}
 .dtl-bk{position:absolute;left:56px;right:16px;border-radius:10px;padding:6px 10px;box-sizing:border-box;border:1px solid var(--line);background:var(--paper);font-size:13px;line-height:17px;overflow:hidden;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink)}
 .dtl-bk b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
