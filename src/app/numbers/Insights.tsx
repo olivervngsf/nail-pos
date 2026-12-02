@@ -74,7 +74,7 @@ export default function Insights({ desk }: { desk: Desk }) {
       <div className="col">
         <TopBar title={tn("title")} fact={owner ? label : undefined}
           action={owner ? <Button size="sm" variant="primary" onClick={csv} data-testid="nm-export">{tn("export")}</Button> : undefined}>
-          {owner && <Segmented<Period | "custom"> label={t("period")} value={view.per} onChange={(v) => setView({ per: v === "custom" ? "month" : v, at: anchor })} options={(["day", "week", "month"] as Period[]).map((v) => ({ value: v, label: <span data-testid={`per-${v}`}>{tn(v)}</span> }))} />}
+          {owner && <Segmented<Period | "custom"> label={t("period")} value={view.per} onChange={(v) => setView({ per: v === "custom" ? "month" : v, at: anchor })} options={(["day", "week", "month"] as Period[]).map((v) => ({ value: v, label: <span data-testid={`per-${v}`}>{t(`g_${v}`)}</span> }))} />}
           <SyncPill />
         </TopBar>
         <OfflineBanner />

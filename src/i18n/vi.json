@@ -3502,6 +3502,9 @@
     "pLastMonth": "Tháng trước",
     "p30": "30 ngày qua",
     "p90": "90 ngày qua",
-    "pYear": "Năm nay"
+    "pYear": "Năm nay",
+    "g_day": "Ngày",
+    "g_week": "Tuần",
+    "g_month": "Tháng"
   }
 }

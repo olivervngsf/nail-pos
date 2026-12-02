@@ -3502,6 +3502,9 @@
     "pLastMonth": "Last month",
     "p30": "Last 30 days",
     "p90": "Last 90 days",
-    "pYear": "This year"
+    "pYear": "This year",
+    "g_day": "Day",
+    "g_week": "Week",
+    "g_month": "Month"
   }
 }
