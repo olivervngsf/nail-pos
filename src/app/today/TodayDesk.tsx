@@ -130,7 +130,7 @@ export default function TodayDesk() {
         </TopBar>
         <OfflineBanner />
         <main style={{ padding: 24, display: "flex", flexDirection: "column", gap: 20, width: "100%", boxSizing: "border-box" }}>
-          {salonId && canAdmin && <OwnerKpis salonId={salonId} />}
+          {salonId && me.role === "owner" && <OwnerKpis salonId={salonId} />}
           {salonId && <WalkInStrip salonId={salonId} />}
           {salonId && <NeedsAttention salonId={salonId} staff={staff} />}
 

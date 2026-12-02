@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Numbers final pick</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#16161A}a:hover{color:#5E5E66}
+</style>
+</helmet>
+<div class="ns">
+<div class="ns-app">
+  <nav class="rail" aria-label="Menu">
+    <div class="logo">LD</div>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Today</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Checkout</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7"/></svg>Clients</a>
+    <a class="on" href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Numbers</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Close day</a>
+    <div style="flex:1"></div>
+    <a href="#" aria-label="My profile"><span class="av">LN</span></a>
+  </nav>
+  <div class="ns-col">
+    <header class="ns-bar">
+      <span class="ns-tog" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></span>
+      <div class="t"><b>Numbers</b><span>November</span><span class="own">Owner only</span></div>
+      <div class="seg"><span>Today</span><span>Week</span><span class="on">Month</span><span>Year</span></div>
+      <span class="pill ok"><span class="dot"></span>Saved</span>
+      <button class="btn primary" type="button">Share</button>
+    </header>
+    <div class="sub" role="tablist" aria-label="Sections">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
+        <button class="{{t.cls}}" type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+    <main class="ns-main">
+
+      <sc-if value="{{isOverview}}" hint-placeholder-val="{{ true }}">
+        <section class="card pad hero" style="padding:24px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span class="cap2">Sales · November</span>
+            <span class="big" style="font-size:52px;line-height:56px">$48,260</span>
+            <span><span class="chipup">▲ 8% vs Oct</span></span>
+            <span class="cap2" style="margin-top:6px">■ Nov · <span style="color:#A0A0AA">┄ Oct</span></span>
+            <button class="btn" type="button" style="align-self:flex-start;margin-top:4px" onClick="{{openSales}}">Why it moved ›</button>
+          </div>
+          <div class="chartw" onMouseLeave="{{clearHover}}">
+            <svg class="area" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Sales by day, November above October most days">
+              <path d="{{area}}" fill="#E6E8F4"></path>
+              <polyline points="{{lineA}}" fill="none" stroke="#16161A" stroke-width="2.2" vector-effect="non-scaling-stroke"></polyline>
+              <polyline points="{{lineB}}" fill="none" stroke="#A0A0AA" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></polyline>
+            </svg>
+            <div class="hov-cols">
+              <sc-for list="{{dayCols}}" as="c" hint-placeholder-count="30"><button type="button" aria-label="{{c.label}}" onMouseEnter="{{c.hover}}" onFocus="{{c.hover}}" onClick="{{c.hover}}"></button></sc-for>
+            </div>
+            <sc-if value="{{hasHover}}" hint-placeholder-val="{{ true }}">
+              <span class="guide" style="left:{{h.x}}"></span>
+              <span class="gdot" style="left:{{h.x}};top:{{h.y}}"></span>
+              <div class="tip" style="{{h.tipStyle}}"><span>{{h.date}}</span><b>{{h.v}}</b><span>{{h.cmp}}</span><br><span>{{h.tickets}}</span></div>
+            </sc-if>
+          </div>
+        </section>
+        <div class="g g4">
+          <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+            <button class="stat tap" type="button" style="flex-direction:row;align-items:center;gap:12px" onClick="{{k.open}}">
+              <span class="ring" style="background:conic-gradient({{k.col}} {{k.p}}, #ECECF2 0)"><b style="font-size:13px">{{k.p}}</b></span>
+              <span style="display:flex;flex-direction:column;flex:1"><span class="cap2">{{k.label}}</span><span class="v" style="font-size:22px;line-height:28px">{{k.v}}</span><span class="{{k.tc}}">{{k.tr}}</span></span>
+              <span class="more" aria-hidden="true">›</span>
+            </button>
+          </sc-for>
+        </div>
+        <section class="card pad tap" onClick="{{openSales}}">
+          <div class="hd"><span class="h2">What moved sales</span><span class="cap2">vs October · +$3,560</span><span class="more">Details ›</span></div>
+          <sc-for list="{{drivers}}" as="d" hint-placeholder-count="6">
+            <div class="dv"><span>{{d.name}}</span><span class="l"><i style="width:{{d.neg}}"></i></span><span class="r"><i style="width:{{d.pos}}"></i></span><b class="{{d.cls}}">{{d.v}}</b></div>
+          </sc-for>
+        </section>
+        <span class="h2">Ideas this week</span>
+        <div class="g g4">
+          <article class="vi">
+            <div class="top"><span class="ico blue" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><span class="chipup">▲ 41%</span></div>
+            <div class="t">Builder gel is rising</div>
+            <div class="pic"><svg width="100%" height="56" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{riseLine}}" fill="none" stroke="#1D4ED8" stroke-width="2.4" vector-effect="non-scaling-stroke"></polyline></svg></div>
+            <button class="btn primary" type="button" style="height:36px;font-size:14px" onClick="{{goServices}}">Promote it</button>
+          </article>
+          <article class="vi">
+            <div class="top"><span class="ico orng" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="chipdn">35% full</span></div>
+            <div class="t">Tue + Wed 1–4 PM quiet</div>
+            <div class="pic" style="flex-direction:column;align-items:stretch;gap:4px">
+              <div class="strip"><sc-for list="{{tueRow}}" as="c" hint-placeholder-count="11"><span style="background:{{c}}"></span></sc-for></div>
+              <div class="axis" style="margin:0"><span>9</span><span>1 PM</span><span>4</span><span>7</span></div>
+            </div>
+            <button class="btn primary" type="button" style="height:36px;font-size:14px">Make a deal</button>
+          </article>
+          <article class="vi">
+            <div class="top"><span class="ico vio" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9M3 4v5h5"/></svg></span><span class="n">41</span></div>
+            <div class="t">Regulars slipping away</div>
+            <div class="pic"><div class="faces"><span style="background:#F3D9C4">TP</span><span style="background:#D6E4F5">JT</span><span style="background:#E3DDF5">ML</span><span style="background:#D9EDDC">AV</span><span style="background:#F5E3C9">KN</span><span>+36</span></div></div>
+            <button class="btn primary" type="button" style="height:36px;font-size:14px" onClick="{{goClients}}">Text 28</button>
+          </article>
+          <article class="vi">
+            <div class="top"><span class="ico jade" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span><span class="n">18%</span></div>
+            <div class="t">French tip add-on rate</div>
+            <div class="pic"><div class="cmp"><div><span>Kim</span><i style="width:100%"></i><b>34%</b></div><div><span>Team</span><i class="lt" style="width:53%"></i><b>18%</b></div></div></div>
+            <button class="btn primary" type="button" style="height:36px;font-size:14px" onClick="{{goTeam}}">Show team</button>
+          </article>
+        </div>
+        <section class="card pad">
+          <div class="hd"><span class="h2">Busy hours</span><button class="btn" type="button" onClick="{{openChairs}}">Day by day ›</button></div>
+          <div class="heat" role="img" aria-label="Busy hours: Saturday late morning full, Tuesday and Wednesday afternoon quiet">
+            <sc-for list="{{heat}}" as="r" hint-placeholder-count="7"><em>{{r.d}}</em><sc-for list="{{r.c}}" as="c" hint-placeholder-count="11"><span class="{{c}}"></span></sc-for></sc-for>
+          </div>
+          <div class="heat-x"><span></span><span>9</span><span></span><span>11</span><span></span><span>1</span><span></span><span>3</span><span></span><span>5</span><span></span><span>7</span></div>
+          <div class="key"><i style="background:#ECECF2"></i>Quiet<i style="background:#8E92BC"></i>Busy<i style="background:#1E2257"></i>Full<i style="outline:2px dashed #E8590C;outline-offset:-2px;background:#ECECF2"></i>To fill</div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{isServices}}" hint-placeholder-val="{{ false }}">
+        <section class="card pad">
+          <div class="hd"><span class="h2">Where sales come from</span><span class="cap2">$44,790 in services · block size = share</span></div>
+          <div class="tm2">
+            <sc-for list="{{svcs}}" as="s" hint-placeholder-count="8">
+              <button type="button" class="{{s.tmc}}" style="grid-area:{{s.ga}};background:{{s.col}};color:{{s.fg}}" onClick="{{s.pick}}" aria-label="{{s.name}} {{s.sales}}">
+                <span class="nm">{{s.name}}</span>
+                <span style="display:flex;flex-direction:column;gap:2px"><span class="v">{{s.sales}}</span><span class="sh">{{s.share}} <span class="bdg">{{s.tr}}</span></span></span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+        <div class="g g2">
+          <section class="card pad">
+            <div class="hd"><span class="h2">Ranked</span><span class="cap2">sales · trend</span></div>
+            <sc-for list="{{svcs}}" as="s" hint-placeholder-count="8">
+              <div class="{{s.row}}" onClick="{{s.pick}}">
+                <span class="nm">{{s.name}}</span>
+                <svg width="72" height="22" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{s.pts}}" fill="none" stroke="{{s.lc}}" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg>
+                <span class="tg {{s.cls}}">{{s.tr}}</span>
+                <span class="bar"><i style="width:{{s.w}}"></i></span>
+                <span class="cap2" style="text-align:right">{{s.sales}}</span><span></span>
+              </div>
+            </sc-for>
+          </section>
+          <section class="card pad" aria-label="Plan a promo">
+            <div style="display:flex;align-items:center;gap:14px">
+              <span class="ring lg" style="background:conic-gradient(#1D4ED8 {{p.share}}, #ECECF2 0)"><b>{{p.share}}</b></span>
+              <div style="display:flex;flex-direction:column;gap:4px"><span class="eyebrow">Promote</span><span class="h1">{{p.name}}</span><span><span class="{{p.chip}}">{{p.tr}}</span></span></div>
+            </div>
+            <div class="facts" style="margin:16px 0">
+              <span>{{p.price}}</span><span>{{p.sold}} sold</span><span>★ {{p.techs}}</span><span>◷ Tue–Wed 1–4 open</span>
+            </div>
+            <div class="moves">
+              <button class="mv" type="button"><span class="ico blue" aria-hidden="true">★</span><b>Feature on booking page</b><span>Free</span></button>
+              <button class="mv" type="button"><span class="ico vio" aria-hidden="true">✉</span><b>Text 312 clients</b><span>$6.24 credit</span></button>
+              <button class="mv" type="button"><span class="ico orng" aria-hidden="true">◎</span><b>Instagram post</b><span>Caption ready</span></button>
+              <button class="mv" type="button"><span class="ico jade" aria-hidden="true">%</span><b>Quiet-hour deal</b><span>Tue–Wed 1–4</span></button>
+            </div>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isClients}}" hint-placeholder-val="{{ false }}">
+        <div class="g g2">
+          <section class="card pad" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+            <span class="ring lg" style="background:conic-gradient(#6B6F9E 0 12%, #16161A 12% 78%, #B9BBD6 78% 100%)"><b>778</b></span>
+            <div class="ls" style="flex:1;min-width:180px">
+              <div class="li"><span class="ic" style="width:14px;height:14px;background:#6B6F9E;border-radius:4px"></span><span>New</span><span class="r">96 <span class="up">▲14</span></span></div>
+              <div class="li"><span class="ic" style="width:14px;height:14px;background:#16161A;border-radius:4px"></span><span>Came back</span><span class="r">512</span></div>
+              <div class="li"><span class="ic" style="width:14px;height:14px;background:#B9BBD6;border-radius:4px"></span><span>Regulars</span><span class="r">170</span></div>
+            </div>
+          </section>
+          <section class="card pad">
+            <div class="hd"><span class="h2">New clients from</span></div>
+            <sc-for list="{{src}}" as="r" hint-placeholder-count="4"><div class="hb"><span>{{r.name}}</span><span class="tr"><i style="width:{{r.w}}"></i></span><b>{{r.n}}</b></div></sc-for>
+          </section>
+        </div>
+        <section class="card pad">
+          <div class="hd"><span class="h2">Slipping away · 41</span><span class="cap2">weeks late</span><button class="btn primary" type="button" style="height:36px;font-size:14px">Text 28</button></div>
+          <sc-for list="{{lost}}" as="c" hint-placeholder-count="5">
+            <div class="lost"><span class="av" style="background:{{c.bg}}">{{c.ini}}</span><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14px">{{c.name}}</b><span class="late"><i style="width:{{c.w}}"></i></span></span><b class="r" style="text-align:right">{{c.wk}}</b></div>
+          </sc-for>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{isTeam}}" hint-placeholder-val="{{ false }}">
+        <div class="g g3">
+          <div class="gr"><span class="ring" style="background:conic-gradient(#1D4ED8 92%, #ECECF2 0)"><b>$46</b></span><b>Linh</b><span class="cap2">most per hour</span></div>
+          <div class="gr"><span class="ring" style="background:conic-gradient(#2F9E44 34%, #ECECF2 0)"><b>34%</b></span><b>Kim</b><span class="cap2">most add-ons</span></div>
+          <div class="gr"><span class="ring" style="background:conic-gradient(#5B3FC4 31%, #ECECF2 0)"><b>31%</b></span><b>Linh</b><span class="cap2">most rebooked</span></div>
+        </div>
+        <section class="card pad">
+          <div class="hd"><span class="h2">Sales + tips</span><span class="cap2">■ sales <span style="color:#8E92BC">■</span> tips</span></div>
+          <sc-for list="{{team}}" as="p" hint-placeholder-count="5">
+            <div class="tbar tap" style="border-radius:10px" onClick="{{p.open}}"><span class="av">{{p.ini}}</span><b style="text-align:left">{{p.name}}</b><span class="tr"><i style="width:{{p.w}}"></i><i class="tp" style="width:{{p.tw}}"></i></span><b>{{p.sales}} ›</b></div>
+          </sc-for>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{isMarketing}}" hint-placeholder-val="{{ false }}">
+        <div class="g g2">
+          <section class="card pad">
+            <div class="hd"><span class="h2">Booking page</span><button class="btn" type="button">Copy link · QR</button></div>
+            <div class="funv">
+              <div style="width:100%"><span>Opened</span><b>2,480</b></div>
+              <div style="width:72%"><span>Picked a service</span><b>840</b></div>
+              <div style="width:48%"><span>Booked</span><b>352</b></div>
+            </div>
+          </section>
+          <section class="card pad">
+            <div class="hd"><span class="h2">Promos · money back</span></div>
+            <sc-for list="{{promos}}" as="m" hint-placeholder-count="3">
+              <div class="tbar" style="grid-template-columns:36px minmax(0,1fr) 72px"><span class="ico {{m.ic}}" aria-hidden="true">{{m.sym}}</span><span style="display:flex;flex-direction:column;gap:4px"><b style="text-align:left;font-size:14px">{{m.name}}</b><span class="tr" style="height:12px"><i style="width:{{m.w}};background:#2F9E44"></i></span></span><b>{{m.got}}</b></div>
+            </sc-for>
+            <p class="cap2" style="margin-top:6px">Spent $346.80 · brought back $3,844</p>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isReport}}" hint-placeholder-val="{{ false }}">
+        <section class="card pad hero" style="padding:24px">
+          <div style="display:flex;flex-direction:column;gap:8px"><span class="cap2">Week of Nov 24</span><span class="big">$11,640</span><span><span class="chipup">▲ 6%</span></span></div>
+          <div class="g g3" style="gap:10px">
+            <sc-for list="{{areas}}" as="a" hint-placeholder-count="6"><div class="gr"><span class="{{a.si}}">{{a.mk}}</span><b>{{a.name}}</b></div></sc-for>
+          </div>
+        </section>
+        <section class="card pad">
+          <div class="hd"><span class="h2">3 moves this week</span></div>
+          <div class="ck"><input type="checkbox" id="pm1"><label for="pm1">Text 9 late regulars</label></div>
+          <div class="ck"><input type="checkbox" id="pm2"><label for="pm2">Keep the Tue–Wed deal</label></div>
+          <div class="ck"><input type="checkbox" id="pm3"><label for="pm3">+1 tech Sat 11–1</label></div>
+        </section>
+        <section class="card pad" style="display:flex;align-items:center;gap:14px">
+          <span class="ico blue" aria-hidden="true">✉</span><b style="flex:1">Email me every Monday, 8 AM</b>
+          <button class="toggle on" type="button" role="switch" aria-checked="true" aria-label="Monday email"></button>
+        </section>
+      </sc-if>
+
+      <p class="foot">Facts only — you decide · saved 10:59 AM <span class="sample">Sample data</span></p>
+    </main>
+    <sc-if value="{{hasDrill}}" hint-placeholder-val="{{ false }}">
+      <button class="scrim" type="button" aria-label="Close details" onClick="{{close}}"></button>
+      <aside class="drawer" role="dialog" aria-label="{{d.title}}">
+        <div class="drawer-h"><span>{{d.title}}</span><button class="drill-x" type="button" aria-label="Close" onClick="{{close}}">✕</button></div>
+        <div class="drawer-b">
+          <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><span class="big">{{d.big}}</span><span class="{{d.chip}}">{{d.chipT}}</span></div>
+          <div class="insight"><span class="si ok">i</span><span>{{d.insight}}</span></div>
+          <sc-for list="{{d.secs}}" as="s" hint-placeholder-count="3">
+            <div class="dsec">
+              <span class="eyebrow">{{s.title}}</span>
+              <sc-if value="{{s.isDiv}}" hint-placeholder-val="{{ false }}">
+                <sc-for list="{{s.rows}}" as="r" hint-placeholder-count="5"><div class="dv"><span>{{r.name}}</span><span class="l"><i style="width:{{r.neg}}"></i></span><span class="r"><i style="width:{{r.pos}}"></i></span><b class="{{r.cls}}">{{r.v}}</b></div></sc-for>
+              </sc-if>
+              <sc-if value="{{s.isBars}}" hint-placeholder-val="{{ true }}">
+                <sc-for list="{{s.rows}}" as="r" hint-placeholder-count="5"><div class="hb"><span>{{r.name}}</span><span class="tr"><i style="width:{{r.w}}"></i></span><b>{{r.v}}</b></div></sc-for>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div class="drawer-f"><button class="btn" type="button" onClick="{{close}}">Close</button><button class="btn primary" type="button" style="flex:1">{{d.act}}</button></div>
+      </aside>
+    </sc-if>
+    <nav class="ns-tabs" aria-label="Menu">
+      <a href="#">Today</a><a href="#">Calendar</a><a href="#">Checkout</a><a class="on" href="#">Numbers</a><a href="#">More</a>
+    </nav>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["overview","services","clients","team","marketing","report"],"default":"overview"},"drill":{"editor":"enum","options":["","sales","ticket","came","chairs","walkins","tLN"],"default":""},"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: null, picked: 4, drill: undefined, hover: 21 }; }
+  renderVals() {
+    const tab = this.state.tab || this.props.tab || 'overview';
+    const go = (t) => () => this.setState({ tab: t });
+    const drill = this.state.drill === undefined ? (this.props.drill || null) : this.state.drill;
+    const open = (k) => () => this.setState({ drill: k });
+    const dv = (rows) => { const m = Math.max(...rows.map((r) => Math.abs(r[1]))); return rows.map(([name, v]) => ({ name, v: (v < 0 ? '−$' : '+$') + Math.abs(v).toLocaleString('en-US'), cls: v < 0 ? 'dn' : 'up', pos: v > 0 ? Math.round(v / m * 100) + '%' : '0%', neg: v < 0 ? Math.round(-v / m * 100) + '%' : '0%' })); };
+    const bars = (rows) => { const m = Math.max(...rows.map((r) => r[2])); return rows.map(([name, v, n]) => ({ name, v, w: Math.round(n / m * 100) + '%' })); };
+    const DRIVERS = [['Builder gel', 1150], ['Gel color manicure', 1020], ['Dipping powder', 700], ['Collagen pedicure', 250], ['Acrylic full set', -320], ['Pink and white', -380]];
+    const TEAM = { LN: ['Linh', '$9,820', '▲ 11%', 'Linh rebooks 31% of clients before they leave, the best on the team. Her gel manicures bring most of her sales.'], KM: ['Kim', '$8,740', '▲ 9%', 'Kim adds an add-on to 34% of tickets. If the team did the same: about +$240 a month.'], TU: ['Tuan', '$7,960', '▲ 3%', 'Tuan is your pedicure lead: 48 deluxe pedicures this month.'], MA: ['Mai', '$7,110', '▼ 2%', 'Mai had 6 fewer hours than October. Per hour she is steady at $36.'], HO: ['Hoa', '$6,420', '▲ 5%', 'Hoa sells the most collagen pedicures, your highest ticket at $91.'] };
+    const D = {
+      sales: { title: 'Sales · November', big: '$48,260', chip: 'chipup', chipT: '▲ 8% · +$3,560', insight: 'Two services did most of the growth: builder gel and gel manicures. Acrylic and pink and white are slipping, so check their price or promote them.', act: 'Promote builder gel',
+        secs: [{ title: 'What moved it vs October', isDiv: true, rows: dv(DRIVERS) }, { title: 'By week', isBars: true, rows: bars([['Nov 1–7', '$10,940', 10940], ['Nov 8–14', '$11,820', 11820], ['Nov 15–21', '$12,080', 12080], ['Nov 22–30', '$13,420', 13420]]) }, { title: 'How clients paid', isBars: true, rows: bars([['Card', '69%', 69], ['Cash', '31%', 31], ['Gift card', '3%', 3]]) }] },
+      ticket: { title: 'Avg ticket', big: '$62', chip: 'chipup', chipT: '▲ $4', insight: 'Tickets with an add-on average $78; without, $58. More add-ons is the fastest way up.', act: 'Show add-ons to the team',
+        secs: [{ title: 'With vs without add-on', isBars: true, rows: bars([['With add-on', '$78', 78], ['No add-on', '$58', 58]]) }, { title: 'By tech', isBars: true, rows: bars([['Linh', '$66', 66], ['Kim', '$64', 64], ['Tuan', '$60', 60], ['Mai', '$57', 57], ['Hoa', '$59', 59]]) }] },
+      came: { title: 'Came back', big: '64%', chip: 'chipdn', chipT: '▼ 3 pts', insight: '41 regulars are past their usual visit. Clients who rebook before leaving come back 2× more often.', act: 'Text 28 slipping regulars',
+        secs: [{ title: 'Came back within 6 weeks, by tech', isBars: true, rows: bars([['Linh', '72%', 72], ['Kim', '68%', 68], ['Tuan', '63%', 63], ['Hoa', '60%', 60], ['Mai', '55%', 55]]) }, { title: 'Rebooked before leaving', isBars: true, rows: bars([['Rebooked', '22%', 22], ['Did not', '78%', 78]]) }] },
+      chairs: { title: 'Chairs busy', big: '71%', chip: 'chipup', chipT: '▲ 4 pts', insight: 'Saturday is full by 11 AM, while Tue + Wed 1–4 PM sit at 35%. A deal only in those hours fills about 24 chair hours a week.', act: 'Make a quiet-hour deal',
+        secs: [{ title: 'By day', isBars: true, rows: bars([['Mon', '62%', 62], ['Tue', '54%', 54], ['Wed', '56%', 56], ['Thu', '70%', 70], ['Fri', '84%', 84], ['Sat', '96%', 96], ['Sun', '74%', 74]]) }] },
+      walkins: { title: 'Walk-ins seated', big: '94%', chip: 'chipdn', chipT: '9 walked out', insight: '7 of 9 walk-outs were Saturday 11 AM–1 PM, after 20+ minutes. One more tech then keeps about $540 a month.', act: 'Plan Saturday staff',
+        secs: [{ title: 'Walked out, by hour', isBars: true, rows: bars([['10 AM', '1', 1], ['11 AM', '4', 4], ['12 PM', '3', 3], ['3 PM', '1', 1]]) }, { title: 'Average wait', isBars: true, rows: bars([['Weekdays', '9 min', 9], ['Saturday', '22 min', 22], ['Sunday', '12 min', 12]]) }] }
+    };
+    Object.keys(TEAM).forEach((k) => { const t = TEAM[k]; D['t' + k] = { title: t[0] + ' · November', big: t[1], chip: t[2].startsWith('▼') ? 'chipdn' : 'chipup', chipT: t[2] + ' vs Oct', insight: t[3], act: 'Print ' + t[0] + '’s slip',
+      secs: [{ title: 'Top services', isBars: true, rows: bars([['Gel manicure', '64', 64], ['Builder gel', '18', 18], ['Dipping', '22', 22], ['Pedicure', '30', 30]]) }, { title: 'Per hour vs team', isBars: true, rows: bars([[t[0], k === 'LN' ? '$46' : k === 'KM' ? '$44' : k === 'TU' ? '$39' : k === 'MA' ? '$36' : '$33', k === 'LN' ? 46 : k === 'KM' ? 44 : k === 'TU' ? 39 : k === 'MA' ? 36 : 33], ['Team', '$38', 38]]) }] }; });
+    const line = (a) => a.map((v, i) => (i * 100 / (a.length - 1)).toFixed(1) + ',' + (26 - v * 24).toFixed(1)).join(' ');
+    const big = (a) => a.map((v, i) => (i * 600 / (a.length - 1)).toFixed(1) + ',' + (146 - v * 130).toFixed(1));
+    const T = [['overview','Overview'],['services','Services'],['clients','Clients'],['team','Team'],['marketing','Marketing'],['report','Report card']];
+    const wave = [.55,.7,.6,.95,.5,.4,.62,.72,.66,1,.52,.38,.6,.74,.7,.92,.55,.42,.64,.78,.68,.98,.58,.4,.66,.8,.72,.9,.6,.5];
+    const last = [.5,.6,.55,.85,.48,.36,.55,.66,.6,.9,.5,.35,.55,.68,.62,.84,.5,.4,.58,.7,.64,.88,.5,.38,.6,.72,.66,.8,.55,.45];
+    const pa = big(wave);
+    const rows = [['Mon',[0,1,1,2,2,1,1,2,2,1,0]],['Tue',[0,1,1,2,1,'q','q','q',2,1,0]],['Wed',[0,1,2,2,1,'q','q','q',2,1,0]],['Thu',[1,1,2,2,2,1,2,2,3,2,1]],['Fri',[1,2,2,3,2,2,2,3,4,3,2]],['Sat',[2,3,4,4,4,3,3,3,2,2,1]],['Sun',[1,2,3,3,2,2,2,1,1,0,0]]];
+    const shade = ['#ECECF2','#C9CBE0','#8E92BC','#4A4F86','#1E2257'];
+    const COLS = ['#1E2257','#2B3170','#3D4488','#4F57A0','#1D4ED8','#6D73B0','#9A9EC9','#E4E5F0'];
+    const GA = ['1/1/3/5','1/5/3/8','1/8/2/12','2/8/3/12','1/12/2/17','2/12/3/15','2/15/3/17','1/17/3/21'];
+    const S = [
+      ['Gel color manicure','$45',212,'$9,540',21,'▲ 12%','up',[.6,.62,.65,.7,.72,.78,.84,.9],'Linh · Mai'],
+      ['Deluxe spa pedicure','$48',148,'$7,104',16,'▲ 4%','up',[.6,.58,.62,.6,.64,.62,.66,.65],'Tuan · Hoa'],
+      ['Acrylic full set','$48',104,'$4,992',11,'▼ 6%','dn',[.8,.78,.74,.72,.7,.66,.64,.6],'Kim · Linh'],
+      ['Dipping powder','$48',96,'$4,608',10,'▲ 18%','up',[.4,.42,.48,.5,.56,.6,.64,.7],'Mai · Kim'],
+      ['Builder gel','$68',58,'$3,944',9,'▲ 41%','up',[.2,.25,.3,.38,.46,.55,.66,.8],'Kim · Linh'],
+      ['Collagen spa pedicure','$68',44,'$2,992',7,'▲ 9%','up',[.3,.32,.3,.34,.36,.35,.38,.4],'Hoa · Tuan'],
+      ['Pink and white','$70',31,'$2,170',5,'▼ 15%','dn',[.7,.66,.6,.56,.5,.46,.42,.38],'Kim · Linh'],
+      ['Other 11','',0,'$9,440',21,'11 services','fl',[.5,.5,.5,.5,.5,.5,.5,.5],'']
+    ];
+    const svcs = S.map((r, i) => ({ name: r[0], price: r[1], sold: r[2], sales: r[3], share: r[4] + '%', flex: r[4], w: Math.round(r[4] / 21 * 100) + '%', tr: r[5], cls: r[6], chip: r[6] === 'dn' ? 'chipdn' : 'chipup', lc: r[6] === 'dn' ? '#B4380A' : '#1D4ED8', pts: line(r[7]), techs: r[8], col: COLS[i], ga: GA[i], fg: i === 7 ? '#16161A' : '#fff', tmc: (i === this.state.picked ? 'pk' : '') + (r[4] < 8 ? ' sm' : ''), row: i === this.state.picked ? 'rk pk' : 'rk', pick: () => this.setState({ picked: i, tab: 'services' }) }));
+    const team = [['LN','Linh',9820,1840],['KM','Kim',8740,1650],['TU','Tuan',7960,1480],['MA','Mai',7110,1310],['HO','Hoa',6420,1190]];
+    return {
+      tabs: T.map(([k, l]) => ({ label: l, on: tab === k ? 'true' : 'false', cls: tab === k ? 'chip on' : 'chip', pick: go(k) })),
+      isOverview: tab === 'overview', isServices: tab === 'services', isClients: tab === 'clients', isTeam: tab === 'team', isMarketing: tab === 'marketing', isReport: tab === 'report',
+      goServices: go('services'), goClients: go('clients'), goTeam: go('team'),
+      ...(() => {
+        const WD = ['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+        const money = (n) => '$' + (Math.round(n / 10) * 10).toLocaleString('en-US');
+        const dayCols = wave.map((v, i) => ({ label: 'Nov ' + (i + 1) + ', ' + money(v * 2940), hover: () => this.setState({ hover: i }) }));
+        const i = this.state.hover;
+        if (i === null || i === undefined) return { dayCols, hasHover: false, h: {}, clearHover: () => {} };
+        const a = wave[i] * 2940, b = last[i] * 2940, x = (i / 29 * 100).toFixed(2) + '%';
+        const diff = Math.round((a - b) / b * 100);
+        return { dayCols, hasHover: true, clearHover: () => this.setState({ hover: null }),
+          h: { x, y: ((146 - wave[i] * 130) / 150 * 100).toFixed(1) + '%', date: WD[i % 7] + ', Nov ' + (i + 1) + (i === 21 ? ' · best day' : ''), v: money(a), cmp: (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff) + '% vs Oct (' + money(b) + ')', tickets: Math.round(a / 62) + ' tickets · avg $62',
+            tipStyle: i > 19 ? 'left:' + x + ';transform:translateX(calc(-100% - 14px))' : 'left:' + x + ';transform:translateX(14px)' } };
+      })(),
+      hasDrill: !!(drill && D[drill]), d: D[drill] || D.sales, close: () => this.setState({ drill: null }),
+      openSales: open('sales'), openChairs: open('chairs'), drivers: dv(DRIVERS),
+      area: 'M0,150 L' + pa.join(' L') + ' L600,150 Z', lineA: pa.join(' '), lineB: big(last).join(' '),
+      riseLine: line([.1,.15,.22,.3,.42,.55,.7,.92]),
+      tueRow: [0,1,1,2,1,0,0,0,2,1,0].map((x) => shade[x]),
+      kpis: [
+        { label: 'Avg ticket', v: '$62', tr: '▲ $4', tc: 'up', p: '78%', col: '#1D4ED8', open: open('ticket') },
+        { label: 'Came back', v: '64%', tr: '▼ 3 pts', tc: 'dn', p: '64%', col: '#5B3FC4', open: open('came') },
+        { label: 'Chairs busy', v: '71%', tr: '▲ 4 pts', tc: 'up', p: '71%', col: '#16161A', open: open('chairs') },
+        { label: 'Walk-ins seated', v: '94%', tr: '9 walked out', tc: 'dn', p: '94%', col: '#2F9E44', open: open('walkins') }
+      ],
+      heat: rows.map(([d, c]) => ({ d, c: c.map((x) => x === 'q' ? 'q' : x ? 'h' + x : '') })),
+      svcs, p: svcs[this.state.picked],
+      src: [ { name: 'Walk-in', n: 41, w: '100%' }, { name: 'Booking page', n: 28, w: '68%' }, { name: 'Google', n: 15, w: '37%' }, { name: 'Friend', n: 12, w: '29%' } ],
+      lost: [
+        { ini: 'TP', bg: '#F3D9C4', name: 'Thanh P. ••4821', w: '100%', wk: '6 wk' },
+        { ini: 'ML', bg: '#E3DDF5', name: 'Maria L. ••7702', w: '80%', wk: '5 wk' },
+        { ini: 'AV', bg: '#D9EDDC', name: 'Anh V. ••3356', w: '62%', wk: '4 wk' },
+        { ini: 'JT', bg: '#D6E4F5', name: 'Jessica T. ••1190', w: '50%', wk: '3 wk' },
+        { ini: 'KN', bg: '#F5E3C9', name: 'Kelly N. ••9018', w: '50%', wk: '3 wk' }
+      ],
+      team: team.map(([ini, name, s, t]) => ({ ini, name, open: open('t' + ini), sales: '$' + s.toLocaleString('en-US'), w: Math.round(s / 11700 * 100) + '%', tw: Math.round(t / 11700 * 100) + '%' })),
+      promos: [
+        { ic: 'jade', sym: '%', name: 'Tue–Wed $10 off', w: '100%', got: '$1,870' },
+        { ic: 'blue', sym: '✉', name: 'Builder gel text', w: '69%', got: '$1,292' },
+        { ic: 'vio', sym: '↺', name: 'We miss you text', w: '36%', got: '$682' }
+      ],
+      areas: [
+        { si: 'si ok', mk: '✓', name: 'Money' }, { si: 'si wt', mk: '!', name: 'Clients' }, { si: 'si ok', mk: '✓', name: 'Services' },
+        { si: 'si wt', mk: '!', name: 'Busy times' }, { si: 'si ok', mk: '✓', name: 'Team' }, { si: 'si ok', mk: '✓', name: 'Marketing' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
