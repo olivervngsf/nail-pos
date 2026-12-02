@@ -825,7 +825,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 .sie-mail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 
 /* ---------- Owner Numbers + Today KPIs (M11, Main Screens Numbers / Today H1) ---------- */
-.nm { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px; max-width: 1240px; }
+.nm { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px; width: 100%; box-sizing: border-box; }
 .nm-row { display: flex; align-items: center; gap: 10px; }
 .nm-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .nm-mid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 14px; align-items: stretch; }
@@ -1181,7 +1181,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 
 /* ---------- Founder Admin (/admin, /admin/salons; board https://claude.ai/artifact/WpMg52SxZ9Hzz577hUtSeg) ---------- */
 .ad-app .col { overflow: auto; }
-.ad-main { padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; width: 100%; box-sizing: border-box; margin: 0 auto; }
+.ad-main { padding: 24px; display: flex; flex-direction: column; gap: 20px; width: 100%; box-sizing: border-box; }
 .ad-title { display: flex; align-items: center; gap: 8px; }
 .ad-tabs { display: none; gap: 6px; }
 .ad-tabs .chip { text-decoration: none; color: var(--ink); }
@@ -1479,7 +1479,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 .paylay-sketch .r i.k { background: var(--ink); }
 
 /* Checkout home (/checkout): List + Cards layouts (HomeViews.tsx) */
-.co-home { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 1240px; box-sizing: border-box; }
+.co-home { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; width: 100%; box-sizing: border-box; }
 .co-home .grow { flex: 1; min-width: 0; }
 .co-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .co-head .h1 { margin: 0; flex: 1; }
@@ -2608,3 +2608,8 @@ button.tm-tile:hover { border-color: var(--line); }
 .g-link { display: flex; gap: 8px; align-items: center; width: 100%; flex-wrap: wrap; }
 .g-link code { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 14px; }
 .g-notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+/* Full width (Dec 1, Oliver: "no empty white on a big screen"): desk + admin pages fill the
+   whole width beside the left menu; never cap a page's main column with max-width.
+   Narrow on purpose: Settings window pages, forms, sheets, pop-ups, client-facing pages. */
+.app .oi { max-width: none; }

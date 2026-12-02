@@ -77,7 +77,7 @@ export default function GiftCards() {
         <OfflineBanner />
         {demo && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
         {!admin ? <main style={{ padding: "20px 24px" }}><p className="hint err">{t("ownerOnly")}</p></main> : (
-        <main style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 16, maxWidth: 1100 }}>
+        <main style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 16, width: "100%", boxSizing: "border-box" }}>
           {loadErr && <div className="hint err">{loadErr}</div>}
           {sum && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
             <div className="card pad"><div className="cap">{t("owed")}</div><div className="money" data-testid="gift-owed">{$(Number(sum.owed_cents))}</div><div className="cap">{t("onActive", { n: sum.active })}</div></div>
