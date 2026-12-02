@@ -36,6 +36,55 @@ export function periods(per: Period, now: Date): { cur: Range; cmp: Range; vs: "
   return { cur: { from: m, to: new Date(now.getFullYear(), now.getMonth() + 1, 1) }, cmp: { from: new Date(now.getFullYear(), now.getMonth() - 1, 1), to: m }, vs: "lastMonth" };
 }
 
+/** What the owner is looking at (Oliver, Dec 2: any day or range, back and forward, not only the current one).
+ *  Preset = the day / week / month that holds `at`; custom = whole days `from`…`to` (both included). */
+export type View = { per: Period; at: Date } | { per: "custom"; from: Date; to: Date };
+export const MAX_RANGE_DAYS = 366; // server allows 800 days = this range + the same length before it
+const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+/** Range for a view + the one it is compared with. `shape` = how to chart it (hours / days / days in weeks); `current` = holds now. */
+export function rangeFor(v: View, now: Date): { cur: Range; cmp: Range; shape: Period; current: boolean; days: number } {
+  if (v.per !== "custom") {
+    const p = periods(v.per, v.at);
+    return { cur: p.cur, cmp: p.cmp, shape: v.per, current: now >= p.cur.from && now < p.cur.to, days: Math.round((p.cur.to.getTime() - p.cur.from.getTime()) / DAY) };
+  }
+  let a = day0(v.from), b = day0(v.to);
+  if (b < a) [a, b] = [b, a];
+  const to = addDays(b, 1);
+  let days = Math.round((to.getTime() - a.getTime()) / DAY);
+  if (days > MAX_RANGE_DAYS) { a = addDays(to, -MAX_RANGE_DAYS); days = MAX_RANGE_DAYS; }
+  const cur = { from: a, to };
+  return { cur, cmp: { from: addDays(a, -days), to: a }, shape: days <= 1 ? "day" : days <= 14 ? "week" : "month", current: now >= cur.from && now < cur.to, days };
+}
+
+/** ‹ / › : the day / week / month before or after; a custom range moves by its own length. */
+export function stepView(v: View, dir: -1 | 1): View {
+  if (v.per !== "custom") {
+    if (v.per === "day") return { per: "day", at: addDays(v.at, dir) };
+    if (v.per === "week") return { per: "week", at: addDays(v.at, 7 * dir) };
+    return { per: "month", at: new Date(v.at.getFullYear(), v.at.getMonth() + dir, 1) };
+  }
+  const r = rangeFor(v, v.to);
+  return { per: "custom", from: addDays(r.cur.from, r.days * dir), to: addDays(r.cur.to, r.days * dir - 1) };
+}
+
+/** Short words for a range: "Tue, Nov 25", "Nov 24 – 30", "November 2026", "Oct 1 – Nov 15". */
+export function rangeLabel(v: View, cur: Range, locale?: string) {
+  const last = addDays(cur.to, -1);
+  const md = (d: Date) => d.toLocaleDateString(locale, { month: "short", day: "numeric" });
+  const yr = cur.from.getFullYear() !== new Date().getFullYear() || last.getFullYear() !== cur.from.getFullYear();
+  if (v.per === "day") return cur.from.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", ...(yr ? { year: "numeric" } : {}) });
+  if (v.per === "month") return cur.from.toLocaleDateString(locale, { month: "long", year: "numeric" });
+  if (+cur.from === +day0(last)) return md(cur.from);
+  const end = last.getMonth() === cur.from.getMonth() && v.per === "week" ? String(last.getDate()) : md(last);
+  return `${md(cur.from)} – ${end}${yr ? `, ${last.getFullYear()}` : ""}`;
+}
+
+/** yyyy-mm-dd in local time (date inputs). */
+export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const fromYmd = (s: string) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+
 /** Same range cut at the same point in time ("by now"): compare a running day/week fairly. */
 export function soFar(r: Range, cur: Range, now: Date): Range {
   const elapsed = Math.min(now.getTime(), cur.to.getTime()) - cur.from.getTime();
