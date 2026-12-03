@@ -1,6 +1,8 @@
--- Lived-in "Lotus Test Nails": 30 clients, 3 weeks of paid tickets (cash + card, tips, card fees), today's open tickets,
+-- Lived-in "Lotus Test Nails" (on live: "Lotus Demo Nails"): 90 clients, 3 months (92 days) of paid tickets (cash + card, tips, card fees), today's open tickets,
 -- bookings this week (every channel), walk-ins waiting, gift cards (sold + used), loyalty points (earned by the real trigger),
--- staff clock-ins. TEST PROJECT ONLY. Run test_salon.sql first.
+-- staff clock-ins. Enough history for every Numbers tab (Dec 2): sales that grow month to month, busy hours (lunch + after work peaks),
+-- regulars, 12 regulars who stopped coming ~7 weeks ago (= "slipping away"), new clients every month with where they came from
+-- (Google, Instagram, booking page, text, QR, walk-in). Test project, or the live DEMO salon only (Oliver, Nov 20). Run test_salon.sql first.
 -- Re-run any time: it wipes THIS salon's activity (tickets, clients, bookings, cards, points, clocks) and rebuilds it around today.
 -- Rows go in the same shape the app writes them (save_ticket / settle_card / gift + loyalty triggers), so every screen reads them as real.
 -- Days are not closed on purpose: close yesterday yourself on /close-day to test it.
@@ -92,11 +94,14 @@ declare
   extras int[] := array[15, 16, 17, 30, 30, 31, 34];
   sources text[] := array['desk', 'desk', 'phone', 'web', 'google', 'text', 'instagram', 'website', 'qr'];
   cl uuid[]; d date; off int; k int; nt int; at timestamptz; tech uuid; cid uuid; svcs int[]; tip bigint; sub bigint; mins int;
-  tid uuid; usual uuid; g1 uuid; g2 uuid; g3 uuid; top uuid; wd int; day_off boolean; o int;
+  tid uuid; usual uuid; g1 uuid; g2 uuid; g3 uuid; top uuid; wd int; day_off boolean; o int; r float; n_new int;
+  days int := 92;  -- history length (3 months)
+  hrs int[] := array[9, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18];
+  first_src text[] := array['google', 'google', 'google', 'instagram', 'instagram', 'web', 'website', 'text', 'qr', 'desk', 'phone', 'walk_in', 'walk_in'];
 begin
   perform setseed(0.1717);
 
-  -- ---------- wipe this salon's activity (test salon only) ----------
+  -- ---------- wipe this salon's activity (test salon / live demo salon only) ----------
   delete from public.reminders where salon_id = sid;
   delete from public.appointments where salon_id = sid;
   delete from public.repeat_rules where salon_id = sid;
@@ -116,6 +121,7 @@ begin
   delete from public.gift_cards where salon_id = sid;
   delete from public.tickets where salon_id = sid;
   delete from public.client_private where salon_id = sid;
+  delete from public.text_consents where salon_id = sid;
   delete from public.clients where salon_id = sid;
   delete from public.clock_events where salon_id = sid;
   delete from public.day_closes where salon_id = sid;
@@ -157,11 +163,20 @@ begin
     (29, 'Grace Kim',        'en', null,             0, '', '', ''),
     (30, 'Hannah White',     'en', null,             0, '', '', '')
   ) v(n, nm, lg, bd, us, sh, co, ca);
+  -- 60 more: 31–42 = regulars who stopped coming ~7 weeks ago; 43–90 = new clients, a few every week of the 3 months.
+  insert into public.clients (salon_id, phone, name, language, texts_ok, created_at)
+  select sid, '+1408555' || (1000 + n),
+         (array['Tiffany', 'Vanessa', 'Crystal', 'Jasmine', 'Monica', 'Erica', 'Kelly', 'Heather', 'Thao', 'Ngoc', 'Yen', 'Priya', 'Sofia', 'Chloe', 'Ava', 'Mia', 'Zoe', 'Lily', 'Jade', 'Ruby'])[1 + (n * 7) % 20]
+         || ' ' || (array['Nguyen', 'Tran', 'Le', 'Garcia', 'Smith', 'Lopez', 'Kim', 'Chen', 'Reyes', 'Bui', 'Do', 'Shah', 'Young', 'Hill', 'Baker', 'Cruz', 'Ho', 'Ward'])[1 + (n * 5) % 18],
+         case when n % 6 = 0 then 'vi' else 'en' end, n % 5 <> 0,
+         case when n <= 42 then now() - make_interval(days => 200 - n)
+              else (today - greatest(0, days - floor((n - 43) * 1.9)::int))::timestamp at time zone tz end
+  from generate_series(31, 90) n;
   update public.clients set care_by = desk, care_at = now() - interval '20 days' where salon_id = sid and care <> '';
   select array_agg(id order by phone) into cl from public.clients where salon_id = sid;
 
-  -- ---------- 3 weeks of tickets + staff clock-ins ----------
-  for off in reverse 21..0 loop
+  -- ---------- 3 months of tickets + staff clock-ins ----------
+  for off in reverse days..0 loop
     d := today - off;
     wd := extract(dow from d)::int;  -- 0 = Sunday
     -- Clock-ins: manager + desk every day; techs except days off (Tuan Tue, Thao Sun+Mon, Vy Wed).
@@ -178,12 +193,17 @@ begin
       end if;
     end loop;
 
-    nt := 9 + floor(random() * 6)::int + case when wd in (5, 6) then 4 else 0 end;
+    -- Busier each month (+3 a day by now), Fri/Sat busiest, Mon quiet.
+    nt := 8 + floor(random() * 6)::int + floor((days - off) / 30.0)::int + case when wd in (5, 6) then 4 when wd = 1 then -2 else 0 end;
+    n_new := least(48, floor((days - off) / 1.9)::int + 1);  -- new clients who have found the salon by this day
     for k in 1..nt loop
-      at := ((d + time '09:15') at time zone tz) + make_interval(mins => floor(random() * 540)::int);
+      at := ((d + make_time(hrs[1 + floor(random() * array_length(hrs, 1))::int], 0, 0)) at time zone tz) + make_interval(mins => floor(random() * 60)::int);
       continue when at > now() - interval '20 minutes';
-      cid := case when random() < 0.45 then cl[1 + floor(random() * 8)::int]
-                  when random() < 0.75 then cl[1 + floor(random() * 30)::int] end;
+      r := random();
+      cid := case when r < 0.30 then cl[1 + floor(random() * 8)::int]
+                  when r < 0.42 and off >= 50 then cl[31 + floor(random() * 12)::int]
+                  when r < 0.62 then cl[43 + floor(random() * n_new)::int]
+                  when r < 0.84 then cl[9 + floor(random() * 22)::int] end;
       usual := null;
       select usual_staff into usual from public.clients where id = cid;
       loop
@@ -215,6 +235,19 @@ begin
       end if;
     end loop;
   end loop;
+
+  -- ---------- where each client first came from (Numbers → Marketing): a booking for every first visit ----------
+  insert into public.appointments (id, salon_id, client_id, client_name, staff_id, start_at, end_at, services, status, source, ticket_id, created_by, arrived_at, created_at)
+  select gen_random_uuid(), sid, f.client_id, c.name, f.staff, f.opened, f.opened + interval '45 minutes', '[]', 'done',
+         first_src[1 + floor(random() * array_length(first_src, 1))::int], f.id, desk, f.opened - interval '5 minutes', f.opened - interval '2 days'
+  from (select distinct on (t.client_id) t.client_id, t.id, t.created_at as opened,
+               (select l.staff_id from public.ticket_lines l where l.ticket_id = t.id and l.kind = 'service' limit 1) as staff
+        from public.tickets t where t.salon_id = sid and t.client_id is not null order by t.client_id, t.created_at) f
+  join public.clients c on c.id = f.client_id
+  where not exists (select 1 from public.appointments a where a.ticket_id = f.id);
+  update public.appointments a set created_at = t.created_at - interval '2 days'
+  from (select distinct on (client_id) client_id, id, created_at from public.tickets where salon_id = sid and client_id is not null order by client_id, created_at) t
+  where a.ticket_id = t.id and a.created_at > t.created_at - interval '2 days';
 
   -- ---------- gift cards: 3 sold (cash), one partly used, one used up ----------
   -- Codes (type at checkout): LQTU-TEST-CARD-X25P ($55 left), LQTU-TEST-CARD-X55H (used up), LQTU-TEST-CARD-X99G ($25).

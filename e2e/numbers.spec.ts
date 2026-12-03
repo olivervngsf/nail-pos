@@ -44,5 +44,16 @@ test("owner insights: tabs, drill down, chart tip, services, team, report, expor
     await page.getByTestId("nm-export").click();
     expect((await dl).suggestedFilename()).toContain("numbers-week.csv");
   }
+  // Any day or range, back and forward (Oliver, Dec 2).
+  await page.getByTestId("tab-overview").click();
+  await page.getByTestId("per-month").click();
+  await page.getByTestId("oi-prev").click();
+  await expect(page.getByTestId("oi-now")).toBeVisible();
+  await page.getByTestId("oi-next").click();
+  await expect(page.getByTestId("oi-now")).toHaveCount(0);
+  await page.getByTestId("oi-range").click();
+  await page.getByTestId("dp-preset-p30").click();
+  await expect(page.getByTestId("oi-range")).toHaveAttribute("data-to", /\d{4}-\d{2}-\d{2}/);
+  await expect(page.getByTestId("kpi-sales")).toBeVisible();
   expect(errors).toEqual([]);
 });

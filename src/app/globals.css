@@ -2467,6 +2467,11 @@ button.tm-tile:hover { border-color: var(--line); }
 .oi { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 40px; width: 100%; max-width: 1680px; box-sizing: border-box; }
 .oi-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 24px 0; scrollbar-width: none; }
 .oi-tabs::-webkit-scrollbar { display: none; }
+/* Numbers: any day / range, back and forward (Oliver, Dec 2) */
+.oi-when { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 24px 0; }
+.oi-when .oi-step { min-width: 36px; padding: 0; font-size: 18px; line-height: 1; }
+@media (pointer: coarse) { .oi-when .oi-step { min-width: 44px; min-height: 44px; } }
+@media (max-width: 599px) { .oi-when { padding: 10px 16px 0; } .oi-when .dp-btn { flex: 1; min-width: 0; } }
 .oi-g { display: grid; gap: 16px; }
 .oi-g2 { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
 .oi-g2e { grid-template-columns: repeat(2, minmax(0, 1fr)); }

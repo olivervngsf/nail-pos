@@ -3484,6 +3484,27 @@
     "close": "Close",
     "noSalesYet": "No paid tickets yet {p}. Numbers and changes show after the first sale; nothing here is a drop.",
     "lastTime": "Same point last time: {v}",
-    "noTickets": "no tickets yet"
+    "noTickets": "no tickets yet",
+    "when": "Dates",
+    "prev": "Earlier",
+    "next": "Later",
+    "backNow": "Back to now",
+    "noSalesIn": "No paid tickets in {p}. Pick another day or range.",
+    "vs_pday": "vs same day a week before",
+    "vs_pweek": "vs the week before",
+    "vs_pmonth": "vs the month before",
+    "vs_custom": "vs the {n} days before",
+    "pToday": "Today",
+    "pYesterday": "Yesterday",
+    "pThisWeek": "This week",
+    "pLastWeek": "Last week",
+    "pThisMonth": "This month",
+    "pLastMonth": "Last month",
+    "p30": "Last 30 days",
+    "p90": "Last 90 days",
+    "pYear": "This year",
+    "g_day": "Day",
+    "g_week": "Week",
+    "g_month": "Month"
   }
 }

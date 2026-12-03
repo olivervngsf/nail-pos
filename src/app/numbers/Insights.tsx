@@ -4,13 +4,13 @@
 // map + promote panel) · Clients · Team · Marketing · Report card (D). Every number opens a details drawer. Facts only — you decide.
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
-import { Chip, Drawer, LeftMenu, OfflineBanner, Segmented, SyncPill, TopBar, Button } from "@/components/kit";
+import { useLocale, useTranslations } from "next-intl";
+import { Chip, DateRangePicker, Drawer, LeftMenu, OfflineBanner, Segmented, SyncPill, TopBar, Button } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
 import type { Desk } from "@/lib/desk";
 import { useMe } from "@/lib/me";
 import { formatCents } from "@/lib/money";
-import { cameBack, kpis, periods, soFar, staffCsv, staffTable, trend, type Facts, type Period, type Range } from "@/lib/numbers/kpis";
+import { cameBack, fromYmd, kpis, rangeFor, rangeLabel, soFar, staffCsv, staffTable, stepView, trend, ymd, type Facts, type Period, type Range, type View } from "@/lib/numbers/kpis";
 import { HOURS, addOns, clientMix, dailySales, drivers, grades, heat, ideas, serviceStats, sources, tooEarly, weeksLate, type Grade, type ServiceStat } from "@/lib/numbers/insights";
 import { useNumbers } from "@/lib/numbers/load";
 
@@ -31,14 +31,37 @@ export default function Insights({ desk }: { desk: Desk }) {
   const tn = useTranslations("numbers");
   const who = useMe(); // owner only, same rule as the left menu + the database (numbers_facts = is_owner)
   const owner = desk.mode === "demo" || (who.me?.role === "owner" && (!who.isDevice || who.acting?.role === "owner"));
-  const [per, setPer] = useState<Period>("month");
+  const locale = useLocale();
+  // Any day / week / month, back or forward, or any range (Oliver, Dec 2). Starts on this month.
+  const [view, setView] = useState<View>(() => ({ per: "month", at: new Date() }));
   const [tab, setTab] = useState<Tab>("overview");
   const [drill, setDrill] = useState<Drill>(null);
   const [picked, setPicked] = useState<string | null>(null);
-  const { facts, now, savedAt, err } = useNumbers(desk.salonId, desk.mode === "live" && owner, per);
+  const { facts, now, savedAt, err } = useNumbers(desk.salonId, desk.mode === "live" && owner, view);
   const initials = desk.salonName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-  const p = periods(per, now);
-  const cur = p.cur, cmp = soFar(p.cmp, p.cur, now);
+  const r = rangeFor(view, now);
+  const per: Period = r.shape;
+  const cur = r.cur, cmp = soFar(r.cmp, r.cur, now);
+  const isNow = r.current && view.per !== "custom";
+  const label = isNow ? t(`per_${per}`) : rangeLabel(view, cur, locale);
+  const vs = view.per === "custom" ? t("vs_custom", { n: r.days }) : isNow ? t(`vs_${per}`) : t(`vs_p${per}`);
+  const anchor = view.per === "custom" ? view.to : view.at;
+  // Quick picks in the date box: whole periods, so the picked one lights up.
+  const td = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const pv = (v: View) => { const x = rangeFor(v, now).cur; return { from: ymd(x.from), to: ymd(new Date(x.to.getTime() - 86_400_000)) }; };
+  const shift = (n: number) => new Date(td.getFullYear(), td.getMonth(), td.getDate() + n);
+  const quick: { key: string; v: View }[] = [
+    { key: "pToday", v: { per: "day", at: td } }, { key: "pYesterday", v: { per: "day", at: shift(-1) } },
+    { key: "pThisWeek", v: { per: "week", at: td } }, { key: "pLastWeek", v: { per: "week", at: shift(-7) } },
+    { key: "pThisMonth", v: { per: "month", at: td } }, { key: "pLastMonth", v: { per: "month", at: new Date(td.getFullYear(), td.getMonth() - 1, 1) } },
+    { key: "p30", v: { per: "custom", from: shift(-29), to: td } }, { key: "p90", v: { per: "custom", from: shift(-89), to: td } },
+    { key: "pYear", v: { per: "custom", from: new Date(td.getFullYear(), 0, 1), to: td } },
+  ];
+  const presets = quick.map((q) => ({ key: q.key, label: t(q.key), ...pv(q.v) }));
+  const pickDates = (a: string, b: string, key?: string) => {
+    const q = quick.find((x) => x.key === key) ?? quick.find((x) => { const y = pv(x.v); return y.from === a && y.to === b; });
+    setView(q ? q.v : { per: "custom", from: fromYmd(a), to: fromYmd(b) });
+  };
   const csv = () => {
     if (!facts) return;
     const blob = new Blob([staffCsv(staffTable(facts, cur), `${cur.from.toISOString().slice(0, 10)}..${new Date(cur.to.getTime() - 1).toISOString().slice(0, 10)}`)], { type: "text/csv" });
@@ -49,9 +72,9 @@ export default function Insights({ desk }: { desk: Desk }) {
     <div className="app nm-app">
       <LeftMenu active="Numbers" salonInitials={initials} me={desk.me.display_name[0]} />
       <div className="col">
-        <TopBar title={tn("title")} fact={owner ? t(`per_${per}`) : undefined}
+        <TopBar title={tn("title")} fact={owner ? label : undefined}
           action={owner ? <Button size="sm" variant="primary" onClick={csv} data-testid="nm-export">{tn("export")}</Button> : undefined}>
-          {owner && <Segmented label={t("period")} value={per} onChange={setPer} options={(["day", "week", "month"] as Period[]).map((v) => ({ value: v, label: <span data-testid={`per-${v}`}>{tn(v)}</span> }))} />}
+          {owner && <Segmented<Period | "custom"> label={t("period")} value={view.per} onChange={(v) => setView({ per: v === "custom" ? "month" : v, at: anchor })} options={(["day", "week", "month"] as Period[]).map((v) => ({ value: v, label: <span data-testid={`per-${v}`}>{t(`g_${v}`)}</span> }))} />}
           <SyncPill />
         </TopBar>
         <OfflineBanner />
@@ -59,12 +82,18 @@ export default function Insights({ desk }: { desk: Desk }) {
           <div className="oi-tabs" role="tablist" aria-label={t("sections")}>
             {TABS.map((k) => <Chip key={k} role="tab" aria-selected={tab === k} on={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}>{t(`tab_${k}`)}</Chip>)}
           </div>
+          <div className="oi-when" data-testid="oi-when">
+            <button type="button" className="btn sm oi-step" aria-label={t("prev")} title={t("prev")} data-testid="oi-prev" onClick={() => setView(stepView(view, -1))}>‹</button>
+            <DateRangePicker label={t("when")} from={ymd(cur.from)} to={ymd(new Date(cur.to.getTime() - 86_400_000))} presets={presets} onChange={pickDates} data-testid="oi-range" />
+            <button type="button" className="btn sm oi-step" aria-label={t("next")} title={t("next")} data-testid="oi-next" onClick={() => setView(stepView(view, 1))}>›</button>
+            {!r.current && <button type="button" className="btn sm ghost" data-testid="oi-now" onClick={() => setView({ per: per === "day" ? "day" : view.per === "custom" ? "month" : view.per, at: new Date() })}>{t("backNow")}</button>}
+          </div>
           {desk.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{tn("demo")}</div>}
           {!facts ? <main className="oi" aria-busy="true">{err && <p className="hint err">{err}</p>}</main> : (
             <main className="oi" data-testid={`oi-${tab}`}>
-              {kpisEmpty(facts, cur) && <div className="oi-insight" style={{ background: "var(--fill)" }} data-testid="oi-nosales"><StatusIcon tone="none" /><span>{t("noSalesYet", { p: t(`per_${per}`).toLowerCase() })}</span></div>}
+              {kpisEmpty(facts, cur) && <div className="oi-insight" style={{ background: "var(--fill)" }} data-testid="oi-nosales"><StatusIcon tone="none" /><span>{isNow ? t("noSalesYet", { p: label.toLowerCase() }) : t("noSalesIn", { p: label })}</span></div>}
               {!kpisEmpty(facts, cur) && tooEarly(facts, cmp) && <div className="oi-insight" style={{ background: "var(--fill)" }} data-testid="oi-early"><StatusIcon tone="none" /><span>{t("early")}</span></div>}
-              {tab === "overview" && <Overview f={facts} cur={cur} cmp={cmp} per={per} now={now} open={setDrill} go={setTab} pick={setPicked} />}
+              {tab === "overview" && <Overview f={facts} cur={cur} cmp={cmp} cmpFull={r.cmp} per={per} pl={label} vs={vs} now={now} open={setDrill} go={setTab} pick={setPicked} />}
               {tab === "services" && <Services f={facts} cur={cur} cmp={cmp} picked={picked} pick={setPicked} />}
               {tab === "clients" && <Clients f={facts} cur={cur} now={now} />}
               {tab === "team" && <Team f={facts} cur={cur} open={setDrill} />}
@@ -131,10 +160,10 @@ function HeatMap({ f, cur }: { f: Facts; cur: Range }) {
 }
 
 /* ---------- Overview ---------- */
-function Overview({ f, cur, cmp, per, now, open, go, pick }: { f: Facts; cur: Range; cmp: Range; per: Period; now: Date; open: (d: Drill) => void; go: (t: Tab) => void; pick: (s: string) => void }) {
+function Overview({ f, cur, cmp, cmpFull, per, pl, vs, now, open, go, pick }: { f: Facts; cur: Range; cmp: Range; cmpFull: Range; per: Period; pl: string; vs: string; now: Date; open: (d: Drill) => void; go: (t: Tab) => void; pick: (s: string) => void }) {
   const t = useTranslations("insights");
   const a = kpis(f, cur), b = kpis(f, cmp);
-  const days = useMemo(() => dailySales(f, cur, periods(per, now).cmp, per === "day"), [f, cur, per, now]);
+  const days = useMemo(() => dailySales(f, cur, cmpFull, per === "day"), [f, cur, cmpFull, per]);
   const shown = days.filter((d) => d.from.getTime() <= now.getTime());
   const [hov, setHov] = useState<number | null>(null);
   const max = Math.max(1, ...days.map((d) => Math.max(d.cents, d.cmpCents)));
@@ -157,9 +186,9 @@ function Overview({ f, cur, cmp, per, now, open, go, pick }: { f: Facts; cur: Ra
   return (<>
     <section className="oi-card oi-hero">
       <div className="oi-hero-l">
-        <span className="cap">{t("salesP", { p: t(`per_${per}`) })}</span>
+        <span className="cap">{t("salesP", { p: pl })}</span>
         <span className="oi-big" data-testid="kpi-sales">{$0(a.sales)}</span>
-        {!empty && sd.pct !== null && <span className={`oi-chip ${sd.dir === "same" ? "same" : sd.good ? "up" : "down"}`}>{sd.dir === "up" ? "▲" : sd.dir === "down" ? "▼" : ""} {Math.abs(sd.pct)}% {t(`vs_${per}`)}</span>}
+        {!empty && sd.pct !== null && <span className={`oi-chip ${sd.dir === "same" ? "same" : sd.good ? "up" : "down"}`}>{sd.dir === "up" ? "▲" : sd.dir === "down" ? "▼" : ""} {Math.abs(sd.pct)}% {vs}</span>}
         {empty && <span className="cap">{t("lastTime", { v: $0(b.sales) })}</span>}
         {!empty && <Button size="sm" onClick={() => open("sales")} data-testid="oi-why">{t("whyMoved")} ›</Button>}
       </div>
@@ -178,7 +207,7 @@ function Overview({ f, cur, cmp, per, now, open, go, pick }: { f: Facts; cur: Ra
             <span className="oi-dot" style={{ left, top: `${(y / 150) * 100}%` }} />
             <div className="oi-tip" data-testid="oi-tip" style={{ left, transform: hi > days.length * 0.66 ? "translateX(calc(-100% - 14px))" : "translateX(14px)" }}>
               <span>{label(d)}{hov === null ? ` · ${t("bestDay")}` : ""}</span><b>{$0(d.cents)}</b>
-              {diff !== null && <span>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff)}% {t(`vs_${per}`)} ({$0(d.cmpCents)})</span>}
+              {diff !== null && <span>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff)}% {vs} ({$0(d.cmpCents)})</span>}
               <span>{t("tickets", { n: d.tickets })}</span>
             </div></>;
         })()}
@@ -220,7 +249,7 @@ function Overview({ f, cur, cmp, per, now, open, go, pick }: { f: Facts; cur: Ra
 
     {moved.length > 0 && !empty && (
       <button type="button" className="oi-card oi-tap" onClick={() => open("sales")} data-testid="oi-moved">
-        <div className="oi-hd"><span className="h2">{t("moved")}</span><span className="cap">{t(`vs_${per}`)} · {sd.delta !== null ? `${sd.delta >= 0 ? "+" : "−"}${$0(Math.abs(sd.delta))}` : ""}</span><span className="oi-more">{t("details")} ›</span></div>
+        <div className="oi-hd"><span className="h2">{t("moved")}</span><span className="cap">{vs} · {sd.delta !== null ? `${sd.delta >= 0 ? "+" : "−"}${$0(Math.abs(sd.delta))}` : ""}</span><span className="oi-more">{t("details")} ›</span></div>
         <Moved rows={moved} />
       </button>)}
 

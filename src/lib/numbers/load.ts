@@ -4,11 +4,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { rpc } from "@/lib/auth";
 import { DEMO_DESK } from "@/lib/desk";
-import { periods, type Facts, type Period } from "./kpis";
+import { rangeFor, ymd, type Facts, type Period, type View } from "./kpis";
 
-const key = (salon: string, per: Period) => `nailpos.numbers.${salon}.${per}`;
+const key = (salon: string, k: string) => `nailpos.numbers.${salon}.${k}`;
+// A preset holding today keeps the old cache key (day / week / month); any other day or range gets its own.
+const viewKey = (v: View, now: Date) => {
+  const r = rangeFor(v, now);
+  return r.current && v.per !== "custom" ? v.per : `${ymd(r.cur.from)}_${ymd(r.cur.to)}`;
+};
 
-export function useNumbers(salonId: string, live: boolean, per: Period) {
+/** `view` = a period holding now ("day" | "week" | "month"), or any day / range (View). */
+export function useNumbers(salonId: string, live: boolean, view: Period | View) {
   const [now, setNow] = useState(() => new Date());
   const [facts, setFacts] = useState<Facts | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -17,19 +23,21 @@ export function useNumbers(salonId: string, live: boolean, per: Period) {
     const n = new Date();
     setNow(n);
     if (!live) { setFacts(demoFacts(n)); setSavedAt(n.toISOString()); return; }
-    const p = periods(per, n);
+    const v: View = typeof view === "string" ? { per: view, at: n } : view;
+    const p = rangeFor(v, n), k = viewKey(v, n);
     try {
       const f = await rpc<Facts>("numbers_facts", { p_salon: salonId, p_from: p.cmp.from.toISOString(), p_to: p.cur.to.toISOString() });
       setFacts(f); setSavedAt(n.toISOString()); setErr("");
-      try { localStorage.setItem(key(salonId, per), JSON.stringify({ f, at: n.toISOString() })); } catch { /* storage full */ }
+      try { localStorage.setItem(key(salonId, k), JSON.stringify({ f, at: n.toISOString() })); } catch { /* storage full */ }
     } catch (e) {
       try {
-        const c = JSON.parse(localStorage.getItem(key(salonId, per)) || "null");
+        const c = JSON.parse(localStorage.getItem(key(salonId, k)) || "null");
         if (c) { setFacts(c.f); setSavedAt(c.at); return; }
       } catch { /* */ }
       setErr((e as Error).message);
     }
-  }, [salonId, live, per]);
+  }, [salonId, live, view]);
+  useEffect(() => { setFacts(null); }, [salonId, view]); // another day / range: show the waiting boxes, never the old range
   useEffect(() => { void load(); const i = setInterval(load, 60_000); return () => clearInterval(i); }, [load]);
   return { facts, now, savedAt, err };
 }

@@ -3484,6 +3484,27 @@
     "close": "Đóng",
     "noSalesYet": "{p} chưa có vé nào thanh toán. Số liệu và so sánh sẽ hiện sau lần bán đầu tiên; đây không phải là giảm.",
     "lastTime": "Cùng lúc kỳ trước: {v}",
-    "noTickets": "chưa có vé"
+    "noTickets": "chưa có vé",
+    "when": "Ngày",
+    "prev": "Trước",
+    "next": "Sau",
+    "backNow": "Về hôm nay",
+    "noSalesIn": "Không có hóa đơn đã trả trong {p}. Chọn ngày hoặc khoảng khác.",
+    "vs_pday": "so với cùng ngày tuần trước đó",
+    "vs_pweek": "so với tuần trước đó",
+    "vs_pmonth": "so với tháng trước đó",
+    "vs_custom": "so với {n} ngày trước đó",
+    "pToday": "Hôm nay",
+    "pYesterday": "Hôm qua",
+    "pThisWeek": "Tuần này",
+    "pLastWeek": "Tuần trước",
+    "pThisMonth": "Tháng này",
+    "pLastMonth": "Tháng trước",
+    "p30": "30 ngày qua",
+    "p90": "90 ngày qua",
+    "pYear": "Năm nay",
+    "g_day": "Ngày",
+    "g_week": "Tuần",
+    "g_month": "Tháng"
   }
 }
