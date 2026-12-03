@@ -20,7 +20,9 @@ colors:
   warning: "#E8590C"        # --orange: warnings, offline (never body text)
   warning-soft: "#FDEEE6"   # --orange-soft
   error: "#E03131"          # --red
-  # warning-text #B5470A is used in globals.css but is not a kit token yet (see tokens.json orange-text).
+  success-text: "#1F7A33"   # --jade-text: green words on light backgrounds
+  warning-text: "#B5470A"   # --orange-text: orange words on light backgrounds
+  error-text: "#C92A2A"     # --red-text: red words on light backgrounds
 typography:
   money:
     fontFamily: Inter
@@ -118,12 +120,12 @@ components:
     rounded: "{rounded.pill}"
   pill-ok:
     backgroundColor: "{colors.success-soft}"
-    textColor: "{colors.primary}"
+    textColor: "{colors.success-text}"
     rounded: "{rounded.pill}"
     height: 26px
   pill-warn:
     backgroundColor: "{colors.warning-soft}"
-    textColor: "{colors.primary}"
+    textColor: "{colors.warning-text}"
     rounded: "{rounded.pill}"
   card:
     backgroundColor: "{colors.paper}"
@@ -140,6 +142,8 @@ components:
     textColor: "{colors.warning}"
   status-bad:
     textColor: "{colors.error}"
+  error-words:
+    textColor: "{colors.error-text}"
   toast:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
@@ -163,7 +167,7 @@ button per screen, colour only for meaning. Fast, consistent, reliable on strong
 - **Primary / ink (#16161A):** text, the main button, chosen chip.
 - **Ink-soft / muted:** secondary text / placeholder + disabled only (never text people must read).
 - **Surface → paper:** grey app background, white cards on top.
-- **Success / warning / error:** meaning only. Never colour alone: pair with the `StatusIcon`
+- **Success / warning / error:** meaning only. Words in colour use the `-text` shades (`--jade-text`, `--orange-text`, `--red-text`), which are dark enough to read. Never colour alone: pair with the `StatusIcon`
   (good = blue ✓, watch = yellow !, needs us = red ✕, not set up = dashed grey ring).
 
 ## Typography
@@ -216,7 +220,7 @@ Every ticket shows tip + any card fee. Status says what really happened ("Receip
 
 - Do use kit classes / components. Don't hand-make a menu, bar, button, chip, banner or `<select>`.
 - Do add new tokens to `kit.css` first, then run `npm run kit:sync`, then update this file.
-- Don't write raw hex, ms or cubic-bezier in screens or `globals.css`.
+- Don't write raw hex, ms or cubic-bezier in screens or `globals.css`. `npm run design:check` fails if `globals.css` gains a hex colour or DESIGN.md stops matching kit.css.
 - Don't name app classes after kit modifiers (`.ok`, `.on`, `.warn`).
 - Do design + check phone, tablet AND desktop for every change.
 - Do let every date filter pick any date or custom range, back and forward.

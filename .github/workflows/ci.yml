@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: Kit is in sync with design/kit/kit.css
         run: npm run kit:sync && git diff --exit-code src/styles/
+      - name: Design matches the kit (DESIGN.md, tokens.json, no new hex colours)
+        run: npm run design:check
       - run: npm run lint
       - run: npm run typecheck
       - name: Unit tests (money, offline queue, translations)
