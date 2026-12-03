@@ -5,6 +5,8 @@
   --ink:#16161A; --ink-soft:#5E5E66; --muted:#8E8E96; --line:#E8E8EE;
   --paper:#FFFFFF; --surface:#F6F6F8; --fill:#F0F0F4;
   --jade:#2F9E44; --jade-soft:#EAF5EC; --orange:#E8590C; --orange-soft:#FDEEE6; --red:#E03131;
+  /* Words in colour on light backgrounds (readable, AA): use these, never --jade/--orange/--red for text. */
+  --jade-text:#1F7A33; --orange-text:#B5470A; --red-text:#C92A2A;
   --r-sm:9px; --r-md:12px; --r-lg:16px;
   --ring:0 0 0 1px rgba(22,22,26,.06);
   --shadow-sm:0 0 0 1px rgba(22,22,26,.06),0 1px 2px rgba(22,22,26,.06);

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "kit:sync": "node scripts/sync-kit.mjs",
+    "design:check": "node scripts/check-design.mjs && npx -y @google/design.md@0.4.0 lint DESIGN.md",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
     "test:rls": "node scripts/test-rls.mjs"
