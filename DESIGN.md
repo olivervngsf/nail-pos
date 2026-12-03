@@ -1,0 +1,222 @@
+---
+version: alpha
+name: PolishOS
+description: >
+  Compact, calm, Apple-like POS for Vietnamese-run nail salons. This file DESCRIBES
+  the existing kit; it is not a source of values. Source of truth = design/kit/kit.css
+  (synced to src/styles/kit.css by `npm run kit:sync`). If this file and kit.css
+  disagree, kit.css wins and this file gets fixed.
+colors:
+  primary: "#16161A"        # --ink: text, primary button, chosen chip
+  on-primary: "#FFFFFF"
+  ink-soft: "#5E5E66"       # --ink-soft: secondary text, captions, labels
+  muted: "#8E8E96"          # --muted: placeholder + disabled only
+  line: "#E8E8EE"           # --line: hairlines, borders, dividers
+  paper: "#FFFFFF"          # --paper: cards, drawers, fields
+  surface: "#F6F6F8"        # --surface: app background behind cards
+  fill: "#F0F0F4"           # --fill: normal button fill, hover, active menu
+  success: "#2F9E44"        # --jade: paid, online, switch on
+  success-soft: "#EAF5EC"   # --jade-soft
+  warning: "#E8590C"        # --orange: warnings, offline (never body text)
+  warning-soft: "#FDEEE6"   # --orange-soft
+  error: "#E03131"          # --red
+  # warning-text #B5470A is used in globals.css but is not a kit token yet (see tokens.json orange-text).
+typography:
+  money:
+    fontFamily: Inter
+    fontSize: 34px
+    lineHeight: 40px
+    fontWeight: 700
+    letterSpacing: -0.03em
+  h1:
+    fontFamily: Inter
+    fontSize: 26px
+    lineHeight: 32px
+    fontWeight: 600
+    letterSpacing: -0.03em
+  h2:
+    fontFamily: Inter
+    fontSize: 18px
+    lineHeight: 24px
+    fontWeight: 600
+    letterSpacing: -0.02em
+  body:
+    fontFamily: Inter
+    fontSize: 15px
+    fontWeight: 400
+    letterSpacing: -0.01em
+  caption:
+    fontFamily: Inter
+    fontSize: 13px
+    lineHeight: 18px
+    fontWeight: 400
+  eyebrow:
+    fontFamily: Inter
+    fontSize: 11px
+    fontWeight: 600
+    letterSpacing: 0.06em
+rounded:
+  sm: 9px       # --r-sm: buttons, menu items
+  md: 12px      # --r-md: groups, toast
+  lg: 16px      # --r-lg: cards, tiles
+  pill: 999px   # chips + pills ONLY (never dropdowns)
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px      # phone gutter
+  xl: 20px      # card padding
+  xxl: 32px     # settings page gaps
+motion:
+  fast:
+    duration: 140ms
+    timingFunction: cubic-bezier(.2,.8,.2,1)
+  mid:
+    duration: 220ms
+    timingFunction: cubic-bezier(.2,.8,.2,1)
+  slow:
+    duration: 360ms
+    timingFunction: cubic-bezier(.2,.8,.2,1)
+  out:
+    duration: 180ms
+    timingFunction: cubic-bezier(.4,0,.9,.5)
+  out-slow:
+    duration: 240ms
+    timingFunction: cubic-bezier(.4,0,.9,.5)
+components:
+  button:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.sm}"
+    height: 36px
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.sm}"
+    height: 40px
+  button-ghost-hover:
+    backgroundColor: "{colors.fill}"
+    textColor: "{colors.ink-soft}"
+  input:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.primary}"
+    rounded: 10px
+    height: 40px
+  select-toolbar:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.primary}"
+    rounded: 8px
+    height: 32px
+  chip:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.pill}"
+    height: 32px
+  chip-on:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.pill}"
+  pill-ok:
+    backgroundColor: "{colors.success-soft}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.pill}"
+    height: 26px
+  pill-warn:
+    backgroundColor: "{colors.warning-soft}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.pill}"
+  card:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.lg}"
+  app:
+    backgroundColor: "{colors.surface}"
+  divider:
+    backgroundColor: "{colors.line}"
+  placeholder:
+    textColor: "{colors.muted}"
+  status-good:
+    textColor: "{colors.success}"
+  status-watch:
+    textColor: "{colors.warning}"
+  status-bad:
+    textColor: "{colors.error}"
+  toast:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: 14px
+---
+
+## Overview
+
+PolishOS: POS for Vietnamese-run nail salons. Users = senior, low-tech staff + busy owners.
+Look = compact, calm, Apple-like (v4, Nov 17). Flat surfaces, soft shadows, ONE dark main
+button per screen, colour only for meaning. Fast, consistent, reliable on strong, weak or no internet.
+
+**Where things live (do not duplicate):**
+- Values: `design/kit/kit.css` (tokens + every component class). Synced copy `src/styles/kit.css` (generated, never edit).
+- React pieces: `src/components/kit/index.tsx` + `DatePicker.tsx` / `TimePicker.tsx` (Button, Field, PinKeypad, Drawer, TopBar, Banner, Toast, TimePicker, Skeleton, DrawCheck…). Preview at `/kit`.
+- Screen rules: `docs/design-spec.md` + `design/<flow>/*.dc.html`. House rules: `CLAUDE.md`.
+- `src/app/globals.css` = reset, real-screen sizing, app-only classes. Never new tokens there.
+
+## Colors
+
+- **Primary / ink (#16161A):** text, the main button, chosen chip.
+- **Ink-soft / muted:** secondary text / placeholder + disabled only (never text people must read).
+- **Surface → paper:** grey app background, white cards on top.
+- **Success / warning / error:** meaning only. Never colour alone: pair with the `StatusIcon`
+  (good = blue ✓, watch = yellow !, needs us = red ✕, not set up = dashed grey ring).
+
+## Typography
+
+Inter only. Weight rule: **semibold 600 = default emphasis** (titles, names, buttons, `<b>`).
+**Bold 700 only on purpose**: big money, KPI numbers, totals, codes. Money is always tabular
+numbers. Hours have no space: "24h", "3h 20 min left".
+
+## Layout
+
+- Every screen works at phone 390, tablet 820, desktop 1280. No sideways page scroll.
+- Mouse screens = compact (button 36, primary 40, input 40, chip 32).
+  Touch (`pointer:coarse`) = 44px+ taps, inputs 16px+ (iPhone zoom).
+- Phones < 600px: left menu becomes a bottom tab bar. Wide tables become one card per row.
+- Top bar rule: `TopBar` title + one short fact, built-in Back, ONE dark action far right.
+
+## Elevation & Depth
+
+Three shadows only: `--shadow-sm` (buttons), `--shadow` (cards), `--shadow-lg` (drawers, windows).
+Settings = a centred window with a dim over the whole app (z 40/41).
+
+## Shapes
+
+- `sm 9` buttons · `md 12` groups · `lg 16` cards.
+- Dropdowns are **square with a soft corner**: `select.inp` (40px, 10px corner) or `.sel` (32px, 8px). Never a pill.
+- Chips + pills stay round, everywhere.
+
+## Motion
+
+Kit tokens only, never a raw time or curve. Enter = `--ease`; leave = `--ease-exit`, quicker.
+`fast` press/hover/colour · `mid` pop-ups/toggles · `slow` drawers/sheets/pages. Never over 400ms.
+Closing fades out via `startLeaveWatch` (`src/lib/motion.ts`); new overlay class → add to `LEAVERS`.
+Reduced motion = instant.
+
+## Voice & Content Strategy
+
+Plain words, short. English first, Vietnamese for staff (every string in `en.json` + `vi.json`).
+Every ticket shows tip + any card fee. Status says what really happened ("Receipt texted to ••7011").
+
+## Components
+
+- **Buttons** → `@src/components/kit/index.tsx` (Button) — `button`, `button-primary`, `button-ghost-hover`
+- **Inputs / selects** → `@src/components/kit/index.tsx` (Field) — `input`, `select-toolbar`
+- **Chips / pills / status** → `@design/kit/kit.css` — `chip`, `chip-on`, `pill-ok`, `pill-warn`, `status-good`, `status-bad`
+- **Cards** → `@design/kit/kit.css` — `card`
+- **Banner + Toast** (always with an X) → `@src/components/kit/index.tsx` (Banner, Toast) — `toast`
+- Full list + previews: `/kit` and the live Design System artifact.
+
+## Do's and Don'ts
+
+- Do use kit classes / components. Don't hand-make a menu, bar, button, chip, banner or `<select>`.
+- Do add new tokens to `kit.css` first, then run `npm run kit:sync`, then update this file.
+- Don't write raw hex, ms or cubic-bezier in screens or `globals.css`.
+- Don't name app classes after kit modifiers (`.ok`, `.on`, `.warn`).
+- Do design + check phone, tablet AND desktop for every change.
+- Do let every date filter pick any date or custom range, back and forward.
