@@ -1,0 +1,150 @@
+<title>Pricing Strategies Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*KIT*/
+/* VOICE work: a strategy board Oliver + Elang pick from
+   IDEA each pricing strategy drawn as the plan cards a salon owner would see
+   PICTURE 4 rows of plan cards, side by side, one per strategy
+   COLOUR PolishOS kit: paper, ink, jade checks, orange notes
+   TYPE Inter (kit)
+   LAYOUT header + jump chips; per strategy: name, how, numbers, cards row, good/risk */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{background:#ECECF0;color:var(--ink);overflow-x:clip}
+.page{padding:24px max(4vw,16px,env(safe-area-inset-left,0px)) 60px max(4vw,16px,env(safe-area-inset-right,0px));max-width:1280px;margin:0 auto}
+.back{font-size:14px;color:var(--ink-soft);text-decoration:none}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:8px 0 6px}
+.lead{margin:0;color:var(--ink-soft);max-width:80ch;font-size:15px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.rules .tag{height:26px;font-size:12.5px}
+.tag.or{background:var(--orange-soft);color:var(--orange)}
+.tag.ink{background:var(--ink);color:#fff}
+.jump{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:12px 0;margin-top:14px;background:#ECECF0}
+.jump a{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;background:var(--paper);box-shadow:var(--shadow-sm);text-decoration:none;font-size:14px;font-weight:600}
+.jump a:hover{color:var(--orange)}
+.cmp{width:100%;border-collapse:collapse;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);font-size:14px;margin-top:6px}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{background:var(--surface);font-weight:600}
+.cmp td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp tr.sug td{background:var(--jade-soft)}
+.scroll{overflow-x:auto}
+.st{background:var(--paper);border-radius:20px;box-shadow:var(--shadow);padding:22px;margin-top:20px;scroll-margin-top:70px}
+.sh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.sh .L{font-size:30px;font-weight:700;color:var(--orange);line-height:1}
+.sh h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.how{margin:6px 0 0;color:var(--ink-soft);font-size:15px}
+.nums{display:flex;flex-wrap:wrap;gap:20px;margin:12px 0 0}
+.nums div{font-size:13px;color:var(--ink-soft)}
+.nums b{display:block;font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stage{background:var(--surface);border-radius:16px;padding:22px 18px;margin-top:16px}
+.stage h3{text-align:center;font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0}
+.stage .sub{text-align:center;color:var(--ink-soft);margin:4px 0 16px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;align-items:stretch}
+.pc{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:9px;position:relative}
+.pc.pick{box-shadow:0 0 0 2px var(--ink),var(--shadow)}
+.pc.ghost{background:transparent;box-shadow:none;border:1.5px dashed var(--line)}
+.pc .nm{font-weight:600;font-size:15px}
+.pc .pr{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.pc .pr small{font-size:13px;font-weight:500;color:var(--ink-soft);letter-spacing:0}
+.pc .who{font-size:12.5px;color:var(--ink-soft)}
+.ck{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.ck li{display:flex;gap:7px;line-height:1.35}
+.ck li::before{content:"";flex:none;width:15px;height:15px;margin-top:1px;border-radius:50%;background:var(--jade-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.8' fill='none' stroke='%232F9E44' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.ck li.x{color:var(--muted);text-decoration:line-through}
+.ck li.x::before{background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.5 5.5l5 5m0-5l-5 5' fill='none' stroke='%238E8E96' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.ck li.p::before{background:var(--orange-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.5v7M4.5 8h7' fill='none' stroke='%23E8590C' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.pc .btn{width:100%;margin-top:auto}
+.rib{position:absolute;top:-10px;left:14px}
+.fee{margin:14px 0 0;text-align:center;font-size:12.5px;color:var(--ink-soft)}
+.fee b{color:var(--ink)}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.gr div{border-radius:12px;padding:12px 14px;font-size:14px}
+.gr .g{background:var(--jade-soft)}.gr .r{background:var(--orange-soft)}
+.gr b{display:block;margin-bottom:4px}
+.gr ul{margin:0;padding-left:18px}
+.bill{font-size:13px;font-variant-numeric:tabular-nums}
+.bill .ln{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+.bill .tot{font-weight:700;border-bottom:0;border-top:2px solid var(--ink);margin-top:2px;padding-top:7px}
+.sug{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--jade);color:#fff;font-size:12.5px;font-weight:600}
+@media(max-width:640px){.gr{grid-template-columns:minmax(0,1fr)}.cmp{font-size:13px}}
+</style>
+
+<div class="page">
+  <a class="back" href="https://claude.ai/artifact/9HZ5deX1wVYaLzG895UciU">← Back to Nail POS Hub</a>
+  <h1>4 pricing strategies, side by side</h1>
+  <p class="lead">Each strategy drawn as the plan cards a salon owner would see. Same promise in all four: every price upfront, card fees at Stripe's cost, no contract. Pick one (or a mix) before we design the real page.</p>
+  <div class="rules"><span class="tag jade">Every price upfront</span><span class="tag jade">Card fees = Stripe's cost, we add 0%</span><span class="tag jade">All staff included</span><span class="tag jade">No contract</span><span class="tag or">Prices = proposals, not decided</span></div>
+
+  <nav class="jump"><a href="#all">Compare</a><a href="#s1">1 · Tiers</a><a href="#s2">2 · One flat price</a><a href="#s3">3 · By salon size</a><a href="#s4">4 · Base + add-ons</a></nav>
+
+  <section class="st" id="all" style="margin-top:6px">
+    <div class="sh"><h2>Quick compare</h2></div>
+    <div class="scroll"><table class="cmp"><thead><tr><th>Strategy</th><th>Entry price</th><th>Avg per salon</th><th>Salons for $100k/yr</th><th>Easy to explain</th><th>Fits "no hidden fees"</th></tr></thead><tbody>
+      <tr><td><b>1 · Tiers</b></td><td class="n">$0</td><td class="n">~$60</td><td class="n">~140</td><td>Medium</td><td>Yes</td></tr>
+      <tr><td><b>2 · One flat price</b></td><td class="n">$59</td><td class="n">$59</td><td class="n">~141</td><td>Very easy</td><td>Best</td></tr>
+      <tr class="sug"><td><b>3 · By salon size</b> <span class="sug">Suggested</span></td><td class="n">$39</td><td class="n">~$65</td><td class="n">~128</td><td>Easy</td><td>Yes</td></tr>
+      <tr><td><b>4 · Base + add-ons</b></td><td class="n">$39</td><td class="n">~$70</td><td class="n">~120</td><td>Harder</td><td>Weakest</td></tr>
+    </tbody></table></div>
+    <p class="fee">Rough math, before our costs (~$17 per salon a month + ~$644 fixed). Test with real owners before deciding.</p>
+  </section>
+
+  <section class="st" id="s1">
+    <div class="sh"><span class="L">1</span><h2>Tiers: Good · Better · Best</h2></div>
+    <p class="how">A free plan to get in the door; features unlock as you move up.</p>
+    <div class="nums"><div><b>$0–129</b>per month</div><div><b>~$60</b>avg per salon</div><div><b>~140</b>salons for $100k/yr</div></div>
+    <div class="stage"><h3>Choose your plan</h3><p class="sub">One price per salon. All staff included.</p>
+      <div class="cards">
+        <div class="pc"><div class="nm">Base Coat</div><div class="pr">$0 <small>/ forever</small></div><div class="who">Try it · 1–3 staff</div><ul class="ck"><li>Booking page + calendar</li><li>Client list</li><li>Cash tickets</li><li class="x">Card reader checkout</li><li class="x">Tech pay sheet</li><li class="x">Text reminders</li></ul><a class="btn">Start free</a></div>
+        <div class="pc"><span class="rib tag or">First 20 salons · ends Mar 31</span><div class="nm">Founding</div><div class="pr">$39 <small>/ mo, locked 12 mo</small></div><div class="who">Early salons</div><ul class="ck"><li>Everything in Gel</li><li>Elang sets you up in person</li><li>Price locked 12 months</li></ul><a class="btn">Claim a spot</a></div>
+        <div class="pc pick"><span class="rib tag ink">Most salons</span><div class="nm">Gel</div><div class="pr">$49 <small>/ mo</small></div><div class="who">1–15 techs</div><ul class="ck"><li>Card reader checkout + tips</li><li>Tech pay sheet + slips</li><li>Turn list + calendar</li><li>Reminder + receipt texts</li><li>Gift cards + loyalty</li><li>Vietnamese + English</li></ul><a class="btn primary">Choose Gel</a></div>
+        <div class="pc"><div class="nm">Acrylic</div><div class="pr">$129 <small>/ mo</small></div><div class="who">15+ techs or 2+ salons</div><ul class="ck"><li>Everything in Gel</li><li>All locations on one screen</li><li>1,000 promo texts / mo</li><li>Priority Vietnamese phone line</li><li>We move you off your old POS</li></ul><a class="btn">Choose Acrylic</a></div>
+      </div>
+    </div>
+    <div class="gr"><div class="g"><b>Good</b><ul><li>Free plan brings salons in without risk.</li><li>Big salons pay more.</li></ul></div><div class="r"><b>Risk</b><ul><li>Free salons still need support time.</li><li>Locked features can feel like "pay to unlock".</li></ul></div></div>
+  </section>
+
+  <section class="st" id="s2">
+    <div class="sh"><span class="L">2</span><h2>One flat price, all-in</h2></div>
+    <p class="how">Every salon pays the same and gets everything. The simplest story.</p>
+    <div class="nums"><div><b>$59</b>per month</div><div><b>$59</b>avg per salon</div><div><b>~141</b>salons for $100k/yr</div></div>
+    <div class="stage"><h3>One price. Everything.</h3><p class="sub">No plans to compare. Extras only if you want them.</p>
+      <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">
+        <div class="pc"><span class="rib tag or">First 20 salons</span><div class="nm">Founding</div><div class="pr">$39 <small>/ mo, locked 12 mo</small></div><div class="who">Then $59</div><ul class="ck"><li>Everything below</li><li>Elang sets you up in person</li></ul><a class="btn">Claim a spot</a></div>
+        <div class="pc pick"><span class="rib tag ink">Every salon</span><div class="nm">PolishOS</div><div class="pr">$59 <small>/ mo · all staff</small></div><div class="who">Any size salon</div><ul class="ck"><li>Card reader checkout + tips</li><li>Tech pay sheet + slips</li><li>Turn list, calendar, booking page</li><li>Reminder + receipt texts</li><li>Gift cards + loyalty</li><li>All locations, Vietnamese + English</li></ul><a class="btn primary">Start 30-day pilot</a></div>
+        <div class="pc ghost"><div class="nm">Extras, priced upfront</div><ul class="ck"><li class="p">Card reader S710 · $299 once, you own it</li><li class="p">Promo texts · 2¢ each, cost shown first</li><li class="p">Marketing help · flat price (coming)</li></ul></div>
+      </div>
+    </div>
+    <div class="gr"><div class="g"><b>Good</b><ul><li>Easiest to sell: "one price, that's it".</li><li>Best match for "no hidden fees".</li></ul></div><div class="r"><b>Risk</b><ul><li>A 30-tech salon pays the same as a 3-tech salon.</li><li>$59 can feel like a lot to a tiny salon.</li></ul></div></div>
+  </section>
+
+  <section class="st" id="s3">
+    <div class="sh"><span class="L">3</span><h2>Price by salon size</h2><span class="sug">Suggested</span></div>
+    <p class="how">Every salon gets every feature. The price only follows how many techs you have.</p>
+    <div class="nums"><div><b>$39–129</b>per month</div><div><b>~$65</b>avg per salon</div><div><b>~128</b>salons for $100k/yr</div></div>
+    <div class="stage"><h3>Same app for everyone. Pay for your size.</h3><p class="sub">Every plan has everything. Move up or down any time.</p>
+      <div class="cards">
+        <div class="pc"><div class="nm">Small</div><div class="pr">$39 <small>/ mo</small></div><div class="who">1–5 techs</div><ul class="ck"><li>Everything in PolishOS</li><li>Card reader checkout + tips</li><li>Tech pay sheet + slips</li><li>Reminder + receipt texts</li></ul><a class="btn">Choose Small</a></div>
+        <div class="pc pick"><span class="rib tag ink">Most salons</span><div class="nm">Medium</div><div class="pr">$69 <small>/ mo</small></div><div class="who">6–15 techs</div><ul class="ck"><li>Everything in PolishOS</li><li>Card reader checkout + tips</li><li>Tech pay sheet + slips</li><li>Reminder + receipt texts</li></ul><a class="btn primary">Choose Medium</a></div>
+        <div class="pc"><div class="nm">Large</div><div class="pr">$129 <small>/ mo</small></div><div class="who">16+ techs or 2+ salons</div><ul class="ck"><li>Everything in PolishOS</li><li>All locations on one screen</li><li>1,000 promo texts / mo</li><li>Priority Vietnamese phone line</li></ul><a class="btn">Choose Large</a></div>
+        <div class="pc"><span class="rib tag or">First 20 salons</span><div class="nm">Founding</div><div class="pr">−$10 <small>/ mo for 12 mo</small></div><div class="who">On any size</div><ul class="ck"><li>Elang sets you up in person</li><li>Price locked 12 months</li></ul><a class="btn">Claim a spot</a></div>
+      </div>
+      <p class="fee">The app counts active techs each month; if you grow, we tell you before the price changes. <b>Card fees: Stripe's rate, we add 0%.</b></p>
+    </div>
+    <div class="gr"><div class="g"><b>Good</b><ul><li>Fair: you pay more as you grow.</li><li>No feature is locked away, so "everything included" stays true.</li></ul></div><div class="r"><b>Risk</b><ul><li>Owners may undercount techs (the app sees the real count).</li><li>Need a clear rule for who counts as a tech.</li></ul></div></div>
+  </section>
+
+  <section class="st" id="s4">
+    <div class="sh"><span class="L">4</span><h2>Base + add-ons</h2></div>
+    <p class="how">A small core price; salons add only the parts they use. Each add-on has a fixed price.</p>
+    <div class="nums"><div><b>$39+</b>per month</div><div><b>~$70</b>avg per salon</div><div><b>~120</b>salons for $100k/yr</div></div>
+    <div class="stage"><h3>Start with the core. Add what you need.</h3><p class="sub">Every add-on priced upfront. Turn on or off any month.</p>
+      <div class="cards">
+        <div class="pc pick"><span class="rib tag ink">Core</span><div class="nm">PolishOS Core</div><div class="pr">$39 <small>/ mo</small></div><div class="who">Every salon</div><ul class="ck"><li>Card reader checkout + tips</li><li>Tech pay sheet + slips</li><li>Turn list</li><li>Close day</li></ul><a class="btn primary">Start with Core</a></div>
+        <div class="pc"><div class="nm">+ Booking</div><div class="pr">+$15 <small>/ mo</small></div><div class="who">Online + calendar</div><ul class="ck"><li class="p">Booking page + calendar</li><li class="p">Reminder texts</li></ul><a class="btn">Add</a></div>
+        <div class="pc"><div class="nm">+ Marketing</div><div class="pr">+$29 <small>/ mo</small></div><div class="who">Bring clients back</div><ul class="ck"><li class="p">Gift cards + loyalty</li><li class="p">500 promo texts / mo</li></ul><a class="btn">Add</a></div>
+        <div class="pc"><div class="nm">Example bill</div><div class="bill"><div class="ln"><span>Core</span><span>$39</span></div><div class="ln"><span>+ Booking</span><span>$15</span></div><div class="ln"><span>+ Marketing</span><span>$29</span></div><div class="ln tot"><span>Total</span><span>$83 / mo</span></div></div><div class="who">Extra salon +$39 each</div></div>
+      </div>
+    </div>
+    <div class="gr"><div class="g"><b>Good</b><ul><li>Lowest way in ($39).</li><li>Salons pay only for what they use.</li></ul></div><div class="r"><b>Risk</b><ul><li>Feels like extra fees, even when shown upfront.</li><li>Fights our "one price, everything" story; harder to sell.</li></ul></div></div>
+  </section>
+</div>
