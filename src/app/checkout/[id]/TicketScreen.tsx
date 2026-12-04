@@ -19,6 +19,7 @@ import { AppReaderPay } from "./AppReader";
 import { canAppReader, canTapToPay, keepTapWarm, onTapWarm, tapOnHere, tapWarmNow, type TapCheck, type TapWarm } from "@/lib/app/reader";
 import { demoSettle, giftUndo } from "@/lib/checkout/gift";
 import { receiptBytes, type ReceiptDoc } from "@/lib/print/escpos";
+import { clientReceipt } from "@/lib/print/receipt";
 import { receiptCode } from "@/lib/receipt-code";
 import { maskTo, receiptLine, type ReceiptOutcome } from "@/lib/checkout/receiptSend";
 import StatusIcon from "@/components/StatusIcon";
@@ -825,20 +826,24 @@ function receiptDoc(desk: Desk, ticket: Ticket, t: ReturnType<typeof useTranslat
   const sum = totals(ticket);
   const pay = ticket.payment;
   const given = pay?.givenCents ?? sum.total;
-  const rows: ReceiptDoc["rows"] = ticket.lines.map((l) => [`${l.name}${o.staff && l.staffName ? ` - ${l.staffName}` : ""}`, $(l.cents)] as [string, string]);
-  if (sum.discount > 0) rows.push([t("discountLine", { reason: ticket.discount?.reason ?? "" }), `-${$(sum.discount)}`]);
-  if (o.tips) for (const [id, c] of Object.entries(ticket.tips)) if (c > 0) rows.push([o.staff ? `${t("tip")} - ${ticket.lines.find((l) => l.staffId === id)?.staffName ?? ""}` : t("tip"), $(c)]);
-  rows.push("sep", { bold: [t("total"), $(pay && pay.method !== "cash" ? pay.amountCents ?? sum.total : sum.total)] });
-  if (pay && pay.method !== "cash") rows.push([pay.brand ? `${pay.brand.toUpperCase()} ${pay.last4 ?? ""}` : t("qr"), $(pay.amountCents ?? sum.total)]);
-  else rows.push([t("cash"), $(given)], [t("change"), $(given - sum.total)]);
-  if (ticket.status === "refunded") rows.push({ text: t("refunded", { amount: $(pay?.amountCents ?? sum.total) }) });
-  return {
-    title: desk.salonName,
-    sub: [`${t("receiptFor")} ${ticketLabel(ticket)}`, when, ...(o.client && ticket.client?.name ? [ticket.client.name] : [])],
-    rows,
+  const card = !!pay && pay.method !== "cash";
+  const total = card ? pay.amountCents ?? sum.total : sum.total;
+  return clientReceipt({
+    salon: desk.salonName,
+    number: ticketLabel(ticket),
+    when,
+    client: ticket.client?.name,
+    lines: ticket.lines,
+    tips: ticket.tips,
+    discount: sum.discount > 0 ? [t("discountLine", { reason: ticket.discount?.reason ?? "" }), sum.discount] : undefined,
+    total,
+    pay: card
+      ? [[pay.brand ? `${pay.brand.toUpperCase()} ${pay.last4 ?? ""}` : t("qr"), $(total)]]
+      : [[t("cash"), $(given)], [t("change"), $(given - sum.total)]],
+    after: ticket.status === "refunded" ? t("refunded", { amount: $(pay?.amountCents ?? sum.total) }) : undefined,
     footer: [o.thanks || t("thanks", { name: "" }), ...(o.qr && digitalReceiptUrl(desk, ticket) ? [t("scanReceipt")] : []), "PolishOS"],
     qr: o.qr ? digitalReceiptUrl(desk, ticket) : undefined,
-  };
+  }, { receipt: t("receiptFor"), client: t("client"), tech: t("rcTech"), tip: t("tip"), services: t("subtotal"), total: t("total") }, o);
 }
 
 /** Link to the client's digital receipt (only once the ticket is saved on the server). */
