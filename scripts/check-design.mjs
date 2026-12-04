@@ -4,7 +4,7 @@
 // 3. src/app/globals.css may not gain hand-typed hex colours (ratchet: lower MAX_HEX when you remove some).
 import { readFileSync } from "node:fs";
 
-const MAX_HEX = 241; // hex colours left in globals.css on Dec 3; only ever lower this number
+const MAX_HEX = 160; // hex colours left in globals.css (Dec 3: 407 → 241 → 160 after white → var(--paper)); only ever lower this number
 const kit = readFileSync("design/kit/kit.css", "utf8");
 const vars = Object.fromEntries([...kit.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim().toLowerCase()]));
 const bad = [];

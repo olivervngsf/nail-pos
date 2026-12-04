@@ -10,9 +10,10 @@ argument-hint: "<route or screen name>"
 
 # new-screen
 
-Before code: read the board/frame it comes from + `docs/design-spec.md`. Pixel match.
+Before code: read `DESIGN.md` (repo root: the look on one page), then the board/frame it comes from + `docs/design-spec.md`. Pixel match.
 
 ## Look
+- Colours = kit tokens only (`var(--ink)`, `var(--jade-text)`…), never a typed hex: `npm run design:check` fails if globals.css gains one.
 - Only kit pieces (`src/components/kit`): Button, Field, Banner, Toast, TopBar,
   TimePicker, Skeleton, DrawCheck… Never hand-make a menu, bar, button, chip, banner.
 - TopBar: `title` + `fact` (never the salon name), `back` built-in, ONE dark
