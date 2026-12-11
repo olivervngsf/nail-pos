@@ -150,7 +150,7 @@ export function ClientProfile({ who, p, reload, say, onEdit, onHistory, phoneBar
 }
 
 /** Care note (any staff) or private note (owner / manager). One text box, one job. */
-function NoteDrawer({ kind, who, p, onClose, onSaved }: { kind: "care" | "private"; who: Who; p: Profile; onClose: () => void; onSaved: () => void }) {
+export function NoteDrawer({ kind, who, p, onClose, onSaved }: { kind: "care" | "private"; who: Who; p: Profile; onClose: () => void; onSaved: () => void }) {
   const t = useTranslations("clients");
   const [v, setV] = useState(kind === "care" ? p.care : (p.private_note?.body ?? ""));
   const [busy, setBusy] = useState(false);
@@ -173,15 +173,16 @@ function NoteDrawer({ kind, who, p, onClose, onSaved }: { kind: "care" | "privat
 
 /** Texts: the latest recorded answer (proof of consent) for the desk: "texts ✓ Nov 24, booking page", "said STOP",
  *  or a yes on file with no record ("ask again": texts won't send until it is recorded). Words they saw on hover. */
-function ConsentNote({ who, p }: { who: Who; p: Profile }) {
+export function ConsentNote({ who, p, bare }: { who: Who; p: Profile; bare?: boolean }) {
+  const sep = bare ? "" : " · ";
   const t = useTranslations("clients");
   const date = useDate();
   const [list, setList] = useState<Consent[] | null>(null);
   useEffect(() => { let on = true; void clientConsent(who, p.id).then((l) => { if (on) setList(l); }); return () => { on = false; }; }, [who, p.id, p.texts_ok]);
-  if (!list) return p.texts_ok ? <> · {t("textsYes")}</> : null;
+  if (!list) return p.texts_ok ? <>{sep}{t("textsYes")}</> : null;
   const last = list[0];
-  if (!last) return p.texts_ok ? <> · <span style={{ color: "#B5470A" }} data-testid="consent-note">{t("consentNoRecord")}</span></> : null;
+  if (!last) return p.texts_ok ? <>{sep}<span style={{ color: "#B5470A" }} data-testid="consent-note">{t("consentNoRecord")}</span></> : null;
   const where = last.source.startsWith("booking_page") ? t("consentPage") : last.source === "desk" ? t("consentDesk", { by: last.by ?? "" }) : last.source === "text_reply" ? t("consentText") : t("consentOther");
   const tip = [last.words ? `"${last.words}"` : "", t("consentRows", { n: list.length })].filter(Boolean).join(" · ");
-  return <> · <span data-testid="consent-note" title={tip}>{last.said === "yes" ? t("consentYes", { date: date(last.at), where }) : t("consentStop", { date: date(last.at), where })}</span></>;
+  return <>{sep}<span data-testid="consent-note" title={tip}>{last.said === "yes" ? t("consentYes", { date: date(last.at), where }) : t("consentStop", { date: date(last.at), where })}</span></>;
 }
