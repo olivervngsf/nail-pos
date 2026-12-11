@@ -1,20 +1,18 @@
 "use client";
-// Clients, version D (design "Clients · 4 variations", Nov 17). Desk + owner: list on the left (search, 3 counts,
-// last 4 phone digits, "Same name" tag, dot = needs attention), profile with next steps on the right.
-// Phone (tech or small screen): list only, tap → /clients/[id].
+// Clients list (search, 3 counts, last 4 phone digits, "Same name" tag, dot = needs attention). Tap a client → side
+// panel with facts + timeline (design "Twenty CRM ideas" frame B, Dec 3); the list stays put, ‹ › walks the list,
+// "Open full page ↗" = /clients/<id>. Phones: the panel is a sheet from the bottom. `?c=<id>` opens a client.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
 import { daysSince, dueBack, getProfile, isDesk, last4, listClients, useWho, type ClientFilter, type ClientList, type ClientRow, type Profile } from "@/lib/clients";
 import { EditDrawer, initials, useDate } from "./ClientParts";
-import { ClientProfile } from "./ClientProfile";
+import { ClientPanel } from "./ClientPanel";
 
 const COUNTS: { f: ClientFilter; key: "f_all" | "lostShort" | "bdaysShort" }[] = [{ f: "all", key: "f_all" }, { f: "lost", key: "lostShort" }, { f: "bday", key: "bdaysShort" }];
 
 export default function ClientsPage() {
   const t = useTranslations("clients");
-  const router = useRouter();
   const date = useDate();
   const { who, err } = useWho();
   const [filter, setFilter] = useState<ClientFilter>("all");
@@ -26,18 +24,24 @@ export default function ClientsPage() {
   const [toast, setToast] = useState("");
   const [loadErr, setLoadErr] = useState("");
   const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
-  const wide = typeof window === "undefined" || window.matchMedia("(min-width: 900px)").matches;
+  // ?c=<id> (back from the full page, or a link) opens that client's panel.
+  useEffect(() => { const c = new URLSearchParams(location.search).get("c"); if (c) setSel(c); }, []);
+  useEffect(() => {
+    const u = new URL(location.href);
+    if (sel) u.searchParams.set("c", sel); else u.searchParams.delete("c");
+    history.replaceState(history.state, "", u);
+  }, [sel]);
 
   const load = useCallback(async () => {
     if (!who) return;
     try { setList(await listClients(who, filter, q)); setLoadErr(""); } catch (e) { setLoadErr(navigator.onLine ? (e as Error).message : t("needNet")); }
   }, [who, filter, q, t]);
   useEffect(() => { const h = setTimeout(() => void load(), q ? 250 : 0); return () => clearTimeout(h); }, [load, q]);
-  useEffect(() => { if (list && wide && !sel) setSel(list.rows[0]?.id ?? null); }, [list, sel, wide]);
   const openOne = useCallback(async (id: string) => {
     if (!who) return;
-    try { setP(await getProfile(who, id)); } catch (e) { say((e as Error).message); }
+    try { setP(await getProfile(who, id)); } catch (e) { say((e as Error).message); setSel(null); }
   }, [who]);
+  const close = useCallback(() => setSel(null), []);
   useEffect(() => { if (sel) void openOne(sel); else setP(null); }, [sel, openOne]);
   // Two clients with the same name: tell them apart by the last 4 digits (and the "Same name" tag).
   const dupes = useMemo(() => {
@@ -50,6 +54,8 @@ export default function ClientsPage() {
   if (!who) return <div className="app" aria-busy="true" />;
   const desk = isDesk(who.role);
   const lost = list?.counts.lost ?? 0;
+  const rows = list?.rows ?? [];
+  const at = sel ? rows.findIndex((r) => r.id === sel) : -1;
 
   /** The grey line under a name: what matters now (here today, due back, lost, new), else usual service · staff. */
   const sub = (r: ClientRow): { text: string; dot: "" | "warn" | "ok" } => {
@@ -63,7 +69,7 @@ export default function ClientsPage() {
   };
 
   return (
-    <div className="app cl-app">
+    <div className={`app cl-app${sel ? " cpx-open" : ""}`}>
       {desk && <LeftMenu active="Clients" salonInitials={initials(who.salonName)} me={who.name[0]} />}
       <div className="col">
         <TopBar title={t("title")} fact={list ? list.counts.all : undefined} back={desk ? undefined : { href: "/t", label: t("back") }}
@@ -72,7 +78,7 @@ export default function ClientsPage() {
         </TopBar>
         <OfflineBanner />
         {who.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        <main className="cl-main">
+        <main className="cl-main cl3-main">
           <section className="cl-list cl2-list">
             <div className="cl2-listh">
               <input className="inp" type="search" aria-label={t("search")} placeholder={t("search")} value={q} onChange={(e) => setQ(e.target.value)} data-testid="client-search" />
@@ -92,7 +98,7 @@ export default function ClientsPage() {
                 const same = !!r.name && (dupes.get(r.name.toLowerCase()) ?? 0) > 1;
                 return (
                   <button key={r.id} type="button" className={`cl-row ${sel === r.id ? "on" : ""}`} data-testid="client-row"
-                    onClick={() => (wide && desk ? setSel(r.id) : router.push(`/clients/${r.id}`))}>
+                    aria-current={sel === r.id ? "true" : undefined} onClick={() => setSel(r.id)}>
                     <span className="av">{initials(r.name)}</span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span className="cl2-rname">{r.name || `••${last4(r.phone)}`}</span>
@@ -107,11 +113,10 @@ export default function ClientsPage() {
               {list && !list.rows.length && <div className="cap" style={{ padding: 16 }}>{q ? t("noneFound") : t("none")}</div>}
             </div>
           </section>
-          {desk && <section className="cl-panel">
-            {p ? <ClientProfile key={p.id} who={who} p={p} reload={() => void openOne(p.id)} say={say} onEdit={() => setEdit("edit")} /> : <div className="cap">{t("pick")}</div>}
-          </section>}
         </main>
       </div>
+      {sel && p && p.id === sel && <ClientPanel key={p.id} who={who} p={p} onClose={close} reload={() => void openOne(p.id)} say={say}
+        onPrev={at > 0 ? () => setSel(rows[at - 1].id) : undefined} onNext={at >= 0 && at < rows.length - 1 ? () => setSel(rows[at + 1].id) : undefined} />}
       {edit && <EditDrawer who={who} p={edit === "edit" ? p : null} onClose={() => setEdit(null)} onSaved={(id) => { setEdit(null); say(t("saved")); void load(); setSel(id); void openOne(id); }} />}
       {toast && <Toast>{toast}</Toast>}
     </div>
