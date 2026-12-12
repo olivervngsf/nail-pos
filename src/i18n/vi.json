@@ -398,7 +398,15 @@
     "shareTip": "Chia tip",
     "byService": "Theo dịch vụ",
     "evenly": "Chia đều",
-    "previewNote": "Xem thử với dữ liệu mẫu. Không thu tiền."
+    "previewNote": "Xem thử với dữ liệu mẫu. Không thu tiền.",
+    "extraAdd": "Tip thêm riêng cho một thợ",
+    "extraWho": "Tip thêm cho ai?",
+    "extraFor": "Tip thêm cho {name}",
+    "extraNote": "+{amount} tip thêm",
+    "extraRemove": "Bỏ",
+    "extraDone": "Xong",
+    "extraAmount": "Số tiền tip thêm",
+    "extraHint": "Cộng thêm vào tip ở trên. Toàn bộ dành cho {name}."
   },
   "gift": {
     "kind_digital": "Điện tử",
