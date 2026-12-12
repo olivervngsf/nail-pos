@@ -2,32 +2,44 @@
 // Tech books her own clients on her own phone. Booking board StaffBook S1–S6: my day (own bookings only), who is it for
 // (my regulars or a new phone), service, only my own free times, check, booked + undo. The server re-checks the time
 // under a lock (staff_book), so nothing double-books; it needs a connection for that.
+// Dec 12 (Oliver): tap one of my bookings → change time / service or cancel it (staff_appt_change / staff_appt_cancel).
+// The owner turns each power on/off in Settings → Roles (tech.book / tech.edit / tech.cancel); a paid ticket is always
+// locked for the tech ("Paid. Ask the owner to change it."). The database checks all of it; the screen only explains.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, PhoneBar, SyncPill, Toast } from "@/components/kit";
-import { SMS_ON, e164, isSignedIn, myMemberships, rpc, type Membership } from "@/lib/auth";
+import { Banner, Button, PhoneBar, SyncPill, Toast } from "@/components/kit";
+import { SMS_ON, e164, isSignedIn, myMemberships, rpc, type Membership, type Role } from "@/lib/auth";
+import { can, useRolePerms } from "@/lib/roles";
 import { getSupabase } from "@/lib/supabase/client";
 import { DEMO_DESK } from "@/lib/desk";
 import { formatCents } from "@/lib/money";
 import { defaultHours, fmtPhone, phoneOk, toMin } from "@/lib/onboarding/data";
-import { allAppts, pullAppts, putAppt, useAppts } from "@/lib/booking/appts";
+import { allAppts, pullAppts, putAppt, useAppts, type Appt } from "@/lib/booking/appts";
 import { addDays, at, dayKey, fmtMin, freeStarts, fromDayKey, minutesOf } from "@/lib/booking/grid";
 import { setLive } from "@/lib/checkout/store";
 import { TechTabs } from "../tech";
 
-type Me = { salonId: string; salonName: string; id: string; name: string; live: boolean };
+type Me = { salonId: string; salonName: string; id: string; name: string; role: Role; live: boolean };
 type Svc = { id: string; name: string; minutes: number; cents: number };
 type Regular = { id?: string; name: string; phone: string; visits: number; service?: string | null; serviceId?: string | null };
-type Step = "day" | "client" | "service" | "time" | "review" | "done";
-const BACK: Partial<Record<Step, Step>> = { client: "day", service: "client", time: "service", review: "time" };
+type Step = "day" | "detail" | "client" | "service" | "time" | "review" | "done";
+const BACK: Partial<Record<Step, Step>> = { detail: "day", client: "day", service: "client", time: "service", review: "time" };
+/** Why a tech can't change this booking now (same order as the database's _tech_appt_lock), or null. */
+export type Lock = "paid" | "started" | null;
+export function lockOf(a: Pick<Appt, "status" | "ticketStatus">): Lock {
+  if (a.ticketStatus && a.ticketStatus !== "open") return "paid";
+  if (a.status !== "booked" && a.status !== "confirmed") return "started";
+  return null;
+}
+const LOCK_KEY = { paid: "lockPaid", started: "lockStarted", off: "lockOff" } as const;
 
 export default function StaffBookPage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
-    if (!SMS_ON) { setLive(false); const k = DEMO_DESK.staff[0]; setMe({ salonId: DEMO_DESK.salonId, salonName: DEMO_DESK.salonName, id: k.id, name: k.name, live: false }); return; }
+    if (!SMS_ON) { setLive(false); const k = DEMO_DESK.staff[0]; setMe({ salonId: DEMO_DESK.salonId, salonName: DEMO_DESK.salonName, id: k.id, name: k.name, role: "tech", live: false }); return; }
     void (async () => {
       try {
         if (!(await isSignedIn())) return router.replace("/login");
@@ -35,7 +47,7 @@ export default function StaffBookPage() {
         const m = list.find((x) => x.role === "tech") ?? list[0];
         if (!m) return router.replace("/setup");
         setLive(true);
-        setMe({ salonId: m.salon_id, salonName: m.salon_name, id: m.membership_id, name: m.display_name, live: true });
+        setMe({ salonId: m.salon_id, salonName: m.salon_name, id: m.membership_id, name: m.display_name, role: m.role, live: true });
       } catch (e) { setErr((e as Error).message); }
     })();
   }, [router]);
@@ -51,7 +63,12 @@ function Book({ me }: { me: Me }) {
   const from = useMemo(() => at(today, 0), [today]);
   const to = useMemo(() => at(dayKey(addDays(new Date(), 14)), 0), []);
   const all = useAppts(me.salonId, from, to);
-  const mineToday = all.filter((a) => a.staffId === me.id && a.status !== "canceled" && dayKey(new Date(a.start)) === today);
+  const mineToday = all.filter((a) => a.staffId === me.id && !["canceled", "no_show", "walked_out", "blocked"].includes(a.status) && dayKey(new Date(a.start)) === today)
+    .sort((x, y) => x.start.localeCompare(y.start));
+  const perms = useRolePerms(me.live ? me.salonId : "demo", !me.live); // test copy: same device copy the Roles page saves ("demo")
+  const mayBook = can(perms, me.role, "tech.book");
+  const mayEdit = can(perms, me.role, "tech.edit");
+  const mayCancel = can(perms, me.role, "tech.cancel");
   useEffect(() => { void pullAppts(me.salonId, from, to).catch(() => {}); }, [me.salonId, from, to]);
 
   const [services, setServices] = useState<Svc[]>([]);
@@ -82,6 +99,12 @@ function Book({ me }: { me: Me }) {
   const [msg, setMsg] = useState("");
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const [lastId, setLastId] = useState<string | null>(null);
+  // Changing one of my bookings: which one (null = a new booking), and the cancel question.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const opened = openId ? all.find((a) => a.id === openId) ?? null : null;
+  const flash = (text: string) => { setToast({ text }); setTimeout(() => setToast(null), 4000); };
 
   const when = (d: string, m: number) => `${fromDayKey(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${fmtMin(m)}`;
 
@@ -89,16 +112,65 @@ function Book({ me }: { me: Me }) {
     if (!svc) return;
     setSlots(null);
     if (me.live) {
-      try { setSlots(await rpc<number[]>("my_slots", { p_salon: me.salonId, p_day: day, p_minutes: svc.minutes })); } catch { setSlots([]); setMsg(t("offline")); }
+      try { setSlots(await rpc<number[]>("my_slots", { p_salon: me.salonId, p_day: day, p_minutes: svc.minutes, p_skip: editId })); } catch { setSlots([]); setMsg(t("offline")); }
       return;
     }
     const h = defaultHours()[(fromDayKey(day).getDay() + 6) % 7];
-    const busyList = allAppts().filter((a) => a.staffId === me.id && a.status !== "canceled" && a.status !== "no_show" && dayKey(new Date(a.start)) === day)
+    const busyList = allAppts().filter((a) => a.id !== editId && a.staffId === me.id && a.status !== "canceled" && a.status !== "no_show" && dayKey(new Date(a.start)) === day)
       .map((a) => ({ id: a.id, start: minutesOf(a.start), end: minutesOf(a.end) }));
     const now = new Date();
     setSlots(h.on ? freeStarts(busyList, toMin(h.open), toMin(h.close), svc.minutes, day === today ? now.getHours() * 60 + now.getMinutes() : 0) : []);
-  }, [svc, me, day, today, t]);
+  }, [svc, me, day, today, t, editId]);
   useEffect(() => { if (step === "time") void loadSlots(); }, [step, loadSlots]);
+
+  const reasonMsg = (r?: string) => (r === "paid" || r === "started" || r === "off" ? t(LOCK_KEY[r]) : r === "gone" ? t("gone") : t("taken"));
+  const saveChange = async () => {
+    const a = opened;
+    if (!a || !client || !svc || slot === null) return;
+    setBusy(true); setMsg("");
+    // Only send services when the tech picked a different one (a booking with 2 services keeps both otherwise).
+    const same = a.services.length === 1 ? a.services[0].serviceId === svc.id || a.services[0].name === svc.name : svc.id === "keep";
+    try {
+      if (me.live) {
+        const r = await rpc<{ ok: boolean; reason?: string }>("staff_appt_change", { p: { id: a.id, day, start: slot, ...(same ? {} : { serviceIds: [svc.id] }) } });
+        if (!r.ok) { setMsg(reasonMsg(r.reason)); if (r.reason === "taken") { setSlot(null); setStep("time"); } setBusy(false); return; }
+        await pullAppts(me.salonId, from, to).catch(() => {});
+      } else {
+        putAppt({ ...a, start: at(day, slot), end: at(day, slot + svc.minutes), services: same ? a.services : [{ serviceId: svc.id, name: svc.name, minutes: svc.minutes, cents: svc.cents }] });
+      }
+      flash(t("changedToast", { name: client.name.split(" ")[0], when: when(day, slot) }));
+      reset();
+    } catch { setMsg(t("offline")); }
+    setBusy(false);
+  };
+  const cancelOne = async () => {
+    const a = opened;
+    if (!a) return;
+    setBusy(true); setMsg("");
+    try {
+      if (me.live) {
+        const r = await rpc<{ ok: boolean; reason?: string }>("staff_appt_cancel", { p_id: a.id });
+        if (!r.ok) { setMsg(reasonMsg(r.reason)); setAsking(false); setBusy(false); return; }
+        await pullAppts(me.salonId, from, to).catch(() => {});
+      } else putAppt({ ...a, status: "canceled" });
+      flash(t("canceledToast", { name: (a.client?.name || "—").split(" ")[0], when: when(dayKey(new Date(a.start)), minutesOf(a.start)) }));
+      reset();
+    } catch { setMsg(t("offline")); }
+    setBusy(false);
+  };
+  const startChange = (a: Appt) => {
+    setEditId(a.id);
+    setClient({ name: a.client?.name || "—", phone: a.client?.phone || "" });
+    const one = a.services.length === 1 ? services.find((s) => s.id === a.services[0].serviceId || s.name === a.services[0].name) : undefined;
+    const mins = Math.round((new Date(a.end).getTime() - new Date(a.start).getTime()) / 60000);
+    setSvc(one ?? { id: "keep", name: a.services.map((s) => s.name).join(" + ") || "—", minutes: mins, cents: a.services.reduce((x, s) => x + s.cents, 0) });
+    setDay(dayKey(new Date(a.start))); setSlot(null); setMsg("");
+    setStep("service");
+  };
+  const reset = () => {
+    setOpenId(null); setEditId(null); setAsking(false);
+    setClient(null); setSvc(null); setSlot(null); setNewPhone(""); setNewName(""); setDay(today); setStep("day");
+  };
 
   const book = async () => {
     if (!client || !svc || slot === null) return;
@@ -107,7 +179,7 @@ function Book({ me }: { me: Me }) {
     try {
       if (me.live) {
         const r = await rpc<{ ok: boolean; reason?: string }>("staff_book", { p: { id, salonId: me.salonId, phone: client.phone, name: client.name, serviceIds: [svc.id], day, start: slot } });
-        if (!r.ok) { setMsg(t("taken")); setSlot(null); setStep("time"); setBusy(false); return; }
+        if (!r.ok) { setMsg(reasonMsg(r.reason)); if (r.reason !== "off") { setSlot(null); setStep("time"); } setBusy(false); return; }
         await pullAppts(me.salonId, from, to).catch(() => {});
       } else {
         putAppt({ id, salonId: me.salonId, start: at(day, slot), end: at(day, slot + svc.minutes), staffId: me.id, client: { name: client.name, phone: client.phone },
@@ -134,13 +206,15 @@ function Book({ me }: { me: Me }) {
     setClient(null); setSvc(null); setSlot(null); setNewPhone(""); setNewName(""); setDay(today); setStep("day");
   };
 
-  const order: Step[] = ["client", "service", "time", "review"];
+  const order: Step[] = editId ? ["service", "time", "review"] : ["client", "service", "time", "review"];
   const n = order.indexOf(step);
-  const title = step === "day" ? t("myDay") : t("newBooking");
+  const title = step === "day" ? t("myDay") : step === "detail" ? t("detail") : editId ? t("changeTitle") : t("newBooking");
+  const backTo = editId && step === "service" ? "detail" : BACK[step];
+  const goBack = () => { if (backTo === "detail") { setEditId(null); setClient(null); setSvc(null); setSlot(null); setMsg(""); } if (backTo === "day") reset(); else setStep(backTo!); };
   return (
     <div className="phone tk-phone">
-      <PhoneBar title={<span>{title}{n >= 0 && <span className="cap"> · {t("step", { n: n + 1 })}</span>}</span>}
-        left={BACK[step] ? <button type="button" className="btn ghost" onClick={() => setStep(BACK[step]!)}>{t("back")}</button> : step === "day" ? <button type="button" className="btn ghost" onClick={() => router.push("/t")}>{t("back")}</button> : undefined}
+      <PhoneBar title={<span>{title}{n >= 0 && <span className="cap"> · {t("step", { n: n + 1, total: order.length })}</span>}</span>}
+        left={backTo ? <button type="button" className="btn ghost" data-testid="sb-back" onClick={goBack}>{t("back")}</button> : step === "day" ? <button type="button" className="btn ghost" onClick={() => router.push("/t")}>{t("back")}</button> : undefined}
         right={<SyncPill />} />
       <div className="pbody in">
         {!me.live && <div className="demo">{t("demo")}</div>}
@@ -149,13 +223,52 @@ function Book({ me }: { me: Me }) {
           <div className="sb-me"><span className="av lg">{me.name[0]}</span><div><b>{me.name} · {fromDayKey(today).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</b>
             <div className="cap">{t("summary", { n: mineToday.length })}</div></div></div>
           <div className="group">
-            {mineToday.length === 0 ? <div className="opt cap">{t("nothingToday")}</div> : mineToday.map((a) => (
-              <div key={a.id} className="opt sb-ap"><b className="num sb-t">{fmtMin(minutesOf(a.start))}</b>
-                <span className="bw-grow"><b>{a.client?.name || "—"}</b><span className="cap">{a.services.map((s) => s.name).join(" + ")}</span></span></div>))}
+            {mineToday.length === 0 ? <div className="opt cap">{t("nothingToday")}</div> : mineToday.map((a) => {
+              const lock = lockOf(a);
+              return (
+                <button key={a.id} type="button" className="opt sb-ap" data-testid="sb-appt" aria-label={t("open", { name: a.client?.name || "—" })}
+                  onClick={() => { setOpenId(a.id); setAsking(false); setMsg(""); setStep("detail"); }}>
+                  <b className="num sb-t">{fmtMin(minutesOf(a.start))}</b>
+                  <span className="bw-grow"><b>{a.client?.name || "—"}</b><span className="cap">{a.services.map((s) => s.name).join(" + ")}</span></span>
+                  {lock && <span className={`sb-tag${lock === "paid" ? " paid" : ""}`}>{t(lock === "paid" ? "paidTag" : "hereTag")}</span>}
+                  <span className="cap" aria-hidden>›</span>
+                </button>);
+            })}
           </div>
-          <Button variant="primary" block data-testid="sb-start" onClick={() => setStep("client")}>{t("bookClient")}</Button>
+          <Button variant="primary" block data-testid="sb-start" disabled={!mayBook} onClick={() => setStep("client")}>{t("bookClient")}</Button>
+          {!mayBook && <p className="cap" data-testid="sb-book-off">{t("bookOff")}</p>}
           <p className="cap">{t("onlyMine")}</p>
         </>}
+
+        {step === "detail" && opened && (() => {
+          const lock = lockOf(opened);
+          const d = dayKey(new Date(opened.start));
+          const w = when(d, minutesOf(opened.start));
+          const name = opened.client?.name || "—";
+          const canChange = !lock && mayEdit;
+          const canCancel = !lock && mayCancel;
+          const why = lock ? t(LOCK_KEY[lock]) : !mayEdit && !mayCancel ? t("lockOff") : "";
+          return <div className="bw-stack" data-testid="sb-detail">
+            <div className="group">
+              <div className="opt"><span className="cap bw-grow">{t("client")}</span><b>{name}</b></div>
+              <div className="opt"><span className="cap bw-grow">{t("service")}</span><b>{opened.services.map((s) => s.name).join(" + ") || "—"}</b></div>
+              <div className="opt"><span className="cap bw-grow">{t("whenL")}</span><b>{w}</b></div>
+              <div className="opt"><span className="cap bw-grow">{t("price")}</span><b className="num">{formatCents(opened.services.reduce((x, s) => x + s.cents, 0))}</b></div>
+            </div>
+            {why && <Banner tone="info" title={why} data-testid="sb-lock" />}
+            {msg && <p className="hint err" role="alert">{msg}</p>}
+            {canChange && <Button variant="primary" block data-testid="sb-change" onClick={() => startChange(opened)}>{t("change")}</Button>}
+            {canCancel && !asking && <Button block className="sb-danger" data-testid="sb-cancel" onClick={() => setAsking(true)}>{t("cancelBtn")}</Button>}
+            {canCancel && asking && <div className="card pad sb-ask" role="alertdialog" aria-label={t("cancelAsk", { name, when: w })}>
+              <b>{t("cancelAsk", { name, when: w })}</b>
+              <div className="sb-ask-row">
+                <Button block onClick={() => setAsking(false)}>{t("keep")}</Button>
+                <Button block className="sb-danger-fill" disabled={busy} data-testid="sb-cancel-yes" onClick={() => void cancelOne()}>{t("cancelYes")}</Button>
+              </div>
+            </div>}
+            {!lock && (mayEdit !== mayCancel) && <p className="cap">{t("lockOff")}</p>}
+          </div>;
+        })()}
 
         {step === "client" && <>
           <h2 className="h2">{t("whoFor")}</h2>
@@ -176,7 +289,10 @@ function Book({ me }: { me: Me }) {
 
         {step === "service" && client && <>
           <h2 className="h2">{t("whatService", { name: client.name })}</h2>
-          <div className="group">{services.map((s) => (
+          <div className="group">{svc?.id === "keep" && (
+            <button type="button" className="opt on" data-testid="sb-svc-keep" onClick={() => setSvc(svc)}>
+              <span className="bw-grow"><b>{svc.name}</b><span className="cap">{svc.minutes} min</span></span><b className="num">{formatCents(svc.cents)}</b></button>)}
+            {services.map((s) => (
             <button key={s.id} type="button" className={`opt${svc?.id === s.id ? " on" : ""}`} data-testid="sb-svc" onClick={() => setSvc(s)}>
               <span className="bw-grow"><b>{s.name}</b><span className="cap">{s.minutes} min</span></span><b className="num">{formatCents(s.cents)}</b></button>))}
           </div>
@@ -208,7 +324,9 @@ function Book({ me }: { me: Me }) {
             <div className="opt"><span className="cap bw-grow">{t("price")}</span><b className="num">{formatCents(svc.cents)}</b></div>
           </div>
           {msg && <p className="hint err" role="alert">{msg}</p>}
-          <Button variant="primary" block disabled={busy} data-testid="sb-book" onClick={() => void book()}>{t("bookBtn", { name: client.name.split(" ")[0], when: fmtMin(slot) })}</Button>
+          {editId
+            ? <Button variant="primary" block disabled={busy} data-testid="sb-save" onClick={() => void saveChange()}>{t("saveChange", { when: when(day, slot) })}</Button>
+            : <Button variant="primary" block disabled={busy} data-testid="sb-book" onClick={() => void book()}>{t("bookBtn", { name: client.name.split(" ")[0], when: fmtMin(slot) })}</Button>}
         </>}
 
         {step === "done" && client && svc && slot !== null && <div className="bw-stack" data-testid="sb-done">

@@ -1,0 +1,65 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Tech changes + cancels own bookings on their phone (Dec 12). Test copy = Kim's sample day, saved on the device.
+// The database enforces the same rules (supabase/tests/tech_booking_powers.sql); here we check what the tech sees.
+
+async function openFirst(page: Page) {
+  await page.goto("/t/book");
+  await page.getByTestId("sb-appt").first().click();
+  await expect(page.getByTestId("sb-detail")).toBeVisible();
+}
+
+test("tech changes the time of their own booking", async ({ page }) => {
+  await openFirst(page);
+  await page.getByTestId("sb-change").click();
+  await page.getByTestId("sb-next").click();
+  await page.locator(".bw-day").nth(1).click(); // tomorrow: today may have no free time left
+  await page.getByTestId("sb-slot").last().click();
+  await page.getByTestId("sb-next").click();
+  await page.getByTestId("sb-save").click();
+  await expect(page.getByText(/^Changed /)).toBeVisible();
+});
+
+test("tech cancels their own booking after a second tap", async ({ page }) => {
+  await page.goto("/t/book");
+  const before = await page.getByTestId("sb-appt").count();
+  await page.getByTestId("sb-appt").first().click();
+  await page.getByTestId("sb-cancel").click();
+  await page.getByTestId("sb-cancel-yes").click();
+  await expect(page.getByText(/^Canceled /)).toBeVisible();
+  await expect(page.getByTestId("sb-appt")).toHaveCount(before - 1);
+});
+
+test("a paid booking is locked for the tech", async ({ page }) => {
+  // cancel another booking first so the sample day is saved on the device, then mark Lan Tran's ticket paid
+  await page.goto("/t/book");
+  await page.getByRole("button", { name: /Rosa Diaz/ }).click();
+  await page.getByTestId("sb-cancel").click();
+  await page.getByTestId("sb-cancel-yes").click();
+  await expect(page.getByText(/^Canceled /)).toBeVisible();
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem("nailpos.appts.v1") || "{}");
+    c["demo-appt-1"] = { ...c["demo-appt-1"], status: "done", ticketId: "t1", ticketStatus: "paid" };
+    localStorage.setItem("nailpos.appts.v1", JSON.stringify(c));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: /Lan Tran/ }).click();
+  await expect(page.getByTestId("sb-lock")).toContainText("Paid. Ask the owner to change it.");
+  await expect(page.getByTestId("sb-change")).toHaveCount(0);
+  await expect(page.getByTestId("sb-cancel")).toHaveCount(0);
+});
+
+test("owner turns tech booking + cancelling off in Roles", async ({ page }) => {
+  await page.goto("/settings/roles");
+  await page.getByTestId("perm-tech-tech.book").click();
+  await page.getByTestId("perm-tech-tech.cancel").click();
+  await expect(page.getByTestId("roles-short")).toContainText("Tech can change their own bookings.");
+  await page.getByTestId("roles-save").click();
+  await expect(page.getByTestId("roles-save")).toBeDisabled();
+  await page.goto("/t/book");
+  await expect(page.getByTestId("sb-start")).toBeDisabled();
+  await expect(page.getByTestId("sb-book-off")).toBeVisible();
+  await page.getByTestId("sb-appt").first().click();
+  await expect(page.getByTestId("sb-change")).toBeVisible();
+  await expect(page.getByTestId("sb-cancel")).toHaveCount(0);
+});

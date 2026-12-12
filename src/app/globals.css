@@ -651,6 +651,14 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 .sb-me { display: flex; gap: 12px; align-items: center; }
 .sb-ap { gap: 14px; }
 .sb-t { width: 72px; flex: none; }
+/* Tech changes / cancels own bookings (Dec 12): tags on the day list, red cancel, inline "are you sure". */
+.sb-ap { width: 100%; text-align: left; }
+.sb-tag { flex: none; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--ink-soft); }
+.sb-tag.paid { background: var(--jade-soft); color: var(--jade-text); }
+.btn.sb-danger { color: var(--red-text); }
+.btn.sb-danger-fill, .btn.sb-danger-fill:hover { background: var(--red); color: var(--paper); box-shadow: none; }
+.sb-ask { display: flex; flex-direction: column; gap: 12px; }
+.sb-ask-row { display: flex; gap: 10px; }
 .pbody .bw-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 /* ---------- booking page settings (Booking board PageSettings P1–P3) ---------- */
@@ -1827,6 +1835,10 @@ body:has(.faces .scrim) .clock-qr { display: none; }
   .rp-fixed{display:none}
 }
 @media (pointer:coarse){.rp-hit{width:44px;height:44px}.rp-box{width:24px;height:24px}}
+/* Tech section (Dec 12): on phones the Owner + Tech columns are hidden, so the tech box sits in the last column under its own "Tech" label. */
+.rp-sec-tech{display:flex;justify-content:space-between;align-items:end}
+.rp-sec-who{display:none}
+@media (max-width:599px){.rp-sec-who{display:block;width:76px;text-align:center}.rp-row .rp-tech{grid-column:3}}
 
 /* Settings → Salon + Service menu (Nov 25) + who can open what in the settings menu */
 .set-nav a > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -37,3 +37,17 @@ describe("roles + permissions", () => {
       .toEqual({ manager: { "ok.close": false } });
   });
 });
+
+describe("tech booking powers", () => {
+  it("are on by default, the owner can turn each off, the desk is never limited", () => {
+    expect(can({}, "tech", "tech.book")).toBe(true);
+    expect(can({}, "tech", "tech.cancel")).toBe(true);
+    const p = { tech: { "tech.cancel": false, "tech.edit": true } } as const;
+    expect(can(p, "tech", "tech.cancel")).toBe(false);
+    expect(can(p, "tech", "tech.edit")).toBe(true);
+    expect(can(p, "front_desk", "tech.cancel")).toBe(true);
+    expect(can(p, "owner", "tech.cancel")).toBe(true);
+    expect(can(p, "tech", "ok.discount")).toBe(false);
+    expect(diffFromDefaults(p)).toEqual({ tech: { "tech.cancel": false } });
+  });
+});

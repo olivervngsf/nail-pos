@@ -1295,7 +1295,7 @@
   "staffBook": {
     "myDay": "Lịch của tôi",
     "newBooking": "Đặt lịch mới",
-    "step": "{n} / 4",
+    "step": "{n} / {total}",
     "summary": "{n} khách hôm nay",
     "onlyMine": "Bạn chỉ thấy lịch của mình. Quầy thấy tất cả.",
     "bookClient": "+ Đặt lịch cho khách",
@@ -1329,7 +1329,25 @@
     "taken": "Giờ này vừa có người đặt. Chọn giờ khác.",
     "offline": "Không có mạng — đặt lịch cần mạng để không bị trùng.",
     "back": "‹ Quay lại",
-    "demo": "Bản thử: khách mẫu; lịch lưu trên máy này."
+    "demo": "Bản thử: khách mẫu; lịch lưu trên máy này.",
+    "open": "Mở lịch hẹn của {name}",
+    "detail": "Lịch hẹn",
+    "change": "Đổi giờ hoặc dịch vụ",
+    "cancelBtn": "Hủy lịch hẹn",
+    "cancelAsk": "Hủy {name} · {when}?",
+    "cancelYes": "Có, hủy",
+    "keep": "Giữ lại",
+    "canceledToast": "Đã hủy {name} · {when}",
+    "changeTitle": "Đổi lịch hẹn",
+    "saveChange": "Lưu · {when}",
+    "changedToast": "Đã đổi {name} · {when}",
+    "lockPaid": "Đã trả tiền. Nhờ chủ tiệm sửa.",
+    "lockStarted": "Khách đã đến. Nhờ quầy sửa.",
+    "lockOff": "Chủ tiệm đã tắt quyền này. Nhờ quầy.",
+    "bookOff": "Chủ tiệm đã tắt đặt lịch từ điện thoại. Nhờ quầy.",
+    "paidTag": "Đã trả",
+    "hereTag": "Đã đến",
+    "gone": "Lịch hẹn này đã bị xóa. Kéo xuống để tải lại."
   },
   "bookSettings": {
     "title": "Trang đặt lịch",
@@ -3116,7 +3134,9 @@
       "clock_fix": "Sửa giờ chấm công",
       "amenities_saved": "Đổi tiện ích của tiệm",
       "alert_queued": "Đã gửi cảnh báo cho chủ tiệm",
-      "notify_saved": "Đổi cài đặt thông báo"
+      "notify_saved": "Đổi cài đặt thông báo",
+      "booking_tech_change": "Thợ đổi lịch hẹn của mình",
+      "booking_tech_cancel": "Thợ hủy lịch hẹn của mình"
     }
   },
   "picker": {
