@@ -1,7 +1,8 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import RailAccount from "@/components/RailAccount";
 import { useTranslations } from "next-intl";
@@ -176,30 +177,70 @@ export const Skeleton = ({ lines = 3, label = "Loading" }: { lines?: number; lab
 export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => <div className="empty"><div className="h2">{title}</div>{children}</div>;
 
 /* ---------- overlays ---------- */
-export function Drawer({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+/* Overlay layer (Dec 12): drawers + sheets render into <body>, never inside the screen that opened them.
+   Inside the Settings window they used to sit in its stacking layer, so the window's header + X painted over the
+   drawer and covered its first fields. One overlay on top: own scrim, focus kept inside, Esc closes only the top one. */
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const overlays: HTMLElement[] = []; // open drawers/sheets, newest last
+function useOverlay(box: RefObject<HTMLElement | null>, onClose?: () => void) {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setHost(document.body), []);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
-  return (
+    const el = box.current;
+    if (!host || !el) return;
+    overlays.push(el);
+    const before = document.activeElement as HTMLElement | null;
+    // Mouse screens: first field first (Add member → Name). Touch: the dialog itself, so no keyboard pops up.
+    const fine = window.matchMedia?.("(pointer: fine)").matches;
+    const first = (fine && el.querySelector<HTMLElement>(".drawer-b input:not([disabled]), .drawer-b select, .drawer-b textarea")) || el;
+    if (!el.contains(document.activeElement)) first.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (overlays[overlays.length - 1] !== el) return; // only the top layer answers
+      if (e.key === "Escape" && closeRef.current) { e.stopPropagation(); closeRef.current(); return; }
+      if (e.key !== "Tab") return;
+      const f = Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => n.offsetParent !== null || n === document.activeElement);
+      if (!f.length) { e.preventDefault(); el.focus(); return; }
+      const a = f[0], z = f[f.length - 1];
+      if (!el.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+      else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", key);
+      const i = overlays.indexOf(el); if (i >= 0) overlays.splice(i, 1);
+      if (before && before.isConnected && !overlays.length) before.focus({ preventScroll: true });
+    };
+  }, [host, box]);
+  return host;
+}
+export function Drawer({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const host = useOverlay(box, onClose);
+  const ui = (
     <>
-      <button className="scrim" aria-label="Close" onClick={onClose} />
-      <div className="drawer" role="dialog" aria-modal="true" aria-label={title}>
+      <button className="scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div ref={box} className="drawer" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
         <div className="drawer-h"><span style={{ flex: 1 }}>{title}</span><Button variant="ghost" size="sm" aria-label="Close" onClick={onClose}>✕</Button></div>
         <div className="drawer-b">{children}</div>
         {footer && <div className="drawer-f">{footer}</div>}
       </div>
     </>
   );
+  return host ? createPortal(ui, host) : null;
 }
 export function Sheet({ onClose, children, label }: { onClose: () => void; children: ReactNode; label: string }) {
-  return (
+  const box = useRef<HTMLDivElement>(null);
+  const host = useOverlay(box, onClose);
+  const ui = (
     <>
-      <button className="scrim" aria-label="Close" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={label}>{children}</div>
+      <button className="scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div ref={box} className="sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>
     </>
   );
+  return host ? createPortal(ui, host) : null;
 }
 /* ---------- banners + toasts (board "Notifications & Banners", Nov 25) ---------- */
 // 4 tones, each with an icon + a bold first word (never colour alone). Every one has an X.
