@@ -1263,7 +1263,12 @@
     "hrMin": "{h} giờ {m} phút",
     "opens": "mở lúc {time}",
     "seeSalon": "Xem hình, dịch vụ + thợ của tiệm",
-    "home": "Trang chủ {salon}"
+    "home": "Trang chủ {salon}",
+    "pickOne": "Chọn một dịch vụ",
+    "pickFor": "Chọn dịch vụ cho {name}",
+    "noService": "Chưa chọn dịch vụ",
+    "guestName": "Tên khách",
+    "guestNamePh": "Tên khách {n}"
   },
   "kiosk": {
     "welcome": "Chào mừng đến {salon}",

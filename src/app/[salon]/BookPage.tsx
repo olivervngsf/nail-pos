@@ -166,9 +166,13 @@ function Flow({ page }: { page: Page }) {
   const hasPhone = phone.trim() !== "", hasEmail = email.trim() !== "";
   const contactOk = (hasPhone || hasEmail) && (!hasPhone || phoneOk(phone)) && (!hasEmail || emailOk(email));
   const idx = ORDER.indexOf(view);
-  const canNext = view === "services" ? guests.every((x) => x.serviceIds.length > 0) : view === "time" ? slot !== null : view === "details" ? contactOk && name.trim() !== "" : true;
+  // First guest with nothing picked yet: Continue names them and jumps there, never a silent grey button.
+  const missing = guests.findIndex((x) => x.serviceIds.length === 0);
+  const pickFor = (i: number) => (i === 0 && !group ? t("pickOne") : t("pickFor", { name: guestLabel(i) }));
+  const canNext = view === "services" ? missing < 0 : view === "time" ? slot !== null : view === "details" ? contactOk && name.trim() !== "" : true;
   const next = async () => {
     setMsg("");
+    if (view === "services" && missing >= 0) { setGi(missing); setQ(""); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (view !== "details") { setView(ORDER[idx + 1]); return; }
     if (slot === null) return;
     setBusy(true);
@@ -285,16 +289,16 @@ function Flow({ page }: { page: Page }) {
           {group && view === "services" && (
             <div className="bw-row">
               <span className="cap">{t("guests")}</span>
-              {guests.map((_, i) => <button key={i} type="button" className={`bw-guest${i === gi ? " on" : ""}`} onClick={() => setGi(i)}>{guestLabel(i)}</button>)}
-              {guests.length < max && <button type="button" className="bw-guest" data-testid="add-guest" onClick={() => { setGuests((a) => [...a, { serviceIds: [] }]); setGi(guests.length); }}>{t("addGuest")}</button>}
+              {guests.map((x, i) => <button key={i} type="button" className={`bw-guest${i === gi ? " on" : ""}`} data-testid="guest-tab" onClick={() => { setGi(i); setQ(""); }}>{guestLabel(i)}{x.serviceIds.length === 0 && i !== gi ? <span className="bw-dot" aria-label={t("noService")} /> : null}</button>)}
+              {guests.length < max && <button type="button" className="bw-guest" data-testid="add-guest" onClick={() => { setGuests((a) => [...a, { serviceIds: [] }]); setGi(guests.length); setQ(""); }}>{t("addGuest")}</button>}
               {gi > 0 && guests.length > 2 && <button type="button" className="bw-guest" onClick={() => { setGuests((a) => a.filter((_, i) => i !== gi)); setGi(0); }}>{t("removeGuest")}</button>}
             </div>
           )}
 
           {view === "services" && (
             <div className="bw-stack in">
-              {group && gi > 0 && <input className="inp" aria-label={t("name")} placeholder={t("guestN", { n: gi + 1 })} value={g.name ?? ""} onChange={(e) => setG({ name: e.target.value })} />}
-              <input className="inp" type="search" placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
+              {group && gi > 0 && <input className="inp" name="guest-name" autoComplete="off" data-testid="guest-name" aria-label={t("guestName")} placeholder={t("guestNamePh", { n: gi + 1 })} value={g.name ?? ""} onChange={(e) => setG({ name: e.target.value })} />}
+              <input className="inp" type="search" name="service-search" autoComplete="off" data-testid="svc-search" placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
               <div className="bw-chips">
                 <Chip on={!cat} onClick={() => setCat("")}>{t("all")}</Chip>
                 {cats.map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{c}</Chip>)}
@@ -379,17 +383,18 @@ function Flow({ page }: { page: Page }) {
 
         <aside className="bw-cart">
           <div className="h2 bw-more">{t("visit")}</div>
-          {items.length === 0 ? <p className="cap bw-more">{t("nothing")}</p> : guests.map((x, i) => x.serviceIds.length ? (
-            <div key={i} className="bw-stack bw-more">
+          {items.length === 0 ? <p className="cap bw-more">{t("nothing")}</p> : guests.map((x, i) => x.serviceIds.length || group ? (
+            <div key={i} className="bw-stack bw-more" data-testid="cart-guest">
               {group && <span className="eyebrow">{guestLabel(i)}</span>}
+              {x.serviceIds.length === 0 && <button type="button" className="bw-link cap" onClick={() => { setGi(i); setQ(""); if (view !== "services") setView("services"); }}>{t("noService")}</button>}
               {x.serviceIds.map((id) => svc[id] && <div key={id} className="bw-line"><span className="bw-grow">{svc[id].name}<span className="cap">{dur(svc[id].minutes)}</span></span><span className="num">{svc[id].from ? "from " : ""}{formatCents(svc[id].cents)}</span></div>)}
             </div>) : null)}
           {view !== "services" && slot !== null && <div className="bw-line"><span className="cap">{fromDayKey(day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span><b>{fmtMin(slot)}</b></div>}
           <div className="bw-line bw-more"><span className="cap">{t("totalTime")}</span><b>{dur(longest)}</b></div>
           <div className="bw-line bw-total"><span>{t("total")}<span className="cap bw-phone-only"> · {dur(longest)}</span></span><b className="num" data-testid="total">{hasFrom ? "from " : ""}{formatCents(total)}</b></div>
           <p className="cap bw-more">{t("tipNote")}</p>
-          <Button variant="primary" block disabled={!canNext || busy} data-testid="next" onClick={next}>
-            {view === "details" ? (group ? t("bookGroup", { n: guests.length }) : t("bookBtn")) : t("continue")}</Button>
+          <Button variant="primary" block disabled={(!canNext && !(view === "services" && items.length > 0)) || busy} data-testid="next" onClick={next}>
+            {view === "details" ? (group ? t("bookGroup", { n: guests.length }) : t("bookBtn")) : (view === "services" && missing >= 0 && items.length > 0 ? pickFor(missing) : t("continue"))}</Button>
           <Button variant="ghost" block onClick={() => setView(idx > 0 ? ORDER[idx - 1] : "door")}>{t("back")}</Button>
         </aside>
       </div>

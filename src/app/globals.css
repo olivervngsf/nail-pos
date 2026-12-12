@@ -607,6 +607,11 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 .bw-slot.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .bw-guest { height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--fill); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .bw-guest.on { background: var(--ink); color: var(--paper); }
+/* Group booking: a guest with no service yet gets a small orange dot; the cart + Continue say who still needs one. */
+.bw-guest { position: relative; }
+.bw-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+.bw-cart .bw-link.cap { margin: 0; padding: 2px 0; font-size: 13px; text-align: left; color: var(--orange-text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.bw-cart .bw-link.cap:hover { background: none; }
 .bw-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .bw-hello { padding: 12px 14px; border-radius: 14px; background: var(--jade-soft); font-size: 14px; }
 .bw-check-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }

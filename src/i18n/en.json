@@ -1263,7 +1263,12 @@
     "hrMin": "{h} hr {m} min",
     "opens": "opens at {time}",
     "seeSalon": "See our photos, services + team",
-    "home": "{salon} home"
+    "home": "{salon} home",
+    "pickOne": "Pick a service",
+    "pickFor": "Pick a service for {name}",
+    "noService": "No service yet",
+    "guestName": "Guest's name",
+    "guestNamePh": "Guest {n}'s name"
   },
   "kiosk": {
     "welcome": "Welcome to {salon}",

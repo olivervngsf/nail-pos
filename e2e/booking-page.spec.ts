@@ -89,3 +89,33 @@ test("booking page settings: Show Book on Google drawer", async ({ page }) => {
   await page.getByTestId("g-done").click();
   await expect(d).toBeHidden();
 });
+
+// Group booking (Dec 12, Oliver: "why can't I confirm"): a guest with no service never leaves a silent grey button.
+// Continue names who still needs one and jumps there; the guest's name never lands in the search box; the cart lists
+// every guest, "No service yet" for the empty ones.
+test("group booking says who still needs a service", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByTestId("book-group").click();
+  await page.getByTestId("svc").first().click();                 // Me
+  await page.getByTestId("guest-tab").nth(1).click();
+  await page.getByTestId("guest-name").fill("Mai");
+  await expect(page.getByTestId("svc-search")).toHaveValue("");
+  await page.getByTestId("svc").nth(1).click();                  // Mai
+  await page.getByTestId("add-guest").click();
+  await page.getByTestId("guest-name").fill("Tam");
+  await expect(page.getByTestId("svc-search")).toHaveValue("");
+
+  await expect(page.getByTestId("cart-guest")).toHaveCount(3);
+  await expect(page.getByTestId("cart-guest").nth(2)).toContainText("No service yet");
+  const next = page.getByTestId("next");
+  await expect(next).toBeEnabled();
+  await expect(next).toHaveText("Pick a service for Tam");
+
+  await page.getByTestId("guest-tab").first().click();           // move away, Continue brings us back to Tam
+  await next.click();
+  await expect(page.getByTestId("guest-name")).toHaveValue("Tam");
+  await page.getByTestId("svc").nth(2).click();
+  await expect(next).toHaveText("Continue");
+  await next.click();
+  await expect(page.getByTestId("staff").first()).toBeVisible();
+});
