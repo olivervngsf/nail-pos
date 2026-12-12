@@ -61,7 +61,7 @@ export const hoursOn = (page: BookPage, day: string) => {
 /** Days a client can pick (today … days_ahead), open days only. */
 export function bookDays(page: BookPage, from = new Date()): string[] {
   const out: string[] = [];
-  for (let i = 0; i <= page.salon.settings.days_ahead && out.length < 21; i++) {
+  for (let i = 0; i <= page.salon.settings.days_ahead; i++) {
     const d = dayKey(addDays(from, i));
     if (hoursOn(page, d)) out.push(d);
   }
@@ -92,17 +92,22 @@ export async function loadSlots(page: BookPage, day: string, guests: { staffId?:
   if (isDemo(page.salon.slug)) {
     const per = guests.map((g) => demoFree(page, day, g.staffId ?? null, g.minutes));
     const starts = Object.keys(per[0] ?? {}).map(Number).sort((a, b) => a - b);
-    return starts.filter((m) => assign(per.map((p) => p[m] ?? [])) !== null);
+    return starts.filter((m) => assign(per.map((p) => p[m] ?? []), guests) !== null);
   }
+  // A group asks once: the server gives only times where every guest gets a different tech (same rule as book_create).
+  if (guests.length > 1) return rpc<number[]>("book_slots_group", { p_slug: page.salon.slug, p_day: day, p_guests: guests.map((g) => ({ staffId: g.staffId ?? null, minutes: g.minutes })) });
   const lists = await Promise.all(guests.map((g) => rpc<number[]>("book_slots", { p_slug: page.salon.slug, p_day: day, p_staff: g.staffId ?? null, p_minutes: g.minutes })));
   return lists.reduce((a, b) => a.filter((m) => b.includes(m)));
 }
 
-/** One different tech per guest (in order), or null. */
-function assign(options: string[][]): string[] | null {
-  const used: string[] = [];
-  for (const o of options) { const s = o.find((x) => !used.includes(x)); if (!s) return null; used.push(s); }
-  return used;
+/** One different tech per guest, or null. Same order as the server's _group_pick: guests who named a tech first,
+ *  then the longest "anyone" visit, so "Me: anyone" never takes the tech Guest 2 asked for. Result is in guest order. */
+export function assign(options: string[][], guests?: { staffId?: string | null; minutes: number }[]): string[] | null {
+  const order = options.map((_, i) => i).sort((a, b) =>
+    Number(!guests?.[a]?.staffId) - Number(!guests?.[b]?.staffId) || (guests?.[b]?.minutes ?? 0) - (guests?.[a]?.minutes ?? 0) || a - b);
+  const used: string[] = [], out: string[] = new Array(options.length);
+  for (const i of order) { const s = options[i].find((x) => !used.includes(x)); if (!s) return null; used.push(s); out[i] = s; }
+  return out;
 }
 
 /** Returning client: first name only. */
@@ -116,7 +121,7 @@ export async function book(page: BookPage, p: { src: ApptSource; day: string; st
   if (!isDemo(page.salon.slug)) return rpc<BookResult>("book_create", { p: { ...p, phone: p.phone || null, email: p.email || null, slug: page.salon.slug } });
   const svc = (g: Guest) => page.services.filter((s) => g.serviceIds.includes(s.id));
   const mins = (g: Guest) => svc(g).reduce((a, s) => a + s.minutes, 0);
-  const staff = assign(p.guests.map((g) => demoFree(page, p.day, g.staffId ?? null, mins(g))[p.start] ?? []));
+  const staff = assign(p.guests.map((g) => demoFree(page, p.day, g.staffId ?? null, mins(g))[p.start] ?? []), p.guests.map((g) => ({ staffId: g.staffId, minutes: mins(g) })));
   if (!staff) return { ok: false, reason: "taken" };
   const ids = p.guests.map((g, i) => {
     const id = crypto.randomUUID();

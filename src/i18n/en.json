@@ -1268,7 +1268,18 @@
     "pickFor": "Pick a service for {name}",
     "noService": "No service yet",
     "guestName": "Guest's name",
-    "guestNamePh": "Guest {n}'s name"
+    "guestNamePh": "Guest {n}'s name",
+    "withTech": "with {name}",
+    "daysBack": "Earlier days",
+    "daysNext": "Later days",
+    "withGuest": "with {name}",
+    "removeName": "Remove {name}",
+    "sameAsMe": "Same as me: {list}",
+    "nextOpen": "Next opening: {when}",
+    "needContact": "Add a cell phone or email",
+    "needPhone": "Finish the cell phone number",
+    "needEmail": "Check the email",
+    "needName": "Add your name"
   },
   "kiosk": {
     "welcome": "Welcome to {salon}",

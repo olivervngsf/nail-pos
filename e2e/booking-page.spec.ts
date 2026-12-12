@@ -118,4 +118,35 @@ test("group booking says who still needs a service", async ({ page }) => {
   await expect(next).toHaveText("Continue");
   await next.click();
   await expect(page.getByTestId("staff").first()).toBeVisible();
+
+  // One tech per guest: Kim picked for Me can't be picked for Mai too.
+  await page.getByTestId("staff").nth(1).click();                    // Me → Kim
+  await expect(page.getByTestId("staff-taken").first()).toContainText("with Me");
+  await expect(page.getByTestId("staff").nth(5)).toBeDisabled();     // Mai's Kim
+  await next.click();
+
+  // Day strip pages back and forward; the cart shows the time on top once picked.
+  await expect(page.getByTestId("days-back")).toBeDisabled();
+  await page.getByTestId("days-next").click();
+  await expect(page.getByTestId("days-back")).toBeEnabled();
+  await page.getByTestId("days-back").click();
+  await page.locator(".bw-day").nth(1).click();
+  await page.getByTestId("slot").first().click();
+  if ((page.viewportSize()?.width ?? 0) >= 900) await expect(page.getByTestId("cart-when")).toBeVisible();   // phones show the total bar only
+  await next.click();
+
+  // Book stays grey until the details are there, and says what's missing.
+  await expect(page.getByTestId("next-why")).toHaveText("Add a cell phone or email");
+  await page.locator("#bw-phone").fill("4085550199");
+  await expect(page.getByTestId("next-why")).toHaveText("Add your name");
+});
+
+test("group booking: same as me copies the services", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByTestId("book-group").click();
+  await page.getByTestId("svc").first().click();
+  await page.getByTestId("guest-tab").nth(1).click();
+  await page.getByTestId("same-as-me").click();
+  await expect(page.getByTestId("svc").first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("next")).toHaveText("Continue");
 });

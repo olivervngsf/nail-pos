@@ -1268,7 +1268,18 @@
     "pickFor": "Chọn dịch vụ cho {name}",
     "noService": "Chưa chọn dịch vụ",
     "guestName": "Tên khách",
-    "guestNamePh": "Tên khách {n}"
+    "guestNamePh": "Tên khách {n}",
+    "withTech": "với {name}",
+    "daysBack": "Ngày trước",
+    "daysNext": "Ngày sau",
+    "withGuest": "với {name}",
+    "removeName": "Bỏ {name}",
+    "sameAsMe": "Giống tôi: {list}",
+    "nextOpen": "Giờ trống kế tiếp: {when}",
+    "needContact": "Thêm số điện thoại hoặc email",
+    "needPhone": "Nhập đủ số điện thoại",
+    "needEmail": "Kiểm tra lại email",
+    "needName": "Thêm tên của bạn"
   },
   "kiosk": {
     "welcome": "Chào mừng đến {salon}",
