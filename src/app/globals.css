@@ -2908,3 +2908,67 @@ button.tm-tile:hover { border-color: var(--line); }
 .srow-soon.ci-free{background:var(--jade-soft);color:var(--jade-text)}
 @media (max-width:599px){.ci-stack{top:calc(env(safe-area-inset-top,0px) + 6px)}.ci-one{flex-wrap:wrap}.ci-one .ci-acts{width:100%;justify-content:flex-end}}
 @media (prefers-reduced-motion:reduce){.ci-one{animation:none}}
+
+/* ---------- Clients table (design "Twenty CRM ideas" frame A + Phone_Clients, Dec 13) ---------- */
+.cl4-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 24px 20px; overflow: hidden; }
+.cl4-find { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 300px; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink-soft); }
+.cl4-find:focus-within { border-color: var(--ink); box-shadow: var(--ring); }
+.cl4-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink); }
+.cl4-find kbd { font: inherit; font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 6px; background: var(--fill); color: var(--ink-soft); white-space: nowrap; }
+.cl4-views { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; flex: none; }
+.cl4-view { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-soft); white-space: nowrap; cursor: pointer; box-shadow: inset 0 -2px 0 transparent; transition: color var(--t-fast), box-shadow var(--t-fast); }
+.cl4-view:hover { color: var(--ink); }
+.cl4-view.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+.cl4-slip { background: var(--orange-soft); color: var(--orange-text); }
+.cl4-addph { background: transparent; border: 1px dashed var(--muted); color: var(--ink-soft); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.cl4-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none; }
+.cl4-cm { position: relative; }
+.cl4-caret { font-size: 10px; color: var(--ink-soft); }
+.chip.on .cl4-caret { color: inherit; }
+.cl4-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px; max-height: 360px; overflow: auto; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-lg); }
+.cl4-bar > .cl4-cm:nth-last-child(-n+2) .cl4-menu { left: auto; right: 0; --origin: top right; }
+.cl4-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 10px 0 6px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 14px; color: var(--ink); text-align: left; cursor: pointer; white-space: nowrap; }
+.cl4-item:hover, .cl4-item:focus-visible { background: var(--fill); outline: 0; }
+.cl4-item.on { font-weight: 600; }
+.cl4-tick { width: 16px; flex: none; text-align: center; font-size: 12px; }
+.cl4-mh { padding: 8px 10px 4px; font-size: 12px; }
+.cl4-mrow { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 6px; border-top: 1px solid var(--line); margin-top: 4px; }
+.cl4-sep { height: 1px; background: var(--line); margin: 4px 0; }
+.cl4-clear { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 4px; }
+.cl4-card { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.cl4-scroll { flex: 1; min-height: 0; overflow: auto; }
+.cl4-tt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cl4-tt th { position: sticky; top: 0; z-index: 1; height: 36px; padding: 0 12px; background: var(--paper); border-bottom: 1px solid var(--line); text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.cl4-tt td { height: 44px; padding: 0 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.cl4-tt .r { text-align: right; }
+.cl4-tt .w-no { width: 64px; }
+.cl4-tt tbody tr { cursor: pointer; transition: background var(--t-fast); }
+.cl4-tt tbody tr:hover { background: var(--surface); }
+.cl4-tt tbody tr.on { background: var(--fill); }
+.cl4-tt tbody tr:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--ink); }
+.cl4-name { font-weight: 600; }
+.cl4-who { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.cl4-carec { max-width: 240px; min-width: 120px; padding: 0 8px !important; }
+.cl4-care { display: block; width: 100%; max-width: 240px; height: 30px; padding: 0 6px; border: 1px solid transparent; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; color: var(--ink-soft); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
+.cl4-care:hover { border-color: var(--line); background: var(--paper); }
+.cl4-care.empty { color: var(--muted); opacity: 0; }
+.cl4-tt tr:hover .cl4-care.empty, .cl4-care.empty:focus-visible { opacity: 1; }
+.cl4-care-in { width: 100%; max-width: 240px; height: 30px; padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--paper); outline: 0; }
+.cl4-empty { padding: 20px 16px; }
+.cl4-foot { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-top: 1px solid var(--line); font-size: 12px; flex: none; white-space: nowrap; overflow: hidden; }
+.cl4-fsep { width: 1px; height: 14px; background: var(--line); }
+@media (max-width: 899px) { .cl4-main { padding: 12px 16px 16px; } .cl4-foot > span:last-child { display: none; } }
+/* Phones: one card per client + view chips (frame Phone_Clients). */
+.cl4-psearch { height: 44px; flex: none; }
+.cl4-pchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: none; margin: 0 -16px; padding: 0 16px; }
+.cl4-pchips .chip { flex: none; }
+.cl4-chipwarn .num { color: var(--orange-text); }
+.cl4-cards { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper); }
+.cl4-pcard { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.cl4-pcard:last-child { border-bottom: 0; }
+.cl4-pcard.on { background: var(--fill); }
+.cl4-pl1 { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.cl4-pl1 b { font-weight: 600; }
+.cl4-pl2 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl4-pl3 { display: flex; }
+@media (max-width: 1099px) { .cl4-care, .cl4-care-in { max-width: 150px; } .cl4-carec { max-width: 160px; } }
