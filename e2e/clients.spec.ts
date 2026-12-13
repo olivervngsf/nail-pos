@@ -27,26 +27,29 @@ test("clients: find by phone, lost regulars, history with a note", async ({ page
   await page.getByTestId("client-search").fill("555-0142");
   await expect(page.getByTestId("client-row")).toHaveCount(1);
   await page.getByTestId("client-row").click();
-  if (!phone) {
-    await expect(page.getByTestId("client-panel")).toContainText("Lan Tran");
-    await expect(page.getByTestId("client-care")).toContainText("no strong acetone");
-    await expect(page.getByTestId("next-steps")).toBeVisible();
-    // phone shows only the last 4 digits; owner/manager can Show the full number
-    await expect(page.getByTestId("client-phone")).toHaveText("••0142");
-    await expect(page.getByTestId("client-number")).toHaveText("#48213");
-    await page.getByTestId("phone-show").click();
-    await expect(page.getByTestId("client-phone")).toHaveText("(408) 555-0142");
-    // private note (owner/manager) + care note (anyone)
-    await expect(page.getByTestId("client-private")).toContainText("Asked twice for a discount");
-    await page.getByTestId("care-note").click();
-    await page.getByTestId("note-drawer-input").fill("Sensitive skin: no strong acetone soak. Latex allergy.");
-    await page.getByTestId("note-drawer-save").click();
-    await expect(page.getByTestId("client-care")).toContainText("Latex allergy");
-    await page.getByTestId("open-history").click();
-  }
+  // side panel (design B): phone = sheet, wider = panel beside the list
+  const panel = page.getByTestId("client-panel");
+  await expect(panel).toContainText("Lan Tran");
+  await expect(panel.getByTestId("client-care")).toContainText("no strong acetone");
+  await expect(panel.getByTestId("timeline")).toBeVisible();
+  await expect(page).toHaveURL(/\/clients\?c=c1$/);
+  // phone shows only the last 4 digits; owner/manager can Show the full number
+  await expect(panel.getByTestId("client-phone")).toHaveText("••0142");
+  await expect(panel.getByTestId("client-number")).toHaveText("#48213");
+  await panel.getByTestId("phone-show").click();
+  await expect(panel.getByTestId("client-phone")).toHaveText("(408) 555-0142");
+  await panel.getByTestId("care-note").click();
+  await page.getByTestId("note-drawer-input").fill("Sensitive skin: no strong acetone soak. Latex allergy.");
+  await page.getByTestId("note-drawer-save").click();
+  await expect(panel.getByTestId("client-care")).toContainText("Latex allergy");
+  // full page (design B2): private note, KPIs, ‹ Clients back to the list with the panel open
+  await panel.getByTestId("open-full").click();
   await expect(page).toHaveURL(/\/clients\/c1$/);
-  await expect(page.getByTestId("client-care")).toContainText("no strong acetone");
-  if (phone) await page.getByTestId("open-history").click();      // phone opens on the profile; history is one tap away
+  await expect(page.getByTestId("client-kpis")).toBeVisible();
+  await expect(page.getByTestId("client-care").first()).toContainText("Latex allergy");
+  if (!phone) await expect(page.getByTestId("client-private")).toContainText("Asked twice for a discount");
+  await expect(page.getByTestId("tl-event").first()).toBeVisible();
+  await page.goto("/clients/c1?tab=tickets");
   await expect(page.getByTestId("all-photos")).toBeVisible();      // every photo, also ones not tied to a visit
   await expect(page.getByTestId("visit-open")).toContainText("Kim's note");
   await page.getByTestId("note-input").fill("Try a softer pink next time");
@@ -91,7 +94,7 @@ test("clients version C: table + profile drawer", async ({ page }) => {
   await expect(page.getByTestId("client-row")).toHaveCount(6);
   if (phone) {
     await page.getByTestId("client-row").first().click();
-    await expect(page).toHaveURL(/\/clients\/c\d/);
+    await expect(page).toHaveURL(/\/clients(\/c\d|\?c=c\d)/);
   } else {
     await page.getByTestId("filter-lost").click();
     await expect(page.getByTestId("client-row")).toHaveCount(2);
