@@ -39,3 +39,27 @@ for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", {
     expect(wide).toBeLessThanOrEqual(0);
   });
 }
+
+// Dec 12 (Oliver's screenshot): Add member opened under the Settings window's header + X, covering Mobile.
+// Drawers now sit on top of the window: every field can be tapped, Tab stays inside, Esc closes only the drawer.
+for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }], ["desktop", { width: 1280, height: 800 }]] as const) {
+  test(`add member drawer on ${name}: on top of Settings, focus kept inside, Esc closes only it`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "sizes set by hand below; run once");
+    await page.setViewportSize(size);
+    await page.goto("/settings/team");
+    await page.locator("button", { hasText: /Add member/ }).first().click();
+    const drawer = page.getByRole("dialog", { name: /Add member/ });
+    await expect(drawer).toBeVisible();
+    const onTop = await page.evaluate(() => ["#m-name", "#m-phone"].every((s) => {
+      const el = document.querySelector(s)!; const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+    }));
+    expect(onTop).toBe(true);
+    await page.locator("#m-phone").fill("4085551234");
+    for (let i = 0; i < 30; i++) await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest(".drawer, .dlg"))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
+    await expect(page).toHaveURL(/\/settings\/team/);
+  });
+}

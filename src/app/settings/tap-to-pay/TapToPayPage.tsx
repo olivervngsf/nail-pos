@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { Banner, Button } from "@/components/kit";
+import { Banner, Button, SettingRow, SettingSection } from "@/components/kit";
 import { inIosApp } from "@/lib/app/bridge";
 import { canTapToPay, onTapWarm, showHowToTap, tapErrorKey, tapOnHere, tapWarmNow, resetTapForVideo, turnOffTap, turnOnTap, turnOnTapDemo, type TapCheck, type TapWarm } from "@/lib/app/reader";
 import { HowToTapButton, HowToTapSteps } from "@/components/HowToTap";
@@ -69,51 +69,27 @@ function TapToPay({ a }: { a: Access }) {
   if (app === null) return <p className="cap" role="status">{t("loading")}</p>;
   const ready = on && warm.state === "ready";
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 640 }} data-testid="settings-tap">
-      <p style={{ margin: 0, fontSize: 15 }}>{t("what")}</p>
-
-      {!app && <div className="card pad" style={{ gap: 10 }} data-testid="tap-not-app">
-        <b>{t("notAppTitle")}</b>
-        <ol style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6, fontSize: 15 }}>
-          <li>{t("n1")}</li><li>{t("n2")}</li><li>{t("n3")}</li>
-        </ol>
-      </div>}
-
-      {app && check && !check.supported && <Banner tone="info" id="tap-unsupported" keep="device" data-testid="tap-unsupported">{tc("tapErr.unsupported")}</Banner>}
-
-      {app && check?.supported && <div className="card pad" style={{ gap: 12 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- Apple's own symbol, handed over by the app */}
-          {check.icon && <img src={check.icon} alt="" width={32} height={32} />}
-          <b style={{ flex: 1, fontSize: 17 }}>{tc("tapTitleIphone")}</b>
-          <span className={`pill ${on ? "ok" : ""}`} data-testid="tap-state">
-            {on && <span className="dot" aria-hidden />}{!on ? t("stateOff") : ready ? t("stateReady") : warm.state === "warming" ? t("stateWarming") : t("stateOn")}
-          </span>
-        </div>
-        {!on && <>
-          <p style={{ margin: 0, fontSize: 15 }}>{t("offWhy")}</p>
-          <ol style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6, fontSize: 15 }}>
-            <li>{t("s1")}</li><li>{t("s2")}</li><li>{t("s3")}</li>
-          </ol>
-          <div><Button variant="primary" data-testid="tap-turn-on" disabled={busy} onClick={() => void turnOn()}>{busy ? t("turningOn") : t("turnOn")}</Button></div>
-          {busy && text && <div className="cap" aria-live="polite">{text}</div>}
-        </>}
-        {on && <>
-          <p style={{ margin: 0, fontSize: 15 }}>{t("onWhy")}</p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <HowToTapButton variant="primary" />
-            <Button variant="ghost" data-testid="tap-turn-off" disabled={busy} onClick={() => void turnOff()}>{t("turnOff")}</Button>
-          </div>
-        </>}
-      </div>}
-
+    <div className="si-page" data-testid="settings-tap">
       {app && a.demo && <div className="demo">{t("demo")}</div>}
-      {app && check?.supported && <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span className="cap" style={{ flex: 1, minWidth: 200 }}>{t("resetWhy")}</span>
-        <Button size="sm" variant="ghost" data-testid="tap-reset-video" disabled={busy} onClick={() => void resetForVideo()}>{t("reset")}</Button>
-      </div>}
-      {err && <div className="hint err" role="alert" data-testid="tap-error">{err} {/Stripe/.test(err) && <Link href="/settings/payments">{t("toPayments")}</Link>}</div>}
-      <p className="cap" style={{ margin: 0 }}>{t("fee")}</p>
+      {err && <Banner tone="bad" onClose={() => setErr("")}><span data-testid="tap-error">{err} {/Stripe/.test(err) && <Link href="/settings/payments">{t("toPayments")}</Link>}</span></Banner>}
+      {app && check && !check.supported && <Banner tone="info" id="tap-unsupported" keep="device" data-testid="tap-unsupported">{tc("tapErr.unsupported")}</Banner>}
+      <SettingSection title={tc("tapTitleIphone")} lead={t("what")}>
+        {!app && <SettingRow data-testid="tap-not-app" label={t("notAppTitle")} desc={<>{t("n1")} {t("n2")} {t("n3")}</>} />}
+        {app && check?.supported && (
+          <SettingRow
+            label={<span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Apple's own symbol, handed over by the app */}
+              {check.icon && <img src={check.icon} alt="" width={24} height={24} />}{tc("tapTitleIphone")}</span>}
+            desc={on ? t("onWhy") : <>{t("offWhy")} {t("s1")} {t("s2")} {t("s3")}{busy && text && <span aria-live="polite"> · {text}</span>}</>}
+            value={<span className={`pill ${on ? "ok" : ""}`} data-testid="tap-state">{on && <span className="dot" aria-hidden />}{!on ? t("stateOff") : ready ? t("stateReady") : warm.state === "warming" ? t("stateWarming") : t("stateOn")}</span>}
+            control={on
+              ? <><HowToTapButton size="sm" /><Button size="sm" data-testid="tap-turn-off" disabled={busy} onClick={() => void turnOff()}>{t("turnOff")}</Button></>
+              : <Button size="sm" data-testid="tap-turn-on" disabled={busy} onClick={() => void turnOn()}>{busy ? t("turningOn") : t("turnOn")}</Button>} />
+        )}
+        {app && check?.supported && <SettingRow label={t("reset")} desc={t("resetWhy")}
+          control={<Button size="sm" data-testid="tap-reset-video" disabled={busy} onClick={() => void resetForVideo()}>{t("reset")}</Button>} />}
+        <SettingRow label={t("feeTitle")} desc={t("fee")} />
+      </SettingSection>
       {steps && <HowToTapSteps onClose={() => setSteps(false)} />}
     </div>
   );

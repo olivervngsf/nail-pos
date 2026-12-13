@@ -1097,7 +1097,12 @@
     "srMove": "move",
     "srOpenK": "open",
     "srFilter": "filter",
-    "srHint": "Type # for client number, T- for receipt"
+    "srHint": "Type # for client number, T- for receipt",
+    "peekTotal": "Total before tip",
+    "boardHide": "Hide board",
+    "boardShow": "Show board",
+    "colW": "Columns",
+    "colFit": "{n} techs on screen"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
@@ -1263,7 +1268,23 @@
     "hrMin": "{h} hr {m} min",
     "opens": "opens at {time}",
     "seeSalon": "See our photos, services + team",
-    "home": "{salon} home"
+    "home": "{salon} home",
+    "pickOne": "Pick a service",
+    "pickFor": "Pick a service for {name}",
+    "noService": "No service yet",
+    "guestName": "Guest's name",
+    "guestNamePh": "Guest {n}'s name",
+    "withTech": "with {name}",
+    "daysBack": "Earlier days",
+    "daysNext": "Later days",
+    "withGuest": "with {name}",
+    "removeName": "Remove {name}",
+    "sameAsMe": "Same as me: {list}",
+    "nextOpen": "Next opening: {when}",
+    "needContact": "Add a cell phone or email",
+    "needPhone": "Finish the cell phone number",
+    "needEmail": "Check the email",
+    "needName": "Add your name"
   },
   "kiosk": {
     "welcome": "Welcome to {salon}",
@@ -2286,7 +2307,9 @@
         "close": "Close day"
       },
       "adminOnly": "Owner / manager",
-      "forgot": "Forgot PIN? Settings → Team → person → Forgot PIN: clear it. They make a new one on their phone. Every reset shows in PIN activity."
+      "forgot": "Forgot PIN? Settings → Team → person → Forgot PIN: clear it. They make a new one on their phone. Every reset shows in PIN activity.",
+      "inUse": "In use",
+      "use": "Use"
     },
     "log": {
       "uses": "PIN uses",
@@ -2452,7 +2475,8 @@
       "home_list_sub": "Clean rows with a Charge button. Best with a mouse and many tickets.",
       "home_cards": "Cards",
       "home_cards_sub": "One big card per ticket. Best on the salon iPad.",
-      "homeSaved": "Saved. The Checkout screen now uses this layout."
+      "homeSaved": "Saved. The Checkout screen now uses this layout.",
+      "feeTitle": "Card fees"
     },
     "reader": {
       "loading": "Checking readers…",
@@ -2475,7 +2499,9 @@
       "name": "Reader name",
       "connect": "Connect reader",
       "useTest": "No reader yet: add a test reader",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "title": "Readers",
+      "addShort": "Add"
     },
     "bill": {
       "monthly": "Monthly",
@@ -2613,7 +2639,8 @@
       "demo": "Test version: Turn on only marks this device. Apple's terms and the real tap come with the iPhone app on a real salon.",
       "reset": "Start over (for Apple's videos)",
       "resetWhy": "Recording Apple's review videos? Start over makes this iPhone look new: Tap to Pay off and the first-time sheet shows again.",
-      "resetAsk": "Start over on this iPhone? Tap to Pay turns off here and the first-time sheet shows again."
+      "resetAsk": "Start over on this iPhone? Tap to Pay turns off here and the first-time sheet shows again.",
+      "feeTitle": "Card fee"
     },
     "salon": {
       "loading": "Loading…",
@@ -2663,7 +2690,8 @@
       "slipSub": "Every ticket, tips, check vs cash, signature line",
       "openSheet": "Open payout sheet"
     },
-    "searchBack": "Search"
+    "searchBack": "Search",
+    "savedNow": "Saved"
   },
   "promo": {
     "title": "Send promo text",
