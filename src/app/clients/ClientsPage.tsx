@@ -25,7 +25,7 @@ export default function ClientsPage() {
   const [loadErr, setLoadErr] = useState("");
   const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
   // ?c=<id> (back from the full page, or a link) opens that client's panel.
-  useEffect(() => { const c = new URLSearchParams(location.search).get("c"); if (c) setSel(c); }, []);
+  useEffect(() => { const u = new URLSearchParams(location.search); const c = u.get("c"); if (c) setSel(c); if (u.get("new") === "1") setEdit("new"); }, []);
   useEffect(() => {
     const u = new URL(location.href);
     if (sel) u.searchParams.set("c", sel); else u.searchParams.delete("c");

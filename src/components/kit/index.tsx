@@ -12,6 +12,7 @@ import { CreditRing } from "@/components/CreditRing";
 import { hide, isHidden, unhide, type Keep } from "@/lib/banners";
 import { collapseOut } from "@/lib/motion";
 import { useMe } from "@/lib/me";
+import { openFind, useFindOn } from "@/lib/find";
 import { IconSwap } from "./IconSwap";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -363,6 +364,17 @@ export function MenuToggle() {
  *  left = page name + one short fact (never the salon name) · middle = `find` (search / scan, only where people look
  *  things up) · right = `children` (Saved pill, small extras) then `action` = the ONE dark main button, far right.
  *  `back` = "‹ Back" built in, so no screen hand-makes it. */
+/** Search button in the top bar on desk screens = opens Find anything (Ctrl/⌘ K). */
+function FindButton() {
+  const on = useFindOn();
+  const t = useTranslations("find");
+  if (!on) return null;
+  return (
+    <button type="button" className="btn ghost sm bar-findbtn" aria-label={t("btn")} title={t("btn")} onClick={openFind} data-testid="find-open">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+    </button>
+  );
+}
 export function TopBar({ title, fact, back, find, action, children }: {
   title: ReactNode; fact?: ReactNode; back?: { href: string; label: ReactNode }; find?: ReactNode; action?: ReactNode; children?: ReactNode;
 }) {
@@ -372,6 +384,7 @@ export function TopBar({ title, fact, back, find, action, children }: {
       {back && <Link className="btn ghost sm bar-back" href={back.href} data-testid="bar-back">‹ {back.label}</Link>}
       <span className="title" data-testid="bar-title">{title}{fact != null && fact !== "" && <span className="bar-fact"> · {fact}</span>}</span>
       {find && <div className="bar-find">{find}</div>}
+      <FindButton />
       {children}
       {action}
     </header>

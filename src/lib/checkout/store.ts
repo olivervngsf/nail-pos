@@ -248,3 +248,6 @@ export function patchLocal(id: string, patch: Partial<Ticket>) {
 
 /** Local-only change (no server send), e.g. which receipt was picked. */
 function putLocal(t: Ticket) { load()[t.id] = t; persist(); }
+
+/** Every ticket kept on this device (the Find anything box searches these, no internet needed). */
+export const allTickets = (): Ticket[] => Object.values(load());
