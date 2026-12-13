@@ -63,6 +63,9 @@ export type Ticket = {
   /** Loyalty reward the client asked to use (off the salon's share; techs paid on full price). */
   reward?: LoyaltyReward;
   openedBy?: string;
+  /** Tech tapped "Send to front desk" on their phone (ready for bill): locked for techs, the desk just charges. */
+  readyAt?: string | null;
+  readyBy?: string | null;
   deviceId?: string;
   /** Server has this exact version. */
   synced?: boolean;

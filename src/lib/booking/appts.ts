@@ -17,7 +17,7 @@ export type Appt = {
   id: string; salonId: string; start: string; end: string; staffId?: string | null;
   client?: { id?: string; name: string; phone: string; care?: boolean; textsOk?: boolean };
   services: ApptService[]; status: ApptStatus; source: ApptSource; note: string;
-  ticketId?: string | null; ticketStatus?: string | null; repeatRuleId?: string | null;
+  ticketId?: string | null; ticketStatus?: string | null; ticketReady?: boolean | null; repeatRuleId?: string | null;
   repeat?: { id: string; everyWeeks: number; times: number };
   /** Walk-in: when they came in (start moves to when seated). */
   arrivedAt?: string | null;

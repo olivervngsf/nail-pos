@@ -110,6 +110,8 @@ begin
     raise exception 'FAIL per-tech save: %', o->>'own_saved'; end if;
   if o->>'own_junk' not like 'ERR%Not a tech%' then raise exception 'FAIL non-tech id accepted: %', o->>'own_junk'; end if;
   if o->>'own_book' <> 'true' then raise exception 'FAIL Kim own switch should let her book: %', o->>'own_book'; end if;
+  if not exists (select 1 from public.audit_log where salon_id = s and action = 'booking.tech_book' and detail->>'id' = '00000000-0000-0000-0000-00000000b0e5')
+    then raise exception 'FAIL a tech booking from the phone is not logged'; end if;
   if o->>'own_other' <> 'off' then raise exception 'FAIL Linh should still follow the column: %', o->>'own_other'; end if;
   raise notice 'OK tech_booking_powers';
 end $$;

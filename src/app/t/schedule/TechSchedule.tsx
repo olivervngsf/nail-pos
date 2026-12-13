@@ -145,8 +145,8 @@ function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () =
   const mayEdit = !!me && can(perms, me.role, "tech.edit", me.id);
   const mayCancel = !!me && can(perms, me.role, "tech.cancel", me.id);
   // Client in the chair with an open ticket: upsells go straight onto the ticket (same page as scanning the slip).
-  const upsell = lock === "started" && a.ticketId && a.ticketStatus !== "paid" ? a.ticketId : null;
-  const why = upsell ? "" : lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
+  const upsell = lock === "started" && a.ticketId && a.ticketStatus !== "paid" && !a.ticketReady ? a.ticketId : null;
+  const why = upsell ? "" : lock === "started" && a.ticketReady ? t("sentToDesk") : lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
   const footer = (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
       {upsell && <Link className="btn primary block" href={`/t/ticket/${upsell}`} data-testid="sched-add">{t("addService")}</Link>}

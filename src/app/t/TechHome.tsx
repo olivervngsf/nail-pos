@@ -88,7 +88,7 @@ export default function TechHome() {
           {todayEarn && <div className="cap num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</div>}
         </Card>
 
-        {inChair && <InChair name={inChair.client?.name ?? t("walkIn")} what={svcNames(inChair)} start={inChair.arrivedAt ?? inChair.start} planned={(new Date(inChair.end).getTime() - new Date(inChair.start).getTime()) / 60000} ticketId={inChair.ticketId} />}
+        {inChair && <InChair name={inChair.client?.name ?? t("walkIn")} what={svcNames(inChair)} start={inChair.arrivedAt ?? inChair.start} planned={(new Date(inChair.end).getTime() - new Date(inChair.start).getTime()) / 60000} ticketId={inChair.ticketId} ready={!!inChair.ticketReady} />}
 
         {next ? (
           <Link href={`/t/schedule?open=${next.id}`} className="card" style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }} data-testid="next-client">
@@ -119,7 +119,7 @@ function NextIn({ start, now }: { start: string; now: number }) {
 }
 
 /** Who is in my chair: minutes so far vs the usual time for the service. Over the usual time = orange, plain words. */
-function InChair({ name, what, start, planned, ticketId }: { name: string; what: string; start: string; planned: number; ticketId?: string | null }) {
+function InChair({ name, what, start, planned, ticketId, ready }: { name: string; what: string; start: string; planned: number; ticketId?: string | null; ready?: boolean }) {
   const t = useTranslations("tech");
   const now = useNow();
   const mins = minsSince(start, now);
@@ -133,7 +133,9 @@ function InChair({ name, what, start, planned, ticketId }: { name: string; what:
       <div className={`t-bar ${over > 0 ? "orange" : "jade"}`}><span style={{ width: `${pct}%` }} /></div>
       {over > 0 && <span className="cap" data-testid="in-chair-over" style={{ color: "#B5470A" }}>{t("overBy", { time: fmtMins(over, t("minUnit")) })}</span>}
       {/* Upsell during the visit: straight to this ticket (same page as scanning the slip), no paper needed. */}
-      {ticketId && <Link href={`/t/ticket/${ticketId}`} className="btn primary block" data-testid="in-chair-add">{t("addService")}</Link>}
+      {/* Sent to the front desk = ready for bill: locked for the tech, so no add button. */}
+      {ticketId && (ready ? <span className="cap" data-testid="in-chair-ready">{t("sentToDesk")}</span>
+        : <Link href={`/t/ticket/${ticketId}`} className="btn primary block" data-testid="in-chair-add">{t("addService")}</Link>)}
     </div>
   );
 }

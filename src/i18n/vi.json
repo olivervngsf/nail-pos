@@ -358,7 +358,13 @@
     "rcTexted": "Đã nhắn tới {to}",
     "rcEmailed": "Đã gửi email tới {to}",
     "rcDemo": "Bản thử: không gửi tới {to}",
-    "rcPrinter": "Cài đặt máy in"
+    "rcPrinter": "Cài đặt máy in",
+    "readyTag": "Chờ tính tiền",
+    "readyTitle": "{name} đã gửi lên quầy · {time}",
+    "readyText": "Chờ tính tiền. {name} không sửa được trên điện thoại nữa.",
+    "readyReopen": "Cho {name} thêm dịch vụ",
+    "readyReopenErr": "Chưa mở lại được. Kiểm tra mạng rồi thử lại.",
+    "theTech": "Thợ"
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
@@ -1155,7 +1161,15 @@
     "customPrice": "Giá",
     "customAdd": "Thêm",
     "customBad": "Nhập tên và giá tối đa $1,000.",
-    "logged": "Mọi thứ bạn thêm hoặc bỏ đều được lưu trong nhật ký của tiệm, kèm tên bạn."
+    "logged": "Mọi thứ bạn thêm hoặc bỏ đều được lưu trong nhật ký của tiệm, kèm tên bạn.",
+    "sendDesk": "Xong · Gửi lên quầy",
+    "sendAsk": "Gửi {amount} lên quầy?",
+    "sendAskSub": "Hỏi lại khách trước. Sau khi gửi, bạn không thêm hay bớt dịch vụ được nữa; chỉ quầy mới sửa được.",
+    "sendYes": "Gửi",
+    "sendNo": "Chưa",
+    "sentToDesk": "Đã gửi lên quầy",
+    "readyAt": "Đã gửi lên quầy {time} · {name}",
+    "readyLocked": "Chờ tính tiền. Muốn thêm, hãy nhờ quầy."
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -2815,7 +2829,8 @@
     "totalBeforeTip": "Tổng trước tip",
     "repeats": "Mỗi {n, plural, other {# tuần}}",
     "bookedOnline": "Đặt online",
-    "addService": "+ Thêm dịch vụ"
+    "addService": "+ Thêm dịch vụ",
+    "sentToDesk": "Đã gửi lên quầy. Muốn thêm, hãy nhờ quầy."
   },
   "go": {
     "title": "Cài thiết bị này",
@@ -3165,7 +3180,10 @@
       "alert_queued": "Đã gửi cảnh báo cho chủ tiệm",
       "notify_saved": "Đổi cài đặt thông báo",
       "booking_tech_change": "Thợ đổi lịch hẹn của mình",
-      "booking_tech_cancel": "Thợ hủy lịch hẹn của mình"
+      "booking_tech_cancel": "Thợ hủy lịch hẹn của mình",
+      "booking_tech_book": "Thợ đặt lịch cho khách",
+      "ticket_tech_ready": "Thợ gửi phiếu lên quầy",
+      "ticket_tech_reopened": "Quầy cho thợ thêm dịch vụ"
     }
   },
   "picker": {

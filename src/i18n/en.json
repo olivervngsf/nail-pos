@@ -358,7 +358,13 @@
     "rcTexted": "Texted to {to}",
     "rcEmailed": "Emailed to {to}",
     "rcDemo": "Test version: not sent to {to}",
-    "rcPrinter": "Printer settings"
+    "rcPrinter": "Printer settings",
+    "readyTag": "Ready to pay",
+    "readyTitle": "{name} sent this to the front desk · {time}",
+    "readyText": "Ready to pay. {name} can't change it from their phone now.",
+    "readyReopen": "Let {name} add more",
+    "readyReopenErr": "Couldn't reopen. Check the internet and try again.",
+    "theTech": "The tech"
   },
   "pay": {
     "title": "Pay {salon}",
@@ -1155,7 +1161,15 @@
     "customPrice": "Price",
     "customAdd": "Add",
     "customBad": "Type a name and a price up to $1,000.",
-    "logged": "Everything you add or remove is saved in the salon's activity log with your name."
+    "logged": "Everything you add or remove is saved in the salon's activity log with your name.",
+    "sendDesk": "Done · Send to front desk",
+    "sendAsk": "Send {amount} to the front desk?",
+    "sendAskSub": "Check with the client first. After this you can't add or remove services; only the front desk can.",
+    "sendYes": "Yes, send it",
+    "sendNo": "Not yet",
+    "sentToDesk": "Sent to the front desk",
+    "readyAt": "Sent to the front desk {time} · {name}",
+    "readyLocked": "Ready for bill. To add more, ask the front desk."
   },
   "book": {
     "photos": "Salon photos",
@@ -2815,7 +2829,8 @@
     "totalBeforeTip": "Total before tip",
     "repeats": "Every {n, plural, one {week} other {# weeks}}",
     "bookedOnline": "Booked online",
-    "addService": "+ Add a service"
+    "addService": "+ Add a service",
+    "sentToDesk": "Sent to the front desk. Ask the desk to add more."
   },
   "go": {
     "title": "Set up this device",
@@ -3165,7 +3180,10 @@
       "alert_queued": "Alert sent to owner",
       "notify_saved": "Notifications changed",
       "booking_tech_change": "Tech changed their booking",
-      "booking_tech_cancel": "Tech canceled their booking"
+      "booking_tech_cancel": "Tech canceled their booking",
+      "booking_tech_book": "Tech booked a client",
+      "ticket_tech_ready": "Tech sent the ticket to the front desk",
+      "ticket_tech_reopened": "Front desk let the tech add more"
     }
   },
   "picker": {
