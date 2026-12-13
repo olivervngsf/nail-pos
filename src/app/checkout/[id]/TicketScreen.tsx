@@ -339,7 +339,7 @@ type Found = { client_id: string; name: string; notes: string; visits: number; a
 
 /** Phone first: a number on file attaches that client as a read-only card. The desk can "Change client" (wrong person) or
  *  "Edit details" (owner/manager OK). Typing on a ticket never edits the client on file; a new client's name is typed once. */
-/** The tech tapped "Send to front desk": ready for bill, locked on their phone. The desk can still edit, or let them add more. */
+/** The tech tapped "Finish ticket": ready for receipt, locked on their phone. The desk can still edit, or let them add more. */
 function ReadyNote({ ticket }: { ticket: Ticket }) {
   const t = useTranslations("checkout");
   const [busy, setBusy] = useState(false);

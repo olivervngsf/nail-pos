@@ -13,7 +13,8 @@ import { weekStart, isoDay } from "@/lib/closeday";
 import type { Appt } from "@/lib/booking/appts";
 import { TechShell, useTechMe } from "../tech";
 import { dayRows, fmtMins, lockOf, minsSince } from "@/lib/booking/techday";
-import { svcCents, svcNames, timeOf, useMyAppts, useNow } from "../data";
+import { canStart, svcCents, svcNames, timeOf, useMyAppts, useNow } from "../data";
+import { StartButton } from "../StartButton";
 import { can, useRolePerms } from "@/lib/roles";
 import type { TechMe } from "../tech";
 
@@ -146,11 +147,12 @@ function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () =
   const mayCancel = !!me && can(perms, me.role, "tech.cancel", me.id);
   // Client in the chair with an open ticket: upsells go straight onto the ticket (same page as scanning the slip).
   const upsell = lock === "started" && a.ticketId && a.ticketStatus !== "paid" && !a.ticketReady ? a.ticketId : null;
-  const why = upsell ? "" : lock === "started" && a.ticketReady ? t("sentToDesk") : lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
+  const why = upsell || (lock === "started" && canStart(a)) ? "" : lock === "started" && a.ticketReady ? t("sentToDesk") : lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
   const footer = (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
       {upsell && <Link className="btn primary block" href={`/t/ticket/${upsell}`} data-testid="sched-add">{t("addService")}</Link>}
-      {!lock && mayEdit && <Link className="btn primary block" href={`/t/book?open=${a.id}`} data-testid="sched-change">{tb("change")}</Link>}
+      {me && canStart(a) && <StartButton me={me} a={a} testId="sched-start" />}
+      {!lock && mayEdit && <Link className={`btn block ${me && canStart(a) ? "" : "primary"}`} href={`/t/book?open=${a.id}`} data-testid="sched-change">{tb("change")}</Link>}
       {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}
       <Button block onClick={onClose}>{t("close")}</Button>
     </div>

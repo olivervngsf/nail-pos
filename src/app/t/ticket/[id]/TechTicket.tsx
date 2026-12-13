@@ -1,7 +1,7 @@
 "use client";
 // Tech scans the ticket slip QR → this page on their phone: tap the services they did; they go on the ticket
 // under their name. Front desk sees them appear and charges. (Ticket slip flow.)
-// Ready for bill (Dec 13, Oliver + Elang): while the client is in the chair the tech adds upsells freely; "Send to front
+// Ready for bill (Dec 13, Oliver + Elang): while the client is in the chair the tech adds upsells freely; "Finish
 // desk" then locks the ticket for techs (database: tech_ready / _tech_ticket_open). Only the desk can reopen it.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -50,8 +50,12 @@ export default function TechTicket({ id }: { id: string }) {
     if (demo) {
       const kim = DEMO_DESK.staff[0];
       setMe(kim.id);
-      setTk({ id, number: 1284, status: "open", paid_at: null, ready_at: null, ready_by: null, salon_id: DEMO_DESK.salonId, me: kim.id, client: "Rosa", salon: DEMO_DESK.salonName, my_tip: null,
-        lines: [{ id: "demo-l1", name: "Fill", cents: 4000, staff_id: kim.id, staff: kim.name }] });
+      // Started from a booking on this device (Start on Home / My schedule): its client + booked services.
+      let started: { client: string; services: { name: string; cents: number }[] } | null = null;
+      try { started = JSON.parse(sessionStorage.getItem(`nailpos.demoStart.${id}`) ?? "null"); } catch { /* none */ }
+      setTk({ id, number: 1284, status: "open", paid_at: null, ready_at: null, ready_by: null, salon_id: DEMO_DESK.salonId, me: kim.id, client: started?.client || "Rosa", salon: DEMO_DESK.salonName, my_tip: null,
+        lines: started ? started.services.map((x, i) => ({ id: `demo-s${i}`, name: x.name, cents: x.cents, staff_id: kim.id, staff: kim.name }))
+          : [{ id: "demo-l1", name: "Fill", cents: 4000, staff_id: kim.id, staff: kim.name }] });
       setSvc(DEMO_DESK.services.map((s) => ({ id: s.id, category: s.cat, name: s.name, minutes: s.minutes, price_cents: s.cents, price_from: s.priceFrom })));
       return;
     }

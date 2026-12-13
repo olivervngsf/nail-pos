@@ -99,7 +99,7 @@ export default function HomeView(p: Props) {
         <div className="co-cards">
           {shown.map((x) => (
             <div key={x.id} className="card pad co-card flow" data-flow="card" data-share={`ticket-${x.id}`} data-testid="ticket-row" role="button" tabIndex={0} onClick={() => p.go(x)} onKeyDown={(e) => { if (e.key === "Enter") p.go(x); }}>
-              <div className="co-card-top"><Avatar name={x.client?.name || "?"} /><div className="grow"><b>{who(x)}{x.readyAt && <ReadyTag />}</b><span className="cap">{t("ticket", { n: ticketLabel(x) })} · {openText(t, x, now)}</span></div></div>
+              <div className="co-card-top"><Avatar name={x.client?.name || "?"} /><div className="grow"><b>{who(x)}{x.readyAt ? <ReadyTag /> : x.startedBy ? <StartedTag name={x.startedBy} at={x.createdAt} /> : null}</b><span className="cap">{t("ticket", { n: ticketLabel(x) })} · {openText(t, x, now)}</span></div></div>
               <div className="co-card-svc">{services(x)}{techsOn(x).length > 0 && <span className="cap"> · {techsOn(x).join(", ")}</span>}{!x.number && <span className="cap"> · {t("notSynced")}</span>}</div>
               <div className="co-card-foot"><b className="num bold co-big" data-roll>{formatCents(totals(x).left)}</b>{action(x)}</div>
             </div>
@@ -114,7 +114,7 @@ export default function HomeView(p: Props) {
           {open.length ? open.map((x) => (
             <div key={x.id} className="row l co-row flow" data-share={`ticket-${x.id}`} data-testid="ticket-row" role="button" tabIndex={0} onClick={() => p.go(x)} onKeyDown={(e) => { if (e.key === "Enter") p.go(x); }}>
               <Avatar name={x.client?.name || "?"} />
-              <div className="g"><b>{who(x)}{x.readyAt && <ReadyTag />}</b><span className="cap">{sub(x)}</span></div>
+              <div className="g"><b>{who(x)}{x.readyAt ? <ReadyTag /> : x.startedBy ? <StartedTag name={x.startedBy} at={x.createdAt} /> : null}</b><span className="cap">{sub(x)}</span></div>
               <span className="co-tech">{techsOn(x).join(", ")}</span>
               <span className="cap num co-open">{openText(t, x, now)}</span>
               <b className="num co-amt">{formatCents(totals(x).left)}</b>
@@ -147,6 +147,13 @@ export default function HomeView(p: Props) {
 }
 
 /** Tech sent it from their phone: ready for bill, the desk just takes payment. */
+/** Started on the tech's phone (Start): who + when, until the tech finishes it (then Ready to pay). */
+function StartedTag({ name, at }: { name: string; at?: string }) {
+  const t = useTranslations("checkout");
+  const time = at ? new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+  return <span className="tag co-ready" data-testid="started-tag">{t("startedTag", { name, time })}</span>;
+}
+
 function ReadyTag() {
   const t = useTranslations("checkout");
   return <span className="tag jade co-ready" data-testid="ready-tag">{t("readyTag")}</span>;

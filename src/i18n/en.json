@@ -360,11 +360,12 @@
     "rcDemo": "Test version: not sent to {to}",
     "rcPrinter": "Printer settings",
     "readyTag": "Ready to pay",
-    "readyTitle": "{name} sent this to the front desk · {time}",
-    "readyText": "Ready to pay. {name} can't change it from their phone now.",
+    "readyTitle": "{name} finished this ticket · {time}",
+    "readyText": "Ready for receipt. {name} can't change it from their phone now.",
     "readyReopen": "Let {name} add more",
     "readyReopenErr": "Couldn't reopen. Check the internet and try again.",
-    "theTech": "The tech"
+    "theTech": "The tech",
+    "startedTag": "Started by {name} · {time}"
   },
   "pay": {
     "title": "Pay {salon}",
@@ -1162,14 +1163,14 @@
     "customAdd": "Add",
     "customBad": "Type a name and a price up to $1,000.",
     "logged": "Everything you add or remove is saved in the salon's activity log with your name.",
-    "sendDesk": "Done · Send to front desk",
-    "sendAsk": "Send {amount} to the front desk?",
-    "sendAskSub": "Check with the client first. After this you can't add or remove services; only the front desk can.",
-    "sendYes": "Yes, send it",
+    "sendDesk": "Finish ticket",
+    "sendAsk": "Finish ticket for {amount}?",
+    "sendAskSub": "It goes to the front desk, ready for the receipt. After this you can't change it; only the front desk or a manager can.",
+    "sendYes": "Yes, finish",
     "sendNo": "Not yet",
-    "sentToDesk": "Sent to the front desk",
-    "readyAt": "Sent to the front desk {time} · {name}",
-    "readyLocked": "Ready for bill. To add more, ask the front desk."
+    "sentToDesk": "Finished · ready for receipt",
+    "readyAt": "Finished {time} · {name}",
+    "readyLocked": "Ready for receipt. To change it, ask the front desk or a manager."
   },
   "book": {
     "photos": "Salon photos",
@@ -2829,8 +2830,12 @@
     "totalBeforeTip": "Total before tip",
     "repeats": "Every {n, plural, one {week} other {# weeks}}",
     "bookedOnline": "Booked online",
-    "addService": "+ Add a service",
-    "sentToDesk": "Sent to the front desk. Ask the desk to add more."
+    "addService": "Add service · Finish ticket",
+    "sentToDesk": "Finished. To change it, ask the front desk or a manager.",
+    "start": "Start",
+    "starting": "Starting…",
+    "startFailed": "Couldn't start. Ask the front desk.",
+    "startPaid": "Already paid. Ask the front desk."
   },
   "go": {
     "title": "Set up this device",
@@ -3182,8 +3187,9 @@
       "booking_tech_change": "Tech changed their booking",
       "booking_tech_cancel": "Tech canceled their booking",
       "booking_tech_book": "Tech booked a client",
-      "ticket_tech_ready": "Tech sent the ticket to the front desk",
-      "ticket_tech_reopened": "Front desk let the tech add more"
+      "ticket_tech_ready": "Tech finished the ticket (ready for receipt)",
+      "ticket_tech_reopened": "Front desk let the tech add more",
+      "ticket_tech_started": "Tech started a ticket"
     }
   },
   "picker": {

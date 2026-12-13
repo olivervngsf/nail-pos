@@ -66,6 +66,8 @@ export type Ticket = {
   /** Tech tapped "Send to front desk" on their phone (ready for bill): locked for techs, the desk just charges. */
   readyAt?: string | null;
   readyBy?: string | null;
+  /** The tech who tapped Start on their phone (tech_start): the desk sees who started it and when (createdAt). */
+  startedBy?: string | null;
   deviceId?: string;
   /** Server has this exact version. */
   synced?: boolean;

@@ -360,11 +360,12 @@
     "rcDemo": "Bản thử: không gửi tới {to}",
     "rcPrinter": "Cài đặt máy in",
     "readyTag": "Chờ tính tiền",
-    "readyTitle": "{name} đã gửi lên quầy · {time}",
-    "readyText": "Chờ tính tiền. {name} không sửa được trên điện thoại nữa.",
+    "readyTitle": "{name} đã xong ticket · {time}",
+    "readyText": "Chờ hóa đơn. {name} không sửa được trên điện thoại nữa.",
     "readyReopen": "Cho {name} thêm dịch vụ",
     "readyReopenErr": "Chưa mở lại được. Kiểm tra mạng rồi thử lại.",
-    "theTech": "Thợ"
+    "theTech": "Thợ",
+    "startedTag": "{name} bắt đầu · {time}"
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
@@ -1162,14 +1163,14 @@
     "customAdd": "Thêm",
     "customBad": "Nhập tên và giá tối đa $1,000.",
     "logged": "Mọi thứ bạn thêm hoặc bỏ đều được lưu trong nhật ký của tiệm, kèm tên bạn.",
-    "sendDesk": "Xong · Gửi lên quầy",
-    "sendAsk": "Gửi {amount} lên quầy?",
-    "sendAskSub": "Hỏi lại khách trước. Sau khi gửi, bạn không thêm hay bớt dịch vụ được nữa; chỉ quầy mới sửa được.",
-    "sendYes": "Gửi",
+    "sendDesk": "Xong ticket",
+    "sendAsk": "Xong ticket {amount}?",
+    "sendAskSub": "Ticket chuyển lên quầy để làm hóa đơn. Sau đó bạn không sửa được nữa; chỉ quầy hoặc quản lý mới sửa được.",
+    "sendYes": "Xong",
     "sendNo": "Chưa",
-    "sentToDesk": "Đã gửi lên quầy",
-    "readyAt": "Đã gửi lên quầy {time} · {name}",
-    "readyLocked": "Chờ tính tiền. Muốn thêm, hãy nhờ quầy."
+    "sentToDesk": "Đã xong · chờ hóa đơn",
+    "readyAt": "Xong lúc {time} · {name}",
+    "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý."
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -2829,8 +2830,12 @@
     "totalBeforeTip": "Tổng trước tip",
     "repeats": "Mỗi {n, plural, other {# tuần}}",
     "bookedOnline": "Đặt online",
-    "addService": "+ Thêm dịch vụ",
-    "sentToDesk": "Đã gửi lên quầy. Muốn thêm, hãy nhờ quầy."
+    "addService": "Thêm dịch vụ · Xong ticket",
+    "sentToDesk": "Đã xong. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
+    "start": "Bắt đầu",
+    "starting": "Đang mở…",
+    "startFailed": "Không mở được. Hãy hỏi quầy.",
+    "startPaid": "Đã trả tiền rồi. Hãy hỏi quầy."
   },
   "go": {
     "title": "Cài thiết bị này",
@@ -3182,8 +3187,9 @@
       "booking_tech_change": "Thợ đổi lịch hẹn của mình",
       "booking_tech_cancel": "Thợ hủy lịch hẹn của mình",
       "booking_tech_book": "Thợ đặt lịch cho khách",
-      "ticket_tech_ready": "Thợ gửi phiếu lên quầy",
-      "ticket_tech_reopened": "Quầy cho thợ thêm dịch vụ"
+      "ticket_tech_ready": "Thợ xong ticket (chờ hóa đơn)",
+      "ticket_tech_reopened": "Quầy cho thợ thêm dịch vụ",
+      "ticket_tech_started": "Thợ bắt đầu ticket"
     }
   },
   "picker": {
