@@ -1,86 +1,18 @@
 "use client";
-// Client full history, version D2 (design "Clients · 4 variations", Nov 17): lifetime numbers, filter by year or tech,
+// Client tickets, version D2 (design "Clients · 4 variations", Nov 17): lifetime numbers, filter by year or tech,
 // visits grouped by year; tap one → its ticket on the right (lines, tip to the tech, card fee the salon pays, total),
-// photos + notes of that visit, resend receipt, book the same again.
-// On a phone (D3) the page opens on the client's profile; "Full history" switches to this list.
-import { useCallback, useEffect, useMemo, useState } from "react";
+// photos + notes of that visit, resend receipt, book the same again. Shown in the Tickets tab of ClientPage (B2).
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button, Chip, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
-import { NEW_FOR, addNote, getProfile, isDesk, last4, useWho, type Profile, type Visit } from "@/lib/clients";
+import { Button, Chip } from "@/components/kit";
+import { addNote, isDesk, type Profile, type Visit, type Who } from "@/lib/clients";
 import { dayKey } from "@/lib/booking/grid";
-import { $, EditDrawer, PhotoButton, canEditClient, initials, useDate } from "../ClientParts";
-import { ClientProfile } from "../ClientProfile";
+import { $, PhotoButton, useDate } from "../ClientParts";
 import { receiptCode } from "@/lib/receipt-code";
 
-function useWide() {
-  const [wide, setWide] = useState(true);
-  useEffect(() => {
-    const m = window.matchMedia("(min-width: 900px)");
-    const on = () => setWide(m.matches);
-    on(); m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
-
-export default function ClientHistory({ id }: { id: string }) {
-  const t = useTranslations("clients");
-  const router = useRouter();
-  const wide = useWide();
-  const { who, err } = useWho();
-  const [p, setP] = useState<Profile | null>(null);
-  const [view, setView] = useState<"profile" | "history">("profile");
-  // "+N more" photos and links into the history open straight on it (phones too).
-  useEffect(() => { if (new URLSearchParams(location.search).get("view") === "history") setView("history"); }, []);
-  const [edit, setEdit] = useState(false);
-  const [toast, setToast] = useState("");
-  const [loadErr, setLoadErr] = useState("");
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
-  const load = useCallback(async () => {
-    if (!who) return;
-    try { setP(await getProfile(who, id)); setLoadErr(""); } catch (e) { setLoadErr(navigator.onLine ? (e as Error).message : t("needNet")); }
-  }, [who, id, t]);
-  useEffect(() => { void load(); }, [load]);
-
-  if (err) return <main style={{ padding: 24 }}><p className="hint err">{err === "offline" ? t("needNet") : err}</p></main>;
-  if (!who) return <div className="app" aria-busy="true" />;
-  const desk = isDesk(who.role);
-  const showHistory = wide || view === "history";
-  const newTicket = () => {
-    try { sessionStorage.setItem(NEW_FOR, JSON.stringify(p ? { id: p.id, phone: p.phone ?? "", name: p.name } : null)); } catch { /* private mode */ }
-    router.push("/checkout?new=1");
-  };
-  const back = !wide && view === "history"
-    ? <Button variant="ghost" size="sm" onClick={() => setView("profile")}>‹ {p?.name ?? ""}</Button>
-    : <Link className="btn ghost sm" href={desk ? "/clients" : "/t"}>‹ {wide && p ? p.name : t("title")}</Link>;
-
-  return (
-    <div className="app cl-app">
-      {desk && <LeftMenu active="Clients" salonInitials={initials(who.salonName)} me={who.name[0]} />}
-      <div className="col">
-        <TopBar title={<span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>{back}
-          <span className="cl2-wide">{showHistory ? t("history") : ""}{p?.number ? <span className="cap"> · {t("clientNo", { n: p.number })}</span> : null}{p?.phone ? <span className="cap"> · ••{last4(p.phone)}</span> : null}</span>
-          {!wide && view === "profile" && <span>{p?.name ?? ""}</span>}{!wide && view === "history" && <span>{t("history")}</span>}</span>}>
-          <SyncPill />
-          {wide && p && canEditClient(who) && <Button onClick={() => setEdit(true)} data-testid="client-edit">{t("edit")}</Button>}
-          {wide && desk && <Button variant="primary" onClick={newTicket}>{t("newTicket")}</Button>}
-        </TopBar>
-        <OfflineBanner />
-        {who.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        {loadErr && <p className="hint err" style={{ padding: 24 }}>{loadErr}</p>}
-        {p && (showHistory
-          ? <History who={who} p={p} reload={() => void load()} say={say} />
-          : <main className="cl2-pmain"><ClientProfile who={who} p={p} reload={() => void load()} say={say} onEdit={() => setEdit(true)} onHistory={() => setView("history")} phoneBar /></main>)}
-      </div>
-      {edit && p && <EditDrawer who={who} p={p} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); say(t("saved")); void load(); }} />}
-      {toast && <Toast>{toast}</Toast>}
-    </div>
-  );
-}
-
-function History({ who, p, reload, say }: { who: NonNullable<ReturnType<typeof useWho>["who"]>; p: Profile; reload: () => void; say: (s: string) => void }) {
+/** Every paid visit by year (filter by year or tech) + the picked ticket: lines, tip, card fee, photos, notes. Tickets tab of the client page. */
+export function History({ who, p, reload, say }: { who: Who; p: Profile; reload: () => void; say: (s: string) => void }) {
   const t = useTranslations("clients");
   const date = useDate();
   const f = useFormatter();

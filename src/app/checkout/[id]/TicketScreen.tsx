@@ -12,7 +12,7 @@ import { ROLE_LABEL, e164, pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { formatCents, parseDollars, percentOf } from "@/lib/money";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { useDesk, getActing, touchActing, type Desk, type DeskService } from "@/lib/desk";
-import { logReceipt, sendReceipt, pullTickets, putTicket, saveNow, takeCashPart, undoCashPart, useTicket } from "@/lib/checkout/store";
+import { logReceipt, sendReceipt, pullTickets, putTicket, reopenForTech, saveNow, takeCashPart, undoCashPart, useTicket } from "@/lib/checkout/store";
 import { api } from "@/lib/api";
 import { GiftSellDrawer, GiftUseDrawer } from "./GiftDrawers";
 import { AppReaderPay } from "./AppReader";
@@ -141,6 +141,7 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
   return (
     <main className="ck-main" data-share-to={`ticket-${ticket.id}`}>
       <section className="ck-left">
+        {ticket.status === "open" && ticket.readyAt && <ReadyNote ticket={ticket} />}
         <div className="h1">{t("services")}</div>
         <div className="group" data-testid="lines">
           {ticket.lines.map((l) => (
@@ -338,6 +339,25 @@ type Found = { client_id: string; name: string; notes: string; visits: number; a
 
 /** Phone first: a number on file attaches that client as a read-only card. The desk can "Change client" (wrong person) or
  *  "Edit details" (owner/manager OK). Typing on a ticket never edits the client on file; a new client's name is typed once. */
+/** The tech tapped "Finish ticket": ready for receipt, locked on their phone. The desk can still edit, or let them add more. */
+function ReadyNote({ ticket }: { ticket: Ticket }) {
+  const t = useTranslations("checkout");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const time = ticket.readyAt ? new Date(ticket.readyAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+  const name = ticket.readyBy || t("theTech");
+  return (
+    <Banner tone="ok" title={t("readyTitle", { name, time })} data-testid="ready-note"
+      action={<Button size="sm" disabled={busy} data-testid="ready-reopen" onClick={async () => {
+        setBusy(true); setErr("");
+        try { await reopenForTech(ticket.id); } catch { setErr(t("readyReopenErr")); }
+        setBusy(false);
+      }}>{t("readyReopen", { name })}</Button>}>
+      {err || t("readyText", { name })}
+    </Banner>
+  );
+}
+
 function ClientPanel({ desk, ticket, save }: { desk: Desk; ticket: Ticket; save: SaveFn }) {
   const t = useTranslations("checkout");
   const f = useFormatter();

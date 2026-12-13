@@ -35,3 +35,12 @@ describe("tech day rows", () => {
     expect(fmtMins(95, "phút")).toBe("1h 35 phút");
   });
 });
+
+describe("lockOf (what a tech may still change)", () => {
+  it("paid ticket wins, then started, else free", async () => {
+    const { lockOf } = await import("./techday");
+    expect(lockOf({ status: "booked", ticketStatus: "paid" })).toBe("paid");
+    expect(lockOf({ status: "arrived", ticketStatus: "open" })).toBe("started");
+    expect(lockOf({ status: "confirmed" })).toBe(null);
+  });
+});

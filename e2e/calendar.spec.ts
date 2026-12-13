@@ -184,7 +184,7 @@ test("calendar: hide board gives tech columns room; hover shows the whole bookin
   await expect(page.getByTestId("cal-peek")).toHaveCount(0);
   await page.getByTestId("board-toggle").click();
   await expect(page.getByTestId("live-board")).toBeVisible();
-  const narrowBtn = page.getByTestId("col-width").getByRole("button", { name: "Narrow" });
+  const narrowBtn = page.getByTestId("col-width").getByRole("button", { name: "4 techs on screen" });
   await narrowBtn.click();
   await expect(narrowBtn).toHaveAttribute("aria-pressed", "true");
   await page.reload();

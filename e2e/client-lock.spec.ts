@@ -20,7 +20,7 @@ test("client on a ticket is read-only; editing needs a manager PIN", async ({ pa
 
   // Client page: Edit asks for the OK first, then the form opens
   await page.goto("/clients/c1");
-  await page.getByTestId("client-edit").click();
+  await page.getByTestId(test.info().project.name === "phone" ? "client-edit-phone" : "client-edit").click();
   await expect(page.getByText("Owner or manager: type your PIN")).toBeVisible();
   await expect(page.getByTestId("client-save")).toHaveCount(0);
   for (const k of "148203") await page.getByRole("button", { name: k, exact: true }).click();

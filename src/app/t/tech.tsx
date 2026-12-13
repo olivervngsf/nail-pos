@@ -129,6 +129,7 @@ export function TechSheet({ me }: { me: TechMe }) {
               <PmRow icon={IC.user} label={t("profile")} onClick={() => go("/t/me")} testid="sheet-me" />
               <PmRow icon={IC.clock} label={t("myTime")} right={time ? t("today", { time }) : ""} onClick={() => go(`/t/clock?s=${me.salonId}`)} testid="sheet-time" />
               <PmRow icon={IC.money} label={t("earnings")} onClick={() => go("/t/earnings")} testid="sheet-earnings" />
+              <PmRow icon={"M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zM10 19a2 2 0 004 0"} label={t("myAlerts")} onClick={() => go("/me/alerts")} testid="sheet-alerts" />
               <PmRow icon={IC.lock} label={t("changePin")} onClick={() => go(`/t/pin?s=${me.salonId}`)} testid="sheet-pin" />
               <LangRow sub={sub} setSub={setSub} inline long />
               <SizeRow sub={sub} setSub={setSub} inline />

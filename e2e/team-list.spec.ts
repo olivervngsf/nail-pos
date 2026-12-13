@@ -57,7 +57,7 @@ for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", {
     expect(onTop).toBe(true);
     await page.locator("#m-phone").fill("4085551234");
     for (let i = 0; i < 30; i++) await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => !!document.activeElement?.closest(".drawer"))).toBe(true);
+    expect(await page.evaluate(() => !!document.activeElement?.closest(".drawer, .dlg"))).toBe(true);
     await page.keyboard.press("Escape");
     await expect(drawer).toHaveCount(0);
     await expect(page).toHaveURL(/\/settings\/team/);

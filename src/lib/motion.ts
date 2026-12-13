@@ -20,6 +20,7 @@ export const LEAVERS: Leaver[] = [
   { sel: ".drawer-scrim", kind: "fade" },
   { sel: ".dlg-scrim", kind: "fade" },
   { sel: ".drawer", kind: "right" },
+  { sel: ".cpx", kind: "right" },
   { sel: ".dlg", kind: "pop" },
   { sel: ".sheet", kind: "down" },
   { sel: ".pm-sheet", kind: "down" },

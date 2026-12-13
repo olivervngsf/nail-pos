@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Avatar, Button, IconSwap, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
+import { Avatar, Button, IconSwap, InWindow, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { lockDevice } from "@/components/RailAccount";
 import { rpc, signOut, SMS_ON, type Role } from "@/lib/auth";
@@ -32,6 +32,7 @@ const NAV = [
   { href: "/me/pin", key: "pin", group: "me", who: "all" },
   { href: "/me/language", key: "language", group: "me", who: "all" },
   { href: "/me/text-size", key: "textSize", group: "me", who: "all" },
+  { href: "/me/alerts", key: "alerts", group: "me", who: "all" },
   { href: "/settings/salon", key: "salon", group: "salon", who: "admin" },
   { href: "/settings/business", key: "business", group: "salon", who: "admin" },
   { href: "/settings/menu", key: "menu", group: "salon", who: "admin" },
@@ -73,6 +74,7 @@ const ICON: Record<string, string> = {
   payouts: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z", payRules: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z", activity: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h4",
   pin: "M5 11h14v10H5zM8 11V8a4 4 0 018 0v3M12 15v2", language: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
   textSize: "M4 18L9 6l5 12M6 14h6M15 18l3-7 3 7M16 15.5h4",
+  alerts: "M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zM10 19a2 2 0 004 0M18.5 3.5a5 5 0 012 3.5",
 };
 
 type Who = "all" | "admin" | "owner";
@@ -158,6 +160,7 @@ const HUB_ICON: Record<string, string> = { team: "team", pay: "payments", client
 const HUBS = ["team", "pay", "clients", "money", "safety"] as const;
 const ME_ROWS: LRow[] = [
   { key: "pin", href: "/me/pin", who: "all" }, { key: "language", href: "/me/language", who: "all" }, { key: "textSize", href: "/me/text-size", who: "all" },
+  { key: "alerts", href: "/me/alerts", who: "all" },
 ];
 const SALON_ROWS: LRow[] = [
   { key: "salon", href: "/settings/salon", who: "admin" }, { key: "menu", href: "/settings/menu", who: "admin" },
@@ -325,7 +328,7 @@ export function SettingsWindow({ role, title, actions, home, back, children }: {
   const close = () => { let to = "/today"; try { to = sessionStorage.getItem(BACK) || to; } catch { /* */ } keepQ(""); router.push(to); };
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { // Esc closes the window only when nothing smaller is open (a drawer, sheet, menu or popover closes first).
-      if (e.key === "Escape" && window.innerWidth >= 900 && !document.querySelector(".drawer, .sheet, .scrim, [role=menu], [data-testid=credit-pop], [aria-expanded=true]")) close(); };
+      if (e.key === "Escape" && window.innerWidth >= 900 && !document.querySelector(".drawer, .dlg, .sheet, .scrim, [role=menu], [data-testid=credit-pop], [aria-expanded=true]")) close(); };
     // Capture phase: look before a popover's own Esc handler closes it (else both would close at once).
     window.addEventListener("keydown", esc, true);
     return () => window.removeEventListener("keydown", esc, true);
@@ -352,7 +355,7 @@ export function SettingsWindow({ role, title, actions, home, back, children }: {
             <div className="col">
               <TopBar title={title} back={backTo}><span className="set-bar-r">{actions}<span id={SAVE_SLOT} className="set-save-slot" /><SyncPill /></span></TopBar>
               <OfflineBanner />
-              {children}
+              <InWindow.Provider value>{children}</InWindow.Provider>
             </div>
           )}
         </div>

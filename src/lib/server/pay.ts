@@ -3,7 +3,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { asSplit, firstName, techTotals, tipShares, type PayLine } from "@/lib/checkout/paypage";
+import { asSplit, firstName, settleTips, techTotals, type PayLine } from "@/lib/checkout/paypage";
 import { addressOk, parseAddress } from "@/lib/stripe/address";
 
 export const fail = (status: number, error: string) => Response.json({ error }, { status });
@@ -38,7 +38,7 @@ export function originOf(req: Request) {
   return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 }
 
-type PayRequest = { id: string; salon_id: string; ticket_id: string; method: "card_reader" | "pay_link"; amount_cents: number; payment_intent: string | null; checkout_session: string | null; reader_id: string | null; status: string; error: string | null; tip_split?: string | null };
+type PayRequest = { id: string; salon_id: string; ticket_id: string; method: "card_reader" | "pay_link"; amount_cents: number; payment_intent: string | null; checkout_session: string | null; reader_id: string | null; status: string; error: string | null; tip_split?: string | null; tip_extras?: { staffId: string; cents: number }[] | null };
 
 /** The services on a ticket (name, tech first name, price) in ticket order, and each tech's service total.
  *  Used by the client pay page (what it shows) and by settle() (who gets the tip), so both always agree. */
@@ -102,10 +102,12 @@ export async function settle(prId: string, seenIntent?: string | null): Promise<
   const tip = pr.method === "card_reader" && pr.reader_id ? (pi.amount_details?.tip?.amount ?? over) : over;
 
   // One tip shared across the techs on this ticket: by service price (default), or evenly when the client picked
-  // that on the Quick pay page. Same rule the pay page showed them (tipShares).
+  // that on the Quick pay page, plus any extra for one tech. Same rule the pay page showed them (tipParts / settleTips).
   const { techs } = await ticketWork(db, pr.ticket_id);
   const staff = techs.map((t) => t.key);
-  const parts = tipShares(tip, techs.map((t) => t.cents), asSplit(pr.tip_split));
+  // Extra the client gave one tech on the pay page: comes off first, straight to that tech; the rest is shared.
+  const extras = staff.map((s) => (pr.tip_extras ?? []).filter((e) => e.staffId === s).reduce((a, e) => a + Number(e.cents || 0), 0));
+  const parts = settleTips(tip, techs.map((t) => t.cents), asSplit(pr.tip_split), extras);
   // No tech on the ticket (e.g. only a gift card sold) but the client tipped on the reader: keep the tip on the ticket
   // with no name, so the ticket total still equals the money taken.
   const tips: { staffId: string | null; cents: number }[] = staff.length ? staff.map((s, i) => ({ staffId: s, cents: parts[i] ?? 0 })) : tip > 0 ? [{ staffId: null, cents: tip }] : [];

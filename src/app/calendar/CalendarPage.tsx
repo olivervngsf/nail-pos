@@ -18,6 +18,7 @@ import { getTicket } from "@/lib/checkout/store";
 import { totals } from "@/lib/checkout/ticket";
 import { SeatDrawer, WalkInDrawer, Waitlist, seatAppt, useTick } from "./WalkIns";
 import { DayPlan, LiveBoard } from "./LiveBoard";
+import { useTold } from "@/lib/checkinAlerts";
 import { useApptPeek } from "./ApptPeek";
 import { OmniSearch } from "./OmniSearch";
 import { liveBoard } from "@/lib/booking/board";
@@ -49,7 +50,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const say = useCallback((text: string, undo?: () => void) => { setToast({ text, undo }); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 5000); }, []);
   const [draft, setDraft] = useState<BookDraft | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(sp.get("appt")); // ?appt= = opened from a check-in alert
   const ws = useWeekStart();
 
   const range = useMemo(() => {
@@ -236,6 +237,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const t = useTranslations("calendar");
   const isToday0 = day === dayKey(new Date());
   useTick(isToday0 ? 1000 : 30_000);
+  const told = useTold(desk.salonId, desk.mode !== "demo"); // check-in alerts: was the tech told, did they see it
   const [rowH, setRowH] = useStored("nailpos.calRowH", () => ({ i: 1 }));
   const PX = ROW_PX[rowH.i] ?? 1.1;
   const gridRef = useRef<HTMLDivElement>(null);
@@ -245,7 +247,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const [{ off: coachOff }, setCoachOff] = useStored("nailpos.calCoach", () => ({ off: false }));
   const [avail, setAvail] = useState<"all" | "busy" | "free" | "next" | "out">("all");
   // Hide the left panel (Live board + month) to give tech columns the room: 4+ techs on a laptop.
-  const [colSize, setColSize] = useStored("nailpos.calColW", () => ({ i: 0 }));
+  const [colSize, setColSize] = useStored("nailpos.calCols", () => ({ i: 0 }));
   const [{ hidden: boardOff }, setBoard] = useStored("nailpos.calBoard", () => ({ hidden: false }));
   const staffName = (id?: string | null) => desk.staff.find((x) => x.id === id)?.name ?? t("anyone");
   const [phoneCol, setPhoneCol] = useState(0);
@@ -418,13 +420,13 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
         <span className="seg cal-avail" data-testid="tech-filter">{([["all", t("fAll"), techs.length], ["busy", t("fBusy"), nOf("busy")], ["free", t("fFree"), nOf("free")], ["next", t("fNext"), nOf("next")], ["out", t("fNotIn"), nOf("out")]] as const).map(([k, label, n]) => (
           <button key={k} type="button" className={avail === k ? "on" : ""} aria-pressed={avail === k} onClick={() => setAvail(k)}>{label} <span className="n">{n}</span></button>))}</span>
         <span className="vline" />
-        <span className="cap cal-rowlbl">{t("rowH")}</span>
+        <span className="cal-rowlbl cal-ico" role="img" aria-label={t("rowH")} title={t("rowH")}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3.5h10M5 16.5h10M10 6.5v7M8 8.5l2-2 2 2M8 11.5l2 2 2-2" /></svg></span>
         <span className="seg cal-avail" data-testid="row-height">{ROW_LBL.map((l, i) => (
           <button key={l} type="button" className={rowH.i === i ? "on" : ""} aria-pressed={rowH.i === i} onClick={() => setRowH({ i })}>{l}</button>))}</span>
         <span className="vline cal-colw-sep" />
-        <span className="cap cal-rowlbl cal-colw-lbl">{t("colW")}</span>
-        <span className="seg cal-avail cal-colw" data-testid="col-width">{COL_KEYS.map((k, i) => (
-          <button key={k} type="button" className={colSize.i === i ? "on" : ""} aria-pressed={colSize.i === i} onClick={() => setColSize({ i })}>{t(k)}</button>))}</span>
+        <span className="cal-rowlbl cal-ico cal-colw-lbl" role="img" aria-label={t("colW")} title={t("colW")}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 5v10M16.5 5v10M6.5 10h7M8.5 8l-2 2 2 2M11.5 8l2 2-2 2" /></svg></span>
+        <span className="seg cal-avail cal-colw" data-testid="col-width">{COL_FIT.map((n, i) => (
+          <button key={n} type="button" className={colSize.i === i ? "on" : ""} aria-pressed={colSize.i === i} aria-label={t("colFit", { n })} title={t("colFit", { n })} onClick={() => setColSize({ i })}>{COL_LBL[i]}</button>))}</span>
         <span style={{ flex: 1 }} />
         <select className="sel cal-svc" value={cat} onChange={(e) => setCat(e.target.value)} aria-label={t("serviceAny")}>
           <option value="">{t("serviceAny")}</option>
@@ -433,7 +435,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       </div>
       <div className="cal-cards">
       {!boardOff && <aside className="cal-left card">
-        {isToday && <LiveBoard waiting={waiting} dayList={dayList} order={order} nextId={next?.id ?? null} onSeat={onSeat} onWalkIn={onWalkIn} onOpen={onOpen}
+        {isToday && <LiveBoard waiting={waiting} dayList={dayList} order={order} nextId={next?.id ?? null} onSeat={onSeat} onWalkIn={onWalkIn} onOpen={onOpen} told={told}
           onBook={(sid) => onBook({ day, start: snap(clamp(nowM, H0, H1 - 60), 15), minutes: 45, staffId: sid })} />}
         {!isToday && <DayPlan day={day} dayList={dayList} techs={techs} onOpen={onOpen}
           onToday={() => router.replace(`/calendar?view=day&d=${dayKey(new Date())}`)}
@@ -444,7 +446,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
         {!coachOff && <div className="cal-coach" role="note"><b>{t("tryIt")}</b><span style={{ flex: 1 }}>{t("coach")}</span><button type="button" className="btn sm" onClick={() => setCoachOff({ off: true })}>{t("gotIt")}</button></div>}
         {narrow && <div className="cal-phonestaff">{cols.map((c, i) => <button key={c.id} type="button" className={`chip ${i === phoneCol ? "on" : ""}`} onClick={() => setPhoneCol(i)}>{c.name}</button>)}</div>}
         <div className="cal-scroll">
-        <div className="cal-inner" style={{ minWidth: narrow ? undefined : `max(100%, ${52 + shown.length * (COL_PX[colSize.i] ?? 140)}px)` }}>
+        <div className="cal-inner" style={{ minWidth: narrow ? undefined : colsMin(shown.length, COL_FIT[colSize.i] ?? COL_FIT[0]) }}>
         <div className="cal-heads" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
           {shown.map((c) => {
             const s = desk.staff.find((x) => x.id === c.id);
@@ -652,8 +654,14 @@ const ROW_PX = [0.8, 1.1, 1.6, 2.2];
 const ROW_LBL = ["S", "M", "L", "XL"];
 /** Min width per staff column: with 10–20 techs the grid scrolls sideways instead of squashing names. */
 /** Column width per device (Oliver, Dec 13): Default = the old 140px min, Narrow = 112px (fits more techs before scrolling). */
-const COL_PX = [140, 112];
-const COL_KEYS = ["colDefault", "colNarrow"] as const;
+/** Columns S · M · L = how many techs fit across the screen (6 / 5 / 4); more techs scroll sideways.
+ *  Fewer techs than that = columns stretch to fill. Never thinner than 96px. */
+const COL_FIT = [6, 5, 4];
+const COL_LBL = ["S", "M", "L"];
+function colsMin(techs: number, fit: number): string {
+  if (techs <= fit) return "100%";
+  return `max(100%, calc(52px + (100% - 52px) * ${techs / fit}), ${52 + techs * 96}px)`;
+}
 const mmss = (sec: number) => { const s = Math.max(0, Math.floor(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
   return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(x).padStart(2, "0")}`; };
 /** Block look (Booking board Cal): unconf (red) · msg (messaged, no reply: yellow) · conf · chair (in now) · ready (time's up, not paid) · paid · cancel. */
