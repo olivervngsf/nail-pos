@@ -16,6 +16,7 @@ import { bookingIcs } from "@/lib/booking/ics";
 
 type View = "door" | "services" | "staff" | "time" | "details" | "done";
 const ORDER: View[] = ["services", "staff", "time", "details"];
+const rankOf = (v: View) => (v === "door" ? -1 : ORDER.indexOf(v));
 const PH = ["#C9A79A", "#B07C8E", "#8C9C88", "#D7B88F", "#6E7A8C"];
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
@@ -245,12 +246,41 @@ function Flow({ page }: { page: Page }) {
       }
       else {
         setMsg(t(r.reason === "taken" ? "taken" : r.reason === "too_many" ? "tooMany" : "bad"));
-        if (r.reason === "taken") { setSlot(null); setView("time"); }
+        if (r.reason === "taken") { setSlot(null); goBackTo("time"); }
       }
     } catch { setMsg(t("offline")); }
     setBusy(false);
   };
+  // Going back (Dec 12, Oliver: "is there a way to go to the previous step"): every step forward is a browser history
+  // entry, so the browser / phone Back button goes one step back; the step names on top and the Back button walk
+  // back the same history, so the two never disagree. The booked screen never goes back into the form.
+  const fromPop = useRef(false);
+  const viewRef = useRef(view);
+  useEffect(() => {
+    const prev = viewRef.current; viewRef.current = view;
+    if (fromPop.current) { fromPop.current = false; return; }
+    if (view === "done") window.history.replaceState({ bw: "done" }, "");
+    else if (rankOf(view) > rankOf(prev) && prev !== "done") window.history.pushState({ bw: view }, "");
+  }, [view]);
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      if (viewRef.current === "done") { restartRef.current(); return; }
+      const v = (e.state?.bw as View | undefined) ?? "door";
+      fromPop.current = true; setMsg(""); setView(v);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const goBackTo = (v: View) => {
+    const d = rankOf(v) - rankOf(view);
+    if (d >= 0) return;
+    setMsg("");
+    if ((window.history.state as { bw?: View } | null)?.bw === view) window.history.go(d);
+    else setView(v);
+  };
+  const restartRef = useRef(() => {});
   const restart = () => { setGuests([{ serviceIds: [] }]); setGi(0); setSlot(null); setNote(""); setDone(null); setMsg(""); setView("door"); window.scrollTo(0, 0); };
+  restartRef.current = restart;
 
   if (view === "door") return (
     <div className="bw">
@@ -345,7 +375,9 @@ function Flow({ page }: { page: Page }) {
       <div className="bw-body">
         <section className="bw-main">
           <div className="bw-steps">{ORDER.map((v, i) => (
-            <span key={v} className={i === idx ? "on" : i < idx ? "done" : ""}><b>{i < idx ? "✓" : i + 1}</b>{t(`step${v[0].toUpperCase()}${v.slice(1)}` as "stepServices")}</span>))}</div>
+            i < idx
+              ? <button key={v} type="button" className="done" data-testid={`step-${v}`} onClick={() => goBackTo(v)}><b>✓</b>{t(`step${v[0].toUpperCase()}${v.slice(1)}` as "stepServices")}</button>
+              : <span key={v} className={i === idx ? "on" : ""} aria-current={i === idx ? "step" : undefined}><b>{i + 1}</b>{t(`step${v[0].toUpperCase()}${v.slice(1)}` as "stepServices")}</span>))}</div>
 
           {group && view === "services" && (
             <div className="bw-row">
@@ -477,7 +509,7 @@ function Flow({ page }: { page: Page }) {
                       </div>
                     )}
                     {group && tech && view !== "services" && <span className="cap">{t("withTech", { name: tech.split(" ")[0] })}</span>}
-                    {x.serviceIds.length === 0 && <button type="button" className="bw-link cap" onClick={() => { setGi(i); setQ(""); if (view !== "services") setView("services"); }}>{t("noService")}</button>}
+                    {x.serviceIds.length === 0 && <button type="button" className="bw-link cap" onClick={() => { setGi(i); setQ(""); if (view !== "services") goBackTo("services"); }}>{t("noService")}</button>}
                     {x.serviceIds.map((id) => svc[id] && (
                       <div key={id} className="bw-cline">
                         <span className="bw-grow">{svc[id].name}<span className="cap">{dur(svc[id].minutes)}</span></span>
@@ -494,7 +526,7 @@ function Flow({ page }: { page: Page }) {
           {detailsWhy && <p className="cap bw-why" data-testid="next-why">{detailsWhy}</p>}
           <Button variant="primary" block disabled={(!canNext && !(view === "services" && items.length > 0)) || busy} data-testid="next" onClick={next}>
             {view === "details" ? (group ? t("bookGroup", { n: guests.length }) : t("bookBtn")) : (view === "services" && missing >= 0 && items.length > 0 ? pickFor(missing) : t("continue"))}</Button>
-          <Button variant="ghost" block onClick={() => setView(idx > 0 ? ORDER[idx - 1] : "door")}>{t("back")}</Button>
+          <Button variant="ghost" block data-testid="flow-back" onClick={() => goBackTo(idx > 0 ? ORDER[idx - 1] : "door")}>{t("back")}</Button>
         </aside>
       </div>
     </div>

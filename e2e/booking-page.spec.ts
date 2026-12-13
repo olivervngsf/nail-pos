@@ -150,3 +150,19 @@ test("group booking: same as me copies the services", async ({ page }) => {
   await expect(page.getByTestId("svc").first()).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("next")).toHaveText("Continue");
 });
+
+// Going back (Dec 12, Oliver): done steps on top are tappable, and the browser's Back goes one step back.
+test("booking page: go back by step name or browser Back", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByTestId("book-me").click();
+  await page.getByTestId("svc").first().click();
+  await page.getByTestId("next").click();                 // → Nail tech
+  await page.getByTestId("next").click();                 // → Time
+  await expect(page.locator(".bw-day").first()).toBeVisible();
+  await page.goBack();                                    // browser Back → Nail tech
+  await expect(page.getByTestId("staff").first()).toBeVisible();
+  await page.getByTestId("step-services").click();        // tap "Services" on top
+  await expect(page.getByTestId("svc").first()).toHaveAttribute("aria-pressed", "true");   // picks kept
+  await page.goBack();                                    // Services → start
+  await expect(page.getByTestId("book-me")).toBeVisible();
+});
