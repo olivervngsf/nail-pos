@@ -23,6 +23,8 @@ export type Appt = {
   arrivedAt?: string | null;
   /** Optional: why the desk didn't give it to the next turn. */
   seatReason?: string | null;
+  /** Last time a confirm / reminder (text or email) was really sent. Booked + this = "messaged, no reply" (yellow). */
+  messagedAt?: string | null;
   updatedAt: string; synced?: boolean;
 };
 

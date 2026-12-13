@@ -313,17 +313,24 @@ begin
   select sid, a.id, 'day_before', a.start_at - interval '1 day', 'queued', 'sms', c.phone
   from public.appointments a join public.clients c on c.id = a.client_id
   where a.id between lo and hi and a.status in ('booked', 'confirmed') and a.arrived_at is null and a.start_at - interval '1 day' > now();
+
+  -- ---------- yellow = messaged, no reply: about half of the not-confirmed bookings in the next 4 days already got a text ----------
+  insert into public.reminders (salon_id, appointment_id, kind, send_at, status, channel, to_addr, sent_at)
+  select sid, a.id, 'confirm', now() - interval '3 hours', 'sent', 'sms', c.phone, now() - interval '3 hours'
+  from public.appointments a join public.clients c on c.id = a.client_id
+  where a.id between lo and hi and a.status = 'booked' and a.arrived_at is null
+    and a.start_at > now() and a.start_at < now() + interval '4 days' and get_byte(uuid_send(a.id), 15) % 2 = 0;
 end $$;
 
 -- What went in (by legend colour + corner tag):
 select case when a.status = 'arrived' and a.end_at <= now() then 'Ready for bill' when a.status = 'arrived' then 'In the chair'
             when a.status in ('booked', 'confirmed') and a.arrived_at is not null and a.ticket_id is null then 'Checked in'
+            when a.status = 'booked' and exists (select 1 from public.reminders r where r.appointment_id = a.id and r.status = 'sent') then 'Messaged, no reply'
             when a.status = 'booked' then 'Not confirmed' when a.status = 'confirmed' then 'Confirmed' when a.status = 'done' then 'Paid'
             when a.status in ('canceled', 'no_show') then 'Canceled / no-show' else 'Break / closed' end as colour,
        count(*) filter (where a.source in ('web', 'google', 'website', 'instagram', 'qr', 'text')) as web,
        count(*) filter (where a.source = 'phone') as phone,
-       count(*) filter (where a.source in ('desk', 'staff', 'staff_phone')) as desk,
-       count(*) filter (where a.source in ('walk_in', 'kiosk')) as walk_in,
+       count(*) filter (where a.source not in ('web', 'google', 'website', 'instagram', 'qr', 'text', 'phone')) as walk_in,
        count(*) as total
 from public.appointments a
 where a.id between '5ce90000-0000-4000-8000-000000000000' and '5ce90000-0000-4000-8000-ffffffffffff'

@@ -279,7 +279,8 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       if (k !== "cancel") c.all++;
       if (ONLINE.has(a.source)) c.online++;
       if (sourceTag(a.source) === "walk") c.walk++;
-      if (k in c) c[k]++;
+      if (k === "msg") c.unconf++; // "Not confirmed" filter = red + yellow
+      else if (k in c) c[k]++;
     }
     return c;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -302,7 +303,8 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
     if (filter === "overlap") return overlapIds.has(a.id);
     if (filter === "online") return ONLINE.has(a.source);
     if (filter === "walk") return sourceTag(a.source) === "walk";
-    return kind(a) === filter;
+    const k = kind(a);
+    return k === filter || (filter === "unconf" && k === "msg");
   };
   const colW = () => (gridRef.current?.clientWidth ?? 800) / Math.max(1, cols.length);
   const narrow = typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
@@ -500,7 +502,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                   : k === "ready" ? t("stx_ready", { amt: formatCents(tk ? totals(tk).toPay : a.services.reduce((x, y) => x + y.cents, 0)).replace(/\.00$/, "") })
                   : k === "paid" ? t("stx_paid", { how: payHow(tk, t) })
                   : k === "cancel" ? (st === "no_show" ? t("stx_noshow") : t("stx_cancel"))
-                  : k === "conf" ? t("stx_conf") : t("stx_unconf");
+                  : k === "conf" ? t("stx_conf") : k === "msg" ? t("stx_msg") : t("stx_unconf");
                 const tg = sourceTag(a.source), srcTag = [tg === "phone" ? "" : tg, t(SOURCE_TAG_KEY[tg])];
                 return (
                   <div key={a.id} className={`cb ${k} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
@@ -551,10 +553,10 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
           {isToday && <span className="cal-sep cal-wsep" aria-hidden />}
           </span>
           <span className="cal-key" tabIndex={0} aria-label={t("keyTitle")} data-testid="cal-key">
-            <span className="cal-keysw" aria-hidden><i className="unconf" /><i className="conf" /><i className="here" /><i className="chair" /><i className="ready" /></span>{t("key")}
+            <span className="cal-keysw" aria-hidden><i className="unconf" /><i className="msg" /><i className="conf" /><i className="here" /><i className="chair" /><i className="ready" /></span>{t("key")}
             <span className="cal-keypop card" role="tooltip">
               <b className="eyebrow">{t("keyTitle")}</b>
-              {(["unconf", "conf", "here", "chair", "ready", "paid", "cancel"] as const).map((k) => (
+              {(["unconf", "msg", "conf", "here", "chair", "ready", "paid", "cancel"] as const).map((k) => (
                 <span key={k} className="cal-kr"><i className={k} /><span><b>{t(`ct_${k}`)}</b>{t(`key_${k}`)}</span></span>))}
               <span className="cap" style={{ marginTop: 6 }}>{t("key_src")}</span>
               <span style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>{["srcTagOnline", "srcTagPhone", "srcTagWalk"].map((k) => <span key={k} className={`cb-src ${k === "srcTagOnline" ? "web" : k === "srcTagWalk" ? "walk" : ""}`} style={{ position: "static" }}>{t(k)}</span>)}</span>
@@ -654,7 +656,7 @@ const COL_PX = [140, 112];
 const COL_KEYS = ["colDefault", "colNarrow"] as const;
 const mmss = (sec: number) => { const s = Math.max(0, Math.floor(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
   return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(x).padStart(2, "0")}`; };
-/** Block look (Booking board Cal): unconf · conf · chair (in now) · ready (time's up, not paid) · paid · cancel. */
+/** Block look (Booking board Cal): unconf (red) · msg (messaged, no reply: yellow) · conf · chair (in now) · ready (time's up, not paid) · paid · cancel. */
 export function blockKind(a: Appt, nowM: number): string {
   const st = statusOf(a);
   if (st === "blocked") return "blocked";
@@ -662,7 +664,7 @@ export function blockKind(a: Appt, nowM: number): string {
   if (st === "done") return "paid";
   if (st === "arrived") return nowM >= 0 && minutesOf(a.end) <= nowM ? "ready" : "chair";
   if (isHere(a)) return "here";
-  return st === "confirmed" ? "conf" : "unconf";
+  return st === "confirmed" ? "conf" : a.messagedAt ? "msg" : "unconf";
 }
 function payHow(tk: ReturnType<typeof getTicket>, t: (k: "paidCard" | "paidCash" | "paidGift") => string) {
   const m = tk?.payment?.method;
