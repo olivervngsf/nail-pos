@@ -201,6 +201,7 @@ Kit tokens only, never a raw time or curve. Enter = `--ease`; leave = `--ease-ex
 `fast` press/hover/colour · `mid` pop-ups/toggles · `slow` drawers/sheets/pages. Never over 400ms.
 Closing fades out via `startLeaveWatch` (`src/lib/motion.ts`); new overlay class → add to `LEAVERS`.
 Reduced motion = instant.
+JS animation (Motion library, `motion`): only via `src/lib/motionTokens.ts` (`mt.*`, `fx.*`, same tokens) and `m.*` elements; CSS stays the default.
 
 ## Voice & Content Strategy
 
