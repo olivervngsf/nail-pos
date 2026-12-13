@@ -129,3 +129,47 @@ test("Settings: switching pages keeps the window still; X still closes gently", 
   await expect(page.locator(".set-win.lv")).toHaveCount(1);
   await expect(page.locator(".set-win.lv")).toHaveCount(0);
 });
+
+// Motion rules v2 (Dec 13): press, pop-ups from their button, lists settle once, states overlap without doubles.
+test("a tap presses in (scale) and eases back", async ({ page }) => {
+  await page.goto("/kit");
+  const b = page.getByRole("button", { name: "Open drawer" });
+  await b.scrollIntoViewIfNeeded();
+  const box = (await b.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect.poll(() => b.evaluate((el) => getComputedStyle(el).scale)).toBe("0.97");
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await expect.poll(() => b.evaluate((el) => getComputedStyle(el).scale)).toMatch(/^(none|1)$/);
+});
+
+test("lists settle in once, then stay still", async ({ page }) => {
+  await page.goto("/kit");
+  const g = page.locator(".group").first();
+  await expect(g).toHaveAttribute("data-settled", "", { timeout: 2000 });
+});
+
+test("a pop-up grows from the button that opened it", async ({ page }) => {
+  await page.goto("/payouts");
+  await page.getByTestId("po-range").click();
+  const pop = page.locator(".dp-pop:not(.lv)");
+  await expect(pop).toBeVisible();
+  const origin = await pop.evaluate((el) => el.style.getPropertyValue("--origin"));
+  expect(origin).toMatch(/^\d+px \d+px$/);
+  expect(await pop.evaluate((el) => getComputedStyle(el).animationName)).toMatch(/^(popIn|dpUp)$/); // phones: a bottom sheet
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".dp-pop.lv")).toHaveCount(1); // shrinks back into the button…
+  await expect(page.locator(".lv")).toHaveCount(0, { timeout: 1500 }); // …then is gone
+});
+
+test("booking steps hand over without two of anything", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByTestId("book-me").click();
+  await page.getByTestId("svc").first().click();
+  await page.getByTestId("next").click();
+  // the old step may still be fading out, but it can't be tapped or found
+  await expect(page.getByTestId("staff").first()).toBeVisible();
+  await expect(page.locator(".swap > :not([aria-hidden]) [data-testid='svc']")).toHaveCount(0);
+  await expect(page.locator(".swap > [aria-hidden='true']")).toHaveCount(0, { timeout: 1500 });
+});

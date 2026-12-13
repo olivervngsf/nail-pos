@@ -9,6 +9,7 @@ import { getActing, useDesk } from "@/lib/desk";
 import { NEW_FOR } from "@/lib/clients";
 import { pullTickets, putTicket, useTickets } from "@/lib/checkout/store";
 import { type Ticket } from "@/lib/checkout/ticket";
+import { shareGo } from "@/lib/sharedNav";
 import { useHomeLayout } from "@/lib/checkout/homeLayout";
 import HomeView, { ScanBox } from "./HomeViews";
 import { formatCents } from "@/lib/money";
@@ -135,7 +136,7 @@ export default function CheckoutHome() {
         <OfflineBanner />
         <main className="co-home ck-home" data-layout={layout}>
           <HomeView inBar={wide} layout={layout} open={open} paid={paid} scan={scan} setScan={setScan} onScan={() => void openScanned(scan)} scanMsg={scanMsg} demo={desk.mode === "demo"}
-            onNew={newTicket} go={(x, pay) => router.push(`/checkout/${x.id}${pay ? "?pay=1" : ""}`)} />
+            onNew={newTicket} go={(x, pay) => shareGo(document.querySelector<HTMLElement>(`[data-share="ticket-${x.id}"]`), () => router.push(`/checkout/${x.id}${pay ? "?pay=1" : ""}`))} />
         </main>
       </div>
       <TapIntro desk={desk} />
