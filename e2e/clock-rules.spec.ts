@@ -11,6 +11,9 @@ test("settings: clock-in rule choices + Wi-Fi note; time clock shows the QR", as
   await expect(page.getByTestId("rule-wifi")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("clock-in-rules")).toContainText("pick QR");
   await page.getByTestId("save-wifi").click();
+  await expect(page.getByTestId("wifi-dialog")).toBeVisible();
+  await page.getByTestId("wifi-save").click();
+  await expect(page.getByTestId("wifi-dialog")).toHaveCount(0);
   await expect(page.getByTestId("clock-in-rules")).toContainText("Salon Wi-Fi");
 
   await page.goto("/clock");

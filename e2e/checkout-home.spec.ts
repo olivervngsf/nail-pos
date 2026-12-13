@@ -28,7 +28,7 @@ test("owner switches to Cards: big cards, tech filter, New ticket card", async (
   await addTicket(page, /Gel color manicure/, "Tuyết");
   await page.goto("/settings/payments");
   await page.getByTestId("home-layout-cards").click();
-  await expect(page.getByTestId("home-layout")).toContainText("Saved");
+  await expect(page.getByTestId("saved-flash")).toHaveText("Saved");
   await page.goto("/checkout");
   await expect(page.locator(".co-home")).toHaveAttribute("data-layout", "cards");
   await expect(page.locator(".co-card")).toHaveCount(2);

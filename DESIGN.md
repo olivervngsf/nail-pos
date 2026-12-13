@@ -244,7 +244,21 @@ Every ticket shows tip + any card fee. Status says what really happened ("Receip
 - **Chips / pills / status** → `@design/kit/kit.css` — `chip`, `chip-on`, `pill-ok`, `pill-warn`, `status-good`, `status-bad`
 - **Cards** → `@design/kit/kit.css` — `card`
 - **Banner + Toast** (always with an X) → `@src/components/kit/index.tsx` (Banner, Toast) — `toast`
+- **Settings rows + dialog** → `@src/components/kit/index.tsx` (SettingSection, SettingRow, Dialog) — see Settings rules below
 - Full list + previews: `/kit` and the live Design System artifact.
+
+## Settings rules (Dec 13, "Settings like Claude")
+
+One look for every page inside the Settings window, copied from how Claude's own Settings behave.
+
+- **R1 Setting row**: `SettingRow` = label + one grey line on the left, ONE control on the right (Switch, small Button, `.sel` dropdown, or value + ›). Hairline between rows. Never a hand-made `*-row` class.
+- **R2 Section**: `SettingSection` = plain sentence-case heading + optional grey lead line. No card around rows, no ALL CAPS eyebrow, 32px between sections.
+- **R3 Save**: switches, chips and dropdowns save the moment they change (`useInstantSave` + `SavedFlash`: "Saved ✓" where ✓ Save sits). Text fields and multi-field forms use the header ✓ Save (`SaveCheck`). Never a Save button at the bottom of a page.
+- **R4 Go deeper**: a list item, a long form or anything with its own rows = a sub-page in the same window with "‹ parent" back. No side drawer stacked on the Settings window.
+- **R5 Focused task**: 1–3 fields, one outcome (add a device, text an invite, cancel a plan) = `Dialog`: title + X, fields, one full-width button, one help line.
+- **R6 Page top**: title only (+ one grey line). At most one action button, top right. No stat tiles, no Saved pill, no second big heading.
+- **R7 Tables**: plain table, grey column heads, a small tag for "You / Current", row → sub-page. Phones: one card per row.
+- **R8 Quiet**: no NEW badges, no shadows on rows, colour only for a switch that is on, a status icon or danger. The left menu splits groups with a thin line, no headings.
 
 ## Do's and Don'ts
 

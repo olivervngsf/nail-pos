@@ -31,6 +31,8 @@ test("reduced motion: closing is instant, no copies", async ({ browser }) => {
   const page = await ctx.newPage();
   await page.goto("http://localhost:3100/kit");
   await page.getByRole("button", { name: "Open drawer" }).click();
+  // Wait until the drawer is open and holds focus, so Esc reaches its key handler (was a race).
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest(".drawer"))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(".lv")).toHaveCount(0);
