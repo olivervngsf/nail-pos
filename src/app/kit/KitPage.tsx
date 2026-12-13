@@ -5,8 +5,8 @@ import { enqueue } from "@/lib/offline/outbox";
 import { formatCents } from "@/lib/money";
 import { useLang } from "@/components/AppProviders";
 import {
-  Avatar, Banner, Button, Card, Chip, DataTable, Drawer, Empty, Field, LeftMenu, ListGroup, MessageBubble, MiniBars,
-  OfflineBanner, PhoneBar, PhoneTabs, PinKeypad, ProgressBar, Row, Segmented, Sheet, StatTile, StatusPill, Stepper,
+  Avatar, Banner, Button, Card, Chip, DataTable, Dialog, Drawer, Empty, Field, LeftMenu, ListGroup, MessageBubble, MiniBars,
+  OfflineBanner, PhoneBar, PhoneTabs, PinKeypad, ProgressBar, Row, Segmented, SettingRow, SettingSection, Sheet, StatTile, StatusPill, Stepper,
   Switch, SyncPill, Tag, Toast, TopBar,
 } from "@/components/kit";
 
@@ -25,6 +25,8 @@ export default function KitPage() {
   const [pinMsg, setPinMsg] = useState("");
   const [drawer, setDrawer] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [dlg, setDlg] = useState(false);
+  const [sw2, setSw2] = useState(false);
   const [toast, setToast] = useState(false);
   const [tab, setTab] = useState<"home" | "schedule" | "earnings" | "me">("home");
   const [stat, setStat] = useState(0);
@@ -119,6 +121,16 @@ export default function KitPage() {
             <div className="kit-row"><Button onClick={() => setDrawer(true)}>Open drawer</Button><Button onClick={() => setSheet(true)}>Open sheet</Button><Button onClick={() => { setToast(true); setTimeout(() => setToast(false), 3000); }}>Show toast</Button></div>
           </Sec>
 
+          <Sec title="Settings rows · dialog (Settings like Claude)">
+            <div style={{ maxWidth: 640 }} data-testid="kit-settings">
+              <SettingSection title="Reminders" lead="Texts and emails clients get before a booking.">
+                <SettingRow label="Day before" desc="Sent at 10 AM the day before." control={<Switch label="Day before" on={sw} onChange={setSw} />} />
+                <SettingRow label="2 hours before" desc="Only if the client said yes to texts." control={<Switch label="2 hours before" on={sw2} onChange={setSw2} />} />
+                <SettingRow label="Two-step login" desc="A code from an app each time you sign in." value="Off" control={<Button size="sm" onClick={() => setDlg(true)}>Set up</Button>} />
+                <SettingRow label="Team" desc="11 people · 5 haven't joined" href="/kit" />
+              </SettingSection>
+            </div>
+          </Sec>
           <Sec title="Phone bar + tabs">
             <div className="phone" style={{ minHeight: 0, maxWidth: 390, margin: 0, border: "1px solid var(--line)", borderRadius: 18, overflow: "hidden" }}>
               <PhoneBar title="Home" />
@@ -129,6 +141,7 @@ export default function KitPage() {
         </main>
       </div>
       {drawer && <Drawer title="Add staff" onClose={() => setDrawer(false)} footer={<><Button variant="ghost" onClick={() => setDrawer(false)}>Cancel</Button><Button variant="primary" style={{ flex: 1 }}>Send invite</Button></>}><Field id="d1" label="Name" /></Drawer>}
+      {dlg && <Dialog title="Set up two-step login" onClose={() => setDlg(false)} help="We text a code to this number." footer={<Button variant="primary" block onClick={() => setDlg(false)}>Text me a code</Button>}><Field id="dl1" label="Phone number" /></Dialog>}
       {sheet && <Sheet label="Tip" onClose={() => setSheet(false)}><div className="h2">Add a tip</div><Button variant="primary" block onClick={() => setSheet(false)}>Done</Button></Sheet>}
       {toast && <Toast action={{ label: "Undo", onClick: () => setToast(false) }}>Booked · Lan with Kim at 2:00 PM</Toast>}
     </div>

@@ -3,11 +3,11 @@
 // how staff phones may clock in: not at all, by scanning the QR on the time clock, on the salon Wi-Fi, or either.
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Toast } from "@/components/kit";
+import { Banner, Button, Dialog, Field, SettingRow, SettingSection } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { rpc } from "@/lib/auth";
 import { PHONE_RULES, RULE_TEXT, WIFI_NOTE, allowsWifi, saveSalonWifi, type PhoneRule } from "@/lib/clockrule";
-import SettingsShell, { type Access } from "../SettingsShell";
+import SettingsShell, { SavedFlash, type Access, type SaveStatus } from "../SettingsShell";
 
 type Wifi = { id: string; label: string; added_at: string };
 
@@ -24,8 +24,9 @@ function Rules({ a }: { a: Access }) {
   const [wifi, setWifi] = useState<Wifi[]>([]);
   const [label, setLabel] = useState("Salon Wi-Fi");
   const [err, setErr] = useState("");
-  const [toast, setToast] = useState("");
-  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2500); };
+  const [adding, setAdding] = useState(false);
+  const [flash, setFlash] = useState<SaveStatus>("idle");
+  const say = () => { setFlash("saved"); setTimeout(() => setFlash("idle"), 1600); };
 
   useEffect(() => {
     if (a.demo) return;
@@ -37,7 +38,7 @@ function Rules({ a }: { a: Access }) {
     setErr(""); const old = rule; setRule(p);
     try {
       if (!a.demo) { const r = await rpc<{ phone: PhoneRule; wifi: Wifi[] }>("clock_rules_save", { p_salon: a.salonId, p_phone: p }); setRule(r.phone); setWifi(r.wifi ?? []); }
-      say(L("Saved", "Đã lưu"));
+      say();
     } catch (e) { setRule(old); setErr((e as Error).message); }
   };
   const addWifi = async () => {
@@ -45,7 +46,7 @@ function Rules({ a }: { a: Access }) {
     try {
       if (a.demo) { setWifi((w) => [...w, { id: String(Date.now()), label, added_at: new Date().toISOString() }]); }
       else { const r = await saveSalonWifi(a.salonId, label); setWifi(r.wifi ?? []); }
-      say(L("Salon Wi-Fi saved", "Đã lưu Wi-Fi tiệm"));
+      say();
     } catch (e) { setErr((e as Error).message); }
   };
   const removeWifi = async (id: string) => {
@@ -54,50 +55,50 @@ function Rules({ a }: { a: Access }) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 720 }} data-testid="clock-in-rules">
-      <div className="note">{L(
+    <div className="si-page" data-testid="clock-in-rules">
+      <SavedFlash status={flash} />
+      <p className="sset-lead">{L(
         "No clock-ins from home. The salon's own devices (time clock tablet, front desk) always work with face + PIN. Here you choose if and how staff may clock in on their own phone.",
-        "Không chấm công ở nhà. Máy của tiệm (máy chấm công, quầy) luôn chấm được bằng mặt + PIN. Ở đây bạn chọn thợ có được chấm công bằng điện thoại riêng không, và bằng cách nào.")}</div>
+        "Không chấm công ở nhà. Máy của tiệm (máy chấm công, quầy) luôn chấm được bằng mặt + PIN. Ở đây bạn chọn thợ có được chấm công bằng điện thoại riêng không, và bằng cách nào.")}</p>
+      {err && <Banner tone="bad" onClose={() => setErr("")}>{err}</Banner>}
 
-      <div className="eyebrow">{L("Staff phones", "Điện thoại của thợ")}</div>
-      <div className="group">
+      <SettingSection title={L("Staff phones", "Điện thoại của thợ")}>
         {PHONE_RULES.map((p) => {
           const [title, note] = RULE_TEXT[p][vi ? "vi" : "en"];
           return (
-            <button key={p} type="button" className={`opt set-row${rule === p ? " on" : ""}`} aria-pressed={rule === p} data-testid={`rule-${p}`} onClick={() => void pick(p)}>
-              <span className="g" style={{ flex: 1, minWidth: 0 }}><b>{title}{p === "off" ? ` · ${L("safest", "an toàn nhất")}` : p === "qr" ? ` · ${L("works on every phone", "điện thoại nào cũng được")}` : ""}</b><span className="cap">{note}</span></span>
-              <span aria-hidden>{rule === p ? "●" : "○"}</span>
-            </button>
+            <SettingRow key={p} className="srow-pick" onClick={() => void pick(p)}
+              label={<>{title}{p === "off" ? ` · ${L("safest", "an toàn nhất")}` : p === "qr" ? ` · ${L("works on every phone", "điện thoại nào cũng được")}` : ""}</>} desc={note}
+              control={<button type="button" className="srow-radio" aria-pressed={rule === p} aria-label={title} data-testid={`rule-${p}`} onClick={(e) => { e.stopPropagation(); void pick(p); }} />} />
           );
         })}
-      </div>
+      </SettingSection>
 
-      {allowsWifi(rule) && <>
-        <div className="eyebrow">{L("Salon Wi-Fi", "Wi-Fi của tiệm")}</div>
-        <div className="note">{vi ? WIFI_NOTE.vi : WIFI_NOTE.en}</div>
-        <div className="group">
+      {allowsWifi(rule) && (
+        <SettingSection title={L("Salon Wi-Fi", "Wi-Fi của tiệm")} lead={vi ? WIFI_NOTE.vi : WIFI_NOTE.en}>
           {wifi.map((w) => (
-            <div key={w.id} className="row s"><span className="g">{w.label}<span className="cap">{L("saved", "đã lưu")} {new Date(w.added_at).toLocaleDateString()}</span></span>
-              <Button size="sm" onClick={() => void removeWifi(w.id)}>{L("Remove", "Xoá")}</Button></div>
+            <SettingRow key={w.id} label={w.label} desc={`${L("Saved", "Đã lưu")} ${new Date(w.added_at).toLocaleDateString()}`}
+              control={<Button size="sm" onClick={() => void removeWifi(w.id)}>{L("Remove", "Xoá")}</Button>} />
           ))}
-          {!wifi.length && <div className="row s"><span className="cap">{L("No salon Wi-Fi saved yet. Phones can't clock in by Wi-Fi until you save one.", "Chưa lưu Wi-Fi tiệm. Điện thoại chưa chấm công bằng Wi-Fi được cho tới khi lưu.")}</span></div>}
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <input className="inp" style={{ maxWidth: 220 }} aria-label={L("Name", "Tên")} value={label} onChange={(e) => setLabel(e.target.value)} />
-          <Button variant="primary" data-testid="save-wifi" onClick={() => void addWifi()}>{L("Save this Wi-Fi", "Lưu Wi-Fi này")}</Button>
-        </div>
-        <div className="cap">{L("Do this while this device is connected to the salon Wi-Fi (e.g. on the front desk computer). It saves the salon's internet address, not the password.",
-          "Làm việc này khi máy đang dùng Wi-Fi của tiệm (ví dụ máy tính ở quầy). Chỉ lưu địa chỉ internet của tiệm, không lưu mật khẩu.")}</div>
-      </>}
+          <SettingRow label={L("Add this Wi-Fi", "Thêm Wi-Fi này")}
+            desc={wifi.length ? L("Do this while this device is on the salon Wi-Fi. It saves the salon's internet address, not the password.", "Làm khi máy đang dùng Wi-Fi tiệm. Chỉ lưu địa chỉ internet của tiệm, không lưu mật khẩu.")
+              : L("No salon Wi-Fi saved yet. Do this while this device is on the salon Wi-Fi (e.g. the front desk computer). It saves the salon's internet address, not the password.",
+                "Chưa lưu Wi-Fi tiệm. Làm khi máy đang dùng Wi-Fi tiệm (ví dụ máy tính ở quầy). Chỉ lưu địa chỉ internet của tiệm, không lưu mật khẩu.")}
+            control={<Button size="sm" data-testid="save-wifi" onClick={() => setAdding(true)}>{L("Add", "Thêm")}</Button>} />
+        </SettingSection>
+      )}
 
-      <div className="eyebrow">{L("Always", "Luôn luôn")}</div>
-      <ul className="cap" style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>
-        <li>{L("Every clock-in and clock-out is saved with where it came from: salon device, QR or Wi-Fi.", "Mỗi lần chấm vào/ra đều ghi lại từ đâu: máy tiệm, QR hay Wi-Fi.")}</li>
-        <li>{L("Refused tries are logged too (Settings → PIN activity).", "Lần bị từ chối cũng được ghi lại (Cài đặt → Lịch sử PIN).")}</li>
-        <li>{L("Forgot to clock in? A manager fixes it with their PIN, and the fix is logged.", "Quên chấm công? Quản lý sửa bằng PIN, có ghi lại.")}</li>
-      </ul>
-      {err && <p className="hint err">{err}</p>}
-      {toast && <Toast>{toast}</Toast>}
+      <SettingSection title={L("Always", "Luôn luôn")}>
+        <SettingRow label={L("Every clock-in is saved", "Mỗi lần chấm công được lưu")} desc={L("With where it came from: salon device, QR or Wi-Fi.", "Kèm từ đâu: máy tiệm, QR hay Wi-Fi.")} />
+        <SettingRow label={L("Refused tries are logged", "Lần bị từ chối được ghi lại")} desc={L("See them in Settings → Activity log.", "Xem ở Cài đặt → Nhật ký hoạt động.")} />
+        <SettingRow label={L("Forgot to clock in?", "Quên chấm công?")} desc={L("A manager fixes it in the Timesheet, and the fix is logged.", "Quản lý sửa trong Bảng giờ làm, có ghi lại.")} />
+      </SettingSection>
+      {adding && (
+        <Dialog title={L("Save this Wi-Fi", "Lưu Wi-Fi này")} onClose={() => setAdding(false)} testId="wifi-dialog"
+          help={L("This device must be on the salon Wi-Fi right now.", "Máy này phải đang dùng Wi-Fi của tiệm.")}
+          footer={<Button variant="primary" block data-testid="wifi-save" disabled={!label.trim()} onClick={() => void addWifi().then(() => setAdding(false))}>{L("Save this Wi-Fi", "Lưu Wi-Fi này")}</Button>}>
+          <Field id="wifi-name" label={L("Name", "Tên")} value={label} onChange={(e) => setLabel(e.target.value)} />
+        </Dialog>
+      )}
     </div>
   );
 }
