@@ -551,7 +551,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
           {isToday && <span className="cal-sep cal-wsep" aria-hidden />}
           </span>
           <span className="cal-key" tabIndex={0} aria-label={t("keyTitle")} data-testid="cal-key">
-            <span className="cal-keysw" aria-hidden><i className="unconf" /><i className="conf" /><i className="chair" /><i className="ready" /></span>{t("key")}
+            <span className="cal-keysw" aria-hidden><i className="unconf" /><i className="conf" /><i className="here" /><i className="chair" /><i className="ready" /></span>{t("key")}
             <span className="cal-keypop card" role="tooltip">
               <b className="eyebrow">{t("keyTitle")}</b>
               {(["unconf", "conf", "here", "chair", "ready", "paid", "cancel"] as const).map((k) => (
