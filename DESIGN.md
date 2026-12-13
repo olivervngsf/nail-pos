@@ -255,7 +255,7 @@ One look for every page inside the Settings window, copied from how Claude's own
 - **R2 Section**: `SettingSection` = plain sentence-case heading + optional grey lead line. No card around rows, no ALL CAPS eyebrow, 32px between sections.
 - **R3 Save**: switches, chips and dropdowns save the moment they change (`useInstantSave` + `SavedFlash`: "Saved ✓" where ✓ Save sits). Text fields and multi-field forms use the header ✓ Save (`SaveCheck`). Never a Save button at the bottom of a page.
 - **R4 Go deeper**: a list item, a long form or anything with its own rows = a sub-page in the same window with "‹ parent" back. No side drawer stacked on the Settings window.
-- **R5 Focused task**: 1–3 fields, one outcome (add a device, text an invite, cancel a plan) = `Dialog`: title + X, fields, one full-width button, one help line.
+- **R5 Focused task**: 1–3 fields, one outcome (add a device, text an invite, cancel a plan) = `Dialog`: title + X, fields, one full-width button, one help line. Inside the Settings window EVERYTHING opens as a box in the window, never a side panel (Oliver, Dec 13): a kit `Drawer` there turns itself into a wider box (`.dlg-panel`: body scrolls, Cancel + Save bottom right) via the `InWindow` context that `SettingsWindow` sets.
 - **R6 Page top**: title only (+ one grey line). At most one action button, top right. No stat tiles, no Saved pill, no second big heading.
 - **R7 Tables**: plain table, grey column heads, a small tag for "You / Current", row → sub-page. Phones: one card per row.
 - **R8 Quiet**: no NEW badges, no shadows on rows, colour only for a switch that is on, a status icon or danger. The left menu splits groups with a thin line, no headings.

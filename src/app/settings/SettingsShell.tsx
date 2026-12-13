@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Avatar, Button, IconSwap, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
+import { Avatar, Button, IconSwap, InWindow, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { lockDevice } from "@/components/RailAccount";
 import { rpc, signOut, SMS_ON, type Role } from "@/lib/auth";
@@ -325,7 +325,7 @@ export function SettingsWindow({ role, title, actions, home, back, children }: {
   const close = () => { let to = "/today"; try { to = sessionStorage.getItem(BACK) || to; } catch { /* */ } keepQ(""); router.push(to); };
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { // Esc closes the window only when nothing smaller is open (a drawer, sheet, menu or popover closes first).
-      if (e.key === "Escape" && window.innerWidth >= 900 && !document.querySelector(".drawer, .sheet, .scrim, [role=menu], [data-testid=credit-pop], [aria-expanded=true]")) close(); };
+      if (e.key === "Escape" && window.innerWidth >= 900 && !document.querySelector(".drawer, .dlg, .sheet, .scrim, [role=menu], [data-testid=credit-pop], [aria-expanded=true]")) close(); };
     // Capture phase: look before a popover's own Esc handler closes it (else both would close at once).
     window.addEventListener("keydown", esc, true);
     return () => window.removeEventListener("keydown", esc, true);
@@ -352,7 +352,7 @@ export function SettingsWindow({ role, title, actions, home, back, children }: {
             <div className="col">
               <TopBar title={title} back={backTo}><span className="set-bar-r">{actions}<span id={SAVE_SLOT} className="set-save-slot" /><SyncPill /></span></TopBar>
               <OfflineBanner />
-              {children}
+              <InWindow.Provider value>{children}</InWindow.Provider>
             </div>
           )}
         </div>
