@@ -3,7 +3,7 @@
 // device copy; refreshes from the server when there is internet.
 import { useEffect, useMemo, useState } from "react";
 import { rpc } from "@/lib/auth";
-import { pullMyAppts, useAppts, type Appt } from "@/lib/booking/appts";
+import { pullMyAppts, putAppt, useAppts, type Appt } from "@/lib/booking/appts";
 import { addDays, at, dayKey } from "@/lib/booking/grid";
 import { demoPayout, isoDay, nums, weekStart, type PayoutRow } from "@/lib/closeday";
 import type { TechMe } from "./tech";
@@ -67,3 +67,22 @@ export function useMyEarnings(me: TechMe | null, p: Period) {
 export const svcNames = (a: Appt) => a.services.map((s) => s.name).join(" + ");
 export const svcCents = (a: Appt) => a.services.reduce((x, s) => x + s.cents, 0);
 export const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+/** The client sat down: the tech taps Start on their own booking (Dec 13, Oliver). Opens the ticket with the booked
+ * services (`tech_start`: the desk sees it started, by whom and when; logged) and returns its id for the ticket page.
+ * Test copy: the booking moves to "in the chair" on this device and the sample ticket shows its services. */
+export async function startAppt(me: TechMe, a: Appt): Promise<string> {
+  const ticket = crypto.randomUUID();
+  if (!me.live) {
+    const id = a.ticketId || `demo-start-${a.id}`;
+    try { sessionStorage.setItem(`nailpos.demoStart.${id}`, JSON.stringify({ client: a.client?.name ?? "", services: a.services })); } catch { /* private mode */ }
+    putAppt({ ...a, status: "arrived", arrivedAt: a.arrivedAt ?? new Date().toISOString(), ticketId: id });
+    return id;
+  }
+  const r = await rpc<{ ok: boolean; ticket?: string; reason?: string }>("tech_start", { p_appt: a.id, p_ticket: ticket });
+  if (!r.ok || !r.ticket) throw new Error(r.reason ?? "not allowed");
+  return r.ticket;
+}
+
+/** Start shows on my own booking for today that isn't started yet. */
+export const canStart = (a: Appt) => !a.ticketId && ["booked", "confirmed", "arrived"].includes(a.status) && dayKey(new Date(a.start)) === isoDay();

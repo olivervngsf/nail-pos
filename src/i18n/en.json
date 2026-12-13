@@ -358,7 +358,14 @@
     "rcTexted": "Texted to {to}",
     "rcEmailed": "Emailed to {to}",
     "rcDemo": "Test version: not sent to {to}",
-    "rcPrinter": "Printer settings"
+    "rcPrinter": "Printer settings",
+    "readyTag": "Ready to pay",
+    "readyTitle": "{name} finished this ticket · {time}",
+    "readyText": "Ready for receipt. {name} can't change it from their phone now.",
+    "readyReopen": "Let {name} add more",
+    "readyReopenErr": "Couldn't reopen. Check the internet and try again.",
+    "theTech": "The tech",
+    "startedTag": "Started by {name} · {time}"
   },
   "pay": {
     "title": "Pay {salon}",
@@ -1163,7 +1170,15 @@
     "customPrice": "Price",
     "customAdd": "Add",
     "customBad": "Type a name and a price up to $1,000.",
-    "logged": "Everything you add or remove is saved in the salon's activity log with your name."
+    "logged": "Everything you add or remove is saved in the salon's activity log with your name.",
+    "sendDesk": "Finish ticket",
+    "sendAsk": "Finish ticket for {amount}?",
+    "sendAskSub": "It goes to the front desk, ready for the receipt. After this you can't change it; only the front desk or a manager can.",
+    "sendYes": "Yes, finish",
+    "sendNo": "Not yet",
+    "sentToDesk": "Finished · ready for receipt",
+    "readyAt": "Finished {time} · {name}",
+    "readyLocked": "Ready for receipt. To change it, ask the front desk or a manager."
   },
   "book": {
     "photos": "Salon photos",
@@ -1324,7 +1339,7 @@
   "staffBook": {
     "myDay": "My day",
     "newBooking": "New booking",
-    "step": "{n} of 4",
+    "step": "{n} of {total}",
     "summary": "{n} clients today",
     "onlyMine": "You see only your own bookings. Front desk sees everyone.",
     "bookClient": "+ Book a client",
@@ -1358,7 +1373,25 @@
     "taken": "That time was just taken. Pick another.",
     "offline": "No internet — booking needs a connection so nothing double-books.",
     "back": "‹ Back",
-    "demo": "Test version: sample regulars; bookings go to this device's calendar."
+    "demo": "Test version: sample regulars; bookings go to this device's calendar.",
+    "open": "Open {name}'s booking",
+    "detail": "Booking",
+    "change": "Change time or service",
+    "cancelBtn": "Cancel booking",
+    "cancelAsk": "Cancel {name} · {when}?",
+    "cancelYes": "Yes, cancel it",
+    "keep": "Keep it",
+    "canceledToast": "Canceled {name} · {when}",
+    "changeTitle": "Change booking",
+    "saveChange": "Save · {when}",
+    "changedToast": "Changed {name} · {when}",
+    "lockPaid": "Paid. Ask the owner to change it.",
+    "lockStarted": "The client is here. Ask the front desk to change it.",
+    "lockOff": "The owner turned this off. Ask the front desk.",
+    "bookOff": "The owner turned off booking from your phone. Ask the front desk.",
+    "paidTag": "Paid",
+    "hereTag": "Here",
+    "gone": "This booking was removed. Pull down to refresh."
   },
   "bookSettings": {
     "title": "Booking page",
@@ -2807,6 +2840,12 @@
     "totalBeforeTip": "Total before tip",
     "repeats": "Every {n, plural, one {week} other {# weeks}}",
     "bookedOnline": "Booked online",
+    "addService": "Add service · Finish ticket",
+    "sentToDesk": "Finished. To change it, ask the front desk or a manager.",
+    "start": "Start",
+    "starting": "Starting…",
+    "startFailed": "Couldn't start. Ask the front desk.",
+    "startPaid": "Already paid. Ask the front desk.",
     "myAlerts": "My alerts",
     "sCheckedIn": "Checked in",
     "checkedInAgo": "Checked in · {time}"
@@ -3157,7 +3196,13 @@
       "clock_fix": "Clock time fixed",
       "amenities_saved": "Changed what the salon offers",
       "alert_queued": "Alert sent to owner",
-      "notify_saved": "Notifications changed"
+      "notify_saved": "Notifications changed",
+      "booking_tech_change": "Tech changed their booking",
+      "booking_tech_cancel": "Tech canceled their booking",
+      "booking_tech_book": "Tech booked a client",
+      "ticket_tech_ready": "Tech finished the ticket (ready for receipt)",
+      "ticket_tech_reopened": "Front desk let the tech add more",
+      "ticket_tech_started": "Tech started a ticket"
     }
   },
   "picker": {

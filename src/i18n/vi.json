@@ -358,7 +358,14 @@
     "rcTexted": "Đã nhắn tới {to}",
     "rcEmailed": "Đã gửi email tới {to}",
     "rcDemo": "Bản thử: không gửi tới {to}",
-    "rcPrinter": "Cài đặt máy in"
+    "rcPrinter": "Cài đặt máy in",
+    "readyTag": "Chờ tính tiền",
+    "readyTitle": "{name} đã xong ticket · {time}",
+    "readyText": "Chờ hóa đơn. {name} không sửa được trên điện thoại nữa.",
+    "readyReopen": "Cho {name} thêm dịch vụ",
+    "readyReopenErr": "Chưa mở lại được. Kiểm tra mạng rồi thử lại.",
+    "theTech": "Thợ",
+    "startedTag": "{name} bắt đầu · {time}"
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
@@ -1163,7 +1170,15 @@
     "customPrice": "Giá",
     "customAdd": "Thêm",
     "customBad": "Nhập tên và giá tối đa $1,000.",
-    "logged": "Mọi thứ bạn thêm hoặc bỏ đều được lưu trong nhật ký của tiệm, kèm tên bạn."
+    "logged": "Mọi thứ bạn thêm hoặc bỏ đều được lưu trong nhật ký của tiệm, kèm tên bạn.",
+    "sendDesk": "Xong ticket",
+    "sendAsk": "Xong ticket {amount}?",
+    "sendAskSub": "Ticket chuyển lên quầy để làm hóa đơn. Sau đó bạn không sửa được nữa; chỉ quầy hoặc quản lý mới sửa được.",
+    "sendYes": "Xong",
+    "sendNo": "Chưa",
+    "sentToDesk": "Đã xong · chờ hóa đơn",
+    "readyAt": "Xong lúc {time} · {name}",
+    "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý."
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -1324,7 +1339,7 @@
   "staffBook": {
     "myDay": "Lịch của tôi",
     "newBooking": "Đặt lịch mới",
-    "step": "{n} / 4",
+    "step": "{n} / {total}",
     "summary": "{n} khách hôm nay",
     "onlyMine": "Bạn chỉ thấy lịch của mình. Quầy thấy tất cả.",
     "bookClient": "+ Đặt lịch cho khách",
@@ -1358,7 +1373,25 @@
     "taken": "Giờ này vừa có người đặt. Chọn giờ khác.",
     "offline": "Không có mạng — đặt lịch cần mạng để không bị trùng.",
     "back": "‹ Quay lại",
-    "demo": "Bản thử: khách mẫu; lịch lưu trên máy này."
+    "demo": "Bản thử: khách mẫu; lịch lưu trên máy này.",
+    "open": "Mở lịch hẹn của {name}",
+    "detail": "Lịch hẹn",
+    "change": "Đổi giờ hoặc dịch vụ",
+    "cancelBtn": "Hủy lịch hẹn",
+    "cancelAsk": "Hủy {name} · {when}?",
+    "cancelYes": "Có, hủy",
+    "keep": "Giữ lại",
+    "canceledToast": "Đã hủy {name} · {when}",
+    "changeTitle": "Đổi lịch hẹn",
+    "saveChange": "Lưu · {when}",
+    "changedToast": "Đã đổi {name} · {when}",
+    "lockPaid": "Đã trả tiền. Nhờ chủ tiệm sửa.",
+    "lockStarted": "Khách đã đến. Nhờ quầy sửa.",
+    "lockOff": "Chủ tiệm đã tắt quyền này. Nhờ quầy.",
+    "bookOff": "Chủ tiệm đã tắt đặt lịch từ điện thoại. Nhờ quầy.",
+    "paidTag": "Đã trả",
+    "hereTag": "Đã đến",
+    "gone": "Lịch hẹn này đã bị xóa. Kéo xuống để tải lại."
   },
   "bookSettings": {
     "title": "Trang đặt lịch",
@@ -2807,6 +2840,12 @@
     "totalBeforeTip": "Tổng trước tip",
     "repeats": "Mỗi {n, plural, other {# tuần}}",
     "bookedOnline": "Đặt online",
+    "addService": "Thêm dịch vụ · Xong ticket",
+    "sentToDesk": "Đã xong. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
+    "start": "Bắt đầu",
+    "starting": "Đang mở…",
+    "startFailed": "Không mở được. Hãy hỏi quầy.",
+    "startPaid": "Đã trả tiền rồi. Hãy hỏi quầy.",
     "myAlerts": "Thông báo của tôi",
     "sCheckedIn": "Đã check-in",
     "checkedInAgo": "Đã check-in · {time}"
@@ -3157,7 +3196,13 @@
       "clock_fix": "Sửa giờ chấm công",
       "amenities_saved": "Đổi tiện ích của tiệm",
       "alert_queued": "Đã gửi cảnh báo cho chủ tiệm",
-      "notify_saved": "Đổi cài đặt thông báo"
+      "notify_saved": "Đổi cài đặt thông báo",
+      "booking_tech_change": "Thợ đổi lịch hẹn của mình",
+      "booking_tech_cancel": "Thợ hủy lịch hẹn của mình",
+      "booking_tech_book": "Thợ đặt lịch cho khách",
+      "ticket_tech_ready": "Thợ xong ticket (chờ hóa đơn)",
+      "ticket_tech_reopened": "Quầy cho thợ thêm dịch vụ",
+      "ticket_tech_started": "Thợ bắt đầu ticket"
     }
   },
   "picker": {

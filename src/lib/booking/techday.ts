@@ -41,3 +41,11 @@ export function fmtMins(m: number, min = "min"): string {
   if (!h) return `${r} ${min}`;
   return r ? `${h}h ${r} ${min}` : `${h}h`;
 }
+
+/** Why a tech can't change this booking now (same order as the database's _tech_appt_lock), or null. */
+export type Lock = "paid" | "started" | null;
+export function lockOf(a: Pick<Appt, "status" | "ticketStatus">): Lock {
+  if (a.ticketStatus && a.ticketStatus !== "open") return "paid";
+  if (a.status !== "booked" && a.status !== "confirmed") return "started";
+  return null;
+}

@@ -1,6 +1,8 @@
 "use client";
 // Tech scans the ticket slip QR → this page on their phone: tap the services they did; they go on the ticket
 // under their name. Front desk sees them appear and charges. (Ticket slip flow.)
+// Ready for bill (Dec 13, Oliver + Elang): while the client is in the chair the tech adds upsells freely; "Finish
+// desk" then locks the ticket for techs (database: tech_ready / _tech_ticket_open). Only the desk can reopen it.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -8,10 +10,11 @@ import { Avatar, Button, PhoneBar, Toast } from "@/components/kit";
 import { getSupabase } from "@/lib/supabase/client";
 import { SMS_ON, isSignedIn, rpc } from "@/lib/auth";
 import { formatCents as $, parseDollars } from "@/lib/money";
+import { DEMO_DESK } from "@/lib/desk";
 
 type Line = { id: string; name: string; cents: number; staff_id: string | null; staff: string | null };
 type Tip = { cash_cents: number; card_cents: number; fee_cents: number };
-type T = { id: string; number: number; status: string; paid_at: string | null; salon_id: string; me: string | null; client: string | null; salon: string; my_tip: Tip | null; lines: Line[] };
+type T = { id: string; number: number; status: string; paid_at: string | null; ready_at?: string | null; ready_by?: string | null; salon_id: string; me: string | null; client: string | null; salon: string; my_tip: Tip | null; lines: Line[] };
 type Svc = { id: string; category: string; name: string; minutes: number; price_cents: number; price_from: boolean };
 
 export default function TechTicket({ id }: { id: string }) {
@@ -28,9 +31,13 @@ export default function TechTicket({ id }: { id: string }) {
   const [cName, setCName] = useState("");
   const [cPrice, setCPrice] = useState("");
   const poll = useRef<ReturnType<typeof setInterval>>(undefined);
+  const [asking, setAsking] = useState(false);
+  // Test copy: a sample ticket on this device (Kim + Rosa), so the flow can be tried without the live site.
+  const demo = !SMS_ON;
 
   // Techs can't read tickets in general; tech_ticket shows just this one (no client phone).
   const load = useCallback(async () => {
+    if (!SMS_ON) return undefined;
     try {
       const data = await rpc<T>("tech_ticket", { p_ticket: id });
       setTk(data);
@@ -40,7 +47,18 @@ export default function TechTicket({ id }: { id: string }) {
   }, [id, t]);
 
   useEffect(() => {
-    if (!SMS_ON) { setErr(t("liveOnly")); return; }
+    if (demo) {
+      const kim = DEMO_DESK.staff[0];
+      setMe(kim.id);
+      // Started from a booking on this device (Start on Home / My schedule): its client + booked services.
+      let started: { client: string; services: { name: string; cents: number }[] } | null = null;
+      try { started = JSON.parse(sessionStorage.getItem(`nailpos.demoStart.${id}`) ?? "null"); } catch { /* none */ }
+      setTk({ id, number: 1284, status: "open", paid_at: null, ready_at: null, ready_by: null, salon_id: DEMO_DESK.salonId, me: kim.id, client: started?.client || "Rosa", salon: DEMO_DESK.salonName, my_tip: null,
+        lines: started ? started.services.map((x, i) => ({ id: `demo-s${i}`, name: x.name, cents: x.cents, staff_id: kim.id, staff: kim.name }))
+          : [{ id: "demo-l1", name: "Fill", cents: 4000, staff_id: kim.id, staff: kim.name }] });
+      setSvc(DEMO_DESK.services.map((s) => ({ id: s.id, category: s.cat, name: s.name, minutes: s.minutes, price_cents: s.cents, price_from: s.priceFrom })));
+      return;
+    }
     void (async () => {
       if (!(await isSignedIn())) return router.replace(`/login?next=${encodeURIComponent(`/t/ticket/${id}`)}`);
       const x = await load();
@@ -52,13 +70,19 @@ export default function TechTicket({ id }: { id: string }) {
     })();
     poll.current = setInterval(() => void load(), 8000);
     return () => clearInterval(poll.current);
-  }, [id, load, router, t]);
+  }, [id, load, router, t, demo]);
 
   const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 2500); };
+  /** Plain words for a refused change (paid, or already sent to the front desk). */
+  const why = (e: unknown) => { const m = (e as Error).message; return m.includes("front desk") ? t("readyLocked") : m.includes("paid") ? t("paid") : m; };
+  const demoLine = (name: string, cents: number) => setTk((x) => x && ({ ...x, lines: [...x.lines, { id: crypto.randomUUID(), name, cents, staff_id: me, staff: DEMO_DESK.staff[0].name }] }));
   const add = async (s: Svc) => {
     setBusy(true);
-    try { await rpc("tech_add_service", { p_ticket: id, p_line: crypto.randomUUID(), p_service: s.id }); await load(); say(t("added", { name: s.name })); }
-    catch (e) { say((e as Error).message.includes("paid") ? t("paid") : (e as Error).message); }
+    try {
+      if (demo) demoLine(s.name, s.price_cents);
+      else { await rpc("tech_add_service", { p_ticket: id, p_line: crypto.randomUUID(), p_service: s.id }); await load(); }
+      say(t("added", { name: s.name }));
+    } catch (e) { say(why(e)); void load(); }
     setBusy(false);
   };
   // Not on the menu: the tech types a name + price (logged with their name, desk can still change the price).
@@ -68,14 +92,28 @@ export default function TechTicket({ id }: { id: string }) {
     if (!name || name.length > 60 || cents === null || cents > 100000) { say(t("customBad")); return; }
     setBusy(true);
     try {
-      await rpc("tech_add_custom", { p_ticket: id, p_line: crypto.randomUUID(), p_name: name, p_cents: cents, p_minutes: 15 });
-      await load(); setCName(""); setCPrice(""); say(t("added", { name }));
-    } catch (e) { say((e as Error).message.includes("paid") ? t("paid") : (e as Error).message); }
+      if (demo) demoLine(name, cents);
+      else { await rpc("tech_add_custom", { p_ticket: id, p_line: crypto.randomUUID(), p_name: name, p_cents: cents, p_minutes: 15 }); await load(); }
+      setCName(""); setCPrice(""); say(t("added", { name }));
+    } catch (e) { say(why(e)); void load(); }
     setBusy(false);
   };
   const remove = async (l: Line) => {
     setBusy(true);
-    try { await rpc("tech_remove_line", { p_ticket: id, p_line: l.id }); await load(); } catch (e) { say((e as Error).message); }
+    try {
+      if (demo) setTk((x) => x && ({ ...x, lines: x.lines.filter((y) => y.id !== l.id) }));
+      else { await rpc("tech_remove_line", { p_ticket: id, p_line: l.id }); await load(); }
+    } catch (e) { say(why(e)); void load(); }
+    setBusy(false);
+  };
+  // Done with the client: send to the front desk. After this the tech can't add or remove (the desk can reopen).
+  const send = async () => {
+    setBusy(true);
+    try {
+      if (demo) setTk((x) => x && ({ ...x, ready_at: new Date().toISOString(), ready_by: DEMO_DESK.staff[0].name }));
+      else { await rpc("tech_ready", { p_ticket: id }); await load(); }
+      setAsking(false); say(t("sentToDesk"));
+    } catch (e) { say(why(e)); }
     setBusy(false);
   };
 
@@ -85,6 +123,10 @@ export default function TechTicket({ id }: { id: string }) {
   const lines = tk.lines;
   const mine = lines.filter((l) => l.staff_id === me), others = lines.filter((l) => l.staff_id !== me);
   const open = tk.status === "open";
+  const ready = open && !!tk.ready_at;
+  const canEdit = open && !ready;
+  const total = lines.reduce((x, l) => x + Number(l.cents), 0);
+  const hhmm = (iso: string) => f.dateTime(new Date(iso), { hour: "numeric", minute: "2-digit" });
   const list = svc.filter((s) => (s.name + " " + s.category).toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
@@ -99,6 +141,10 @@ export default function TechTicket({ id }: { id: string }) {
           <b>{tk.status === "paid" ? t("paidAt", { time: tk.paid_at ? f.dateTime(new Date(tk.paid_at), { hour: "numeric", minute: "2-digit" }) : "" }) : tk.status === "refunded" ? t("refunded") : t("voided")}</b>
           <div className="cap">{t("locked")}</div>
         </div>}
+        {ready && <div className="note" data-testid="slip-ready">
+          <b>{t("readyAt", { time: hhmm(tk.ready_at!), name: tk.ready_by ?? "" })}</b>
+          <div className="cap">{t("readyLocked")}</div>
+        </div>}
 
         <div className="eyebrow">{t("yours")}</div>
         <div className="group" data-testid="my-lines">
@@ -106,7 +152,7 @@ export default function TechTicket({ id }: { id: string }) {
             <div className="row" key={l.id}>
               <span className="g"><b style={{ fontWeight: 600 }}>{l.name}</b></span>
               <span className="num">{$(Number(l.cents))}</span>
-              {open && <Button size="sm" variant="ghost" aria-label={t("remove", { name: l.name })} disabled={busy} onClick={() => void remove(l)}>✕</Button>}
+              {canEdit && <Button size="sm" variant="ghost" aria-label={t("remove", { name: l.name })} disabled={busy} onClick={() => void remove(l)}>✕</Button>}
             </div>
           )) : <div className="row"><span className="cap">{t("noneYet")}</span></div>}
         </div>
@@ -130,7 +176,16 @@ export default function TechTicket({ id }: { id: string }) {
           </div></div>
         </>}
 
-        {open && <>
+        {canEdit && mine.length > 0 && (asking ? (
+          <div className="card pad" data-testid="send-ask" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <b>{t("sendAsk", { amount: $(total) })}</b>
+            <span className="cap">{t("sendAskSub")}</span>
+            <Button variant="primary" block disabled={busy} onClick={() => void send()} data-testid="send-yes">{t("sendYes")}</Button>
+            <Button block disabled={busy} onClick={() => setAsking(false)}>{t("sendNo")}</Button>
+          </div>
+        ) : <Button variant="primary" block disabled={busy} onClick={() => setAsking(true)} data-testid="send-desk">{t("sendDesk")}</Button>)}
+
+        {canEdit && <>
           <div className="eyebrow">{t("addWhat")}</div>
           <input className="inp" placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="group">

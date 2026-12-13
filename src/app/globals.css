@@ -695,6 +695,14 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 .sb-me { display: flex; gap: 12px; align-items: center; }
 .sb-ap { gap: 14px; }
 .sb-t { width: 72px; flex: none; }
+/* Tech changes / cancels own bookings (Dec 12): tags on the day list, red cancel, inline "are you sure". */
+.sb-ap { width: 100%; text-align: left; }
+.sb-tag { flex: none; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--ink-soft); }
+.sb-tag.paid { background: var(--jade-soft); color: var(--jade-text); }
+.btn.sb-danger { color: var(--red-text); }
+.btn.sb-danger-fill, .btn.sb-danger-fill:hover { background: var(--red); color: var(--paper); box-shadow: none; }
+.sb-ask { display: flex; flex-direction: column; gap: 12px; }
+.sb-ask-row { display: flex; gap: 10px; }
 .pbody .bw-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 /* ---------- booking page settings (Booking board PageSettings P1–P3) ---------- */
@@ -1866,6 +1874,10 @@ body:has(.faces .scrim) .clock-qr { display: none; }
   .rp-fixed{display:none}
 }
 @media (pointer:coarse){.rp-hit{width:44px;height:44px}.rp-box{width:24px;height:24px}}
+/* Tech section (Dec 12): on phones the Owner + Tech columns are hidden, so the tech box sits in the last column under its own "Tech" label. */
+.rp-sec-tech{display:flex;justify-content:space-between;align-items:end}
+.rp-sec-who{display:none}
+@media (max-width:599px){.rp-sec-who{display:block;width:76px;text-align:center}.rp-row .rp-tech{grid-column:3}}
 
 /* Settings → Salon + Service menu (Nov 25) + who can open what in the settings menu */
 .set-nav a > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2858,6 +2870,21 @@ button.tm-tile:hover { border-color: var(--line); }
 .cal-peek-tot { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .cal-peek { animation: none; } }
 @media (max-width: 899px) { .cal-colw, .cal-colw-lbl, .cal-colw-sep { display: none; } }
+@media (max-width: 1299px) { .cal-colw-lbl { display: none; } }
+/* Roles · Each tech (Dec 13): one row per tech, Book · Change · Cancel boxes; "Own rules" when it differs from the Tech column */
+.rp-own{display:flex;flex-direction:column;gap:8px}
+.rp-own-h{display:flex;flex-direction:column;gap:2px}
+.rp-own-h .eyebrow{margin:0}
+.rp-own-list{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.rp-own-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 76px;align-items:center;padding:0 16px;min-height:52px;border-bottom:1px solid var(--line)}
+.rp-own-row:last-child{border-bottom:0}
+.rp-own-row .rp-c{display:flex;justify-content:center}
+.rp-own-head{min-height:36px;font-size:12px;color:var(--ink-soft);font-weight:600}
+.rp-own-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rp-own-reset{border:0;background:none;padding:0;text-align:left;font:inherit;font-size:12px;color:var(--orange-text);cursor:pointer}
+.rp-own-reset:hover{text-decoration:underline}
+@media (max-width:599px){.rp-own-row{grid-template-columns:minmax(0,1fr) 56px 56px 56px;padding:0 12px}}
+.set-win .rp-sum .eyebrow,.set-win .rp-own .eyebrow{margin:0}
 .cal-sub .cal-ico { display: inline-flex; align-items: center; color: var(--ink-soft); }
 
 /* Check-in alerts (Dec 13): the alert pinned at the top (tech phone + own-login desk screens), the "was told / seen"
