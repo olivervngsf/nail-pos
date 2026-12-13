@@ -98,7 +98,7 @@ export default function TechHome() {
             <Link href={`/t/schedule?open=${next.id}`} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }} data-testid="next-client">
               <span style={{ flex: 1 }}><b>{t("nextAt", { time: timeOf(next.start), name: next.client?.name ?? t("walkIn") })}</b>
                 <span className="cap" style={{ display: "block", color: next.status === "confirmed" ? undefined : "#B5470A" }}>{svcNames(next)} · {next.status === "confirmed" ? t("confirmed") : t("notConfirmed")}</span></span>
-              <NextIn start={next.start} now={now} />
+              {next.arrivedAt ? <span className="tag jade" data-testid="next-checked-in">{t("checkedInAgo", { time: fmtMins(minsSince(next.arrivedAt, now), t("minUnit")) })}</span> : <NextIn start={next.start} now={now} />}
               <span className="cap">›</span>
             </Link>
             {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} />}

@@ -2747,3 +2747,20 @@ button.tm-tile:hover { border-color: var(--line); }
 .rp-own-reset:hover{text-decoration:underline}
 @media (max-width:599px){.rp-own-row{grid-template-columns:minmax(0,1fr) 56px 56px 56px;padding:0 12px}}
 .set-win .rp-sum .eyebrow,.set-win .rp-own .eyebrow{margin:0}
+.cal-sub .cal-ico { display: inline-flex; align-items: center; color: var(--ink-soft); }
+
+/* Check-in alerts (Dec 13): the alert pinned at the top (tech phone + own-login desk screens), the "was told / seen"
+   line in the booking drawer, the small mark on the Live board. Kit Banner inside; tokens only. */
+.ci-stack{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;translate:-50% 0;width:min(560px,calc(100vw - 20px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.ci-stack>*{pointer-events:auto}
+.ci-one{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--paper);box-shadow:var(--shadow-lg);border-left:4px solid var(--jade);animation:fadeUp var(--t-mid) var(--ease) both}
+.ci-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--jade-soft);color:var(--jade-text)}
+.ci-txt{flex:1;min-width:0}
+.ci-txt b{display:block;font-size:15px;font-weight:600}
+.ci-acts{display:inline-flex;gap:8px;align-items:center}
+.ci-more{align-self:center;box-shadow:var(--shadow)}
+.ci-told{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px}
+.ci-mark{display:inline-flex;margin-left:6px;vertical-align:-2px}
+.srow-soon.ci-free{background:var(--jade-soft);color:var(--jade-text)}
+@media (max-width:599px){.ci-stack{top:calc(env(safe-area-inset-top,0px) + 6px)}.ci-one{flex-wrap:wrap}.ci-one .ci-acts{width:100%;justify-content:flex-end}}
+@media (prefers-reduced-motion:reduce){.ci-one{animation:none}}

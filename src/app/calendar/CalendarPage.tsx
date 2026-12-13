@@ -17,6 +17,7 @@ import { getTicket } from "@/lib/checkout/store";
 import { totals } from "@/lib/checkout/ticket";
 import { SeatDrawer, WalkInDrawer, Waitlist, seatAppt, useTick } from "./WalkIns";
 import { DayPlan, LiveBoard } from "./LiveBoard";
+import { useTold } from "@/lib/checkinAlerts";
 import { useApptPeek } from "./ApptPeek";
 import { OmniSearch } from "./OmniSearch";
 import { liveBoard } from "@/lib/booking/board";
@@ -48,7 +49,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const say = useCallback((text: string, undo?: () => void) => { setToast({ text, undo }); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 5000); }, []);
   const [draft, setDraft] = useState<BookDraft | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(sp.get("appt")); // ?appt= = opened from a check-in alert
   const ws = useWeekStart();
 
   const range = useMemo(() => {
@@ -235,6 +236,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const t = useTranslations("calendar");
   const isToday0 = day === dayKey(new Date());
   useTick(isToday0 ? 1000 : 30_000);
+  const told = useTold(desk.salonId, desk.mode !== "demo"); // check-in alerts: was the tech told, did they see it
   const [rowH, setRowH] = useStored("nailpos.calRowH", () => ({ i: 1 }));
   const PX = ROW_PX[rowH.i] ?? 1.1;
   const gridRef = useRef<HTMLDivElement>(null);
@@ -415,11 +417,11 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
         <span className="seg cal-avail" data-testid="tech-filter">{([["all", t("fAll"), techs.length], ["busy", t("fBusy"), nOf("busy")], ["free", t("fFree"), nOf("free")], ["next", t("fNext"), nOf("next")], ["out", t("fNotIn"), nOf("out")]] as const).map(([k, label, n]) => (
           <button key={k} type="button" className={avail === k ? "on" : ""} aria-pressed={avail === k} onClick={() => setAvail(k)}>{label} <span className="n">{n}</span></button>))}</span>
         <span className="vline" />
-        <span className="cap cal-rowlbl">{t("rowH")}</span>
+        <span className="cal-rowlbl cal-ico" role="img" aria-label={t("rowH")} title={t("rowH")}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3.5h10M5 16.5h10M10 6.5v7M8 8.5l2-2 2 2M8 11.5l2 2 2-2" /></svg></span>
         <span className="seg cal-avail" data-testid="row-height">{ROW_LBL.map((l, i) => (
           <button key={l} type="button" className={rowH.i === i ? "on" : ""} aria-pressed={rowH.i === i} onClick={() => setRowH({ i })}>{l}</button>))}</span>
         <span className="vline cal-colw-sep" />
-        <span className="cap cal-rowlbl cal-colw-lbl">{t("colW")}</span>
+        <span className="cal-rowlbl cal-ico cal-colw-lbl" role="img" aria-label={t("colW")} title={t("colW")}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 5v10M16.5 5v10M6.5 10h7M8.5 8l-2 2 2 2M11.5 8l2 2-2 2" /></svg></span>
         <span className="seg cal-avail cal-colw" data-testid="col-width">{COL_FIT.map((n, i) => (
           <button key={n} type="button" className={colSize.i === i ? "on" : ""} aria-pressed={colSize.i === i} aria-label={t("colFit", { n })} title={t("colFit", { n })} onClick={() => setColSize({ i })}>{COL_LBL[i]}</button>))}</span>
         <span style={{ flex: 1 }} />
@@ -430,7 +432,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       </div>
       <div className="cal-cards">
       {!boardOff && <aside className="cal-left card">
-        {isToday && <LiveBoard waiting={waiting} dayList={dayList} order={order} nextId={next?.id ?? null} onSeat={onSeat} onWalkIn={onWalkIn} onOpen={onOpen}
+        {isToday && <LiveBoard waiting={waiting} dayList={dayList} order={order} nextId={next?.id ?? null} onSeat={onSeat} onWalkIn={onWalkIn} onOpen={onOpen} told={told}
           onBook={(sid) => onBook({ day, start: snap(clamp(nowM, H0, H1 - 60), 15), minutes: 45, staffId: sid })} />}
         {!isToday && <DayPlan day={day} dayList={dayList} techs={techs} onOpen={onOpen}
           onToday={() => router.replace(`/calendar?view=day&d=${dayKey(new Date())}`)}

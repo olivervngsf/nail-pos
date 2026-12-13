@@ -6,6 +6,7 @@ import en from "@/i18n/en.json";
 import vi from "@/i18n/vi.json";
 import { registerHandler, startSync } from "@/lib/offline/outbox";
 import DeviceBeat from "@/components/DeviceBeat";
+import CheckinAlerts from "@/components/CheckinAlerts";
 import OfflineStart from "@/components/OfflineStart";
 import { startLeaveWatch } from "@/lib/motion";
 import MotionRoot from "@/components/MotionRoot";
@@ -60,6 +61,7 @@ export default function AppProviders({ children }: { children: React.ReactNode }
         <SupportBanner />
         <DeviceBeat />
         <OfflineStart />
+        <CheckinAlerts />
         <MotionRoot>{children}</MotionRoot>
         <TwoStepGate />
       </NextIntlClientProvider>
