@@ -1105,7 +1105,12 @@
     "srMove": "move",
     "srOpenK": "open",
     "srFilter": "filter",
-    "srHint": "Type # for client number, T- for receipt"
+    "srHint": "Type # for client number, T- for receipt",
+    "peekTotal": "Total before tip",
+    "boardHide": "Hide board",
+    "boardShow": "Show board",
+    "colW": "Columns",
+    "colFit": "{n} techs on screen"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
@@ -1271,7 +1276,23 @@
     "hrMin": "{h} hr {m} min",
     "opens": "opens at {time}",
     "seeSalon": "See our photos, services + team",
-    "home": "{salon} home"
+    "home": "{salon} home",
+    "pickOne": "Pick a service",
+    "pickFor": "Pick a service for {name}",
+    "noService": "No service yet",
+    "guestName": "Guest's name",
+    "guestNamePh": "Guest {n}'s name",
+    "withTech": "with {name}",
+    "daysBack": "Earlier days",
+    "daysNext": "Later days",
+    "withGuest": "with {name}",
+    "removeName": "Remove {name}",
+    "sameAsMe": "Same as me: {list}",
+    "nextOpen": "Next opening: {when}",
+    "needContact": "Add a cell phone or email",
+    "needPhone": "Finish the cell phone number",
+    "needEmail": "Check the email",
+    "needName": "Add your name"
   },
   "kiosk": {
     "welcome": "Welcome to {salon}",
@@ -1928,7 +1949,8 @@
     "switchSalon": "Switch salon",
     "salons": "{n} salons",
     "planSalon": "Salon · $49",
-    "changePin": "Change my PIN"
+    "changePin": "Change my PIN",
+    "myAlerts": "My alerts"
   },
   "me": {
     "title": "My profile",
@@ -2120,7 +2142,8 @@
       "roles": "Roles",
       "timesheet": "Timesheet",
       "payRules": "Pay rules",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "alerts": "My alerts"
     },
     "needPin": "Owner or manager only",
     "needPinDevice": "On the salon device, an owner or manager unlocks Settings with their PIN.",
@@ -2294,7 +2317,9 @@
         "close": "Close day"
       },
       "adminOnly": "Owner / manager",
-      "forgot": "Forgot PIN? Settings → Team → person → Forgot PIN: clear it. They make a new one on their phone. Every reset shows in PIN activity."
+      "forgot": "Forgot PIN? Settings → Team → person → Forgot PIN: clear it. They make a new one on their phone. Every reset shows in PIN activity.",
+      "inUse": "In use",
+      "use": "Use"
     },
     "log": {
       "uses": "PIN uses",
@@ -2460,7 +2485,8 @@
       "home_list_sub": "Clean rows with a Charge button. Best with a mouse and many tickets.",
       "home_cards": "Cards",
       "home_cards_sub": "One big card per ticket. Best on the salon iPad.",
-      "homeSaved": "Saved. The Checkout screen now uses this layout."
+      "homeSaved": "Saved. The Checkout screen now uses this layout.",
+      "feeTitle": "Card fees"
     },
     "reader": {
       "loading": "Checking readers…",
@@ -2483,7 +2509,9 @@
       "name": "Reader name",
       "connect": "Connect reader",
       "useTest": "No reader yet: add a test reader",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "title": "Readers",
+      "addShort": "Add"
     },
     "bill": {
       "monthly": "Monthly",
@@ -2621,7 +2649,8 @@
       "demo": "Test version: Turn on only marks this device. Apple's terms and the real tap come with the iPhone app on a real salon.",
       "reset": "Start over (for Apple's videos)",
       "resetWhy": "Recording Apple's review videos? Start over makes this iPhone look new: Tap to Pay off and the first-time sheet shows again.",
-      "resetAsk": "Start over on this iPhone? Tap to Pay turns off here and the first-time sheet shows again."
+      "resetAsk": "Start over on this iPhone? Tap to Pay turns off here and the first-time sheet shows again.",
+      "feeTitle": "Card fee"
     },
     "salon": {
       "loading": "Loading…",
@@ -2671,7 +2700,8 @@
       "slipSub": "Every ticket, tips, check vs cash, signature line",
       "openSheet": "Open payout sheet"
     },
-    "searchBack": "Search"
+    "searchBack": "Search",
+    "savedNow": "Saved"
   },
   "promo": {
     "title": "Send promo text",
@@ -2776,7 +2806,10 @@
     "swipeHint": "Swipe left or right for another day.",
     "totalBeforeTip": "Total before tip",
     "repeats": "Every {n, plural, one {week} other {# weeks}}",
-    "bookedOnline": "Booked online"
+    "bookedOnline": "Booked online",
+    "myAlerts": "My alerts",
+    "sCheckedIn": "Checked in",
+    "checkedInAgo": "Checked in · {time}"
   },
   "go": {
     "title": "Set up this device",
@@ -3514,5 +3547,73 @@
     "g_day": "Day",
     "g_week": "Week",
     "g_month": "Month"
+  },
+  "checkin": {
+    "walkIn": "Walk-in",
+    "anyone": "Anyone",
+    "mineTitle": "{name} checked in",
+    "anyTitle": "{name} checked in for {tech}",
+    "booked": "booked {time}",
+    "ago": "{n} min ago",
+    "justNow": "just now",
+    "open": "Open",
+    "gotIt": "Got it",
+    "hereTold": "{name} checked in · {tech} was told",
+    "toldSeen": "{name} saw the alert · {time}",
+    "toldWaiting": "{name} was told at {time} · not seen yet",
+    "toldOff": "No alert: this tech turned check-in alerts off",
+    "toldAnyone": "No tech picked yet: nobody was told",
+    "toldAlso": "Also told: {names}",
+    "lbSeen": "{name} saw the check-in alert",
+    "lbSent": "{name} was told, not seen yet",
+    "myTitle": "My alerts",
+    "loading": "Loading…",
+    "demoMine": "Test version: these are Kim's alerts (tech app), saved on this device only.",
+    "secCheckin": "Check-in alerts",
+    "secCheckinLead": "When the desk taps Client is here, or a client checks in at the kiosk.",
+    "mine": "My client checked in",
+    "any": "Any client checked in",
+    "salonSays": "Salon setting for {role}: {on}",
+    "on": "On",
+    "off": "Off",
+    "secHow": "How it reaches me",
+    "sound": "Sound",
+    "soundSub": "A short ding when it arrives",
+    "try": "Try",
+    "buzz": "Buzz",
+    "buzzSub": "Phones that can vibrate (Android)",
+    "background": "When the app is in the background",
+    "bgSub": "Let this device show the alert outside the app",
+    "bgAllow": "Allow",
+    "bgOn": "This device shows alerts outside the app",
+    "bgDenied": "Blocked in this browser's settings",
+    "bgNone": "This browser can't show alerts outside the app. Keep PolishOS open.",
+    "secText": "Text me",
+    "textMe": "Text me too",
+    "later": "Coming later",
+    "textMeSub": "Texts cost the salon money, so the owner decides. Not available yet.",
+    "textMeWant": "The owner asked for this. We'll turn it on when it's ready.",
+    "secRoles": "Check-in alerts",
+    "secRolesLead": "Who hears about it in the app when the desk taps Client is here or a client checks in at the kiosk. Free.",
+    "colMine": "Their client",
+    "colAny": "Any client",
+    "roleSub_owner": "When the owner does services too",
+    "roleSub_manager": "When a manager does services too",
+    "roleSub_front_desk": "Any client is handy for the desk",
+    "roleSub_tech": "The tech the client is booked with",
+    "eachPerson": "Each person can change their own",
+    "eachPersonSub": "Settings → My alerts: on/off, sound, buzz",
+    "secCost": "Free or paid",
+    "secCostLead": "Pick how the tech hears about it. Nothing is charged without your OK.",
+    "planApp": "In the app",
+    "free": "Free",
+    "planAppSub": "Pops up on the tech's phone and the desk screens, with a ding. Included in your plan.",
+    "planText": "In the app + a text to the tech",
+    "planTextSub": "About {cents}¢ per text, paid from your text credit.",
+    "planTextExample": "Example: {n} check-ins a day ≈ {month} a month.",
+    "planTextNote": "Not on yet. Pick it if you'd want it; we'll ask before anything is charged.",
+    "planTextWant": "Noted: you'd like this. Nothing is sent or charged until it's ready and you say yes.",
+    "costFoot": "Your text credit and every charge are in",
+    "costLink": "Texting & credit"
   }
 }

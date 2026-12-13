@@ -81,7 +81,7 @@ export default function ClientPay({ id, demo }: { id: string; demo?: Info }) {
           : !info ? <div className="cap">{t("loading")}</div>
           : info.status === "paid" ? (
             <div className="card pad" style={{ alignItems: "center", textAlign: "center", gap: 12, padding: 28, marginTop: 16 }} data-testid="client-paid">
-              <div className="okmark lg pop">✓</div>
+              <div className="okmark lg pop glow">✓</div>
               <h1 className="h2">{t("paid")}</h1>
               <div className="money">{formatCents(base + (info.tipCents ?? 0))}</div>
               <div className="cap">{info.salon} · {t("ticket", { n: info.number })}</div>

@@ -128,7 +128,7 @@ export default function PinLinkPage() {
           {!SMS_ON && <div className="demo">{t("demo")}</div>}
         </>}
         {step === "done" && <>
-          <div className="okmark" style={{ alignSelf: "center" }}>✓</div>
+          <div className="okmark pop glow" style={{ alignSelf: "center" }}>✓</div>
           <h1 className="h2" style={{ textAlign: "center" }}>{t("done")}</h1>
           <div className="cap lead" style={{ textAlign: "center" }}>{t("doneCap", { salon: salonName })}</div>
           <Button variant="primary" block onClick={() => router.push(SMS_ON ? homeFor(all) : "/t")}>{t("home")}</Button>

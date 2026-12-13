@@ -1105,7 +1105,12 @@
     "srMove": "di chuyển",
     "srOpenK": "mở",
     "srFilter": "lọc",
-    "srHint": "Gõ # để tìm mã khách, T- để tìm hóa đơn"
+    "srHint": "Gõ # để tìm mã khách, T- để tìm hóa đơn",
+    "peekTotal": "Tổng trước tip",
+    "boardHide": "Ẩn bảng",
+    "boardShow": "Hiện bảng",
+    "colW": "Cột",
+    "colFit": "{n} thợ trên màn hình"
   },
   "receiptPage": {
     "notFound": "Không tìm thấy hóa đơn.",
@@ -1271,7 +1276,23 @@
     "hrMin": "{h} giờ {m} phút",
     "opens": "mở lúc {time}",
     "seeSalon": "Xem hình, dịch vụ + thợ của tiệm",
-    "home": "Trang chủ {salon}"
+    "home": "Trang chủ {salon}",
+    "pickOne": "Chọn một dịch vụ",
+    "pickFor": "Chọn dịch vụ cho {name}",
+    "noService": "Chưa chọn dịch vụ",
+    "guestName": "Tên khách",
+    "guestNamePh": "Tên khách {n}",
+    "withTech": "với {name}",
+    "daysBack": "Ngày trước",
+    "daysNext": "Ngày sau",
+    "withGuest": "với {name}",
+    "removeName": "Bỏ {name}",
+    "sameAsMe": "Giống tôi: {list}",
+    "nextOpen": "Giờ trống kế tiếp: {when}",
+    "needContact": "Thêm số điện thoại hoặc email",
+    "needPhone": "Nhập đủ số điện thoại",
+    "needEmail": "Kiểm tra lại email",
+    "needName": "Thêm tên của bạn"
   },
   "kiosk": {
     "welcome": "Chào mừng đến {salon}",
@@ -1928,7 +1949,8 @@
     "switchSalon": "Đổi tiệm",
     "salons": "{n} tiệm",
     "planSalon": "Salon · $49",
-    "changePin": "Đổi PIN của tôi"
+    "changePin": "Đổi PIN của tôi",
+    "myAlerts": "Thông báo của tôi"
   },
   "me": {
     "title": "Hồ sơ của tôi",
@@ -2120,7 +2142,8 @@
       "roles": "Vai trò",
       "timesheet": "Bảng giờ làm",
       "payRules": "Quy tắc trả lương",
-      "notifications": "Thông báo"
+      "notifications": "Thông báo",
+      "alerts": "Thông báo của tôi"
     },
     "needPin": "Chỉ chủ hoặc quản lý",
     "needPinDevice": "Trên thiết bị của tiệm, chủ hoặc quản lý mở Cài đặt bằng PIN.",
@@ -2294,7 +2317,9 @@
         "close": "Đóng ngày"
       },
       "adminOnly": "Chủ / quản lý",
-      "forgot": "Quên PIN? Cài đặt → Nhân viên → người đó → Quên PIN: xoá đi. Họ tạo PIN mới trên điện thoại. Mỗi lần xoá đều có trong Nhật ký PIN."
+      "forgot": "Quên PIN? Cài đặt → Nhân viên → người đó → Quên PIN: xoá đi. Họ tạo PIN mới trên điện thoại. Mỗi lần xoá đều có trong Nhật ký PIN.",
+      "inUse": "Đang dùng",
+      "use": "Dùng"
     },
     "log": {
       "uses": "lần dùng PIN",
@@ -2460,7 +2485,8 @@
       "home_list_sub": "Từng dòng gọn, có nút Thu tiền. Hợp với chuột và nhiều phiếu.",
       "home_cards": "Thẻ lớn",
       "home_cards_sub": "Mỗi phiếu một thẻ lớn. Hợp với iPad của tiệm.",
-      "homeSaved": "Đã lưu. Màn hình Thu tiền dùng kiểu này."
+      "homeSaved": "Đã lưu. Màn hình Thu tiền dùng kiểu này.",
+      "feeTitle": "Phí thẻ"
     },
     "reader": {
       "loading": "Đang kiểm tra máy…",
@@ -2483,7 +2509,9 @@
       "name": "Tên máy",
       "connect": "Kết nối máy",
       "useTest": "Chưa có máy: thêm máy thử",
-      "refresh": "Làm mới"
+      "refresh": "Làm mới",
+      "title": "Máy đọc thẻ",
+      "addShort": "Thêm"
     },
     "bill": {
       "monthly": "Hàng tháng",
@@ -2621,7 +2649,8 @@
       "demo": "Bản thử: Bật chỉ đánh dấu máy này. Điều khoản Apple và chạm thẻ thật có khi dùng app iPhone ở tiệm thật.",
       "reset": "Làm lại từ đầu (quay video cho Apple)",
       "resetWhy": "Đang quay video cho Apple? Làm lại từ đầu để iPhone này như mới: tắt Tap to Pay và hiện lại thông báo lần đầu.",
-      "resetAsk": "Làm lại từ đầu trên iPhone này? Tap to Pay sẽ tắt và thông báo lần đầu hiện lại."
+      "resetAsk": "Làm lại từ đầu trên iPhone này? Tap to Pay sẽ tắt và thông báo lần đầu hiện lại.",
+      "feeTitle": "Phí thẻ"
     },
     "salon": {
       "loading": "Đang tải…",
@@ -2671,7 +2700,8 @@
       "slipSub": "Từng vé, tiền tip, séc hay tiền mặt, chỗ ký tên",
       "openSheet": "Mở bảng lương"
     },
-    "searchBack": "Tìm kiếm"
+    "searchBack": "Tìm kiếm",
+    "savedNow": "Đã lưu"
   },
   "promo": {
     "title": "Gửi tin khuyến mãi",
@@ -2776,7 +2806,10 @@
     "swipeHint": "Vuốt trái hoặc phải để xem ngày khác.",
     "totalBeforeTip": "Tổng trước tip",
     "repeats": "Mỗi {n, plural, other {# tuần}}",
-    "bookedOnline": "Đặt online"
+    "bookedOnline": "Đặt online",
+    "myAlerts": "Thông báo của tôi",
+    "sCheckedIn": "Đã check-in",
+    "checkedInAgo": "Đã check-in · {time}"
   },
   "go": {
     "title": "Cài thiết bị này",
@@ -3514,5 +3547,73 @@
     "g_day": "Ngày",
     "g_week": "Tuần",
     "g_month": "Tháng"
+  },
+  "checkin": {
+    "walkIn": "Khách vãng lai",
+    "anyone": "Ai cũng được",
+    "mineTitle": "{name} đã check-in",
+    "anyTitle": "{name} đã check-in cho {tech}",
+    "booked": "hẹn {time}",
+    "ago": "{n} phút trước",
+    "justNow": "vừa xong",
+    "open": "Mở",
+    "gotIt": "Đã biết",
+    "hereTold": "{name} đã check-in · đã báo {tech}",
+    "toldSeen": "{name} đã xem thông báo · {time}",
+    "toldWaiting": "Đã báo {name} lúc {time} · chưa xem",
+    "toldOff": "Không báo: thợ này đã tắt thông báo check-in",
+    "toldAnyone": "Chưa chọn thợ: chưa báo ai",
+    "toldAlso": "Cũng đã báo: {names}",
+    "lbSeen": "{name} đã xem thông báo check-in",
+    "lbSent": "Đã báo {name}, chưa xem",
+    "myTitle": "Thông báo của tôi",
+    "loading": "Đang tải…",
+    "demoMine": "Bản thử: đây là thông báo của Kim (app thợ), chỉ lưu trên máy này.",
+    "secCheckin": "Thông báo check-in",
+    "secCheckinLead": "Khi quầy bấm Khách đã đến, hoặc khách check-in ở kiosk.",
+    "mine": "Khách của tôi đã check-in",
+    "any": "Khách bất kỳ đã check-in",
+    "salonSays": "Cài đặt của tiệm cho {role}: {on}",
+    "on": "Bật",
+    "off": "Tắt",
+    "secHow": "Cách báo cho tôi",
+    "sound": "Âm thanh",
+    "soundSub": "Một tiếng ding ngắn khi có thông báo",
+    "try": "Thử",
+    "buzz": "Rung",
+    "buzzSub": "Điện thoại có rung (Android)",
+    "background": "Khi app chạy nền",
+    "bgSub": "Cho máy này hiện thông báo ngoài app",
+    "bgAllow": "Cho phép",
+    "bgOn": "Máy này hiện thông báo ngoài app",
+    "bgDenied": "Bị chặn trong cài đặt trình duyệt",
+    "bgNone": "Trình duyệt này không hiện thông báo ngoài app. Hãy để PolishOS mở.",
+    "secText": "Nhắn tin cho tôi",
+    "textMe": "Nhắn tin cho tôi nữa",
+    "later": "Sắp có",
+    "textMeSub": "Tin nhắn tốn tiền của tiệm, nên chủ tiệm quyết định. Chưa có.",
+    "textMeWant": "Chủ tiệm đã yêu cầu. Chúng tôi sẽ bật khi sẵn sàng.",
+    "secRoles": "Thông báo check-in",
+    "secRolesLead": "Ai được báo trong app khi quầy bấm Khách đã đến hoặc khách check-in ở kiosk. Miễn phí.",
+    "colMine": "Khách của họ",
+    "colAny": "Khách bất kỳ",
+    "roleSub_owner": "Khi chủ tiệm cũng làm dịch vụ",
+    "roleSub_manager": "Khi quản lý cũng làm dịch vụ",
+    "roleSub_front_desk": "Khách bất kỳ tiện cho quầy",
+    "roleSub_tech": "Thợ mà khách đã hẹn",
+    "eachPerson": "Mỗi người tự đổi được",
+    "eachPersonSub": "Cài đặt → Thông báo của tôi: bật/tắt, âm thanh, rung",
+    "secCost": "Miễn phí hay trả tiền",
+    "secCostLead": "Chọn cách báo cho thợ. Không tính tiền nếu bạn chưa đồng ý.",
+    "planApp": "Trong app",
+    "free": "Miễn phí",
+    "planAppSub": "Hiện trên điện thoại thợ và màn hình quầy, có tiếng ding. Đã gồm trong gói.",
+    "planText": "Trong app + nhắn tin cho thợ",
+    "planTextSub": "Khoảng {cents}¢ mỗi tin, trừ vào tín dụng tin nhắn.",
+    "planTextExample": "Ví dụ: {n} lượt check-in mỗi ngày ≈ {month} mỗi tháng.",
+    "planTextNote": "Chưa có. Chọn nếu bạn muốn; chúng tôi sẽ hỏi trước khi tính tiền.",
+    "planTextWant": "Đã ghi nhận bạn muốn. Không gửi hay tính tiền cho đến khi sẵn sàng và bạn đồng ý.",
+    "costFoot": "Tín dụng tin nhắn và mọi khoản phí ở",
+    "costLink": "Tin nhắn & tín dụng"
   }
 }

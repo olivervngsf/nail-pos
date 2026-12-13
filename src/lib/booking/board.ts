@@ -34,7 +34,8 @@ export function liveBoard(staff: { id: string; name: string; clockedIn: boolean;
       return { ...base, state: isBlocked(cur) ? "break" : "busy", appt: cur, secs: en - nowSec, pct: Math.min(100, Math.max(0, Math.round(((nowSec - st) / Math.max(1, en - st)) * 100))) };
     }
     const next = mine.find((a) => !isBlocked(a) && a.status !== "arrived" && secOf(a.end) > nowSec);
-    if (next && secOf(next.start) - nowSec <= SOON) return { ...base, state: "soon", appt: next, secs: secOf(next.start) - nowSec, here: isHere(next) };
+    // A client who already checked in makes the tech "Checked in" right away, even when the booking is later (Dec 13).
+    if (next && (secOf(next.start) - nowSec <= SOON || isHere(next))) return { ...base, state: "soon", appt: next, secs: secOf(next.start) - nowSec, here: isHere(next) };
     return { ...base, state: "free", nextAt: next ? secOf(next.start) : null };
   });
   const rank: Record<BoardState, number> = { busy: 0, break: 1, soon: 2, free: 3, out: 4 };

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, Drawer, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Button, Drawer, LeftMenu, OfflineBanner, Swap, SyncPill, Toast, TopBar } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { useStored } from "@/lib/useStored";
 import { useDesk, type Desk } from "@/lib/desk";
@@ -17,6 +17,8 @@ import { getTicket } from "@/lib/checkout/store";
 import { totals } from "@/lib/checkout/ticket";
 import { SeatDrawer, WalkInDrawer, Waitlist, seatAppt, useTick } from "./WalkIns";
 import { DayPlan, LiveBoard } from "./LiveBoard";
+import { useTold } from "@/lib/checkinAlerts";
+import { useApptPeek } from "./ApptPeek";
 import { OmniSearch } from "./OmniSearch";
 import { liveBoard } from "@/lib/booking/board";
 import { weekdayOrder } from "@/lib/weekStart";
@@ -47,7 +49,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const say = useCallback((text: string, undo?: () => void) => { setToast({ text, undo }); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 5000); }, []);
   const [draft, setDraft] = useState<BookDraft | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(sp.get("appt")); // ?appt= = opened from a check-in alert
   const ws = useWeekStart();
 
   const range = useMemo(() => {
@@ -197,10 +199,12 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
         </TopBar>
         <OfflineBanner />
         {desk.mode === "demo" && <div className="demo" style={{ margin: "8px 16px 0" }}>{t("demo")}</div>}
+        <Swap k={view} className="cal-swap" partClassName="cal-swap-p">
         {view === "day" && <DayView desk={deskT} day={day} list={list} onBook={setDraft} onOpen={setOpen} say={say}
           waiting={day === today ? waiting : []} onSeat={(a) => setSeatFor(a.id)} onWalkIn={() => setWalkIn(true)} q={q} filter={filter} setFilter={setFilter} />}
         {view === "week" && <WeekView desk={desk} day={day} list={list} onDay={(d) => go("day", d)} onOpen={setOpen} onBook={setDraft} />}
         {view === "month" && <MonthView day={day} list={list} onDay={(d) => go("day", d)} />}
+        </Swap>
       </div>
       {draft && <BookDrawer desk={desk} draft={draft} all={list} onClose={() => setDraft(null)} onBooked={(n, name) => { setDraft(null); say(t("booked", { n, name })); }} onMenuChanged={() => void refresh()} />}
       {opened && <DetailsDrawer desk={desk} a={opened} onClose={() => setOpen(null)} say={say} />}
@@ -232,6 +236,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const t = useTranslations("calendar");
   const isToday0 = day === dayKey(new Date());
   useTick(isToday0 ? 1000 : 30_000);
+  const told = useTold(desk.salonId, desk.mode !== "demo"); // check-in alerts: was the tech told, did they see it
   const [rowH, setRowH] = useStored("nailpos.calRowH", () => ({ i: 1 }));
   const PX = ROW_PX[rowH.i] ?? 1.1;
   const gridRef = useRef<HTMLDivElement>(null);
@@ -240,6 +245,10 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const [cat, setCat] = useState("");
   const [{ off: coachOff }, setCoachOff] = useStored("nailpos.calCoach", () => ({ off: false }));
   const [avail, setAvail] = useState<"all" | "busy" | "free" | "next" | "out">("all");
+  // Hide the left panel (Live board + month) to give tech columns the room: 4+ techs on a laptop.
+  const [colSize, setColSize] = useStored("nailpos.calCols", () => ({ i: 0 }));
+  const [{ hidden: boardOff }, setBoard] = useStored("nailpos.calBoard", () => ({ hidden: false }));
+  const staffName = (id?: string | null) => desk.staff.find((x) => x.id === id)?.name ?? t("anyone");
   const [phoneCol, setPhoneCol] = useState(0);
   const isToday = day === dayKey(new Date());
   const nowM = nowMin();
@@ -375,6 +384,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   };
 
   const shown = narrow ? [cols[phoneCol] ?? cols[0]].filter(Boolean) : cols;
+  const peek = useApptPeek(staffName, !!drag);
   const cats = [...new Set(desk.services.map((s) => s.cat))];
 
   // Drag a walk-in from the waitlist onto a column → seated with that tech at that time.
@@ -399,12 +409,21 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   return (
     <main className="cal-main">
       <div className="cal-sub">
+        <button type="button" className="btn sm cal-boardbtn" data-testid="board-toggle" aria-pressed={!boardOff} onClick={() => setBoard({ hidden: !boardOff })}
+          title={boardOff ? t("boardShow") : t("boardHide")} aria-label={boardOff ? t("boardShow") : t("boardHide")}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" /><path d="M6 3v10" />{boardOff ? <path d="M9 6.5 10.5 8 9 9.5" /> : <path d="M10.5 6.5 9 8l1.5 1.5" />}</svg>
+          <span className="cal-boardlbl">{boardOff ? t("boardShow") : t("boardHide")}</span></button>
+        <span className="vline" />
         <span className="seg cal-avail" data-testid="tech-filter">{([["all", t("fAll"), techs.length], ["busy", t("fBusy"), nOf("busy")], ["free", t("fFree"), nOf("free")], ["next", t("fNext"), nOf("next")], ["out", t("fNotIn"), nOf("out")]] as const).map(([k, label, n]) => (
           <button key={k} type="button" className={avail === k ? "on" : ""} aria-pressed={avail === k} onClick={() => setAvail(k)}>{label} <span className="n">{n}</span></button>))}</span>
         <span className="vline" />
-        <span className="cap cal-rowlbl">{t("rowH")}</span>
+        <span className="cal-rowlbl cal-ico" role="img" aria-label={t("rowH")} title={t("rowH")}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3.5h10M5 16.5h10M10 6.5v7M8 8.5l2-2 2 2M8 11.5l2 2 2-2" /></svg></span>
         <span className="seg cal-avail" data-testid="row-height">{ROW_LBL.map((l, i) => (
           <button key={l} type="button" className={rowH.i === i ? "on" : ""} aria-pressed={rowH.i === i} onClick={() => setRowH({ i })}>{l}</button>))}</span>
+        <span className="vline cal-colw-sep" />
+        <span className="cal-rowlbl cal-ico cal-colw-lbl" role="img" aria-label={t("colW")} title={t("colW")}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 5v10M16.5 5v10M6.5 10h7M8.5 8l-2 2 2 2M11.5 8l2 2-2 2" /></svg></span>
+        <span className="seg cal-avail cal-colw" data-testid="col-width">{COL_FIT.map((n, i) => (
+          <button key={n} type="button" className={colSize.i === i ? "on" : ""} aria-pressed={colSize.i === i} aria-label={t("colFit", { n })} title={t("colFit", { n })} onClick={() => setColSize({ i })}>{COL_LBL[i]}</button>))}</span>
         <span style={{ flex: 1 }} />
         <select className="sel cal-svc" value={cat} onChange={(e) => setCat(e.target.value)} aria-label={t("serviceAny")}>
           <option value="">{t("serviceAny")}</option>
@@ -412,19 +431,19 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
         </select>
       </div>
       <div className="cal-cards">
-      <aside className="cal-left card">
-        {isToday && <LiveBoard waiting={waiting} dayList={dayList} order={order} nextId={next?.id ?? null} onSeat={onSeat} onWalkIn={onWalkIn} onOpen={onOpen}
+      {!boardOff && <aside className="cal-left card">
+        {isToday && <LiveBoard waiting={waiting} dayList={dayList} order={order} nextId={next?.id ?? null} onSeat={onSeat} onWalkIn={onWalkIn} onOpen={onOpen} told={told}
           onBook={(sid) => onBook({ day, start: snap(clamp(nowM, H0, H1 - 60), 15), minutes: 45, staffId: sid })} />}
         {!isToday && <DayPlan day={day} dayList={dayList} techs={techs} onOpen={onOpen}
           onToday={() => router.replace(`/calendar?view=day&d=${dayKey(new Date())}`)}
           onBook={(sid) => onBook({ day, start: snap(clamp(10 * 60, H0, H1 - 60), 15), minutes: 45, staffId: sid })} />}
         <MiniMonth day={day} list={list} />
-      </aside>
+      </aside>}
       <section className="cal-center card">
         {!coachOff && <div className="cal-coach" role="note"><b>{t("tryIt")}</b><span style={{ flex: 1 }}>{t("coach")}</span><button type="button" className="btn sm" onClick={() => setCoachOff({ off: true })}>{t("gotIt")}</button></div>}
         {narrow && <div className="cal-phonestaff">{cols.map((c, i) => <button key={c.id} type="button" className={`chip ${i === phoneCol ? "on" : ""}`} onClick={() => setPhoneCol(i)}>{c.name}</button>)}</div>}
         <div className="cal-scroll">
-        <div className="cal-inner" style={{ minWidth: narrow ? undefined : `max(100%, ${52 + shown.length * MIN_COL}px)` }}>
+        <div className="cal-inner" style={{ minWidth: narrow ? undefined : colsMin(shown.length, COL_FIT[colSize.i] ?? COL_FIT[0]) }}>
         <div className="cal-heads" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
           {shown.map((c) => {
             const s = desk.staff.find((x) => x.id === c.id);
@@ -489,7 +508,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                   <div key={a.id} className={`cb ${k} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
                     style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)` }}
                     data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
-                    onKeyDown={(ev) => ev.key === "Enter" && onOpen(a.id)}
+                    onKeyDown={(ev) => ev.key === "Enter" && onOpen(a.id)} {...peek.bind(a)}
                     onContextMenu={(ev) => { ev.preventDefault(); ev.stopPropagation(); if (!hold.current) setMenu({ x: ev.clientX, y: ev.clientY, id: a.id }); }}
                     onPointerDown={(ev) => {
                       if (ev.button === 2) return;
@@ -617,6 +636,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
             <button type="button" className="on" onClick={() => { setMoveId(null); say(t("m_movedMsg", { name: a.client?.name || t("walkIn"), time: fmtMin(s0) })); }}>{t("mv_done")}</button>
           </div>);
       })()}
+      {peek.card}
       {waitOpen && <Drawer title={t("waitlist")} onClose={() => setWaitOpen(false)}>
         <Waitlist waiting={waiting} onSeat={(a) => { setWaitOpen(false); onSeat(a); }} onWalkIn={() => { setWaitOpen(false); onWalkIn(); }} />
       </Drawer>}
@@ -631,7 +651,15 @@ const COUNTS: [string, string, string][] = [["all", "", ""], ["unconf", "", ""],
 const ROW_PX = [0.8, 1.1, 1.6, 2.2];
 const ROW_LBL = ["S", "M", "L", "XL"];
 /** Min width per staff column: with 10–20 techs the grid scrolls sideways instead of squashing names. */
-const MIN_COL = 140;
+/** Column width per device (Oliver, Dec 13): Default = the old 140px min, Narrow = 112px (fits more techs before scrolling). */
+/** Columns S · M · L = how many techs fit across the screen (6 / 5 / 4); more techs scroll sideways.
+ *  Fewer techs than that = columns stretch to fill. Never thinner than 96px. */
+const COL_FIT = [6, 5, 4];
+const COL_LBL = ["S", "M", "L"];
+function colsMin(techs: number, fit: number): string {
+  if (techs <= fit) return "100%";
+  return `max(100%, calc(52px + (100% - 52px) * ${techs / fit}), ${52 + techs * 96}px)`;
+}
 const mmss = (sec: number) => { const s = Math.max(0, Math.floor(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
   return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(x).padStart(2, "0")}`; };
 /** Block look (Booking board Cal): unconf · conf · chair (in now) · ready (time's up, not paid) · paid · cancel. */
@@ -682,6 +710,7 @@ function WeekView({ desk, day, list, onDay, onOpen, onBook }: { desk: Desk; day:
   const s = startOfWeek(fromDayKey(day), useWeekStart());
   const days = Array.from({ length: 7 }, (_, i) => dayKey(addDays(s, i)));
   const name = (id?: string | null) => desk.staff.find((x) => x.id === id)?.name ?? t("anyone");
+  const peek = useApptPeek(name);
   return (
     <main className="cal-week">
       <div className="cal-heads" style={{ gridTemplateColumns: "repeat(7, minmax(0, 1fr))", marginLeft: 52 }}>
@@ -700,13 +729,14 @@ function WeekView({ desk, day, list, onDay, onOpen, onBook }: { desk: Desk; day:
               onDoubleClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onBook({ day: k, start: snap(H0 + (e.clientY - r.top) / PX - 7, 15), minutes: 45 }); }}>
               {(() => { const mine = list.filter((a) => dayKey(new Date(a.start)) === k); const ln = lanes(mine.map((a) => ({ id: a.id, start: minutesOf(a.start), end: minutesOf(a.end) })));
                 return mine.map((a) => { const st = statusOf(a), sm = minutesOf(a.start), em = minutesOf(a.end), L = ln[a.id];
-                  return (<button key={a.id} type="button" className={`cb ${CLS[st]} ${em - sm < 40 ? "xs" : ""}`} onClick={() => onOpen(a.id)} data-testid="week-block"
+                  return (<button key={a.id} type="button" className={`cb ${CLS[st]} ${em - sm < 40 ? "xs" : ""}`} onClick={() => onOpen(a.id)} data-testid="week-block" {...peek.bind(a)}
                     style={{ top: (sm - H0) * PX, height: Math.max(14, (em - sm) * PX - 2), left: `calc(${(L.lane * 100) / L.lanes}% + 2px)`, width: `calc(${100 / L.lanes}% - 4px)` }}>
                     <b>{isBlocked(a) ? t("brk") : a.client?.name || t("walkIn")}</b><span className="m">{fmtMin(sm)} · {name(a.staffId)}</span></button>); }); })()}
             </div>))}
           {days.map((_, i) => i > 0 && <div key={i} className="cal-vl" style={{ left: `${(i / 7) * 100}%` }} />)}
         </div>
       </div>
+      {peek.card}
     </main>
   );
 }
