@@ -1100,7 +1100,10 @@
     "srHint": "Gõ # để tìm mã khách, T- để tìm hóa đơn",
     "peekTotal": "Tổng trước tip",
     "boardHide": "Ẩn bảng",
-    "boardShow": "Hiện bảng"
+    "boardShow": "Hiện bảng",
+    "colW": "Cột",
+    "colDefault": "Mặc định",
+    "colNarrow": "Hẹp"
   },
   "receiptPage": {
     "notFound": "Không tìm thấy hóa đơn.",
