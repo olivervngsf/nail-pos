@@ -2641,3 +2641,39 @@ button.tm-tile:hover { border-color: var(--line); }
 :is(.stagger, .group, .cl-rows, .co-cards, .co-stats, main.oi, .oi-g, .nm-kpis, .tm-tiles, .tm-group, .hl-cards, .t-tiles, .cl2-kpis, .cl2-grid, .set-list, .set-lgroup, .g:has(> .tile)):not([data-settled]) > :nth-child(9) { animation-delay: calc(var(--stagger) * 8); }
 :is(.stagger, .group, .cl-rows, .co-cards, .co-stats, main.oi, .oi-g, .nm-kpis, .tm-tiles, .tm-group, .hl-cards, .t-tiles, .cl2-kpis, .cl2-grid, .set-list, .set-lgroup, .g:has(> .tile)):not([data-settled]) > :nth-child(n+10) { animation-delay: calc(var(--stagger) * 9); }
 .si-page > .sset + .sset { margin-top: 8px; } /* gap 24 + 8 = R2 32px */
+
+/* ---------- Calendar · fit 4+ techs (Dec 13) ----------
+   Hide board button frees the left panel; narrow tech columns drop the skills line + shrink the face;
+   hover card shows the whole booking when a block's name is cut. */
+.cal-boardbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; font-size: 14px; font-weight: 400; }
+.cal-boardbtn[aria-pressed="false"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+@media (max-width: 1199px) { .cal-boardlbl { display: none; } }
+@media (max-width: 899px) { .cal-boardbtn, .cal-boardbtn + .vline { display: none; } }
+.cal-inner > .cal-heads .cal-head { container-type: inline-size; }
+@container (max-width: 150px) {
+  .cal-hsk { display: none; }
+  .cal-hsub { font-size: 11px; }
+}
+.cal-inner > .cal-heads .cal-head { gap: 6px; }
+.cal-hname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.cal-hsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.cal-peek { position: fixed; z-index: 60; pointer-events: none; background: var(--paper); border-radius: 12px; padding: 12px 14px; box-sizing: border-box;
+  box-shadow: 0 0 0 1px rgba(22,22,26,.08), 0 12px 32px -8px rgba(22,22,26,.22); font-size: 13px; line-height: 18px; color: var(--ink);
+  animation: peekIn var(--t-fast) var(--ease); }
+@keyframes peekIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.cal-peek-h { display: flex; align-items: flex-start; gap: 8px; }
+.cal-peek-h b { flex: 1; font-size: 15px; line-height: 20px; font-weight: 600; }
+.cal-peek-h .cb-src { position: static; flex: none; margin-top: 3px; }
+.cal-peek-t { color: var(--ink-soft); margin-top: 2px; }
+.cal-peek-svc { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line); display: grid; gap: 2px; }
+.cal-peek-svc li { display: flex; gap: 8px; }
+.cal-peek-svc li span:first-child { flex: 1; min-width: 0; }
+.cal-peek-f { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--ink-soft); }
+.cal-peek-f span:first-child { flex: 1; font-weight: 600; color: var(--ink); }
+.cal-peek-st { font-weight: 600; }
+.cal-peek-st.confirmed, .cal-peek-st.done { color: var(--jade-text); }
+.cal-peek-st.booked { color: var(--orange-text); }
+.cal-peek-st.arrived { color: var(--ink); }
+.cal-peek-st.canceled, .cal-peek-st.no_show, .cal-peek-st.walked_out { color: var(--red-text); }
+.cal-peek-tot { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .cal-peek { animation: none; } }
