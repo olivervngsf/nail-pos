@@ -12,8 +12,10 @@ import { addDays, dayKey } from "@/lib/booking/grid";
 import { weekStart, isoDay } from "@/lib/closeday";
 import type { Appt } from "@/lib/booking/appts";
 import { TechShell, useTechMe } from "../tech";
-import { dayRows, fmtMins, minsSince } from "@/lib/booking/techday";
+import { dayRows, fmtMins, lockOf, minsSince } from "@/lib/booking/techday";
 import { svcCents, svcNames, timeOf, useMyAppts, useNow } from "../data";
+import { can, useRolePerms } from "@/lib/roles";
+import type { TechMe } from "../tech";
 
 const $ = formatCents;
 const shift = (d: string, n: number) => dayKey(addDays(new Date(`${d}T12:00:00`), n));
@@ -42,7 +44,7 @@ export default function TechSchedule() {
       {view === "day"
         ? <Swipe onPrev={() => setDay(shift(day, -1))} onNext={() => setDay(shift(day, 1))}><Day day={day} list={list} onOpen={setOpenId} /></Swipe>
         : <Week start={wk} list={list} onPick={(d) => { setDay(d); setView("day"); }} />}
-      {open && <Details a={open} onClose={() => setOpenId(null)} />}
+      {open && <Details a={open} me={me} onClose={() => setOpenId(null)} />}
     </TechShell>
   );
 }
@@ -134,10 +136,24 @@ function Week({ start, list, onPick }: { start: string; list: Appt[]; onPick: (d
   </>;
 }
 
-function Details({ a, onClose }: { a: Appt; onClose: () => void }) {
+function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () => void }) {
   const t = useTranslations("tech");
+  const tb = useTranslations("staffBook");
+  // Change / Cancel my own booking (Dec 13): same switches + paid lock as My day; the steps live on /t/book.
+  const perms = useRolePerms(me?.live ? me.salonId : "demo", !me?.live);
+  const lock = lockOf(a);
+  const mayEdit = !!me && can(perms, me.role, "tech.edit", me.id);
+  const mayCancel = !!me && can(perms, me.role, "tech.cancel", me.id);
+  const why = lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
+  const footer = (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
+      {!lock && mayEdit && <Link className="btn primary block" href={`/t/book?open=${a.id}`} data-testid="sched-change">{tb("change")}</Link>}
+      {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}
+      <Button block onClick={onClose}>{t("close")}</Button>
+    </div>
+  );
   return (
-    <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={<Button block onClick={onClose}>{t("close")}</Button>}>
+    <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={footer}>
       <div data-testid="appt-detail" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="cap">{timeOf(a.start)} – {timeOf(a.end)} · {dayLabel(dayKey(new Date(a.start)), { weekday: "short", month: "short", day: "numeric" })} · {fmtMins((new Date(a.end).getTime() - new Date(a.start).getTime()) / 60000, t("minUnit"))}</div>
         <div className="group" style={{ boxShadow: "none", border: "1px solid var(--line)" }}>
@@ -147,7 +163,7 @@ function Details({ a, onClose }: { a: Appt; onClose: () => void }) {
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><Status a={a} />{a.repeat && <span className="tag">{t("repeats", { n: a.repeat.everyWeeks })}</span>}{a.source === "web" || a.source === "website" || a.source === "instagram" || a.source === "google" ? <span className="tag">{t("bookedOnline")}</span> : null}{a.client?.care && <span className="tag" style={{ background: "#FDEEE6", color: "#B5470A" }}>{t("careNote")}</span>}</div>
         {a.note && <div className="note">{a.note}</div>}
         {a.client?.id && <Link className="btn" href={`/clients/${a.client.id}`} data-testid="appt-client">{t("clientProfile")}</Link>}
-        <span className="cap">{t("askDesk")}</span>
+        {why ? <span className="cap" data-testid="sched-lock">{why}</span> : (!mayEdit || !mayCancel) && <span className="cap">{t("askDesk")}</span>}
       </div>
     </Drawer>
   );

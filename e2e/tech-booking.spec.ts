@@ -63,3 +63,33 @@ test("owner turns tech booking + cancelling off in Roles", async ({ page }) => {
   await expect(page.getByTestId("sb-change")).toBeVisible();
   await expect(page.getByTestId("sb-cancel")).toHaveCount(0);
 });
+
+test("owner gives one tech their own rule (Kim can't book, column stays on)", async ({ page }) => {
+  await page.goto("/settings/roles");
+  const kim = page.getByTestId("roles-techs").locator('[data-testid^="tech-own-"]').filter({ hasText: "Kim" }).first();
+  await kim.getByTestId("tech-own-tech.book").click();
+  await expect(kim.getByTestId("tech-own-reset")).toBeVisible();
+  await expect(page.getByTestId("roles-short")).toContainText("1 tech has own rules.");
+  await page.getByTestId("roles-save").click();
+  await expect(page.getByTestId("roles-save")).toBeDisabled();
+  await page.goto("/t/book"); // test copy = Kim
+  await expect(page.getByTestId("sb-start")).toBeDisabled();
+  await page.getByTestId("sb-appt").first().click();
+  await expect(page.getByTestId("sb-cancel")).toBeVisible(); // only Book was changed for her
+});
+
+test("tech changes a booking from My schedule", async ({ page }) => {
+  await page.goto("/t/schedule");
+  await page.getByTestId("my-appt").first().click();
+  await expect(page.getByTestId("appt-detail")).toBeVisible();
+  await page.getByTestId("sched-cancel").click();
+  await expect(page).toHaveURL(/\/t\/book\?open=.*cancel=1/);
+  await expect(page.getByTestId("sb-cancel-yes")).toBeVisible();
+  await page.getByTestId("sb-back").click();
+  await expect(page).toHaveURL(/\/t\/schedule/);
+  await page.getByTestId("my-appt").first().click();
+  await page.getByTestId("sched-change").click();
+  await expect(page.getByTestId("sb-detail")).toBeVisible();
+  await page.getByTestId("sb-change").click();
+  await expect(page.getByTestId("sb-next")).toBeVisible();
+});

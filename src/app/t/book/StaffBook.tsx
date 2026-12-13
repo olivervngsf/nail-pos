@@ -19,19 +19,13 @@ import { allAppts, pullAppts, putAppt, useAppts, type Appt } from "@/lib/booking
 import { addDays, at, dayKey, fmtMin, freeStarts, fromDayKey, minutesOf } from "@/lib/booking/grid";
 import { setLive } from "@/lib/checkout/store";
 import { TechTabs } from "../tech";
+import { lockOf } from "@/lib/booking/techday";
 
 type Me = { salonId: string; salonName: string; id: string; name: string; role: Role; live: boolean };
 type Svc = { id: string; name: string; minutes: number; cents: number };
 type Regular = { id?: string; name: string; phone: string; visits: number; service?: string | null; serviceId?: string | null };
 type Step = "day" | "detail" | "client" | "service" | "time" | "review" | "done";
 const BACK: Partial<Record<Step, Step>> = { detail: "day", client: "day", service: "client", time: "service", review: "time" };
-/** Why a tech can't change this booking now (same order as the database's _tech_appt_lock), or null. */
-export type Lock = "paid" | "started" | null;
-export function lockOf(a: Pick<Appt, "status" | "ticketStatus">): Lock {
-  if (a.ticketStatus && a.ticketStatus !== "open") return "paid";
-  if (a.status !== "booked" && a.status !== "confirmed") return "started";
-  return null;
-}
 const LOCK_KEY = { paid: "lockPaid", started: "lockStarted", off: "lockOff" } as const;
 
 export default function StaffBookPage() {
@@ -66,9 +60,9 @@ function Book({ me }: { me: Me }) {
   const mineToday = all.filter((a) => a.staffId === me.id && !["canceled", "no_show", "walked_out", "blocked"].includes(a.status) && dayKey(new Date(a.start)) === today)
     .sort((x, y) => x.start.localeCompare(y.start));
   const perms = useRolePerms(me.live ? me.salonId : "demo", !me.live); // test copy: same device copy the Roles page saves ("demo")
-  const mayBook = can(perms, me.role, "tech.book");
-  const mayEdit = can(perms, me.role, "tech.edit");
-  const mayCancel = can(perms, me.role, "tech.cancel");
+  const mayBook = can(perms, me.role, "tech.book", me.id);
+  const mayEdit = can(perms, me.role, "tech.edit", me.id);
+  const mayCancel = can(perms, me.role, "tech.cancel", me.id);
   useEffect(() => { void pullAppts(me.salonId, from, to).catch(() => {}); }, [me.salonId, from, to]);
 
   const [services, setServices] = useState<Svc[]>([]);
@@ -103,7 +97,15 @@ function Book({ me }: { me: Me }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const opened = openId ? all.find((a) => a.id === openId) ?? null : null;
+  const [fromSched, setFromSched] = useState(false);
+  const opened = openId ? all.find((a) => a.id === openId) ?? allAppts().find((a) => a.id === openId) ?? null : null;
+  // Opened from My schedule (Dec 13): /t/book?open=<id> (and &cancel=1 = straight to the "are you sure").
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get("open");
+    if (!id) return;
+    setOpenId(id); setAsking(q.get("cancel") === "1"); setStep("detail"); setFromSched(true);
+  }, []);
   const flash = (text: string) => { setToast({ text }); setTimeout(() => setToast(null), 4000); };
 
   const when = (d: string, m: number) => `${fromDayKey(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${fmtMin(m)}`;
@@ -210,7 +212,7 @@ function Book({ me }: { me: Me }) {
   const n = order.indexOf(step);
   const title = step === "day" ? t("myDay") : step === "detail" ? t("detail") : editId ? t("changeTitle") : t("newBooking");
   const backTo = editId && step === "service" ? "detail" : BACK[step];
-  const goBack = () => { if (backTo === "detail") { setEditId(null); setClient(null); setSvc(null); setSlot(null); setMsg(""); } if (backTo === "day") reset(); else setStep(backTo!); };
+  const goBack = () => { if (step === "detail" && fromSched) { router.push("/t/schedule"); return; } if (backTo === "detail") { setEditId(null); setClient(null); setSvc(null); setSlot(null); setMsg(""); } if (backTo === "day") reset(); else setStep(backTo!); };
   return (
     <div className="phone tk-phone">
       <PhoneBar title={<span>{title}{n >= 0 && <span className="cap"> · {t("step", { n: n + 1, total: order.length })}</span>}</span>}

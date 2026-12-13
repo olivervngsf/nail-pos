@@ -71,6 +71,18 @@ select pg_temp.try('off_book', format($q$select public.staff_book(jsonb_build_ob
   'phone', '+14085550196', 'name', 'Nope', 'serviceIds', jsonb_build_array('00000000-0000-0000-0000-00000000b0c1'), 'day', %L, 'start', 900))->>'reason'$q$, current_date + 3));
 select pg_temp.try('off_cancel', $q$select public.staff_appt_cancel('00000000-0000-0000-0000-00000000b0e3')->>'reason'$q$);
 select pg_temp.try('on_edit', format($q$select public.staff_appt_change(jsonb_build_object('id', '00000000-0000-0000-0000-00000000b0e3', 'day', %L, 'start', 900))->>'ok'$q$, current_date + 3));
+-- Per tech (Dec 13): column stays off, Kim gets Book back for herself; Linh's switch equals the column (dropped);
+-- a person who isn't a tech of this salon is refused.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000fb01","role":"authenticated"}', true);
+select pg_temp.try('own_saved', $q$select public.role_perms_save('00000000-0000-0000-0000-00000000b0a1',
+  '{"tech":{"tech.book":false,"tech.cancel":false},"techs":{"00000000-0000-0000-0000-00000000b07b":{"tech.book":true},"00000000-0000-0000-0000-00000000b07a":{"tech.cancel":false}}}')::text$q$);
+select pg_temp.try('own_junk', $q$select public.role_perms_save('00000000-0000-0000-0000-00000000b0a1', '{"techs":{"00000000-0000-0000-0000-0000000000ff":{"tech.book":true}}}')::text$q$);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000fb03","role":"authenticated"}', true);
+select pg_temp.try('own_book', format($q$select public.staff_book(jsonb_build_object('id', '00000000-0000-0000-0000-00000000b0e5', 'salonId', '00000000-0000-0000-0000-00000000b0a1',
+  'phone', '+14085550197', 'name', 'Kim own', 'serviceIds', jsonb_build_array('00000000-0000-0000-0000-00000000b0c1'), 'day', %L, 'start', 1020))->>'ok'$q$, current_date + 3));
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000fb02","role":"authenticated"}', true);
+select pg_temp.try('own_other', format($q$select public.staff_book(jsonb_build_object('id', '00000000-0000-0000-0000-00000000b0e6', 'salonId', '00000000-0000-0000-0000-00000000b0a1',
+  'phone', '+14085550198', 'name', 'Linh still off', 'serviceIds', jsonb_build_array('00000000-0000-0000-0000-00000000b0c1'), 'day', %L, 'start', 1020))->>'reason'$q$, current_date + 3));
 reset role;
 
 do $$
@@ -87,13 +99,18 @@ begin
   if o->>'paid_change' <> 'paid' or o->>'paid_cancel' <> 'paid' then raise exception 'FAIL paid should lock: %', o; end if;
   if o->>'tech_save_roles' not like 'ERR%Only the owner%' then raise exception 'FAIL tech changed powers'; end if;
   if o->>'junk' not like 'ERR%Unknown role%' then raise exception 'FAIL junk tech key accepted'; end if;
-  if (select role_perms from public.salons where id = s) <> '{"tech":{"tech.book":false,"tech.cancel":false}}'::jsonb then
-    raise exception 'FAIL saved: %', (select role_perms from public.salons where id = s); end if;
+  if (o->>'saved')::jsonb <> '{"tech":{"tech.book":false,"tech.cancel":false}}'::jsonb then
+    raise exception 'FAIL saved: %', o->>'saved'; end if;
   if coalesce(o->>'owner_book', '') = 'off' then raise exception 'FAIL owner should never be limited by tech switches'; end if;
   if o->>'off_book' <> 'off' or o->>'off_cancel' <> 'off' then raise exception 'FAIL switch off not enforced: %', o; end if;
   if o->>'on_edit' <> 'true' then raise exception 'FAIL edit still on: %', o->>'on_edit'; end if;
   if (select count(*) from public.audit_log where salon_id = s and action in ('booking.tech_change', 'booking.tech_cancel')) <> 3 then raise exception 'FAIL audit rows'; end if;
   if public._role_can(s, 'tech', 'ok.discount') then raise exception 'FAIL techs never OK'; end if;
+  if o->>'own_saved' is null or (o->>'own_saved')::jsonb->'techs' <> '{"00000000-0000-0000-0000-00000000b07b":{"tech.book":true}}'::jsonb then
+    raise exception 'FAIL per-tech save: %', o->>'own_saved'; end if;
+  if o->>'own_junk' not like 'ERR%Not a tech%' then raise exception 'FAIL non-tech id accepted: %', o->>'own_junk'; end if;
+  if o->>'own_book' <> 'true' then raise exception 'FAIL Kim own switch should let her book: %', o->>'own_book'; end if;
+  if o->>'own_other' <> 'off' then raise exception 'FAIL Linh should still follow the column: %', o->>'own_other'; end if;
   raise notice 'OK tech_booking_powers';
 end $$;
 rollback;

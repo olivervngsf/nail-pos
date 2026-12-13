@@ -50,4 +50,15 @@ describe("tech booking powers", () => {
     expect(can(p, "tech", "ok.discount")).toBe(false);
     expect(diffFromDefaults(p)).toEqual({ tech: { "tech.cancel": false } });
   });
+  it("each tech can have their own switches; theirs win over the all-techs column", () => {
+    const p = { tech: { "tech.cancel": false }, techs: { kim: { "tech.cancel": true, "tech.book": false }, linh: { "tech.cancel": false } } };
+    expect(can(p, "tech", "tech.cancel", "kim")).toBe(true);
+    expect(can(p, "tech", "tech.book", "kim")).toBe(false);
+    expect(can(p, "tech", "tech.cancel", "linh")).toBe(false);
+    expect(can(p, "tech", "tech.book", "linh")).toBe(true);
+    expect(can(p, "tech", "tech.cancel")).toBe(false); // no id = the column
+    expect(can(p, "front_desk", "tech.book", "kim")).toBe(true);
+    // Linh's switch equals the column → dropped; Kim keeps only what differs.
+    expect(diffFromDefaults(p)).toEqual({ tech: { "tech.cancel": false }, techs: { kim: { "tech.cancel": true, "tech.book": false } } });
+  });
 });

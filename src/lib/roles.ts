@@ -14,7 +14,9 @@ export type TechPerm = (typeof TECH_PERMS)[number];
 export type Perm = (typeof OK_PERMS)[number] | (typeof SET_PERMS)[number] | TechPerm;
 export type EditRole = "manager" | "front_desk";
 export type PermRole = EditRole | "tech";
-export type RolePerms = Partial<Record<PermRole, Partial<Record<Perm, boolean>>>>;
+/** Per-tech switches (Oliver, Dec 13): `techs[membershipId]` = only what differs from the "all techs" column. */
+export type TechOwn = Record<string, Partial<Record<TechPerm, boolean>>>;
+export type RolePerms = Partial<Record<PermRole, Partial<Record<Perm, boolean>>>> & { techs?: TechOwn };
 export type OkPurpose = "discount" | "refund" | "close" | "client" | "menu";
 
 /** What a role may do before the owner changes anything (= how the app worked before this page). */
@@ -25,11 +27,14 @@ export function permDefault(role: Role, perm: Perm): boolean {
   return false; // front desk + tech: no OKs, no Settings
 }
 
-/** May this role do it in this salon? Front desk never opens Settings; techs never OK anything. */
-export function can(perms: RolePerms | null | undefined, role: Role, perm: Perm): boolean {
+/** May this role do it in this salon? Front desk never opens Settings; techs never OK anything.
+ *  Tech powers: pass the tech's membership id to use their own switches first (same rule as the database's _tech_may). */
+export function can(perms: RolePerms | null | undefined, role: Role, perm: Perm, who?: string): boolean {
   if (role === "owner") return true;
   if (perm.startsWith("tech.")) {
     if (role !== "tech") return role === "manager" || role === "front_desk"; // the desk is never limited by tech switches
+    const own = who ? perms?.techs?.[who]?.[perm as TechPerm] : undefined;
+    if (typeof own === "boolean") return own;
     const v = perms?.tech?.[perm];
     return typeof v === "boolean" ? v : permDefault(role, perm);
   }
@@ -55,6 +60,14 @@ export function diffFromDefaults(p: RolePerms): RolePerms {
   const tech: Partial<Record<Perm, boolean>> = {};
   for (const k of TECH_PERMS) { const v = p.tech?.[k]; if (typeof v === "boolean" && v !== permDefault("tech", k)) tech[k] = v; }
   if (Object.keys(tech).length) out.tech = tech;
+  // Each tech: only switches that differ from the "all techs" column (so changing the column later still reaches them).
+  const techs: TechOwn = {};
+  for (const [id, own] of Object.entries(p.techs ?? {})) {
+    const one: Partial<Record<TechPerm, boolean>> = {};
+    for (const k of TECH_PERMS) { const v = own?.[k]; if (typeof v === "boolean" && v !== can(out, "tech", k)) one[k] = v; }
+    if (Object.keys(one).length) techs[id] = one;
+  }
+  if (Object.keys(techs).length) out.techs = techs;
   return out;
 }
 
