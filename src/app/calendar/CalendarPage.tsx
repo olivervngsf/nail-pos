@@ -415,11 +415,11 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
         <span className="seg cal-avail" data-testid="tech-filter">{([["all", t("fAll"), techs.length], ["busy", t("fBusy"), nOf("busy")], ["free", t("fFree"), nOf("free")], ["next", t("fNext"), nOf("next")], ["out", t("fNotIn"), nOf("out")]] as const).map(([k, label, n]) => (
           <button key={k} type="button" className={avail === k ? "on" : ""} aria-pressed={avail === k} onClick={() => setAvail(k)}>{label} <span className="n">{n}</span></button>))}</span>
         <span className="vline" />
-        <span className="cap cal-rowlbl">{t("rowH")}</span>
+        <span className="cal-rowlbl cal-ico" role="img" aria-label={t("rowH")} title={t("rowH")}><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3h10M5 17h10M10 6v8M7.5 8.5 10 6l2.5 2.5M7.5 11.5 10 14l2.5-2.5" /></svg></span>
         <span className="seg cal-avail" data-testid="row-height">{ROW_LBL.map((l, i) => (
           <button key={l} type="button" className={rowH.i === i ? "on" : ""} aria-pressed={rowH.i === i} onClick={() => setRowH({ i })}>{l}</button>))}</span>
         <span className="vline cal-colw-sep" />
-        <span className="cap cal-rowlbl cal-colw-lbl">{t("colW")}</span>
+        <span className="cal-rowlbl cal-ico cal-colw-lbl" role="img" aria-label={t("colW")} title={t("colW")}><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 5v10M17 5v10M6 10h8M8.5 7.5 6 10l2.5 2.5M11.5 7.5 14 10l-2.5 2.5" /></svg></span>
         <span className="seg cal-avail cal-colw" data-testid="col-width">{COL_FIT.map((n, i) => (
           <button key={n} type="button" className={colSize.i === i ? "on" : ""} aria-pressed={colSize.i === i} aria-label={t("colFit", { n })} title={t("colFit", { n })} onClick={() => setColSize({ i })}>{COL_LBL[i]}</button>))}</span>
         <span style={{ flex: 1 }} />

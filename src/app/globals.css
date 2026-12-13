@@ -2720,4 +2720,4 @@ button.tm-tile:hover { border-color: var(--line); }
 .cal-peek-tot { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .cal-peek { animation: none; } }
 @media (max-width: 899px) { .cal-colw, .cal-colw-lbl, .cal-colw-sep { display: none; } }
-@media (max-width: 1299px) { .cal-colw-lbl { display: none; } }
+.cal-sub .cal-ico { display: inline-flex; align-items: center; color: var(--ink-soft); }
