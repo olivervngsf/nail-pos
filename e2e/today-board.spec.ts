@@ -20,6 +20,10 @@ test("today board: columns, check in, other days", async ({ page }) => {
     const name = await booked.first().getAttribute("data-name");
     await booked.first().getByTestId("board-step-here").click();
     await expect(page.locator(`[data-testid="board-card"][data-stage="here"][data-name="${name}"]`)).toHaveCount(1);
+    // check-in fires the desk's "checked in" alert; tap Got it so it doesn't cover the bar
+    const got = page.getByTestId("checkin-got");
+    await got.first().waitFor({ timeout: 5000 }).then(() => got.first().click(), () => {});
+    await expect(page.getByTestId("checkin-alert")).toHaveCount(0);
   }
   // any day, back and forward
   const day = await page.getByTestId("board-day").innerText();

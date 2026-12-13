@@ -61,7 +61,7 @@ test("phones + tablets: Settings is a list with values; a row opens its page", a
   await expect(page.getByTestId("row-pin")).toContainText("digit");
   await expect(page.getByTestId("row-devices")).toContainText("2 of 3 on");
   await expect(page.getByTestId("row-team")).toContainText("people");
-  await expect(page.locator(".set-lrow")).toHaveCount(12); // board "Settings Map + Back Rules": 3 + 4 + 5 (the name card is Profile)
+  await expect(page.locator(".set-lrow")).toHaveCount(13); // board "Settings Map + Back Rules": 3 + 4 + 5 (the name card is Profile) + My alerts (Dec 13)
   // full screen: the left / bottom menu sits under Settings (never on top of it)
   const onTop = await page.evaluate(() => [[10, 300], [innerWidth / 2, innerHeight - 10]].some(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".rail")));
   expect(onTop).toBe(false);

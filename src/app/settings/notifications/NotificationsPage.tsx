@@ -9,6 +9,10 @@ import { useLang } from "@/components/AppProviders";
 import { rpc } from "@/lib/auth";
 import { GROUPS, KINDS, channelOf, demoNotify, emptySettings, recipientsOf, type Group, type NotifyPerson, type NotifySettings } from "@/lib/notify";
 import SettingsShell, { SavedFlash, useInstantSave, type Access } from "../SettingsShell";
+import { ROLES, SMS_CENTS, demoCheckin, emptyCheckin, forRole, saveDemoCheckin, smsMonthCents, type CheckinSettings } from "@/lib/checkinAlerts";
+import { formatCents } from "@/lib/money";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 const WORDS: Record<string, [string, string, string, string]> = {
   refund_big: ["Refund or void over $50", "Ticket #, amount, and where to see who did it", "Hoàn tiền hoặc huỷ trên $50", "Số phiếu, số tiền, xem ai làm ở đâu"],
@@ -70,6 +74,8 @@ function Form({ a }: { a: Access }) {
       {a.demo && <div className="demo">{T("Test version: saved on this device only, nothing is sent.", "Bản thử: chỉ lưu trên máy này, không gửi gì.")}</div>}
       {(st.err || loadErr) && <Banner tone="bad" onClose={() => { st.clearErr(); setLoadErr(""); }}>{st.err || loadErr}</Banner>}
 
+      <CheckinPart a={a} />
+
       <SettingSection title={T("Send to", "Gửi cho")} lead={T("Owner and managers you pick. Each one gets the email at their sign-in email.", "Chủ tiệm và quản lý bạn chọn. Mỗi người nhận email ở email đăng nhập của họ.")}>
         <SettingRow stack label={T("People", "Người nhận")}
           desc={noEmail.length > 0 ? <span className="nt-warn">{T(`${noEmail.map((p) => p.name).join(", ")} has no sign-in email yet: add one in My profile → Sign in, or alerts only go by text.`,
@@ -106,5 +112,58 @@ function Form({ a }: { a: Access }) {
       <p className="sset-lead">{T("Texts start once the salon's text number is approved by the carriers. Until then alerts go by email. Every alert also shows in the Activity log.",
         "Tin nhắn bắt đầu khi số nhắn tin của tiệm được nhà mạng duyệt. Trước đó cảnh báo gửi qua email. Mọi cảnh báo cũng hiện trong Nhật ký hoạt động.")}</p>
     </div>
+  );
+}
+
+/** Check-in alerts (Dec 13): per role, "their client" / "any client", in the app (free). Texting the tech = paid, shown
+ *  with its price, not on yet: the owner can say "I want it" so we know. Each person can change their own in My alerts. */
+function CheckinPart({ a }: { a: Access }) {
+  const t = useTranslations("checkin");
+  const tr = useTranslations("account.role");
+  const [ready, setReady] = useState(false);
+  const st = useInstantSave<CheckinSettings>(emptyCheckin(), async (next) => {
+    if (a.demo) { saveDemoCheckin(next); return; }
+    await rpc("checkin_settings_save", { p_salon: a.salonId, p_settings: next });
+  });
+  useEffect(() => {
+    if (a.demo) { st.load(demoCheckin()); setReady(true); return; }
+    void rpc<CheckinSettings>("checkin_settings_get", { p_salon: a.salonId })
+      .then((r) => { st.load({ ...emptyCheckin(), ...(r ?? {}) }); setReady(true); })
+      .catch(() => setReady(true)); // older database: defaults shown
+  }, [a.demo, a.salonId]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!ready) return null;
+  const s = st.value;
+  const set = (r: (typeof ROLES)[number], k: "mine" | "any", v: boolean) =>
+    st.change((x) => ({ ...x, roles: { ...x.roles, [r]: { ...forRole(x, r), [k]: v } } }));
+  const pick = (sms: CheckinSettings["sms"]) => st.change((x) => ({ ...x, sms }));
+  return (
+    <>
+      <SavedFlash status={st.status} />
+      {st.err && <Banner tone="bad" onClose={st.clearErr}>{st.err}</Banner>}
+      <SettingSection title={t("secRoles")} lead={t("secRolesLead")} data-testid="ci-roles">
+        <div className="srow-cols" aria-hidden><span>{t("colMine")}</span><span>{t("colAny")}</span></div>
+        {ROLES.map((r) => {
+          const v = forRole(s, r);
+          return (
+            <SettingRow key={r} data-testid={`ci-role-${r}`} label={tr(r)} desc={t(`roleSub_${r}`)}
+              control={<span className="srow-dual">
+                <span><Switch label={`${tr(r)} · ${t("colMine")}`} on={v.mine} onChange={(x) => set(r, "mine", x)} /></span>
+                <span><Switch label={`${tr(r)} · ${t("colAny")}`} on={v.any} onChange={(x) => set(r, "any", x)} /></span>
+              </span>} />
+          );
+        })}
+        <SettingRow label={t("eachPerson")} desc={t("eachPersonSub")} href="/me/alerts" />
+      </SettingSection>
+
+      <SettingSection title={t("secCost")} lead={t("secCostLead")} data-testid="ci-cost">
+        <SettingRow className="srow-pick" onClick={() => pick("off")} label={<>{t("planApp")}<span className="srow-soon ci-free">{t("free")}</span></>} desc={t("planAppSub")}
+          control={<button type="button" className="srow-radio" aria-pressed={s.sms !== "want"} aria-label={t("planApp")} data-testid="ci-plan-app" onClick={(e) => { e.stopPropagation(); pick("off"); }} />} />
+        <SettingRow className="srow-pick" onClick={() => pick("want")}
+          label={<>{t("planText")}<span className="srow-soon">{t("later")}</span></>}
+          desc={<>{t("planTextSub", { cents: SMS_CENTS })} {t("planTextExample", { n: 30, month: formatCents(smsMonthCents(30)) })}<br />{s.sms === "want" ? t("planTextWant") : t("planTextNote")}</>}
+          control={<button type="button" className="srow-radio" aria-pressed={s.sms === "want"} aria-label={t("planText")} data-testid="ci-plan-text" onClick={(e) => { e.stopPropagation(); pick("want"); }} />} />
+        <p className="sset-lead">{t("costFoot")} <Link href="/settings/texting">{t("costLink")}</Link></p>
+      </SettingSection>
+    </>
   );
 }

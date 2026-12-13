@@ -17,6 +17,7 @@ import { getTicket } from "@/lib/checkout/store";
 import { totals } from "@/lib/checkout/ticket";
 import { SeatDrawer, WalkInDrawer, Waitlist, seatAppt, useTick } from "./WalkIns";
 import { DayPlan, LiveBoard } from "./LiveBoard";
+import { useTold } from "@/lib/checkinAlerts";
 import { useApptPeek } from "./ApptPeek";
 import { OmniSearch } from "./OmniSearch";
 import { liveBoard } from "@/lib/booking/board";
@@ -48,7 +49,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const say = useCallback((text: string, undo?: () => void) => { setToast({ text, undo }); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 5000); }, []);
   const [draft, setDraft] = useState<BookDraft | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(sp.get("appt")); // ?appt= = opened from a check-in alert
   const ws = useWeekStart();
 
   const range = useMemo(() => {
@@ -235,6 +236,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const t = useTranslations("calendar");
   const isToday0 = day === dayKey(new Date());
   useTick(isToday0 ? 1000 : 30_000);
+  const told = useTold(desk.salonId, desk.mode !== "demo"); // check-in alerts: was the tech told, did they see it
   const [rowH, setRowH] = useStored("nailpos.calRowH", () => ({ i: 1 }));
   const PX = ROW_PX[rowH.i] ?? 1.1;
   const gridRef = useRef<HTMLDivElement>(null);
@@ -430,7 +432,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       </div>
       <div className="cal-cards">
       {!boardOff && <aside className="cal-left card">
-        {isToday && <LiveBoard waiting={waiting} dayList={dayList} order={order} nextId={next?.id ?? null} onSeat={onSeat} onWalkIn={onWalkIn} onOpen={onOpen}
+        {isToday && <LiveBoard waiting={waiting} dayList={dayList} order={order} nextId={next?.id ?? null} onSeat={onSeat} onWalkIn={onWalkIn} onOpen={onOpen} told={told}
           onBook={(sid) => onBook({ day, start: snap(clamp(nowM, H0, H1 - 60), 15), minutes: 45, staffId: sid })} />}
         {!isToday && <DayPlan day={day} dayList={dayList} techs={techs} onOpen={onOpen}
           onToday={() => router.replace(`/calendar?view=day&d=${dayKey(new Date())}`)}
