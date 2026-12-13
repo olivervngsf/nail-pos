@@ -10,6 +10,7 @@ test("owner turns support on for 24h, sees it logged, ends it", async ({ page })
   await expect(box).toContainText("Off");
   await expect(page.getByTestId("support-log")).toContainText("Nothing yet.");
 
+  await page.getByTestId("support-open").click();
   await page.getByLabel("What do you need help with? (optional)").fill("Card reader");
   await page.getByTestId("support-on-btn").click();
   await expect(page.getByTestId("support-on")).toContainText(/Support is on · 2[34]h \d+ min left/);
@@ -19,6 +20,6 @@ test("owner turns support on for 24h, sees it logged, ends it", async ({ page })
   await page.getByTestId("support-end").click();
   await expect(page.getByTestId("support-on")).toHaveCount(0);
   await expect(page.getByTestId("support-log")).toContainText("Support ended");
-  await expect(page.getByTestId("support-on-btn")).toBeVisible();
+  await expect(page.getByTestId("support-open")).toBeVisible();
   expect(errors).toEqual([]);
 });

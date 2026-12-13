@@ -85,6 +85,12 @@ motion:
   out-slow:
     duration: 240ms
     timingFunction: cubic-bezier(.4,0,.9,.5)
+  move:
+    duration: 360ms
+    timingFunction: cubic-bezier(.45,0,.55,1)
+  pulse:
+    duration: 700ms
+    timingFunction: cubic-bezier(.2,.8,.2,1)
 components:
   button:
     backgroundColor: "{colors.paper}"
@@ -201,6 +207,30 @@ Kit tokens only, never a raw time or curve. Enter = `--ease`; leave = `--ease-ex
 `fast` press/hover/colour · `mid` pop-ups/toggles · `slow` drawers/sheets/pages. Never over 400ms.
 Closing fades out via `startLeaveWatch` (`src/lib/motion.ts`); new overlay class → add to `LEAVERS`.
 Reduced motion = instant.
+JS animation (Motion library, `motion`): only via `src/lib/motionTokens.ts` (`mt.*`, `fx.*`, same tokens) and `m.*` elements; CSS stays the default.
+
+**The 16 rules (Dec 13, Oliver).** Tokens in kit.css: `--ease-move` (ease-in-out), `--press` .97, `--pop-from` .95, `--stagger` 30ms, `--t-pulse` 700ms.
+
+| # | Rule | Where it lives |
+|---|---|---|
+| 1 | Enter = ease-out | `--ease` on every enter |
+| 2 | Pop-ups + dropdowns 150–250ms | `--t-mid` (popIn) |
+| 3 | Lists settle in, 30ms apart | `STAGGERS` (motion.ts) + globals.css; kit `.stagger` |
+| 4 | Press = scale .97 | motion.ts press watcher (every button/tile); `data-nopress` opts out |
+| 6 | Details settle in after the panel | `.stagger` on the panel body |
+| 8 | Success = one soft ring | kit `.pulse-ok`, `.okmark.glow`, `.bw-check` |
+| 9 | Moves = ease-in-out | `--ease-move` (calendar blocks, sliding pill, shared element) |
+| 10 | Pop-ups start at .95, never 0 | `--pop-from` |
+| 11 | Pop-ups grow from their button | motion.ts sets `--origin` (`POPS`) |
+| 12 | …and shrink back into it | `.lv-pop` keeps `--origin` |
+| 13 | No bounce | no overshoot keyframes, no springs |
+| 14 | No tween while held | `.cb.drag`, `[data-dragging]` = transition none |
+| 15 | Leave ≥20% quicker | `--t-out`, `--t-out-slow` |
+| 16 | States overlap | kit `Swap` (booking steps, Day/Week/Month) |
+| 18 | Icons crossfade + blur | kit `IconSwap` (SaveCheck, SyncPill, StatusIcon) |
+| 20 | Tapped thing grows into what it opens | `shareGo` + `data-share` / `data-share-to` (src/lib/sharedNav.ts); in one screen `m.div layoutId` + `mt.move` |
+
+Skipped on purpose: #5 knob stretch, #7 arcs, #19 rubber band. #17 masks = marketing / onboarding pages only.
 
 ## Voice & Content Strategy
 
@@ -214,7 +244,21 @@ Every ticket shows tip + any card fee. Status says what really happened ("Receip
 - **Chips / pills / status** → `@design/kit/kit.css` — `chip`, `chip-on`, `pill-ok`, `pill-warn`, `status-good`, `status-bad`
 - **Cards** → `@design/kit/kit.css` — `card`
 - **Banner + Toast** (always with an X) → `@src/components/kit/index.tsx` (Banner, Toast) — `toast`
+- **Settings rows + dialog** → `@src/components/kit/index.tsx` (SettingSection, SettingRow, Dialog) — see Settings rules below
 - Full list + previews: `/kit` and the live Design System artifact.
+
+## Settings rules (Dec 13, "Settings like Claude")
+
+One look for every page inside the Settings window, copied from how Claude's own Settings behave.
+
+- **R1 Setting row**: `SettingRow` = label + one grey line on the left, ONE control on the right (Switch, small Button, `.sel` dropdown, or value + ›). Hairline between rows. Never a hand-made `*-row` class.
+- **R2 Section**: `SettingSection` = plain sentence-case heading + optional grey lead line. No card around rows, no ALL CAPS eyebrow, 32px between sections.
+- **R3 Save**: switches, chips and dropdowns save the moment they change (`useInstantSave` + `SavedFlash`: "Saved ✓" where ✓ Save sits). Text fields and multi-field forms use the header ✓ Save (`SaveCheck`). Never a Save button at the bottom of a page.
+- **R4 Go deeper**: a list item, a long form or anything with its own rows = a sub-page in the same window with "‹ parent" back. No side drawer stacked on the Settings window.
+- **R5 Focused task**: 1–3 fields, one outcome (add a device, text an invite, cancel a plan) = `Dialog`: title + X, fields, one full-width button, one help line.
+- **R6 Page top**: title only (+ one grey line). At most one action button, top right. No stat tiles, no Saved pill, no second big heading.
+- **R7 Tables**: plain table, grey column heads, a small tag for "You / Current", row → sub-page. Phones: one card per row.
+- **R8 Quiet**: no NEW badges, no shadows on rows, colour only for a switch that is on, a status icon or danger. The left menu splits groups with a thin line, no headings.
 
 ## Do's and Don'ts
 
