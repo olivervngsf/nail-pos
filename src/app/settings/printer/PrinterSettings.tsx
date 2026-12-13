@@ -11,6 +11,7 @@ import { demoPayout } from "@/lib/closeday";
 import { formatCents } from "@/lib/money";
 import { receiptLines, type Paper, type ReceiptDoc } from "@/lib/print/escpos";
 import { earningsDoc } from "@/lib/print/earnings";
+import { clientReceipt } from "@/lib/print/receipt";
 import { printDoc } from "@/lib/print/print";
 import { printInWindow } from "@/lib/print/slip";
 import { PRINT_DEFAULTS, usePrintSettings, type PrintSettings } from "@/lib/print/settings";
@@ -57,15 +58,14 @@ function Printer() {
         { text: "Gel manicure" }, { text: "Gel polish change" }], footer: [tc("slipForTech"), tc("slipBack")], qr: "https://polishosapp.com/t/ticket/sample" };
     }
     const o = draft.receipt;
-    return {
-      title: salon,
-      sub: [`${tc("receiptFor")} #1042`, "Nov 17, 2026, 2:40 PM", ...(o.client ? ["Hannah N."] : [])],
-      rows: [[`Gel manicure${o.staff ? " - Kim" : ""}`, $(4500)], [`Gel polish change${o.staff ? " - Kim" : ""}`, $(2800)],
-        ...(o.tips ? [[o.staff ? `${tc("tip")} - Kim` : tc("tip"), $(1200)] as [string, string]] : []),
-        "sep", { bold: [tc("total"), $(o.tips ? 8500 : 7300)] }, ["VISA 4242", $(o.tips ? 8500 : 7300)]],
+    const total = o.tips ? 14145 : 12300;
+    return clientReceipt({
+      salon, number: "#1042", when: "Nov 17, 2026, 2:40 PM", client: "Hannah N.",
+      lines: [{ name: "Organic spa pedicure", cents: 8500, staffId: "l", staffName: "Linh" }, { name: "Regular spa pedicure", cents: 3800, staffId: "k", staffName: "Kim" }],
+      tips: { l: 1275, k: 570 }, total, pay: [["VISA 4242", $(total)]],
       footer: [o.thanks || tc("thanks", { name: "" }), ...(o.qr ? [tc("scanReceipt")] : []), "PolishOS"],
       qr: o.qr ? "https://polishosapp.com/r/sample" : undefined,
-    };
+    }, { receipt: tc("receiptFor"), client: tc("client"), tech: tc("rcTech"), tip: tc("tip"), services: tc("subtotal"), total: tc("total") }, o);
   }, [kind, draft, salon, tp, tc]);
   const lines = receiptLines(doc, printer.paper as Paper);
 

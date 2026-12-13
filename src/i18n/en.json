@@ -358,7 +358,8 @@
     "rcTexted": "Texted to {to}",
     "rcEmailed": "Emailed to {to}",
     "rcDemo": "Test version: not sent to {to}",
-    "rcPrinter": "Printer settings"
+    "rcPrinter": "Printer settings",
+    "rcTech": "Nail tech"
   },
   "pay": {
     "title": "Pay {salon}",
