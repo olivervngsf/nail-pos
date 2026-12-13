@@ -106,6 +106,7 @@ function Status({ a }: { a: Appt }) {
   const t = useTranslations("tech");
   if (a.ticketStatus === "paid" || a.status === "done") return <span className="tag">{t("sPaid")}</span>;
   if (a.status === "arrived") return <span className="tag jade">{t("sChair")}</span>;
+  if (a.arrivedAt && (a.status === "booked" || a.status === "confirmed")) return <span className="tag jade" data-testid="s-checked-in">{t("sCheckedIn")}</span>;
   if (a.status === "confirmed") return <span className="tag">{t("confirmed")}</span>;
   if (a.status === "blocked") return <span className="tag">{t("brk")}</span>;
   return <span className="tag" style={{ background: "var(--orange-soft)", color: "#B5470A" }}>{t("notConfirmed")}</span>;

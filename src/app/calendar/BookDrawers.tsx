@@ -21,6 +21,8 @@ import { ClientFacts } from "./ClientFacts";
 import { last4 } from "@/lib/clients";
 import { useLang } from "@/components/AppProviders";
 import { canContact, logContact, reminderBody, seesFullPhone, smsHref, telHref, useContactSettings } from "@/lib/clientContact";
+import StatusIcon from "@/components/StatusIcon";
+import { techTold, useTold } from "@/lib/checkinAlerts";
 
 export type BookDraft = { day: string; start: number; minutes: number; staffId?: string;
   /** "Book a later time" from a waiting walk-in: start with their name, phone and services; the walk-in leaves the waitlist once booked. */
@@ -222,6 +224,7 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
 
 export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; onClose: () => void; say: (s: string, undo?: () => void) => void }) {
   const t = useTranslations("calendar");
+  const tc = useTranslations("checkin");
   const router = useRouter();
   const contact = useContactSettings(desk.salonId, desk.mode === "demo");
   const { lang } = useLang();
@@ -235,7 +238,8 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   };
   const here = isHere(a);
   const canHere = (st === "booked" || st === "confirmed") && !here && a.source !== "kiosk" && a.source !== "walk_in";
-  const markHere = () => { const before = { ...a }; putAppt({ ...a, arrivedAt: new Date().toISOString() }); say(t("hereMsg", { name: a.client?.name || t("walkIn") }), () => putAppt(before)); onClose(); };
+  const markHere = () => { const before = { ...a }; putAppt({ ...a, arrivedAt: new Date().toISOString() }); const name = a.client?.name || t("walkIn");
+    say(staff ? tc("hereTold", { name, tech: staff.name }) : t("hereMsg", { name }), () => putAppt(before)); onClose(); };
   const hereMin = here ? Math.max(0, Math.round((Date.now() - new Date(a.arrivedAt!).getTime()) / 60_000)) : 0;
   const sm = minutesOf(a.start), em = minutesOf(a.end);
   if (isBlocked(a)) return (
@@ -287,6 +291,7 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
         </div>
         <div className="ad-time num">{fmtMin(sm)}</div>
         <div className="cap ad-sub">{t("adUntil", { date: new Date(a.start).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), len: lenTxt, end: fmtMin(em) })} · {staff?.name ?? t("anyone")}</div>
+        {here && <ToldLine a={a} live={desk.mode !== "demo"} salonId={desk.salonId} />}
         {step >= 0 && <ol className="ad-steps" aria-label={t(`st_${st}`)}>
           {STEPS.map((k, i) => <li key={k} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}><i />{t(`adStep_${k}`)}</li>)}
         </ol>}
@@ -322,5 +327,22 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
       <div className="cap">{t("dragHint")}</div>
       {a.client?.textsOk === false && <div className="cap">{t("noTexts")}</div>}
     </Drawer>
+  );
+}
+
+/** Under a checked-in booking: did the tech get the alert, and did they tap Got it? (Check-in alerts, Dec 13.) */
+function ToldLine({ a, live, salonId }: { a: Appt; live: boolean; salonId: string }) {
+  const t = useTranslations("checkin");
+  const told = useTold(salonId, live)[a.id];
+  const mine = techTold(told, a.staffId);
+  const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const others = (told ?? []).filter((x) => x !== mine).map((x) => x.name);
+  return (
+    <div className="ci-told" data-testid="told-line">
+      {!a.staffId ? <span className="cap">{t("toldAnyone")}</span>
+        : !mine ? <span className="cap">{t("toldOff")}</span>
+        : <><StatusIcon tone={mine.seenAt ? "good" : "watch"} /><span>{mine.seenAt ? t("toldSeen", { name: mine.name, time: time(mine.seenAt) }) : t("toldWaiting", { name: mine.name, time: time(mine.at) })}</span></>}
+      {others.length > 0 && <span className="cap">{t("toldAlso", { names: others.join(", ") })}</span>}
+    </div>
   );
 }
