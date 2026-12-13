@@ -115,7 +115,9 @@ test("settings: payments shows Stripe connected, card reader can be added and re
   await page.goto("/settings/reader");
   await expect(page.getByTestId("settings-reader")).toContainText("Front desk");
   await page.getByRole("button", { name: "Remove" }).click();
+  await page.getByTestId("reader-remove-yes").click();
   await expect(page.getByTestId("settings-reader")).toContainText("No card reader yet");
+  await page.getByTestId("reader-add").click();
   await expect(page.getByRole("button", { name: "Connect reader" })).toBeDisabled();
   expect(errors).toEqual([]);
 });

@@ -2,10 +2,10 @@
 // Settings → PIN rules (board 5.3). Owner changes; manager reads. 6 or 10 digits, wrong-PIN lock, auto-lock, when a PIN is asked.
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Chip, Switch, Toast } from "@/components/kit";
+import { Banner, Chip, SettingRow, SettingSection, Switch } from "@/components/kit";
 import { rpc } from "@/lib/auth";
 import { cachedRules, saveRules, type PinRules } from "@/lib/pin";
-import SettingsShell, { type Access } from "../SettingsShell";
+import SettingsShell, { SavedFlash, useInstantSave, type Access } from "../SettingsShell";
 
 export default function PinRulesPage() {
   const t = useTranslations("settings");
@@ -14,74 +14,54 @@ export default function PinRulesPage() {
 
 function Rules({ a }: { a: Access }) {
   const t = useTranslations("settings.pin");
-  const [r, setR] = useState<PinRules>(cachedRules(a.salonId));
-  const [saved, setSaved] = useState<PinRules>(r);
-  const [toast, setToast] = useState("");
-  const [err, setErr] = useState("");
+  // Saves the moment a choice changes (Dec 13, Settings rule R3).
+  const s = useInstantSave<PinRules>(cachedRules(a.salonId), async (next) => {
+    const v = a.demo ? next : await rpc<PinRules>("set_pin_rules", { p_salon: a.salonId, p: next });
+    saveRules(a.salonId, v);
+    return v;
+  });
+  const [loadErr, setLoadErr] = useState("");
   useEffect(() => {
     if (a.demo) return;
-    void rpc<PinRules>("pin_rules", { p_salon: a.salonId }).then((v) => { setR(v); setSaved(v); saveRules(a.salonId, v); }).catch((e: Error) => setErr(e.message));
-  }, [a.demo, a.salonId]);
+    void rpc<PinRules>("pin_rules", { p_salon: a.salonId }).then((v) => { s.load(v); saveRules(a.salonId, v); }).catch((e: Error) => setLoadErr(e.message));
+  }, [a.demo, a.salonId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const change = async (p: Partial<PinRules>) => {
-    if (!a.owner) return;
-    const next = { ...r, ...p };
-    setR(next); setErr("");
-    try {
-      const v = a.demo ? next : await rpc<PinRules>("set_pin_rules", { p_salon: a.salonId, p: next });
-      setSaved(v); setR(v); saveRules(a.salonId, v);
-      setToast(t("saved")); setTimeout(() => setToast(""), 2500);
-    } catch (e) { setR(saved); setErr((e as Error).message); }
-  };
+  const r = s.value;
+  const change = (p: Partial<PinRules>) => { if (a.owner) s.change((x) => ({ ...x, ...p })); };
   const dis = !a.owner;
+  const chips = <N extends number>(list: readonly N[], on: N, key: keyof PinRules, label: (n: N) => string, test?: string) => (
+    <span className="set-chips">{list.map((n) => <Chip key={n} disabled={dis} on={on === n} data-testid={test ? `${test}-${n}` : undefined} onClick={() => change({ [key]: n } as Partial<PinRules>)}>{label(n)}</Chip>)}</span>
+  );
 
-  // One calm column (Oliver, Nov 27: "not dense, extra empty space"): each section = small heading + one card, big gaps between.
   return (
-    <div className="pin-page" data-testid="pin-rules">
-      {!a.owner && <div className="note">{t("ownerOnly")}</div>}
-      <section className="pin-sec">
-        <div className="eyebrow">{t("length")}</div>
-        <div className="set-lens">
-          {([6, 10] as const).map((n) => (
-            <button key={n} type="button" className={`set-len card${r.length === n ? " on" : ""}`} aria-pressed={r.length === n} disabled={dis} data-testid={`len-${n}`} onClick={() => void change({ length: n })}>
-              <span className="set-len-h"><b>{t(`len${n}`)}</b>{n === 6 && <span className="tag jade">{t("recommended")}</span>}</span>
-              <span className="cap">{t(`len${n}Note`)}</span>
-              <span className="dots" aria-hidden>{Array.from({ length: n }, (_, i) => <i key={i} className="on" />)}</span>
-            </button>
-          ))}
-        </div>
-        <p className="cap pin-note">{t("changeNote", { n: r.length })}</p>
-      </section>
+    <div className="si-page" data-testid="pin-rules">
+      <SavedFlash status={s.status} />
+      {!a.owner && <Banner tone="info">{t("ownerOnly")}</Banner>}
+      {(s.err || loadErr) && <Banner tone="bad" onClose={() => { s.clearErr(); setLoadErr(""); }}>{s.err || loadErr}</Banner>}
+      <SettingSection title={t("length")} lead={t("changeNote", { n: r.length })}>
+        {([6, 10] as const).map((n) => (
+          <SettingRow key={n} label={<>{t(`len${n}`)}{n === 6 && <span className="tag jade" style={{ marginLeft: 8 }}>{t("recommended")}</span>}</>} desc={t(`len${n}Note`)}
+            control={<Chip on={r.length === n} disabled={dis} data-testid={`len-${n}`} onClick={() => change({ length: n })}>{r.length === n ? t("inUse") : t("use")}</Chip>} />
+        ))}
+      </SettingSection>
 
-      <section className="pin-sec">
-        <div className="eyebrow">{t("wrong")}</div>
-        <div className="group pin-group">
-          <div className="pin-row"><span className="g">{t("lockAfter")}</span><span className="set-chips">{([3, 5, 10] as const).map((n) => <Chip key={n} disabled={dis} on={r.lock_after === n} onClick={() => void change({ lock_after: n })}>{n}</Chip>)}</span></div>
-          <div className="pin-row"><span className="g">{t("wait")}</span><span className="set-chips">{([1, 5] as const).map((n) => <Chip key={n} disabled={dis} on={r.lock_minutes === n} onClick={() => void change({ lock_minutes: n })}>{t("min", { n })}</Chip>)}</span></div>
-          <div className="pin-row"><span className="g">{t("textOwner")}<span className="cap">{t("textOwnerNote")}</span></span><Switch label={t("textOwner")} on={r.text_owner} onChange={(v) => void change({ text_owner: v })} /></div>
-        </div>
-      </section>
+      <SettingSection title={t("wrong")}>
+        <SettingRow wrap label={t("lockAfter")} control={chips([3, 5, 10] as const, r.lock_after as 3 | 5 | 10, "lock_after", (n) => String(n))} />
+        <SettingRow wrap label={t("wait")} control={chips([1, 5] as const, r.lock_minutes as 1 | 5, "lock_minutes", (n) => t("min", { n }))} />
+        <SettingRow label={t("textOwner")} desc={t("textOwnerNote")} control={<Switch label={t("textOwner")} on={r.text_owner} onChange={(v) => change({ text_owner: v })} />} />
+      </SettingSection>
 
-      <section className="pin-sec">
-        <div className="eyebrow">{t("autoLock")}</div>
-        <div className="group pin-group">
-          <div className="pin-row pin-stack"><span className="g">{t("idle")}</span><span className="set-chips">{([1, 2, 5, 10] as const).map((n) => <Chip key={n} disabled={dis} on={r.idle_minutes === n} onClick={() => void change({ idle_minutes: n })}>{t("min", { n })}</Chip>)}</span></div>
-        </div>
-      </section>
+      <SettingSection title={t("autoLock")}>
+        <SettingRow wrap label={t("idle")} control={chips([1, 2, 5, 10] as const, r.idle_minutes as 1 | 2 | 5 | 10, "idle_minutes", (n) => t("min", { n }))} />
+      </SettingSection>
 
-      <section className="pin-sec">
-        <div className="eyebrow">{t("askWhen")}</div>
-        <div className="group pin-group">
-          {(["unlock", "clock", "paysheet"] as const).map((k) => <div key={k} className="pin-row"><span className="g">{t(`always.${k}`)}</span><span className="cap">{t("alwaysOn")}</span></div>)}
-          {(["ask_discount", "ask_refund", "ask_void", "ask_no_sale"] as const).map((k) => (
-            <div key={k} className="pin-row"><span className="g">{t(k)}</span><Switch label={t(k)} on={r[k]} onChange={(v) => void change({ [k]: v } as Partial<PinRules>)} /></div>
-          ))}
-          {(["settings", "close"] as const).map((k) => <div key={k} className="pin-row"><span className="g">{t(`admin.${k}`)}</span><span className="cap">{t("adminOnly")}</span></div>)}
-        </div>
-        <p className="cap pin-note">{t("forgot")}</p>
-      </section>
-      {err && <p className="hint err">{err}</p>}
-      {toast && <Toast>{toast}</Toast>}
+      <SettingSection title={t("askWhen")} lead={t("forgot")}>
+        {(["unlock", "clock", "paysheet"] as const).map((k) => <SettingRow key={k} label={t(`always.${k}`)} value={t("alwaysOn")} />)}
+        {(["ask_discount", "ask_refund", "ask_void", "ask_no_sale"] as const).map((k) => (
+          <SettingRow key={k} label={t(k)} control={<Switch label={t(k)} on={r[k]} onChange={(v) => change({ [k]: v } as Partial<PinRules>)} />} />
+        ))}
+        {(["settings", "close"] as const).map((k) => <SettingRow key={k} label={t(`admin.${k}`)} value={t("adminOnly")} />)}
+      </SettingSection>
     </div>
   );
 }

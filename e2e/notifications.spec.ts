@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Settings → Notifications (test copy: owner + one manager with no email). Who gets alerts, switches per alert, save.
-test("notifications: pick who, switch an alert, save", async ({ page }) => {
+test("notifications: pick who, switch an alert, saves on tap", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/settings/notifications");
@@ -14,8 +14,7 @@ test("notifications: pick who, switch an alert, save", async ({ page }) => {
   await page.getByTestId("nt-drawer_off").getByRole("switch").first().click();
   await page.getByTestId("nt-people").getByRole("button", { name: /Bao Tran/ }).click();
   await expect(page.getByTestId("notifications")).not.toContainText("has no sign-in email yet");
-  await page.getByTestId("nt-save").click();
-  await expect(page.getByTestId("notifications").getByText("Saved", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("save-note")).toHaveCount(0);
+  await expect(page.getByTestId("saved-flash")).toHaveText("Saved");
+  await expect(page.getByTestId("nt-save")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

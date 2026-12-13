@@ -440,6 +440,13 @@ export function SyncPill() {
     if (wasBusy.current && !busy && s.online && !s.parked) { setJustSaved(true); const h = setTimeout(() => setJustSaved(false), 1800); wasBusy.current = busy; return () => clearTimeout(h); }
     wasBusy.current = busy;
   }, [busy, s.online, s.parked]);
+  // A setting saved straight to the server (Settings, save on change) ticks the same pill: one "Saved" place, not two.
+  useEffect(() => {
+    let h: ReturnType<typeof setTimeout> | undefined;
+    const on = () => { setJustSaved(true); clearTimeout(h); h = setTimeout(() => setJustSaved(false), 1800); };
+    window.addEventListener("nailpos:saved", on);
+    return () => { window.removeEventListener("nailpos:saved", on); clearTimeout(h); };
+  }, []);
   if (!s.online) return <button type="button" className="pill warn" style={{ cursor: folded ? "pointer" : "default", font: "inherit", fontSize: 12, color: "var(--ink)" }} data-testid="sync-pill" data-state="offline" {...open}><span aria-hidden>▲</span>{s.pending ? t("waiting", { count: s.pending }) : t("offline")}</button>;
   // Something the server kept refusing: kept on this device, but someone needs to look (hover shows why).
   // Tap to send them again (e.g. after signing in, or once the server is fixed).

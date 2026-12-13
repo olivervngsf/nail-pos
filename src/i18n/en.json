@@ -2286,7 +2286,9 @@
         "close": "Close day"
       },
       "adminOnly": "Owner / manager",
-      "forgot": "Forgot PIN? Settings → Team → person → Forgot PIN: clear it. They make a new one on their phone. Every reset shows in PIN activity."
+      "forgot": "Forgot PIN? Settings → Team → person → Forgot PIN: clear it. They make a new one on their phone. Every reset shows in PIN activity.",
+      "inUse": "In use",
+      "use": "Use"
     },
     "log": {
       "uses": "PIN uses",
@@ -2452,7 +2454,8 @@
       "home_list_sub": "Clean rows with a Charge button. Best with a mouse and many tickets.",
       "home_cards": "Cards",
       "home_cards_sub": "One big card per ticket. Best on the salon iPad.",
-      "homeSaved": "Saved. The Checkout screen now uses this layout."
+      "homeSaved": "Saved. The Checkout screen now uses this layout.",
+      "feeTitle": "Card fees"
     },
     "reader": {
       "loading": "Checking readers…",
@@ -2475,7 +2478,9 @@
       "name": "Reader name",
       "connect": "Connect reader",
       "useTest": "No reader yet: add a test reader",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "title": "Readers",
+      "addShort": "Add"
     },
     "bill": {
       "monthly": "Monthly",
@@ -2613,7 +2618,8 @@
       "demo": "Test version: Turn on only marks this device. Apple's terms and the real tap come with the iPhone app on a real salon.",
       "reset": "Start over (for Apple's videos)",
       "resetWhy": "Recording Apple's review videos? Start over makes this iPhone look new: Tap to Pay off and the first-time sheet shows again.",
-      "resetAsk": "Start over on this iPhone? Tap to Pay turns off here and the first-time sheet shows again."
+      "resetAsk": "Start over on this iPhone? Tap to Pay turns off here and the first-time sheet shows again.",
+      "feeTitle": "Card fee"
     },
     "salon": {
       "loading": "Loading…",

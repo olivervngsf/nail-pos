@@ -2286,7 +2286,9 @@
         "close": "Đóng ngày"
       },
       "adminOnly": "Chủ / quản lý",
-      "forgot": "Quên PIN? Cài đặt → Nhân viên → người đó → Quên PIN: xoá đi. Họ tạo PIN mới trên điện thoại. Mỗi lần xoá đều có trong Nhật ký PIN."
+      "forgot": "Quên PIN? Cài đặt → Nhân viên → người đó → Quên PIN: xoá đi. Họ tạo PIN mới trên điện thoại. Mỗi lần xoá đều có trong Nhật ký PIN.",
+      "inUse": "Đang dùng",
+      "use": "Dùng"
     },
     "log": {
       "uses": "lần dùng PIN",
@@ -2452,7 +2454,8 @@
       "home_list_sub": "Từng dòng gọn, có nút Thu tiền. Hợp với chuột và nhiều phiếu.",
       "home_cards": "Thẻ lớn",
       "home_cards_sub": "Mỗi phiếu một thẻ lớn. Hợp với iPad của tiệm.",
-      "homeSaved": "Đã lưu. Màn hình Thu tiền dùng kiểu này."
+      "homeSaved": "Đã lưu. Màn hình Thu tiền dùng kiểu này.",
+      "feeTitle": "Phí thẻ"
     },
     "reader": {
       "loading": "Đang kiểm tra máy…",
@@ -2475,7 +2478,9 @@
       "name": "Tên máy",
       "connect": "Kết nối máy",
       "useTest": "Chưa có máy: thêm máy thử",
-      "refresh": "Làm mới"
+      "refresh": "Làm mới",
+      "title": "Máy đọc thẻ",
+      "addShort": "Thêm"
     },
     "bill": {
       "monthly": "Hàng tháng",
@@ -2613,7 +2618,8 @@
       "demo": "Bản thử: Bật chỉ đánh dấu máy này. Điều khoản Apple và chạm thẻ thật có khi dùng app iPhone ở tiệm thật.",
       "reset": "Làm lại từ đầu (quay video cho Apple)",
       "resetWhy": "Đang quay video cho Apple? Làm lại từ đầu để iPhone này như mới: tắt Tap to Pay và hiện lại thông báo lần đầu.",
-      "resetAsk": "Làm lại từ đầu trên iPhone này? Tap to Pay sẽ tắt và thông báo lần đầu hiện lại."
+      "resetAsk": "Làm lại từ đầu trên iPhone này? Tap to Pay sẽ tắt và thông báo lần đầu hiện lại.",
+      "feeTitle": "Phí thẻ"
     },
     "salon": {
       "loading": "Đang tải…",

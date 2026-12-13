@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { Banner, Button } from "@/components/kit";
+import { Banner, Button, Dialog, Field, SettingRow, SettingSection } from "@/components/kit";
 import { api } from "@/lib/api";
 import SettingsShell, { type Access } from "../SettingsShell";
 
@@ -38,8 +38,9 @@ function Readers({ a }: { a: Access }) {
     } catch (e) { setErr((e as Error).message); }
     setBusy(false);
   };
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<Reader | null>(null);
   const remove = async (r: Reader) => {
-    if (!confirm(t("removeAsk", { name: r.label }))) return;
     setBusy(true); setErr("");
     try {
       if (a.demo) setList((c) => c && { ...c, readers: c.readers.filter((x) => x.id !== r.id) });
@@ -51,34 +52,39 @@ function Readers({ a }: { a: Access }) {
   if (!list && !err) return <p className="cap" role="status">{t("loading")}</p>;
   const noStripe = list && (list.on === false || !list.connected);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 640 }} data-testid="settings-reader">
+    <div className="si-page" data-testid="settings-reader">
       {noStripe && <Banner tone="info">{list?.on === false ? t("off") : <>{t("needStripe")} <Link href="/settings/payments">{t("toPayments")}</Link></>}</Banner>}
-      {list && list.readers.length > 0 && <div className="group">
-        {list.readers.map((r) => (
-          <div key={r.id} className="row" style={{ gap: 12 }}>
-            <span className="g" style={{ flex: 1 }}><b>{r.label}</b><span className="cap" style={{ display: "block" }}>{r.simulated ? t("testReader") : r.device}</span></span>
-            <span className={`pill ${r.status === "online" ? "ok" : "warn"}`}>{r.status === "online" && <span className="dot" aria-hidden />}{r.status === "online" ? t("online") : r.status === "offline" ? t("offline") : t("unknown")}</span>
-            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void remove(r)}>{t("remove")}</Button>
-          </div>
+      {err && <Banner tone="bad" onClose={() => setErr("")}>{err}</Banner>}
+      <SettingSection title={t("title")}>
+        {list?.readers.map((r) => (
+          <SettingRow key={r.id} label={r.label} desc={r.simulated ? t("testReader") : r.device}
+            value={<span className={`pill ${r.status === "online" ? "ok" : "warn"}`}>{r.status === "online" && <span className="dot" aria-hidden />}{r.status === "online" ? t("online") : r.status === "offline" ? t("offline") : t("unknown")}</span>}
+            control={<Button size="sm" disabled={busy} onClick={() => setRemoving(r)}>{t("remove")}</Button>} />
         ))}
-      </div>}
-      {list && !list.readers.length && !noStripe && <p className="cap" style={{ margin: 0 }}>{t("none")}</p>}
-      {!noStripe && <div className="card pad" style={{ gap: 12 }}>
-        <b>{list?.readers.length ? t("addAnother") : t("add")}</b>
-        <ol style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6, fontSize: 15 }}>
-          <li>{t("s1")}</li><li>{t("s2")}</li><li>{t("s3")}</li>
-        </ol>
-        <div className="grid2" style={{ gap: 12 }}>
-          <div><label className="lbl" htmlFor="rc">{t("code")}</label><input className="inp" id="rc" placeholder="tempo-quote-lima" autoCapitalize="none" value={code} onChange={(e) => setCode(e.target.value)} /></div>
-          <div><label className="lbl" htmlFor="rl">{t("name")}</label><input className="inp" id="rl" value={label} onChange={(e) => setLabel(e.target.value)} /></div>
-        </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Button variant="primary" disabled={!ok || busy} onClick={() => void pair(code)}>{t("connect")}</Button>
-          {list?.test && <Button variant="ghost" disabled={busy} onClick={() => void pair("simulated-s710")}>{t("useTest")}</Button>}
-        </div>
-      </div>}
-      {err && <div className="hint err" role="alert">{err}</div>}
-      <Button style={{ alignSelf: "flex-start" }} onClick={() => void load()} disabled={busy}>{t("refresh")}</Button>
+        {list && !list.readers.length && <SettingRow label={t("none")} />}
+        {!noStripe && <SettingRow label={list?.readers.length ? t("addAnother") : t("add")} desc={t("s1")}
+          control={<>
+            <Button size="sm" variant="ghost" onClick={() => void load()} disabled={busy}>{t("refresh")}</Button>
+            <Button size="sm" data-testid="reader-add" onClick={() => setAdding(true)}>{t("addShort")}</Button>
+          </>} />}
+      </SettingSection>
+      {adding && (
+        <Dialog title={list?.readers.length ? t("addAnother") : t("add")} onClose={() => setAdding(false)} testId="reader-dialog"
+          help={<>{t("s1")} {t("s2")} {t("s3")}</>}
+          footer={<>
+            <Button variant="primary" block disabled={!ok || busy} onClick={() => void pair(code).then(() => setAdding(false))}>{t("connect")}</Button>
+            {list?.test && <Button variant="ghost" block disabled={busy} onClick={() => void pair("simulated-s710").then(() => setAdding(false))}>{t("useTest")}</Button>}
+          </>}>
+          <Field id="rc" label={t("code")} placeholder="tempo-quote-lima" autoCapitalize="none" value={code} onChange={(e) => setCode(e.target.value)} />
+          <Field id="rl" label={t("name")} value={label} onChange={(e) => setLabel(e.target.value)} />
+        </Dialog>
+      )}
+      {removing && (
+        <Dialog title={t("remove")} onClose={() => setRemoving(null)} testId="reader-remove"
+          footer={<Button variant="primary" block disabled={busy} data-testid="reader-remove-yes" onClick={() => { const r = removing; setRemoving(null); void remove(r); }}>{t("remove")}</Button>}>
+          <p className="dlg-help" style={{ color: "var(--ink)" }}>{t("removeAsk", { name: removing.label })}</p>
+        </Dialog>
+      )}
     </div>
   );
 }

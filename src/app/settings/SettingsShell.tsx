@@ -482,17 +482,15 @@ export function useInstantSave<T>(initial: T, persist: (next: T) => Promise<T | 
   return { value, change, load, status, err, clearErr: () => { setErr(""); setStatus("idle"); } };
 }
 
-/** "Saved ✓" for a moment after a save-on-change, in the page header (where ✓ Save sits). */
+/** After a save-on-change: the header's Saved pill ticks (one "Saved" place, not two). A failed save says
+ *  "Not saved" in red where ✓ Save would sit. A hidden status line tells screen readers either way. */
 export function SavedFlash({ status }: { status: SaveStatus }) {
   const t = useTranslations("settings");
   const [slot, setSlot] = useState<HTMLElement | null | undefined>(undefined);
   useEffect(() => { setSlot(document.getElementById(SAVE_SLOT)); }, []);
-  if (status !== "saved" && status !== "error") return null;
-  const ui = (
-    <span className={`saved-flash${status === "error" ? " err" : ""}`} role="status" data-testid="saved-flash">
-      {status === "saved" && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
-      {status === "saved" ? t("savedNow") : t("notSaved")}
-    </span>
-  );
+  useEffect(() => { if (status === "saved") window.dispatchEvent(new Event("nailpos:saved")); }, [status]);
+  if (status === "saved") return <span className="sr-only" role="status" data-testid="saved-flash">{t("savedNow")}</span>;
+  if (status !== "error") return null;
+  const ui = <span className="saved-flash err" role="status" data-testid="saved-flash">{t("notSaved")}</span>;
   return slot ? createPortal(ui, slot) : ui;
 }
