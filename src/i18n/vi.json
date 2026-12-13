@@ -1102,8 +1102,7 @@
     "boardHide": "Ẩn bảng",
     "boardShow": "Hiện bảng",
     "colW": "Cột",
-    "colDefault": "Mặc định",
-    "colNarrow": "Hẹp"
+    "colFit": "{n} thợ trên màn hình"
   },
   "receiptPage": {
     "notFound": "Không tìm thấy hóa đơn.",
