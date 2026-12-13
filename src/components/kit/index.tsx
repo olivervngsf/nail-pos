@@ -1,7 +1,7 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import RailAccount from "@/components/RailAccount";
@@ -242,10 +242,22 @@ function useOverlay(box: RefObject<HTMLElement | null>, onClose?: () => void) {
   }, [host, box]);
   return host;
 }
+/** True inside the Settings window: there every panel opens as a box IN the window, never a side panel (Oliver, Dec 13). */
+export const InWindow = createContext(false);
 export function Drawer({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const host = useOverlay(box, onClose);
-  const ui = (
+  const boxed = useContext(InWindow);
+  const ui = boxed ? (
+    <>
+      <button className="dlg-scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div ref={box} className="dlg dlg-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+        <div className="dlg-h"><h2 className="dlg-t">{title}</h2><button type="button" className="dlg-x" aria-label="Close" onClick={onClose}><XIcon /></button></div>
+        <div className="dlg-b">{children}</div>
+        {footer && <div className="dlg-f">{footer}</div>}
+      </div>
+    </>
+  ) : (
     <>
       <button className="scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
       <div ref={box} className="drawer" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>

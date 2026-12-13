@@ -398,6 +398,14 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 .dlg-help{margin:0;font-size:13.5px;line-height:19px;color:var(--ink-soft)}
 @media (pointer:coarse){.dlg-x{width:44px;height:44px;margin:-10px -12px 0 0}}
 @media (max-width:599px){.dlg{top:auto;bottom:8px;translate:-50% 0;border-radius:24px}}
+/* A bigger job inside the Settings window (was a side panel): same box, wider, body scrolls, buttons bottom right */
+.dlg.dlg-panel{width:min(560px,calc(100vw - 32px));max-height:min(760px,calc(100vh - 64px));padding:0;gap:0;overflow:hidden}
+.dlg-panel .dlg-h{padding:22px 24px 14px}
+.dlg-panel .dlg-b{flex:1;min-height:0;overflow:auto;padding:4px 24px 20px;gap:14px}
+.dlg-panel .dlg-b > *{flex-shrink:0}
+.dlg-panel .dlg-f .btn.block{width:auto;flex:none}
+.dlg-panel .dlg-f{flex-direction:row;justify-content:flex-end;flex-wrap:wrap;padding:14px 24px 18px;border-top:1px solid var(--line)}
+@media (max-width:599px){.dlg.dlg-panel{max-height:calc(100vh - 48px)}.dlg-panel .dlg-f > *{flex:1}}
 /* Two switches per row (e.g. Email · Text): column names once at the top of the section, switches line up under them. */
 .srow-cols{display:flex;justify-content:flex-end;padding:8px 0 0;font-size:12px;font-weight:600;color:var(--ink-soft)}
 .srow-cols span,.srow-dual > *{width:64px;display:flex;justify-content:center;flex:none}
