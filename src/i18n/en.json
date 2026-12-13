@@ -1097,7 +1097,13 @@
     "srMove": "move",
     "srOpenK": "open",
     "srFilter": "filter",
-    "srHint": "Type # for client number, T- for receipt"
+    "srHint": "Type # for client number, T- for receipt",
+    "peekTotal": "Total before tip",
+    "boardHide": "Hide board",
+    "boardShow": "Show board",
+    "colW": "Columns",
+    "colDefault": "Default",
+    "colNarrow": "Narrow"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
