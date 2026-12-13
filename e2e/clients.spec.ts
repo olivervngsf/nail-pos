@@ -116,3 +116,47 @@ test("clients version C: table + profile drawer", async ({ page }) => {
   await expect(page.getByTestId("client-row").first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// Clients table (design "Twenty CRM ideas" frame A): views, chips, sort, columns, care note in the row, footer.
+test("clients table: views, filters, sort, columns, care note in the row", async ({ page }) => {
+  test.skip(test.info().project.name === "phone", "phone = cards");
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/clients");
+  const rows = page.getByTestId("client-row");
+  await expect(rows).toHaveCount(6);
+  await expect(page.getByTestId("clients-foot")).toContainText("showing 6");
+  await page.getByTestId("filter-lost").click();
+  await expect(rows).toHaveCount(2);
+  await expect(page.getByTestId("st-slipping")).toHaveCount(2);
+  await page.getByTestId("filter-all").click();
+  // + Filter → usual tech Kim → only Kim's regulars; ✕ removes it.
+  await page.getByTestId("chip-add").click();
+  await page.getByRole("menuitemradio", { name: "Kim" }).click();
+  await expect(rows).toHaveCount(2);
+  await page.getByTestId("chip-tech").click();
+  await expect(rows).toHaveCount(6);
+  // Last visit: last 30 days drops the 2 slipping clients.
+  await page.getByTestId("chip-last").click();
+  await page.getByTestId("last-30").click();
+  await expect(page.getByTestId("st-slipping")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(rows).toHaveCount(6);
+  // Sort by name, then hide the phone column.
+  await page.getByTestId("chip-sort").click();
+  await page.getByTestId("sort-name").click();
+  await expect(rows.first()).toContainText(/^\d*Jen Park/);
+  await page.getByTestId("chip-cols").click();
+  await page.getByTestId("col-phone").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".cl4-tt th", { hasText: "Phone" })).toHaveCount(0);
+  // Care note changed right in the row, then shown in the side panel.
+  const jen = rows.filter({ hasText: "Jen Park" });
+  await jen.getByTestId("care-cell").click();
+  await page.getByTestId("care-input").fill("No cuticle cutting");
+  await page.getByTestId("care-input").press("Enter");
+  await expect(jen.getByTestId("care-cell")).toHaveText("No cuticle cutting");
+  await jen.locator("td").nth(1).click();
+  await expect(page.locator(".cpx")).toContainText("No cuticle cutting");
+  expect(errors).toEqual([]);
+});
