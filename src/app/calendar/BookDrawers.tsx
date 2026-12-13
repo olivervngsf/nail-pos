@@ -263,7 +263,7 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   const step = st === "done" ? 4 : st === "arrived" ? 3 : here ? 2 : st === "confirmed" ? 1 : st === "booked" ? 0 : -1;
   const pre = st === "booked" || st === "confirmed";
   return (
-    <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={<div className="ad-acts">
+    <Drawer eyebrow={t("cfTitle")} title={a.client?.name || t("walkIn")} onClose={onClose} footer={<div className="ad-acts">
       {(pre || st === "arrived") && <span className="eyebrow">{t("adNext")}</span>}
       {(pre || st === "arrived") && <div className="ad-two">
         {canHere && <button type="button" className="ad-big primary" onClick={markHere} data-testid="here-btn"><b>{t("hereBtn")}</b><span>{t("hereHint")}</span></button>}
