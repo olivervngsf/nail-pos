@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Amenities } from "@/components/Amenities";
 import { useTranslations } from "next-intl";
-import { Button, Chip } from "@/components/kit";
+import { Button, Chip, Swap } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { e164 } from "@/lib/auth";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
@@ -291,6 +291,7 @@ function Flow({ page }: { page: Page }) {
             </div>
           )}
 
+          <Swap k={view}>
           {view === "services" && (
             <div className="bw-stack in">
               {group && gi > 0 && <input className="inp" aria-label={t("name")} placeholder={t("guestN", { n: gi + 1 })} value={g.name ?? ""} onChange={(e) => setG({ name: e.target.value })} />}
@@ -374,6 +375,7 @@ function Flow({ page }: { page: Page }) {
               </div>
             </div>
           )}
+          </Swap>
           {msg && <p className="hint err" role="alert">{msg}</p>}
         </section>
 

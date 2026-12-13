@@ -139,7 +139,7 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
   };
 
   return (
-    <main className="ck-main">
+    <main className="ck-main" data-share-to={`ticket-${ticket.id}`}>
       <section className="ck-left">
         <div className="h1">{t("services")}</div>
         <div className="group" data-testid="lines">
@@ -490,7 +490,7 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
     : t("tapTitle");
   const tapFee = tap?.ios && warm.state !== "off" ? `${t("readerFee")} · ${warm.state === "ready" ? t("tapReady") : warm.state === "warming" ? t("tapWarming") : ""}`.replace(/ · $/, "") : t("readerFee");
   return (
-    <main style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "24px 16px" }}>
+    <main data-share-to={`ticket-${ticket.id}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "24px 16px" }}>
       <div style={{ textAlign: "center" }}>
         <div className="cap">{t("ticket", { n: ticketLabel(ticket) })}{ticket.client?.name ? ` · ${ticket.client.name}` : ""}</div>
         <div className="money" style={{ fontSize: 56, lineHeight: "64px" }} data-testid="pay-amount">{$(sum.toPay)}</div>
@@ -635,7 +635,7 @@ function Cash({ desk, ticket, save, onPart }: { desk: Desk; ticket: Ticket; save
   };
 
   return (
-    <main className="ck-main ck-cash">
+    <main className="ck-main ck-cash" data-share-to={`ticket-${ticket.id}`}>
       <section className="card ck-left" style={{ padding: "24px 28px", gap: 18 }}>
         <div className="line"><span style={{ fontSize: 17 }}>{t("due")}</span><span className="num" style={{ fontSize: 20, fontWeight: 600 }}>{$(sum.due + sum.gift)}</span></div>
         {sum.giftPaid > 0 && <div className="line"><span>{t("giftCardPaid")}</span><span>−{$(sum.giftPaid)}</span></div>}
@@ -715,7 +715,7 @@ function Done({ desk, ticket, say }: { desk: Desk; ticket: Ticket; say: (s: stri
   };
 
   return (
-    <main className="ck-main">
+    <main className="ck-main" data-share-to={`ticket-${ticket.id}`}>
       <section className="card ck-left" style={{ padding: "24px 28px", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div className={`okmark pop${ticket.status === "refunded" ? "" : " glow"}`} aria-hidden style={ticket.status === "refunded" ? { background: "var(--orange)" } : undefined}>{ticket.status === "refunded" ? "↩" : <DrawCheck size={30} />}</div>

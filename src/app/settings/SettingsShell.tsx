@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Avatar, Button, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
+import { Avatar, Button, IconSwap, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { lockDevice } from "@/components/RailAccount";
 import { rpc, signOut, SMS_ON, type Role } from "@/lib/auth";
@@ -377,15 +377,22 @@ export function SaveCheck({ dirty, busy, disabled, onSave, onUndo, testId }: {
   const t = useTranslations("settings");
   const [slot, setSlot] = useState<HTMLElement | null | undefined>(undefined);
   useEffect(() => { setSlot(document.getElementById(SAVE_SLOT)); }, []);
+  // Saved (#8): one soft ring on the ✓ when a save goes through.
+  const [ok, setOk] = useState(false);
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy && !dirty) { setOk(true); const h = setTimeout(() => setOk(false), 900); wasBusy.current = false; return () => clearTimeout(h); }
+    wasBusy.current = !!busy;
+  }, [busy, dirty]);
   // A page outside the Settings window (no header slot): a plain Save button where the page put this.
   if (slot === null) return <Button variant="primary" disabled={!dirty || !!disabled || !!busy} onClick={onSave} data-testid={testId}>{busy ? t("saving") : t("save")}</Button>;
   const ui = (
     <span className="set-save">
       {dirty && <span className="set-save-note" data-testid="save-note">{t("notSaved")}</span>}
       {dirty && onUndo && <button type="button" className="set-undo" onClick={onUndo} disabled={busy}>{t("undo")}</button>}
-      <button type="button" className={`set-check${dirty && !disabled ? " on" : ""}`} aria-label={busy ? t("saving") : t("save")} title={t("save")}
+      <button type="button" className={`set-check${dirty && !disabled ? " on" : ""}${ok ? " pulse-ok" : ""}`} aria-label={busy ? t("saving") : t("save")} title={t("save")}
         disabled={!dirty || !!disabled || !!busy} onClick={onSave} data-testid={testId}>
-        {busy ? <span className="set-spin" aria-hidden /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+        <IconSwap k={busy ? "busy" : "ck"}>{busy ? <span className="set-spin" aria-hidden /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}</IconSwap>
       </button>
     </span>
   );

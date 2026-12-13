@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, Drawer, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Button, Drawer, LeftMenu, OfflineBanner, Swap, SyncPill, Toast, TopBar } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { useStored } from "@/lib/useStored";
 import { useDesk, type Desk } from "@/lib/desk";
@@ -197,10 +197,12 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
         </TopBar>
         <OfflineBanner />
         {desk.mode === "demo" && <div className="demo" style={{ margin: "8px 16px 0" }}>{t("demo")}</div>}
+        <Swap k={view} className="cal-swap" partClassName="cal-swap-p">
         {view === "day" && <DayView desk={deskT} day={day} list={list} onBook={setDraft} onOpen={setOpen} say={say}
           waiting={day === today ? waiting : []} onSeat={(a) => setSeatFor(a.id)} onWalkIn={() => setWalkIn(true)} q={q} filter={filter} setFilter={setFilter} />}
         {view === "week" && <WeekView desk={desk} day={day} list={list} onDay={(d) => go("day", d)} onOpen={setOpen} onBook={setDraft} />}
         {view === "month" && <MonthView day={day} list={list} onDay={(d) => go("day", d)} />}
+        </Swap>
       </div>
       {draft && <BookDrawer desk={desk} draft={draft} all={list} onClose={() => setDraft(null)} onBooked={(n, name) => { setDraft(null); say(t("booked", { n, name })); }} onMenuChanged={() => void refresh()} />}
       {opened && <DetailsDrawer desk={desk} a={opened} onClose={() => setOpen(null)} say={say} />}

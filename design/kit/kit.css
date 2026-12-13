@@ -17,6 +17,13 @@
      fast = press, hover, colour · mid = pop-ups, toggles, fades · slow = drawers, sheets, pages. Never over 400ms. */
   --t-fast:140ms; --t-mid:220ms; --t-slow:360ms; --t-out:180ms; --t-out-slow:240ms;
   --ease-exit:cubic-bezier(.4,0,.9,.5);
+  /* Motion rules v2 (Dec 13, Oliver picked 16 of 20): enter = ease-out (--ease), leave ~20%+ quicker (--t-out*),
+     things that MOVE on screen (drag drop, calendar blocks, sliding pill, shared element) = --ease-move (ease-in-out).
+     Press = scale --press. Pop-ups grow from --pop-from out of the button that opened them (--origin, set by
+     src/lib/motion.ts) and shrink back into it. Lists settle in one row after another (--stagger). Success = one
+     soft ring (--t-pulse). Never a bounce (no overshoot), never a tween while a finger holds something. */
+  --ease-move:cubic-bezier(.45,0,.55,1);
+  --press:.97; --pop-from:.95; --stagger:30ms; --t-pulse:700ms;
   /* Weight rule (Oliver, Nov 17): semibold = default emphasis; bold only on purpose (big money, KPI numbers, totals, codes). */
   --fw-regular:400; --fw-medium:500; --fw-semibold:600; --fw-bold:700;
 }
@@ -63,7 +70,7 @@ b,strong{font-weight:600} /* browsers default <b> to bold: semibold is our defau
 /* controls */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--r-sm);border:0;background:var(--paper);box-shadow:var(--shadow-sm);color:var(--ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:transform var(--t-fast) var(--ease),background var(--t-mid) var(--ease),box-shadow var(--t-mid) var(--ease),opacity var(--t-mid)}
 .btn:hover{background:#FAFAFC;color:var(--ink);box-shadow:0 0 0 1px rgba(22,22,26,.10),0 2px 4px rgba(22,22,26,.06)}
-.btn:active{transform:scale(.98)}
+.btn:active:not(:disabled){transform:scale(var(--press))}
 .btn.primary{background:linear-gradient(180deg,#2E2E36 0%,#141418 100%);color:#fff;height:40px;padding:0 18px;font-size:15px;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px #0E0E12,0 2px 6px rgba(22,22,26,.22)}
 .btn.primary:hover{opacity:1;color:#fff;background:linear-gradient(180deg,#3A3A44 0%,#1A1A20 100%)}
 .btn.ghost{background:transparent;box-shadow:none;color:var(--ink-soft)}
@@ -81,24 +88,48 @@ b,strong{font-weight:600} /* browsers default <b> to bold: semibold is our defau
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
 .in{animation:fadeUp var(--t-slow) var(--ease) both}
 .in2{animation:fadeUp var(--t-slow) var(--ease) .08s both}
 .in3{animation:fadeUp var(--t-slow) var(--ease) .16s both}
 .fade{animation:fadeIn var(--t-slow) var(--ease) both}
 .pulse{animation:pulse 1.4s ease-in-out infinite}
 .pop{animation:pop var(--t-slow) var(--ease) both}
+/* Press (#4): anything you tap gives a little. Kit controls have it built in; add .press to any other tap target. */
+.press,.chip,.tile,.pick,.opt{-webkit-tap-highlight-color:transparent}
+.press:active:not(:disabled),.chip:active:not(:disabled),.tile:active,.pick:active:not(:disabled){transform:scale(var(--press))}
+.press{transition:transform var(--t-fast) var(--ease)}
+/* Pop-ups (#10 #11 #12): grow from --pop-from out of their button (origin set on open), shrink back into it on close. */
+@keyframes popIn{from{opacity:0;scale:var(--pop-from)}to{opacity:1;scale:1}}
+.popin{transform-origin:var(--origin,top left);animation:popIn var(--t-mid) var(--ease) both}
+/* Lists (#3 #6): rows / detail parts settle in one after another, only when the list first shows. */
+.stagger:not([data-settled])>*{animation:fadeUp var(--t-slow) var(--ease) both}
+.stagger:not([data-settled])>:nth-child(2){animation-delay:calc(var(--stagger)*1)}
+.stagger:not([data-settled])>:nth-child(3){animation-delay:calc(var(--stagger)*2)}
+.stagger:not([data-settled])>:nth-child(4){animation-delay:calc(var(--stagger)*3)}
+.stagger:not([data-settled])>:nth-child(5){animation-delay:calc(var(--stagger)*4)}
+.stagger:not([data-settled])>:nth-child(6){animation-delay:calc(var(--stagger)*5)}
+.stagger:not([data-settled])>:nth-child(7){animation-delay:calc(var(--stagger)*6)}
+.stagger:not([data-settled])>:nth-child(8){animation-delay:calc(var(--stagger)*7)}
+.stagger:not([data-settled])>:nth-child(9){animation-delay:calc(var(--stagger)*8)}
+.stagger:not([data-settled])>:nth-child(n+10){animation-delay:calc(var(--stagger)*9)}
+/* Success (#8): one soft ring that grows and fades (Paid, Checked in, Saved). No scale, no bounce. */
+@keyframes okPulse{from{box-shadow:0 0 0 0 rgba(47,158,68,.45)}to{box-shadow:0 0 0 12px rgba(47,158,68,0)}}
+.pulse-ok{animation:okPulse var(--t-pulse) var(--ease) backwards}
+/* Icons that change (#18): old one fades + blurs out while the new one fades + sharpens in, same spot (IconSwap). */
+.icon-swap{display:inline-grid;place-items:center;vertical-align:middle}
+.icon-swap>*{grid-area:1/1}
 /* Leaving (src/lib/motion.ts): a silent copy of a closed overlay plays one of these, then is removed.
    Uses translate/scale (not transform) so the overlay's own position (centred, -50%) stays. */
 @keyframes lvFade{to{opacity:0}}
 @keyframes lvRight{to{opacity:0;translate:28px 0}}
 @keyframes lvDown{to{opacity:0;translate:0 20px}}
-@keyframes lvPop{to{opacity:0;scale:.97;translate:0 4px}}
+@keyframes lvPop{to{opacity:0;scale:var(--pop-from)}}
 .lv{pointer-events:none!important;user-select:none}
 .lv-fade{animation:lvFade var(--t-out-slow) var(--ease-exit) forwards!important}
 .lv-right{animation:lvRight var(--t-out-slow) var(--ease-exit) forwards!important}
 .lv-down{animation:lvDown var(--t-out-slow) var(--ease-exit) forwards!important}
-.lv-pop{animation:lvPop var(--t-out) var(--ease-exit) forwards!important}
+.lv-pop{transform-origin:var(--origin,center);animation:lvPop var(--t-out) var(--ease-exit) forwards!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* phone */
@@ -142,7 +173,7 @@ select.inp:hover,.sel:hover{border-color:rgba(22,22,26,.22)}
 /* PIN keypad */
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .key{height:60px;border-radius:14px;border:0;background:var(--paper);box-shadow:0 .5px 0 rgba(0,0,0,.04),0 2px 8px rgba(28,28,30,.06);font:inherit;font-size:24px;font-weight:500;color:var(--ink);cursor:pointer;transition:transform var(--t-fast)}
-.key:active{transform:scale(.96)}
+.key:active{transform:scale(var(--press))}
 .dots{display:flex;gap:14px;justify-content:center}
 .dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);box-sizing:border-box}
 .dots i.on{background:var(--ink)}
@@ -256,8 +287,7 @@ select.inp:hover,.sel:hover{border-color:rgba(22,22,26,.22)}
 .dp-btn .dp-ph{color:var(--muted);font-weight:400}
 .dp-btn.block{display:flex;width:100%;height:40px;justify-content:flex-start}
 .dp-btn .dp-chev{margin-left:auto}
-.dp-pop{position:fixed;z-index:60;background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);display:flex;overflow:hidden;animation:dpIn var(--t-fast) var(--ease) both}
-@keyframes dpIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.dp-pop{position:fixed;z-index:60;background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);display:flex;overflow:hidden;transform-origin:var(--origin,top left);animation:popIn var(--t-mid) var(--ease) both}
 @media (prefers-reduced-motion:reduce){.dp-pop{animation:none}}
 .dp-presets{display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-right:1px solid var(--line);min-width:132px}
 .dp-presets button{height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer;white-space:nowrap}

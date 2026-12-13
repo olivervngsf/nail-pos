@@ -85,6 +85,12 @@ motion:
   out-slow:
     duration: 240ms
     timingFunction: cubic-bezier(.4,0,.9,.5)
+  move:
+    duration: 360ms
+    timingFunction: cubic-bezier(.45,0,.55,1)
+  pulse:
+    duration: 700ms
+    timingFunction: cubic-bezier(.2,.8,.2,1)
 components:
   button:
     backgroundColor: "{colors.paper}"
@@ -202,6 +208,29 @@ Kit tokens only, never a raw time or curve. Enter = `--ease`; leave = `--ease-ex
 Closing fades out via `startLeaveWatch` (`src/lib/motion.ts`); new overlay class → add to `LEAVERS`.
 Reduced motion = instant.
 JS animation (Motion library, `motion`): only via `src/lib/motionTokens.ts` (`mt.*`, `fx.*`, same tokens) and `m.*` elements; CSS stays the default.
+
+**The 16 rules (Dec 13, Oliver).** Tokens in kit.css: `--ease-move` (ease-in-out), `--press` .97, `--pop-from` .95, `--stagger` 30ms, `--t-pulse` 700ms.
+
+| # | Rule | Where it lives |
+|---|---|---|
+| 1 | Enter = ease-out | `--ease` on every enter |
+| 2 | Pop-ups + dropdowns 150–250ms | `--t-mid` (popIn) |
+| 3 | Lists settle in, 30ms apart | `STAGGERS` (motion.ts) + globals.css; kit `.stagger` |
+| 4 | Press = scale .97 | motion.ts press watcher (every button/tile); `data-nopress` opts out |
+| 6 | Details settle in after the panel | `.stagger` on the panel body |
+| 8 | Success = one soft ring | kit `.pulse-ok`, `.okmark.glow`, `.bw-check` |
+| 9 | Moves = ease-in-out | `--ease-move` (calendar blocks, sliding pill, shared element) |
+| 10 | Pop-ups start at .95, never 0 | `--pop-from` |
+| 11 | Pop-ups grow from their button | motion.ts sets `--origin` (`POPS`) |
+| 12 | …and shrink back into it | `.lv-pop` keeps `--origin` |
+| 13 | No bounce | no overshoot keyframes, no springs |
+| 14 | No tween while held | `.cb.drag`, `[data-dragging]` = transition none |
+| 15 | Leave ≥20% quicker | `--t-out`, `--t-out-slow` |
+| 16 | States overlap | kit `Swap` (booking steps, Day/Week/Month) |
+| 18 | Icons crossfade + blur | kit `IconSwap` (SaveCheck, SyncPill, StatusIcon) |
+| 20 | Tapped thing grows into what it opens | `shareGo` + `data-share` / `data-share-to` (src/lib/sharedNav.ts); in one screen `m.div layoutId` + `mt.move` |
+
+Skipped on purpose: #5 knob stretch, #7 arcs, #19 rubber band. #17 masks = marketing / onboarding pages only.
 
 ## Voice & Content Strategy
 

@@ -12,6 +12,7 @@ import { CreditRing } from "@/components/CreditRing";
 import { hide, isHidden, unhide, type Keep } from "@/lib/banners";
 import { collapseOut } from "@/lib/motion";
 import { useMe } from "@/lib/me";
+import { IconSwap } from "./IconSwap";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -401,7 +402,7 @@ export function SyncPill() {
   // Tap to send them again (e.g. after signing in, or once the server is fixed).
   if (s.parked) return <button type="button" className="pill warn" style={{ cursor: "pointer", font: "inherit", fontSize: 12, color: "var(--ink)" }} data-testid="sync-pill" data-state="stuck" title={s.lastError} onClick={() => void retryParked().then(syncNow)}><span aria-hidden>!</span>{t("stuck", { count: s.parked })}</button>;
   if (s.syncing || s.pending) return <span className="pill" data-testid="sync-pill" data-state="syncing"><span className="dot pulse" aria-hidden />{t("syncing")}</span>;
-  return <span className="pill ok" data-testid="sync-pill" data-state="online" title={t("saved")}>{justSaved ? <DrawCheck size={12} className="pill-ck" /> : <span className="dot" aria-hidden />}<span className="pill-t">{t("saved")}</span></span>;
+  return <span className="pill ok" data-testid="sync-pill" data-state="online" title={t("saved")}><IconSwap k={justSaved ? "ck" : "dot"}>{justSaved ? <DrawCheck size={12} className="pill-ck" /> : <span className="dot" aria-hidden />}</IconSwap><span className="pill-t">{t("saved")}</span></span>;
 }
 
 /** Strip under the top bar while offline, or when something didn't save. X folds it into the sync pill. */
@@ -420,3 +421,5 @@ export function OfflineBanner() {
 }
 export { DateField, DatePicker, DateRangePicker, MonthPicker, type RangePreset } from "./DatePicker";
 export { TimePicker, timeList, fmt12 } from "./TimePicker";
+export { IconSwap } from "./IconSwap";
+export { Swap } from "./Swap";
