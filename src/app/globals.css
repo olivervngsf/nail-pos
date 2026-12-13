@@ -587,7 +587,11 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 .bw-steps span.on { color: var(--ink); }
 .bw-steps b { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--line); color: var(--ink-soft); align-items: center; justify-content: center; font-size: 11px; margin-right: 6px; }
 .bw-steps span.on b { background: var(--ink); color: var(--paper); }
-.bw-steps span.done b { background: var(--jade); color: var(--paper); }
+.bw-steps button.done { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; border-radius: 8px; transition: color var(--t-fast) var(--ease); }
+.bw-steps button.done:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.bw-steps button.done b { background: var(--jade); color: var(--paper); }
+.bw-steps span { display: inline-flex; align-items: center; }
+@media (pointer: coarse) { .bw-steps button.done { min-height: 44px; } }
 .bw-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .bw-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bw-grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -604,11 +608,49 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 .bw-day { flex: 1 0 64px; height: 62px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
 .bw-day.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .bw-day.on .cap { color: rgba(255,255,255,.75); }
+/* Day strip ‹ › (Dec 12, Oliver: "can't go back and forward"): month of the days in view + round arrows. */
+.bw-dstrip { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bw-dhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bw-dhead .cap { font-weight: 600; color: var(--ink); }
+.bw-dnavs { display: flex; gap: 6px; }
+.bw-dnav { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font: inherit; font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; transition: background var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease); }
+.bw-dnav:hover:not(:disabled) { background: var(--fill); }
+.bw-dnav:disabled { opacity: .35; cursor: default; }
+.bw-days { scroll-snap-type: x proximity; scrollbar-width: none; }
+.bw-days::-webkit-scrollbar { display: none; }
+.bw-day { scroll-snap-align: start; }
+@media (pointer: coarse) { .bw-dnav { width: 44px; height: 44px; } }
 .bw-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .bw-slot { height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .bw-slot.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .bw-guest { height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--fill); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .bw-guest.on { background: var(--ink); color: var(--paper); }
+/* Group booking: a guest with no service yet gets a small orange dot; the cart + Continue say who still needs one. */
+.bw-guest { position: relative; }
+.bw-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+.bw-cart .bw-link.cap { margin: 0; padding: 2px 0; font-size: 13px; text-align: left; color: var(--orange-text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.bw-cart .bw-link.cap:hover { background: none; }
+/* Cart hierarchy (Dec 12, Oliver: "no hierarchy"): when on top (big time), then one group per guest
+   (name + subtotal, tech, quiet service lines), hairline between guests, then the total. */
+.bw-cwhen { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--fill); }
+.bw-cwhen b { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.bw-cguests { display: flex; flex-direction: column; }
+.bw-cguest { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; }
+.bw-cguest + .bw-cguest { border-top: 1px solid var(--line); }
+.bw-cguest:first-child { padding-top: 4px; }
+.bw-chead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; }
+.bw-chead b { font-weight: 600; }
+.bw-chead .num { font-weight: 600; }
+.bw-cline { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; color: var(--ink-soft); }
+.bw-cline .cap { display: block; margin-top: 1px; }
+.bw-cline .num { color: var(--ink-soft); }
+.bw-total b { font-size: 20px; font-weight: 700; }
+.bw-why { margin: 0; text-align: center; color: var(--orange-text); font-weight: 600; }
+.bw-none { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 8px 0; }
+.bw-same { align-self: flex-start; border: 1px dashed var(--line); background: var(--paper); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; transition: background var(--t-fast) var(--ease); }
+.bw-same:hover { background: var(--fill); }
+.bw-stf:disabled { opacity: .45; cursor: default; }
+.bw-cguest:not(:has(.bw-chead)) .bw-cline, .bw-cguest:not(:has(.bw-chead)) .bw-cline .num { color: var(--ink); }
 .bw-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .bw-hello { padding: 12px 14px; border-radius: 14px; background: var(--jade-soft); font-size: 14px; }
 .bw-check-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
