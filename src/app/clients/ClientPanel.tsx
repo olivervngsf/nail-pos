@@ -106,6 +106,7 @@ export function ClientPanel({ who, p, onClose, onPrev, onNext, reload, say }: {
         <div className="cpx-who">
           <span className="av lg">{initials(p.name)}</span>
           <div style={{ flex: 1, minWidth: 0 }}>
+            <span className="eyebrow" data-testid="panel-eyebrow">{tc("colClient")}</span>
             <div className="h2 cpx-name">{p.name || `••${last4(p.phone)}`}</div>
             <div className="cap num cpx-sub">
               {p.number ? <span data-testid="client-number">{tc("clientNo", { n: p.number })}</span> : null}
