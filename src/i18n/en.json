@@ -1102,8 +1102,7 @@
     "boardHide": "Hide board",
     "boardShow": "Show board",
     "colW": "Columns",
-    "colDefault": "Default",
-    "colNarrow": "Narrow"
+    "colFit": "{n} techs on screen"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
