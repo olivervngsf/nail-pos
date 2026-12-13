@@ -1,6 +1,7 @@
 "use client";
 // Booking calendar (desk). Booking board: D1–D13 day (drag create / move / resize, 15-min snap, undo, overlaps side by side +
 // alert, peek → details, quick-book card), W1–W2 week, M1–M2 month, phone = one staff column at a time.
+import { SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceTag";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -277,7 +278,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       const k = kind(a);
       if (k !== "cancel") c.all++;
       if (ONLINE.has(a.source)) c.online++;
-      if (a.source === "kiosk" || a.source === "walk_in") c.walk++;
+      if (sourceTag(a.source) === "walk") c.walk++;
       if (k in c) c[k]++;
     }
     return c;
@@ -300,7 +301,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
     if (filter === "all") return true;
     if (filter === "overlap") return overlapIds.has(a.id);
     if (filter === "online") return ONLINE.has(a.source);
-    if (filter === "walk") return a.source === "kiosk" || a.source === "walk_in";
+    if (filter === "walk") return sourceTag(a.source) === "walk";
     return kind(a) === filter;
   };
   const colW = () => (gridRef.current?.clientWidth ?? 800) / Math.max(1, cols.length);
@@ -500,8 +501,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                   : k === "paid" ? t("stx_paid", { how: payHow(tk, t) })
                   : k === "cancel" ? (st === "no_show" ? t("stx_noshow") : t("stx_cancel"))
                   : k === "conf" ? t("stx_conf") : t("stx_unconf");
-                const srcTag = ONLINE.has(a.source) ? ["web", t("srcTagOnline")] : a.source === "kiosk" || a.source === "walk_in" ? ["walk", t("srcTagWalk")]
-                  : a.source === "phone" ? ["", t("srcTagPhone")] : ["", t("srcTagDesk")];
+                const tg = sourceTag(a.source), srcTag = [tg === "phone" ? "" : tg, t(SOURCE_TAG_KEY[tg])];
                 return (
                   <div key={a.id} className={`cb ${k} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
                     style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)` }}
@@ -557,7 +557,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
               {(["unconf", "conf", "here", "chair", "ready", "paid", "cancel"] as const).map((k) => (
                 <span key={k} className="cal-kr"><i className={k} /><span><b>{t(`ct_${k}`)}</b>{t(`key_${k}`)}</span></span>))}
               <span className="cap" style={{ marginTop: 6 }}>{t("key_src")}</span>
-              <span style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>{["srcTagOnline", "srcTagPhone", "srcTagDesk", "srcTagWalk"].map((k) => <span key={k} className={`cb-src ${k === "srcTagOnline" ? "web" : k === "srcTagWalk" ? "walk" : ""}`} style={{ position: "static" }}>{t(k)}</span>)}</span>
+              <span style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>{["srcTagOnline", "srcTagPhone", "srcTagWalk"].map((k) => <span key={k} className={`cb-src ${k === "srcTagOnline" ? "web" : k === "srcTagWalk" ? "walk" : ""}`} style={{ position: "static" }}>{t(k)}</span>)}</span>
             </span>
           </span>
         </div>

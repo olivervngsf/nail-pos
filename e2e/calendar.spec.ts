@@ -100,11 +100,11 @@ test("calendar: book, move with undo, check in, week + month", async ({ page }) 
   await page.getByTestId("confirm").click();
   await expect(vy).toContainText("Confirmed");
   if (!phone) {
-    // Right-click → menu → client is here (green "Here"), then 15 min later + Undo
+    // Right-click → menu → client is here (green "Checked in"), then 15 min later + Undo
     await vy.click({ button: "right" });
     await expect(page.getByTestId("cal-menu")).toBeVisible();
     await page.getByRole("menuitem", { name: "Client is here" }).click();
-    await expect(vy).toContainText("Here");
+    await expect(vy).toContainText("Checked in");
     await vy.click({ button: "right" });
     await page.getByRole("menuitem", { name: "15 min later" }).click();
     await expect(vy).toContainText("pedicure · 3:15");
@@ -113,7 +113,7 @@ test("calendar: book, move with undo, check in, week + month", async ({ page }) 
   } else {
     await vy.click();
     await page.getByTestId("here-btn").click();
-    await expect(vy).toContainText("Here");
+    await expect(vy).toContainText("Checked in");
   }
   await vy.click();
   await page.getByTestId("check-in").click();
