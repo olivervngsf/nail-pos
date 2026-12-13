@@ -120,6 +120,31 @@ export function Row({ size, title, sub, right, className, ...p }: Omit<React.HTM
     </div>
   );
 }
+/* ---------- settings rows (Dec 13, "Settings like Claude": DESIGN.md R1–R5) ---------- */
+/** One settings section: a plain heading (no card, no ALL CAPS) + optional grey lead line + its rows. */
+export function SettingSection({ title, lead, children, className, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title"> & { title?: ReactNode; lead?: ReactNode }) {
+  return (
+    <section className={cx("sset", className)} {...p}>
+      {title && <h2 className="sset-h">{title}</h2>}
+      {lead && <p className="sset-lead">{lead}</p>}
+      <div className="sset-rows">{children}</div>
+    </section>
+  );
+}
+/** One setting: label + one grey line on the left, ONE control on the right (Switch, small Button, `.sel`, value).
+ *  `href` = the whole row opens a sub-page (value + ›). `stack` = control goes under the text (long chip lists). */
+export function SettingRow({ label, desc, control, value, href, stack, wrap, off, className, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title"> & {
+  label: ReactNode; desc?: ReactNode; control?: ReactNode; value?: ReactNode; href?: string; stack?: boolean; wrap?: boolean; off?: boolean;
+}) {
+  const cls = cx("srow", stack && "stack", wrap && "wrap", off && "off", className);
+  const body = (
+    <>
+      <span className="srow-t"><span className="srow-l">{label}</span>{desc && <span className="srow-d">{desc}</span>}</span>
+      {(control || value || href) && <span className="srow-c">{value != null && <span className="srow-v">{value}</span>}{control}{href && <span className="srow-chev" aria-hidden>›</span>}</span>}
+    </>
+  );
+  return href ? <Link href={href} className={cls} {...(p as React.HTMLAttributes<HTMLAnchorElement>)}>{body}</Link> : <div className={cls} {...(p as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>;
+}
 export const Tag = ({ tone, children }: { tone?: "jade"; children: ReactNode }) => <span className={cx("tag", tone)}>{children}</span>;
 export const Avatar = ({ name, large, src, className }: { name: string; large?: boolean; src?: string; className?: string }) => (
   <span className={cx("av", large && "lg", src && "has-photo", className)} aria-hidden>
@@ -195,7 +220,7 @@ function useOverlay(box: RefObject<HTMLElement | null>, onClose?: () => void) {
     const before = document.activeElement as HTMLElement | null;
     // Mouse screens: first field first (Add member → Name). Touch: the dialog itself, so no keyboard pops up.
     const fine = window.matchMedia?.("(pointer: fine)").matches;
-    const first = (fine && el.querySelector<HTMLElement>(".drawer-b input:not([disabled]), .drawer-b select, .drawer-b textarea")) || el;
+    const first = (fine && el.querySelector<HTMLElement>(".drawer-b input:not([disabled]), .drawer-b select, .drawer-b textarea, .dlg-b input:not([disabled]), .dlg-b select, .dlg-b textarea")) || el;
     if (!el.contains(document.activeElement)) first.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
       if (overlays[overlays.length - 1] !== el) return; // only the top layer answers
@@ -227,6 +252,24 @@ export function Drawer({ title, onClose, footer, children }: { title: string; on
         <div className="drawer-h"><span style={{ flex: 1 }}>{title}</span><Button variant="ghost" size="sm" aria-label="Close" onClick={onClose}>✕</Button></div>
         <div className="drawer-b">{children}</div>
         {footer && <div className="drawer-f">{footer}</div>}
+      </div>
+    </>
+  );
+  return host ? createPortal(ui, host) : null;
+}
+/** Small centred box for ONE focused job (1–3 fields, one full-width button, one help line). Title + X, Esc, focus kept
+ *  inside. Phones: sits at the bottom. Use instead of a side Drawer inside Settings (DESIGN.md R5). */
+export function Dialog({ title, onClose, help, footer, children, testId }: { title: string; onClose: () => void; help?: ReactNode; footer?: ReactNode; children?: ReactNode; testId?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const host = useOverlay(box, onClose);
+  const ui = (
+    <>
+      <button className="dlg-scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div ref={box} className="dlg" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} data-testid={testId}>
+        <div className="dlg-h"><h2 className="dlg-t">{title}</h2><button type="button" className="dlg-x" aria-label="Close" onClick={onClose}><XIcon /></button></div>
+        {children && <div className="dlg-b">{children}</div>}
+        {footer && <div className="dlg-f">{footer}</div>}
+        {help && <p className="dlg-help">{help}</p>}
       </div>
     </>
   );

@@ -13,6 +13,22 @@ test("kit page shows every piece with no errors", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("settings rows: label left, one control right; Set up opens a small centred dialog", async ({ page }) => {
+  await page.goto("/kit");
+  const box = page.getByTestId("kit-settings");
+  await expect(box.getByRole("heading", { name: "Reminders" })).toBeVisible();
+  const row = box.locator(".srow").first();
+  const label = await row.locator(".srow-l").boundingBox();
+  const ctrl = await row.getByRole("switch").boundingBox();
+  expect(ctrl!.x).toBeGreaterThan(label!.x + label!.width); // control sits right of the words
+  await box.getByRole("button", { name: "Set up" }).click();
+  const dlg = page.getByRole("dialog", { name: "Set up two-step login" });
+  await expect(dlg).toBeVisible();
+  await expect(dlg.getByRole("button", { name: "Text me a code" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dlg).toHaveCount(0);
+});
+
 test("a write saved offline is sent once when back online", async ({ page, context }, info) => {
   const url = `/kit?tag=${info.project.name}-${Date.now()}`;
   await page.goto(url);

@@ -2663,7 +2663,8 @@
       "slipSub": "Every ticket, tips, check vs cash, signature line",
       "openSheet": "Open payout sheet"
     },
-    "searchBack": "Search"
+    "searchBack": "Search",
+    "savedNow": "Saved"
   },
   "promo": {
     "title": "Send promo text",

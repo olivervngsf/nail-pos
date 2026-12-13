@@ -949,7 +949,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 /* Groups (Nov 25): a hairline + air between groups. Heading (Oliver, Nov 26, from the Settings board): small grey caps. */
 .set-nav-group { display: flex; flex-direction: column; gap: 1px; padding: 12px 0; }
 .set-nav-group + .set-nav-group { border-top: 1px solid var(--line); }
-.set-nav-h { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); padding: 2px 10px 6px; }
 /* Activity log */
 .act-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .act-tile { background: var(--paper); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
@@ -1066,7 +1065,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 .set-nav-items { display: flex; flex-direction: column; gap: 1px; }
 .set-nav a .set-ico { width: 18px; height: 18px; flex: none; margin-right: 10px; color: var(--ink-soft); }
 .set-nav a.on .set-ico { color: var(--ink); }
-.set-nav .new-tag { margin-left: 8px; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; background: #E7F0FD; color: #1B4F9C; }
 @media (min-width: 900px) {
   .set-scrim { left: 76px; }
   /* Like Claude's: centred, not edge to edge; at most 1160 wide and 860 tall. */
@@ -1088,7 +1086,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
   .set-win .set-nav-group { padding: 12px 0; }
   .set-win .set-nav-group + .set-nav-group { border-top: 0; position: relative; }
   .set-win .set-nav-group + .set-nav-group::before { content: ""; position: absolute; top: 0; left: 14px; right: 14px; border-top: 1px solid var(--line); }
-  .set-win .set-nav-h { padding: 4px 12px 8px; }
   .set-win .set-nav-items { gap: 2px; }
 }
 @media (max-width: 899px) {
