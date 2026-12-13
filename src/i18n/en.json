@@ -398,7 +398,15 @@
     "shareTip": "Share the tip",
     "byService": "By service",
     "evenly": "Evenly",
-    "previewNote": "Preview with sample data. No payment is taken."
+    "previewNote": "Preview with sample data. No payment is taken.",
+    "extraAdd": "Add extra for one tech",
+    "extraWho": "Who gets the extra?",
+    "extraFor": "Extra for {name}",
+    "extraNote": "+{amount} extra",
+    "extraRemove": "Remove",
+    "extraDone": "Done",
+    "extraAmount": "Extra amount",
+    "extraHint": "On top of the tip above. All of it goes to {name}."
   },
   "gift": {
     "kind_digital": "Digital",

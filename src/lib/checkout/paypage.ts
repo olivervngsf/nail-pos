@@ -42,3 +42,26 @@ export function techNames(techs: PayTech[], and: string): string | null {
   if (names.length !== techs.length || !names.length || names.length > 2) return null;
   return names.join(` ${and} `);
 }
+
+/** Extra quick amounts a client can add for one tech, on top of the shared tip. */
+export const EXTRA_AMOUNTS = [500, 1000, 2000];
+
+/** Clean extras: one whole-cent amount ≥ 0 per tech, in tech order. */
+export const cleanExtras = (extras: unknown, n: number): number[] =>
+  Array.from({ length: n }, (_, i) => { const v = Array.isArray(extras) ? Number(extras[i]) : 0; return Number.isFinite(v) && v > 0 ? Math.round(v) : 0; });
+
+/** What each tech gets: their part of the shared tip + any extra the client gave just to them. */
+export function tipParts(sharedCents: number, techCents: number[], split: TipSplit, extras: number[] = []): number[] {
+  const ex = cleanExtras(extras, techCents.length);
+  const base = tipShares(sharedCents, techCents, split);
+  return techCents.map((_, i) => (base[i] ?? 0) + ex[i]);
+}
+
+/** Server side: Stripe gives the whole tip; extras come off first (each to its tech), the rest is shared.
+ *  If Stripe took less than the extras (never expected), the whole tip is shared the normal way so no cent is lost. */
+export function settleTips(tipCents: number, techCents: number[], split: TipSplit, extras: number[] = []): number[] {
+  const ex = cleanExtras(extras, techCents.length);
+  const sum = ex.reduce((a, b) => a + b, 0);
+  if (sum > tipCents) return tipShares(tipCents, techCents, split);
+  return tipParts(tipCents - sum, techCents, split, ex);
+}

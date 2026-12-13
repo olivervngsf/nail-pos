@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asLayout, asSplit, firstName, techNames, techTotals, tipShares } from "./paypage";
+import { asLayout, asSplit, cleanExtras, firstName, settleTips, techNames, techTotals, tipParts, tipShares } from "./paypage";
 
 describe("pay page", () => {
   it("falls back to the Receipt layout and the by-service split", () => {
@@ -44,5 +44,25 @@ describe("pay page", () => {
     expect(techNames([], "and")).toBeNull();
     expect(techNames([{ name: "A", cents: 1 }, { name: "B", cents: 1 }, { name: "C", cents: 1 }], "and")).toBeNull();
     expect(techNames([{ name: "", cents: 1 }], "and")).toBeNull();
+  });
+
+  it("adds an extra for one tech on top of the shared tip", () => {
+    // $21.60 shared by price ($70 / $38) + $10 just for Kim.
+    expect(tipParts(2160, [7000, 3800], "service", [0, 1000])).toEqual([1400, 760 + 1000]);
+    expect(tipParts(0, [7000, 3800], "service", [0, 1000])).toEqual([0, 1000]);
+    expect(tipParts(2000, [7000, 3800], "even", [500, 0])).toEqual([1500, 1000]);
+  });
+
+  it("cleans extras: whole cents, no negatives, one per tech", () => {
+    expect(cleanExtras([100.4, -5, "x", 300], 3)).toEqual([100, 0, 0]);
+    expect(cleanExtras(null, 2)).toEqual([0, 0]);
+  });
+
+  it("server takes extras off the Stripe tip first, shares the rest, never loses a cent", () => {
+    const parts = settleTips(3160, [7000, 3800], "service", [0, 1000]);
+    expect(parts).toEqual([1400, 1760]);
+    expect(parts.reduce((a, b) => a + b, 0)).toBe(3160);
+    // Stripe took less than the extras (never expected): share it all the normal way.
+    expect(settleTips(500, [7000, 3800], "service", [0, 1000])).toEqual(tipShares(500, [7000, 3800], "service"));
   });
 });
