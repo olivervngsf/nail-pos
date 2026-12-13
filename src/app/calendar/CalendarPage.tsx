@@ -509,7 +509,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                 return (
                   <div key={a.id} className={`cb ${k} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
                     style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)` }}
-                    data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
+                    data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)} · ${status}`}
                     onKeyDown={(ev) => ev.key === "Enter" && onOpen(a.id)} {...peek.bind(a)}
                     onContextMenu={(ev) => { ev.preventDefault(); ev.stopPropagation(); if (!hold.current) setMenu({ x: ev.clientX, y: ev.clientY, id: a.id }); }}
                     onPointerDown={(ev) => {

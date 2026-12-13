@@ -152,7 +152,8 @@ select.inp:hover,.sel:hover{border-color:rgba(22,22,26,.22)}
 .hint{font-size:13px;line-height:18px;color:var(--ink-soft);margin-top:6px}
 .hint.err{color:var(--red)}
 /* Chip: filters + quick picks. 36px. .on = chosen, .sug = AI suggestion (dashed) */
-.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;transition:background var(--t-mid),border-color var(--t-mid),color var(--t-mid)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;white-space:nowrap;flex-shrink:0;max-width:100%;border-radius:999px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;transition:background var(--t-mid),border-color var(--t-mid),color var(--t-mid)}
+.chip-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .chip:hover{border-color:#D4D4DC}
 @media (pointer:coarse){.chip{height:36px;font-size:14px}}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -391,7 +392,7 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 .saved-flash.err{color:var(--red)}
 /* Dialog: small centred box for one focused job (1–3 fields, one button). Title + X, one help line. */
 .dlg-scrim{position:fixed;inset:0;z-index:60;background:rgba(28,28,30,.32);border:0;padding:0;animation:fadeIn var(--t-mid) var(--ease) both}
-.dlg{position:fixed;z-index:61;left:50%;top:50%;translate:-50% -50%;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:24px;display:flex;flex-direction:column;gap:16px;animation:popIn var(--t-mid) var(--ease) both;--pop-from:.96;outline:0}
+.dlg{position:fixed;z-index:61;left:50%;top:50%;translate:-50% -50%;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:24px;display:flex;flex-direction:column;gap:16px;animation:popIn var(--t-mid) var(--ease) both;--pop-from:.96;outline:0}
 .dlg-h{display:flex;align-items:flex-start;gap:12px}
 .dlg-t{flex:1;margin:0;font-size:19px;line-height:26px;font-weight:600;letter-spacing:-0.02em}
 .dlg-x{flex:none;width:32px;height:32px;margin:-4px -6px 0 0;border:0;border-radius:8px;background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer}
@@ -402,13 +403,13 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 @media (pointer:coarse){.dlg-x{width:44px;height:44px;margin:-10px -12px 0 0}}
 @media (max-width:599px){.dlg{top:auto;bottom:8px;translate:-50% 0;border-radius:24px}}
 /* A bigger job inside the Settings window (was a side panel): same box, wider, body scrolls, buttons bottom right */
-.dlg.dlg-panel{width:min(560px,calc(100vw - 32px));max-height:min(760px,calc(100vh - 64px));padding:0;gap:0;overflow:hidden}
+.dlg.dlg-panel{width:min(560px,calc(100vw - 32px));max-height:min(760px,calc(100dvh - 64px));padding:0;gap:0;overflow:hidden}
 .dlg-panel .dlg-h{padding:22px 24px 14px}
 .dlg-panel .dlg-b{flex:1;min-height:0;overflow:auto;padding:4px 24px 20px;gap:14px}
 .dlg-panel .dlg-b > *{flex-shrink:0}
 .dlg-panel .dlg-f .btn.block{width:auto;flex:none}
 .dlg-panel .dlg-f{flex-direction:row;justify-content:flex-end;flex-wrap:wrap;padding:14px 24px 18px;border-top:1px solid var(--line)}
-@media (max-width:599px){.dlg.dlg-panel{max-height:calc(100vh - 48px)}.dlg-panel .dlg-f > *{flex:1}}
+@media (max-width:599px){.dlg.dlg-panel{max-height:calc(100dvh - 48px)}.dlg-panel .dlg-f > *{flex:1}}
 /* Two switches per row (e.g. Email · Text): column names once at the top of the section, switches line up under them. */
 .srow-cols{display:flex;justify-content:flex-end;padding:8px 0 0;font-size:12px;font-weight:600;color:var(--ink-soft)}
 .srow-cols span,.srow-dual > *{width:64px;display:flex;justify-content:center;flex:none}
