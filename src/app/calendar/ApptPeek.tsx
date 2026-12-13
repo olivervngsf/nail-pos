@@ -1,6 +1,7 @@
 "use client";
 // Hover card for a calendar booking (mouse only): full name, time, services, tech, status, where it was booked.
 // Narrow columns cut names ("Kimb…"); this shows the whole booking without opening the drawer.
+import { SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceTag";
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -9,7 +10,6 @@ import { isBlocked, type Appt } from "@/lib/booking/appts";
 import { fmtMin, minutesOf } from "@/lib/booking/grid";
 import { statusOf } from "./BookDrawers";
 
-const ONLINE = new Set(["web", "google", "website", "instagram", "qr", "text"]);
 const W = 260;
 
 type Peek = { a: Appt; r: DOMRect };
@@ -39,8 +39,7 @@ function PeekCard({ a, r, staff }: { a: Appt; r: DOMRect; staff: string }) {
   const st = statusOf(a);
   const s = minutesOf(a.start), e = minutesOf(a.end);
   const total = a.services.reduce((x, y) => x + y.cents, 0);
-  const src = ONLINE.has(a.source) ? ["web", t("srcTagOnline")] : a.source === "kiosk" || a.source === "walk_in" ? ["walk", t("srcTagWalk")]
-    : a.source === "phone" ? ["", t("srcTagPhone")] : ["", t("srcTagDesk")];
+  const tg = sourceTag(a.source), src = [tg === "phone" ? "" : tg, t(SOURCE_TAG_KEY[tg])];
   const vw = window.innerWidth, vh = window.innerHeight;
   const left = r.right + 8 + W <= vw ? r.right + 8 : Math.max(8, r.left - 8 - W);
   const top = Math.min(Math.max(8, r.top), vh - 220);

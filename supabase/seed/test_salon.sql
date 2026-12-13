@@ -2,6 +2,7 @@
 -- Safe to re-run. People link on first sign-in by phone (claim_memberships), same path as a real invite.
 -- Test phones + fixed codes: Supabase Auth > Phone > "Test phone numbers and OTPs" (e.g. 15550100001=123456 ... 15550100009=123456).
 -- After this file, run test_salon_activity.sql for a lived-in salon (clients, 3 weeks of tickets, bookings, gift cards, points).
+-- Then test_salon_next_3_months.sql for every calendar scenario over the next 3 months (all colours + WEB/PHONE/DESK/WALK-IN tags).
 --
 --   phone          who            role        PIN   pay
 --   +15550100001   Lan Nguyen     owner       -     -

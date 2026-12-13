@@ -55,7 +55,7 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
 
       <div className="eyebrow" style={{ padding: "8px 6px 2px" }}>{t("lbTechs")}</div>
       {rows.map((r) => {
-        const c = COLOR[r.state];
+        const c = r.state === "soon" && r.here ? "#2F9E44" : COLOR[r.state]; // checked in = green (colour rule, Dec 13)
         const line = r.state === "busy" ? `${r.appt?.client?.name || t("walkIn")} · ${r.appt?.services.map((s) => s.name).join(" + ") || ""}`
           : r.state === "break" ? t("lbOnBreak")
           : r.state === "soon" ? `${r.appt?.client?.name || t("walkIn")} · ${fmtMin(Math.floor((r.secs! + nowSec) / 60))}`
