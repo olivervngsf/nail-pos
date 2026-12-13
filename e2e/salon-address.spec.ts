@@ -19,5 +19,6 @@ test("Settings → Salon: address shows what's missing, saves only a full addres
 test("Settings menu: grouped by job", async ({ page }) => {
   await page.goto("/settings/salon");
   const nav = page.locator(".set-nav");
-  for (const g of ["Salon", "Team & time clock", "Taking payments", "Clients & booking", "Pay the team"]) await expect(nav.getByText(g, { exact: true })).toBeAttached();
+  // No headings any more (Settings like Claude): each group is a labelled group split by a thin line.
+  for (const g of ["Salon", "Team & time clock", "Taking payments", "Clients & booking", "Pay the team"]) await expect(nav.getByRole("group", { name: g, exact: true, includeHidden: true })).toBeAttached();
 });
