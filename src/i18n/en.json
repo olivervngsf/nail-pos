@@ -2814,7 +2814,8 @@
     "swipeHint": "Swipe left or right for another day.",
     "totalBeforeTip": "Total before tip",
     "repeats": "Every {n, plural, one {week} other {# weeks}}",
-    "bookedOnline": "Booked online"
+    "bookedOnline": "Booked online",
+    "addService": "+ Add a service"
   },
   "go": {
     "title": "Set up this device",

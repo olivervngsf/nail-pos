@@ -93,3 +93,24 @@ test("tech changes a booking from My schedule", async ({ page }) => {
   await page.getByTestId("sb-change").click();
   await expect(page.getByTestId("sb-next")).toBeVisible();
 });
+
+test("tech adds an upsell to the client in their chair, no slip needed", async ({ page }) => {
+  // save the sample day on the device, then seat Rosa Diaz in Kim's chair with an open ticket
+  await page.goto("/t/book");
+  await page.getByRole("button", { name: /Mai Pham/ }).click();
+  await page.getByTestId("sb-cancel").click();
+  await page.getByTestId("sb-cancel-yes").click();
+  await expect(page.getByText(/^Canceled /)).toBeVisible();
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem("nailpos.appts.v1") || "{}");
+    c["demo-appt-6"] = { ...c["demo-appt-6"], status: "arrived", arrivedAt: new Date(Date.now() - 20 * 60000).toISOString(), ticketId: "tk-rosa", ticketStatus: "open" };
+    localStorage.setItem("nailpos.appts.v1", JSON.stringify(c));
+  });
+  await page.goto("/t");
+  await expect(page.getByTestId("in-chair")).toContainText("Rosa Diaz");
+  await expect(page.getByTestId("in-chair-add")).toHaveAttribute("href", "/t/ticket/tk-rosa");
+  await page.goto("/t/schedule");
+  await page.getByRole("button", { name: /Rosa Diaz/ }).click();
+  await expect(page.getByTestId("sched-add")).toHaveAttribute("href", "/t/ticket/tk-rosa");
+  await expect(page.getByTestId("sched-change")).toHaveCount(0);
+});

@@ -144,9 +144,12 @@ function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () =
   const lock = lockOf(a);
   const mayEdit = !!me && can(perms, me.role, "tech.edit", me.id);
   const mayCancel = !!me && can(perms, me.role, "tech.cancel", me.id);
-  const why = lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
+  // Client in the chair with an open ticket: upsells go straight onto the ticket (same page as scanning the slip).
+  const upsell = lock === "started" && a.ticketId && a.ticketStatus !== "paid" ? a.ticketId : null;
+  const why = upsell ? "" : lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
   const footer = (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
+      {upsell && <Link className="btn primary block" href={`/t/ticket/${upsell}`} data-testid="sched-add">{t("addService")}</Link>}
       {!lock && mayEdit && <Link className="btn primary block" href={`/t/book?open=${a.id}`} data-testid="sched-change">{tb("change")}</Link>}
       {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}
       <Button block onClick={onClose}>{t("close")}</Button>
@@ -163,7 +166,7 @@ function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () =
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><Status a={a} />{a.repeat && <span className="tag">{t("repeats", { n: a.repeat.everyWeeks })}</span>}{a.source === "web" || a.source === "website" || a.source === "instagram" || a.source === "google" ? <span className="tag">{t("bookedOnline")}</span> : null}{a.client?.care && <span className="tag" style={{ background: "#FDEEE6", color: "#B5470A" }}>{t("careNote")}</span>}</div>
         {a.note && <div className="note">{a.note}</div>}
         {a.client?.id && <Link className="btn" href={`/clients/${a.client.id}`} data-testid="appt-client">{t("clientProfile")}</Link>}
-        {why ? <span className="cap" data-testid="sched-lock">{why}</span> : (!mayEdit || !mayCancel) && <span className="cap">{t("askDesk")}</span>}
+        {why ? <span className="cap" data-testid="sched-lock">{why}</span> : !upsell && (!mayEdit || !mayCancel) && <span className="cap">{t("askDesk")}</span>}
       </div>
     </Drawer>
   );
