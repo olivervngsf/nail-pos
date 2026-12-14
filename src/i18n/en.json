@@ -1174,7 +1174,14 @@
     "colFit": "{n} techs on screen",
     "src3_online": "Online",
     "src3_phone": "Phone",
-    "src3_walk_in": "Walk-in"
+    "src3_walk_in": "Walk-in",
+    "adStep_ready": "Ready",
+    "st_ready": "Ready to pay",
+    "chargeAmt": "Charge {amt}",
+    "chargeHint": "{name} finished at {time}. Take payment.",
+    "finLine": "{name} finished at {time} · ready to pay",
+    "stx_fin": "{name} finished · {amt}",
+    "theTech": "The tech"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
@@ -3814,7 +3821,9 @@
     "cantMove": "That isn't a step. Use the button on the card.",
     "other": "Pick a column",
     "pastDay": "Not today: cards show what happened, no moves.",
-    "offline": "Offline. Moves save on this device and send when back online."
+    "offline": "Offline. Moves save on this device and send when back online.",
+    "finished": "{name} finished · {time}",
+    "theTech": "The tech"
   },
   "checkin": {
     "walkIn": "Walk-in",
@@ -3883,5 +3892,14 @@
     "planTextWant": "Noted: you'd like this. Nothing is sent or charged until it's ready and you say yes.",
     "costFoot": "Your text credit and every charge are in",
     "costLink": "Texting & credit"
+  },
+  "ready": {
+    "title": "{name} finished {client}",
+    "ticket": "Ticket #{n}",
+    "gotIt": "Got it",
+    "charge": "Charge {amt}",
+    "more": "+{n} more · Got it",
+    "theTech": "The tech",
+    "walkIn": "walk-in"
   }
 }

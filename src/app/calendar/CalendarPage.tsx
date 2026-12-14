@@ -25,7 +25,7 @@ import { liveBoard } from "@/lib/booking/board";
 import { weekdayOrder } from "@/lib/weekStart";
 import { useWeekStart } from "@/lib/useWeekStart";
 import { addDays, at, clamp, dayKey, fmtMin, fromDayKey, lanes, minutesOf, overlapping, snap, startOfWeek } from "@/lib/booking/grid";
-import { BookDrawer, DetailsDrawer, statusOf, ticketFor, type BookDraft } from "./BookDrawers";
+import { BookDrawer, DetailsDrawer, dueOf, finishedOf, statusOf, ticketFor, type BookDraft } from "./BookDrawers";
 
 const H0 = 8 * 60, H1 = 21 * 60;     // grid 8 AM – 9 PM
 const PX = 1.1;                      // px per minute
@@ -492,6 +492,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                 const w = 100 / shown.length;
                 const st = statusOf(a);
                 const k = kind(a);
+                const fin = k === "ready" ? finishedOf(a) : null;
                 const tk = a.ticketId ? getTicket(a.ticketId) : undefined;
                 const svc = a.services.map((x) => x.name).join(" + ");
                 const usual = minutesOf(a.end) - minutesOf(a.start);
@@ -501,6 +502,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                   : k === "here" ? t("stx_here", { min: Math.max(0, Math.round((Date.now() - new Date(a.arrivedAt!).getTime()) / 60_000)) })
                   : k === "chair" && isToday ? (leftS >= 0 ? t("stx_left", { t: mmss(leftS) }) : t("stx_over", { t: mmss(-leftS) }))
                   : k === "chair" ? t("stx_chair", { min: inFor, usual })
+                  : fin ? t("stx_fin", { name: fin.by || t("theTech"), amt: formatCents(dueOf(a)).replace(/\.00$/, "") })
                   : k === "ready" ? t("stx_ready", { amt: formatCents(tk ? totals(tk).toPay : a.services.reduce((x, y) => x + y.cents, 0)).replace(/\.00$/, "") })
                   : k === "paid" ? t("stx_paid", { how: payHow(tk, t) })
                   : k === "cancel" ? (st === "no_show" ? t("stx_noshow") : t("stx_cancel"))
@@ -508,9 +510,9 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                 const tg = sourceTag(a.source), srcTag = [tg === "phone" ? "" : tg, t(SOURCE_TAG_KEY[tg])];
                 const clash = k !== "blocked" && overlapIds.has(a.id) && live(a); // overlap = red outline, never stripes (stripes = not confirmed)
                 return (
-                  <div key={a.id} className={`cb ${k}${clash ? " clash" : ""} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
+                  <div key={a.id} className={`cb ${k}${fin ? " fin" : ""}${clash ? " clash" : ""} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
                     style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)` }}
-                    data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
+                    data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} data-ready={fin ? "1" : undefined} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
                     onKeyDown={(ev) => ev.key === "Enter" && onOpen(a.id)} {...peek.bind(a)}
                     onContextMenu={(ev) => { ev.preventDefault(); ev.stopPropagation(); if (!hold.current) setMenu({ x: ev.clientX, y: ev.clientY, id: a.id }); }}
                     onPointerDown={(ev) => {
@@ -670,7 +672,8 @@ export function blockKind(a: Appt, nowM: number): string {
   if (st === "blocked") return "blocked";
   if (st === "canceled" || st === "no_show") return "cancel";
   if (st === "done") return "paid";
-  if (st === "arrived") return nowM >= 0 && minutesOf(a.end) <= nowM ? "ready" : "chair";
+  // Ready to pay: the tech tapped Finish (any time), or the booked time ran out.
+  if (st === "arrived") return finishedOf(a) || (nowM >= 0 && minutesOf(a.end) <= nowM) ? "ready" : "chair";
   if (isHere(a)) return "here";
   return st === "confirmed" ? "conf" : a.messagedAt ? "msg" : "unconf";
 }
@@ -731,7 +734,7 @@ function WeekView({ desk, day, list, onDay, onOpen, onBook }: { desk: Desk; day:
               onDoubleClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onBook({ day: k, start: snap(H0 + (e.clientY - r.top) / PX - 7, 15), minutes: 45 }); }}>
               {(() => { const mine = list.filter((a) => dayKey(new Date(a.start)) === k); const ln = lanes(mine.map((a) => ({ id: a.id, start: minutesOf(a.start), end: minutesOf(a.end) })));
                 return mine.map((a) => { const st = statusOf(a), sm = minutesOf(a.start), em = minutesOf(a.end), L = ln[a.id];
-                  return (<button key={a.id} type="button" className={`cb ${CLS[st]} ${em - sm < 40 ? "xs" : ""}`} onClick={() => onOpen(a.id)} data-testid="week-block" {...peek.bind(a)}
+                  return (<button key={a.id} type="button" className={`cb ${finishedOf(a) ? "ready fin" : CLS[st]} ${em - sm < 40 ? "xs" : ""}`} onClick={() => onOpen(a.id)} data-testid="week-block" {...peek.bind(a)}
                     style={{ top: (sm - H0) * PX, height: Math.max(14, (em - sm) * PX - 2), left: `calc(${(L.lane * 100) / L.lanes}% + 2px)`, width: `calc(${100 / L.lanes}% - 4px)` }}>
                     <b>{isBlocked(a) ? t("brk") : a.client?.name || t("walkIn")}</b><span className="m">{fmtMin(sm)} · {name(a.staffId)}</span></button>); }); })()}
             </div>))}

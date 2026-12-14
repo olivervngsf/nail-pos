@@ -8,6 +8,7 @@ import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
 import { Button, Chip, DatePicker, Drawer } from "@/components/kit";
 import { e164, rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
+import { totals } from "@/lib/checkout/ticket";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { getActing, type Desk } from "@/lib/desk";
 import { getTicket, putTicket } from "@/lib/checkout/store";
@@ -52,8 +53,27 @@ export function statusOf(a: Appt): Appt["status"] {
   return a.status;
 }
 
+<<<<<<< HEAD
 /** Where a desk booking came from: Online (a message, DM or link; saved as "text") · Phone · Walk-in (Oliver, Dec 14). */
 const FROM: [ApptSource, string][] = [["text", "src3_online"], ["phone", "src3_phone"], ["walk_in", "src3_walk_in"]];
+=======
+/** The tech tapped Finish (tech_ready) on this booking's open ticket = ready to pay. This device's ticket copy wins
+ *  (the desk may have let the tech add more), else the server's booking row. */
+export function finishedOf(a: Appt): { at: string; by: string } | null {
+  if (a.status !== "arrived" || !a.ticketId) return null;
+  const tk = getTicket(a.ticketId);
+  if (tk && tk.status !== "open") return null;
+  if (!tk && a.ticketStatus && a.ticketStatus !== "open") return null;
+  const at = tk ? tk.readyAt : a.readyAt;
+  return at ? { at, by: (tk ? tk.readyBy : a.readyBy) || "" } : null;
+}
+
+/** What the client owes before tip: the ticket if this device has it, else the booked services. */
+export function dueOf(a: Appt): number {
+  const tk = a.ticketId ? getTicket(a.ticketId) : undefined;
+  return tk && tk.lines.length ? totals(tk).toPay : a.services.reduce((x, s) => x + s.cents, 0);
+}
+>>>>>>> origin/main
 
 type Found = { client_id: string; name: string; notes: string; visits: number; last_services: string | null };
 
@@ -263,13 +283,22 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   const phone = a.client?.phone ?? "";
   const len = em - sm;
   const lenTxt = len >= 60 ? `${Math.floor(len / 60)}h${len % 60 ? ` ${t("min", { n: len % 60 })}` : ""}` : t("min", { n: len });
-  const STEPS = ["booked", "confirmed", "here", "chair", "paid"] as const;
-  const step = st === "done" ? 4 : st === "arrived" ? 3 : here ? 2 : st === "confirmed" ? 1 : st === "booked" ? 0 : -1;
+  // Ready to pay (Dec 14): the tech tapped Finish on their phone = its own step, and the main button becomes Charge $X.
+  const fin = finishedOf(a);
+  const due = dueOf(a);
+  const finTime = fin ? new Date(fin.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+  const STEPS = ["booked", "confirmed", "here", "chair", "ready", "paid"] as const;
+  const step = st === "done" ? 5 : fin ? 4 : st === "arrived" ? 3 : here ? 2 : st === "confirmed" ? 1 : st === "booked" ? 0 : -1;
   const pre = st === "booked" || st === "confirmed";
   return (
     <Drawer eyebrow={t("cfTitle")} title={a.client?.name || t("walkIn")} onClose={onClose} footer={<div className="ad-acts">
       {(pre || st === "arrived") && <span className="eyebrow">{t("adNext")}</span>}
-      {(pre || st === "arrived") && <div className="ad-two">
+      {fin && a.ticketId && <div className="ad-two">
+        <button type="button" className="ad-big primary" onClick={() => router.push(`/checkout/${a.ticketId}?pay=1`)} data-testid="charge-btn">
+          <b className="num">{t("chargeAmt", { amt: formatCents(due) })}</b><span>{t("chargeHint", { name: fin.by || t("theTech"), time: finTime })}</span>
+        </button>
+      </div>}
+      {(pre || st === "arrived") && !fin && <div className="ad-two">
         {canHere && <button type="button" className="ad-big primary" onClick={markHere} data-testid="here-btn"><b>{t("hereBtn")}</b><span>{t("hereHint")}</span></button>}
         <button type="button" className={`ad-big${canHere ? "" : " primary"}`} onClick={checkIn} data-testid="check-in">
           <b>{st === "arrived" ? t("openTicket") : t("startService")}</b><span>{st === "arrived" ? t("openHint") : t("startHint")}</span>
@@ -285,17 +314,23 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
           <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "var(--red)" }}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>{t("cancel")}</button>
       </div>}
       {(st === "canceled" || st === "no_show") && <Button block onClick={() => set("booked", t("restoredMsg"))}>{t("restore")}</Button>}
-      {st !== "done" && <span className="ad-note">{t("actsNote")}</span>}
+      {st !== "done" && !fin && <span className="ad-note">{t("actsNote")}</span>}
     </div>}>
       <div className="ad-hero">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+<<<<<<< HEAD
           <span className={`tag ${st === "confirmed" || st === "arrived" || here ? "jade" : st === "booked" ? "warn" : ""}`} data-testid="appt-status">{here ? t("hereTag", { min: hereMin }) : t(`st_${st}`)}</span>
           <span className="cap">{t(SOURCE_KIND_KEY[sourceKind(a.source)])}</span>
+=======
+          <span className={`tag ${fin ? "ad-ready" : st === "confirmed" || st === "arrived" || here ? "jade" : st === "booked" ? "warn" : ""}`} data-testid="appt-status">{fin ? t("st_ready") : here ? t("hereTag", { min: hereMin }) : t(`st_${st}`)}</span>
+          <span className="cap">{t(`src_${a.source}`)}</span>
+>>>>>>> origin/main
           {a.repeatRuleId && <span className="tag">{t("repeats")}</span>}
         </div>
         <div className="ad-time num">{fmtMin(sm)}</div>
         <div className="cap ad-sub">{t("adUntil", { date: new Date(a.start).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), len: lenTxt, end: fmtMin(em) })} · {staff?.name ?? t("anyone")}</div>
         {here && <ToldLine a={a} live={desk.mode !== "demo"} salonId={desk.salonId} />}
+        {fin && <div className="ad-fin" data-testid="ready-line"><StatusIcon tone="good" /><span>{t("finLine", { name: fin.by || t("theTech"), time: finTime })}</span></div>}
         {step >= 0 && <ol className="ad-steps" aria-label={t(`st_${st}`)}>
           {STEPS.map((k, i) => <li key={k} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}><i />{t(`adStep_${k}`)}</li>)}
         </ol>}

@@ -1174,7 +1174,14 @@
     "colFit": "{n} thợ trên màn hình",
     "src3_online": "Online",
     "src3_phone": "Điện thoại",
-    "src3_walk_in": "Vãng lai"
+    "src3_walk_in": "Vãng lai",
+    "adStep_ready": "Chờ trả",
+    "st_ready": "Chờ tính tiền",
+    "chargeAmt": "Tính {amt}",
+    "chargeHint": "{name} làm xong lúc {time}. Thu tiền.",
+    "finLine": "{name} làm xong lúc {time} · chờ tính tiền",
+    "stx_fin": "{name} làm xong · {amt}",
+    "theTech": "Thợ"
   },
   "receiptPage": {
     "notFound": "Không tìm thấy hóa đơn.",
@@ -3814,7 +3821,9 @@
     "cantMove": "Không có bước này. Dùng nút trên thẻ.",
     "other": "Chọn cột",
     "pastDay": "Không phải hôm nay: thẻ chỉ cho xem, không chuyển được.",
-    "offline": "Mất mạng. Các bước lưu trên máy này và gửi khi có mạng lại."
+    "offline": "Mất mạng. Các bước lưu trên máy này và gửi khi có mạng lại.",
+    "finished": "{name} làm xong · {time}",
+    "theTech": "Thợ"
   },
   "checkin": {
     "walkIn": "Khách vãng lai",
@@ -3883,5 +3892,14 @@
     "planTextWant": "Đã ghi nhận bạn muốn. Không gửi hay tính tiền cho đến khi sẵn sàng và bạn đồng ý.",
     "costFoot": "Tín dụng tin nhắn và mọi khoản phí ở",
     "costLink": "Tin nhắn & tín dụng"
+  },
+  "ready": {
+    "title": "{name} làm xong cho {client}",
+    "ticket": "Phiếu #{n}",
+    "gotIt": "Đã biết",
+    "charge": "Tính {amt}",
+    "more": "+{n} nữa · Đã biết",
+    "theTech": "Thợ",
+    "walkIn": "khách vãng lai"
   }
 }

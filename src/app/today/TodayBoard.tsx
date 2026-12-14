@@ -165,7 +165,8 @@ function Board({ desk }: { desk: Desk }) {
     } else if (c.stage === "bill") {
       right = <span className="num">{$(c.cents)}</span>;
       extra = <>
-        {c.appt ? (c.overMin ? <span className="cap tb-warn">{t("timeUp", hm(c.overMin))}</span> : null) : <span className="cap">{t("fromCheckout")}</span>}
+        {c.finishedAt ? <span className="tb-fin" data-testid="board-finished">{t("finished", { name: c.finishedBy || t("theTech"), time: new Date(c.finishedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) })}</span>
+          : c.appt ? (c.overMin ? <span className="cap tb-warn">{t("timeUp", hm(c.overMin))}</span> : null) : <span className="cap">{t("fromCheckout")}</span>}
         <Button variant="primary" size="sm" className="tb-charge" onClick={() => move(c, "paid")} data-testid="board-charge">{t("step_paid")}</Button>
       </>;
     } else if (c.stage === "paid") {
@@ -178,7 +179,7 @@ function Board({ desk }: { desk: Desk }) {
       : [c.services.join(" + "), tn || (c.walkIn ? t("anyTech") : "")].filter(Boolean).join(" · ");
     const draggable = isToday && wide && !!nextStage(c) && c.stage !== "bill";
     return (
-      <li key={c.id} className={`tb-card flow ${warn ? "warn" : ""} ${c.stage === "paid" ? "paid" : ""} ${drag?.id === c.id ? "dragging" : ""}`} data-testid="board-card" data-stage={c.stage} data-name={nameOf(c)}
+      <li key={c.id} className={`tb-card flow ${warn ? "warn" : ""} ${c.finishedAt ? "fin" : ""} ${c.stage === "paid" ? "paid" : ""} ${drag?.id === c.id ? "dragging" : ""}`} data-testid="board-card" data-stage={c.stage} data-name={nameOf(c)}
         draggable={draggable} onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; setDrag(c); }}
         onDragEnd={() => { setDrag(null); setOver(null); }}>
         <div className="tb-top"><b>{nameOf(c)}</b>{right}</div>

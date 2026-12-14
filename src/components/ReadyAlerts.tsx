@@ -1,0 +1,105 @@
+"use client";
+// Ready to pay (Dec 14, Oliver: "the tech clicked Finish and the front desk had no way to know").
+// On every desk screen (mounted by the kit LeftMenu): a ticket a tech finished on their phone (tech_ready) pops up as
+// "Kim finished · Trang Garcia · $85" with Charge $85 (straight to How to pay) and Got it. Rings once when it arrives.
+// Live: ready_tickets(salon) every 15 s (desk roles; works on a QR salon device too, no person needed) and the finish is
+// copied onto this device's ticket so the calendar, Today board and Checkout badge turn "Ready to pay" at once.
+// Test copy: this device's tickets with readyAt (the sample slip page sets it). Got it = remembered on this device.
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/kit";
+import { SMS_ON, rpc } from "@/lib/auth";
+import { ding } from "@/lib/checkinAlerts";
+import { getTicket, patchLocal, useTickets } from "@/lib/checkout/store";
+import { totals } from "@/lib/checkout/ticket";
+import { formatCents } from "@/lib/money";
+import { DEMO_DESK } from "@/lib/desk";
+import { keyOf, unseenReady, type ReadyRow } from "@/lib/checkout/readyAlerts";
+
+type Row = { id: string; number: number; client_name: string; cents: number; ready_at: string; ready_by: string; appt_id: string | null };
+
+const SEEN = "nailpos.readySeen";
+const POLL_MS = 15000;
+const seenList = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN) || "{}") as Record<string, string>; } catch { return {}; } };
+function markSeen(rows: ReadyRow[]) {
+  const s = seenList(); const now = new Date().toISOString(); const old = Date.now() - 2 * 86400_000;
+  for (const k of Object.keys(s)) if (new Date(s[k]).getTime() < old) delete s[k];
+  for (const r of rows) s[keyOf(r)] = now;
+  try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch { /* storage blocked */ }
+}
+
+
+export default function ReadyAlerts({ salonId }: { salonId: string | undefined }) {
+  const t = useTranslations("ready");
+  const path = usePathname() ?? "";
+  const router = useRouter();
+  const [rows, setRows] = useState<ReadyRow[]>([]);
+  const [tick, setTick] = useState(0);
+  const local = useTickets(SMS_ON ? "__none" : DEMO_DESK.salonId);
+  const rang = useRef<Set<string>>(new Set());
+
+  // Test copy: this device's open tickets a tech finished.
+  useEffect(() => {
+    if (SMS_ON) return;
+    setRows(local.filter((x) => x.status === "open" && x.readyAt).map((x) => ({ id: x.id, number: x.number ?? 0, client: x.client?.name ?? "",
+      cents: totals(x).toPay, at: x.readyAt!, by: x.readyBy ?? "", apptId: null })));
+  }, [local]);
+
+  useEffect(() => {
+    if (!SMS_ON || !salonId) return;
+    let dead = false;
+    const pull = () => {
+      if (document.visibilityState === "hidden" || !navigator.onLine) return;
+      void rpc<Row[]>("ready_tickets", { p_salon: salonId }).then((r) => {
+        if (dead) return;
+        const list = (r ?? []).map((x): ReadyRow => ({ id: x.id, number: x.number, client: x.client_name, cents: Number(x.cents), at: x.ready_at, by: x.ready_by, apptId: x.appt_id }));
+        // Copy the finish onto this device's ticket: calendar, Today board and the Checkout badge read it from there.
+        for (const x of list) { const tk = getTicket(x.id); if (tk && tk.readyAt !== x.at) patchLocal(x.id, { readyAt: x.at, readyBy: x.by }); }
+        setRows(list);
+      }).catch(() => { /* offline or not a desk role: nothing to show */ });
+    };
+    pull();
+    const i = setInterval(pull, POLL_MS);
+    document.addEventListener("visibilitychange", pull);
+    return () => { dead = true; clearInterval(i); document.removeEventListener("visibilitychange", pull); };
+  }, [salonId]);
+
+  const unseen = unseenReady(rows, typeof window === "undefined" ? {} : seenList())
+    .filter((r) => !path.startsWith(`/checkout/${r.id}`)); // already on that ticket
+  // Ring once per new finish (not on every poll, not again after a reload).
+  useEffect(() => {
+    const fresh = unseen.filter((r) => !rang.current.has(keyOf(r)));
+    if (!fresh.length) return;
+    fresh.forEach((r) => rang.current.add(keyOf(r)));
+    if (fresh.some((r) => Date.now() - new Date(r.at).getTime() < 10 * 60_000)) ding();
+  }, [unseen.map(keyOf).join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!unseen.length || typeof document === "undefined") return null;
+  const shown = unseen.slice(0, 2);
+  const gotIt = (list: ReadyRow[]) => { markSeen(list); setTick(tick + 1); };
+  // Portal: the left menu folds away (Hide menu) and phones hide the bottom bar on ticket steps; the alert must not.
+  return createPortal(
+    <div className="rd-stack" data-testid="ready-alerts" aria-live="polite">
+      {shown.map((r) => {
+        const amt = formatCents(r.cents);
+        const time = new Date(r.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        return (
+          <div key={keyOf(r)} className="rd-one" role="status" data-testid="ready-alert">
+            <span className="rd-ic" aria-hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
+            <span className="rd-txt">
+              <b>{t("title", { name: r.by || t("theTech"), client: r.client || t("walkIn") })}</b>
+              <span className="cap">{[r.number ? t("ticket", { n: r.number }) : "", time].filter(Boolean).join(" · ")}</span>
+            </span>
+            <span className="rd-acts">
+              <Button size="sm" onClick={() => gotIt([r])} data-testid="ready-got">{t("gotIt")}</Button>
+              <Button size="sm" variant="primary" onClick={() => { gotIt([r]); router.push(`/checkout/${r.id}?pay=1`); }} data-testid="ready-charge">
+                <span className="num">{t("charge", { amt })}</span></Button>
+            </span>
+          </div>
+        );
+      })}
+      {unseen.length > 2 && <button type="button" className="btn sm rd-more" onClick={() => gotIt(unseen)}>{t("more", { n: unseen.length - 2 })}</button>}
+    </div>, document.body);
+}
