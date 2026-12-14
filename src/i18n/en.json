@@ -1173,7 +1173,7 @@
     "boardShow": "Show board",
     "colW": "Columns",
     "colFit": "{n} techs on screen",
-    "adStep_ready": "Ready",
+    "adStep_ready": "Finished",
     "st_ready": "Ready to pay",
     "chargeAmt": "Charge {amt}",
     "chargeHint": "{name} finished at {time}. Take payment.",

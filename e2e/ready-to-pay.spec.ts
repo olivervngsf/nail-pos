@@ -32,7 +32,7 @@ test("desk sees the tech finished: pop-up, calendar, drawer Charge $X", async ({
   await page.goto(`/calendar?view=day&appt=${apptId}`);
   await expect(page.getByTestId("appt-status")).toHaveText("Ready to pay");
   await expect(page.getByTestId("ready-line")).toContainText("Tuyet finished");
-  await expect(page.locator(".ad-steps li.now")).toHaveText("Ready");
+  await expect(page.locator(".ad-steps li.now")).toHaveText("Finished");
   await expect(page.getByTestId("charge-btn")).toContainText("Charge $55.00");
   await page.getByTestId("charge-btn").click();
   await page.waitForURL(new RegExp(`/checkout/${ticketId}\\?pay=1`));
