@@ -372,7 +372,7 @@ button:disabled { cursor: not-allowed; }
 .bk-from { display: flex; width: 100%; }
 .bk-from button { flex: 1; height: 34px; border: 0; background: transparent; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-soft); cursor: pointer; }
 .bk-from button.on { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 .5px rgba(22,22,26,.08), 0 1px 3px rgba(22,22,26,.10); }
-.bk-from button:focus:not(:focus-visible) { outline: none; }
+.bk-from button:focus:not(:focus-visible) { outline-color: transparent; }
 .bk-two { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .bk-wide .bk-two { grid-template-columns: 1fr 1fr; }
 .bk-found-c { background: var(--surface); border-radius: 10px; padding: 8px 10px; }
