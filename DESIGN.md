@@ -345,7 +345,7 @@ Where the app breaks these today (Dec 14 scan; fix list in the Hub Todo):
 - T5: booking details drawer puts Cancel booking in the same tile row as Confirm / No-show, one tap, no ask.
 - T14: Today license alert said "OK" (now "Got it", this PR); tech "same service twice" ask says "No" (tech phone thread owns that screen).
 - T19: empty lists with no button inside, e.g. the Gift cards table ("No cards here yet."); full sweep = next step.
-- T10: only 2 `align-items: baseline` in the app; KPI tiles + total rows to check.
+- T10: already used on ~20 rows (kit `.line`, totals, booking ticket, client facts); new label + number rows must follow it.
 
 ## Do's and Don'ts
 
