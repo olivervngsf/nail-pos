@@ -6,6 +6,9 @@ import { expect, test } from "@playwright/test";
 test("check-in alert reaches the tech and the desk sees it was seen", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // Kim's sample day has Lan at 9:30 AM; pin the page clock to 9:00 today so Lan is still "next" whatever time CI runs.
+  const nine = new Date(); nine.setHours(9, 0, 0, 0);
+  await page.clock.setFixedTime(nine);
   await page.goto("/calendar");
   const lan = page.locator('[data-testid="cal-block"][data-name="Lan Tran"]');
   await lan.click();
