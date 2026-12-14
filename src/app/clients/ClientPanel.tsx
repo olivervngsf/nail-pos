@@ -53,9 +53,14 @@ export function PhoneMask({ who, p, say }: { who: Who; p: Profile; say: (s: stri
   };
   return <>
     <span data-testid="client-phone">{show ? phone(p.phone) : t("phoneMasked", { last4: last4(p.phone) })}</span>
-    {p.can_edit && <button type="button" className="cl2-lock" onClick={() => void toggle()} title={t("lockShow")} data-testid="phone-show">{show ? t("hide") : t("show")}</button>}
+    {p.can_edit && <Button size="sm" className="act-sm" onClick={() => void toggle()} title={t("lockShow")} data-testid="phone-show">{show ? t("hide") : t("show")}</Button>}
   </>;
 }
+
+/** Small chevron for ‹ › buttons: a real icon, so the button keeps its shape and the arrow sits centred. */
+const Chev = ({ d }: { d: "l" | "r" }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d === "l" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} /></svg>);
 
 export function newTicketFor(p: Profile) {
   try { sessionStorage.setItem(NEW_FOR, JSON.stringify({ id: p.id, phone: p.phone ?? "", name: p.name })); } catch { /* private mode */ }
@@ -94,11 +99,11 @@ export function ClientPanel({ who, p, onClose, onPrev, onNext, reload, say }: {
       <button type="button" className="cpx-grab" aria-label={t("close")} onClick={onClose}><span /></button>
       <div className="drawer-h cpx-h">
         <span className="cpx-nav">
-          <Button variant="ghost" size="sm" aria-label={t("prev")} disabled={!onPrev} onClick={onPrev} data-testid="panel-prev">‹</Button>
-          <Button variant="ghost" size="sm" aria-label={t("next")} disabled={!onNext} onClick={onNext} data-testid="panel-next">›</Button>
+          <Button size="sm" className="act-ic" aria-label={t("prev")} title={t("prev")} disabled={!onPrev} onClick={onPrev} data-testid="panel-prev"><Chev d="l" /></Button>
+          <Button size="sm" className="act-ic" aria-label={t("next")} title={t("next")} disabled={!onNext} onClick={onNext} data-testid="panel-next"><Chev d="r" /></Button>
         </span>
         <span className="cpx-nav">
-          <Link className="btn ghost sm" href={`/clients/${p.id}`} data-testid="open-full">{t("openFull")}</Link>
+          <Link className="btn sm" href={`/clients/${p.id}`} data-testid="open-full">{t("openFull")}</Link>
           <Button variant="ghost" size="sm" aria-label={t("close")} onClick={onClose} data-testid="panel-close">✕</Button>
         </span>
       </div>
@@ -106,13 +111,12 @@ export function ClientPanel({ who, p, onClose, onPrev, onNext, reload, say }: {
         <div className="cpx-who">
           <span className="av lg">{initials(p.name)}</span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <span className="eyebrow" data-testid="panel-eyebrow">{tc("colClient")}</span>
             <div className="h2 cpx-name">{p.name || `••${last4(p.phone)}`}</div>
             <div className="cap num cpx-sub">
               {p.number ? <span data-testid="client-number">{tc("clientNo", { n: p.number })}</span> : null}
               <PhoneMask who={who} p={p} say={say} />
-              <span>{t("since", { date: f.dateTime(new Date(p.since), { month: "short", year: "numeric" }) })}</span>
             </div>
+            <div className="cap cpx-since">{t("since", { date: f.dateTime(new Date(p.since), { month: "short", year: "numeric" }) })}</div>
           </div>
           {desk && <Button variant="primary" onClick={() => { newTicketFor(p); router.push("/checkout?new=1"); }} data-testid="client-ticket">{t("newTicket")}</Button>}
         </div>
@@ -121,7 +125,7 @@ export function ClientPanel({ who, p, onClose, onPrev, onNext, reload, say }: {
         <dl className="cpx-facts">
           <div><dt>{t("fUsual")}</dt><dd>{p.usual_service || "—"}</dd></div>
           <div><dt>{t("fEvery")}</dt><dd>{every(p)}</dd></div>
-          <div data-testid="client-care"><dt>{t("fCare")}</dt><dd>{p.care || <span className="cap">{t("noCare")}</span>} <button type="button" className="cpx-link" onClick={() => setCare(true)} data-testid="care-note">{t("editCare")}</button></dd></div>
+          <div data-testid="client-care"><dt>{t("fCare")}</dt><dd>{p.care || <span className="cap">{t("noCare")}</span>} <Button size="sm" className="act-sm" onClick={() => setCare(true)} data-testid="care-note">{p.care ? t("editCare") : t("addCare")}</Button></dd></div>
           <div><dt>{t("fTexts")}</dt><dd>{desk ? <ConsentNote who={who} p={p} bare /> : null}{!p.texts_ok && <span className="cap">{t("textsNo")}</span>}</dd></div>
         </dl>
         <div className="cpx-tabs">
