@@ -4,7 +4,7 @@
 // Every add and every send is a ledger row with the balance after it. Adding credit = test stub (no card charged yet).
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Chip, Switch, Toast } from "@/components/kit";
+import { Button, Chip, SettingRow, SettingSection, Switch, Toast } from "@/components/kit";
 import SettingsShell, { type Access } from "../SettingsShell";
 import PromoSend from "./PromoSend";
 import TextActivity from "./TextActivity";
@@ -57,8 +57,7 @@ function Body({ a, sendOpen, setSendOpen }: { a: Access; sendOpen: boolean; setS
               <div className="tc-main">
                 {demo && <div className="demo">{t("demo")}</div>}
                 {msg && <p className="hint err" role="alert">{msg}</p>}
-                <section className="card pad in" style={{ gap: 12 }}>
-                  <div className="eyebrow">{t("promoCredit")}</div>
+                <SettingSection title={t("promoCredit")} className="tc-sec">
                   <div className="money" data-testid="tc-balance" style={{ color: level === "good" ? undefined : COLOR[level] }}>{formatCents(credit.balanceCents)}</div>
                   <div className="prog-bar"><span style={{ width: `${pct}%`, background: COLOR[level] }} /></div>
                   <div className="cap">{level === "empty" ? t("empty") : level === "low" ? t("low", { n: textsLeft(credit).toLocaleString("en-US") }) : t("left", { n: textsLeft(credit).toLocaleString("en-US"), pct: credit.warnPct })}</div>
@@ -73,18 +72,15 @@ function Body({ a, sendOpen, setSendOpen }: { a: Access; sendOpen: boolean; setS
                       {demo ? <div className="demo">{t("testAdd")}</div> : <p className="cap" style={{ margin: 0 }}>{t("cardAdd")}</p>}
                     </>
                   ) : <p className="cap">{t("ownerAdds")}</p>}
-                </section>
+                </SettingSection>
 
-                <section className="card in2" style={{ padding: "14px 18px" }}>
-                  <div className="stat-grid" style={{ ["--n" as string]: 3 }}>
-                    <div><span className="cap">{t("addedMonth")}</span><b>{formatCents(credit.addedMonthCents)}</b></div>
-                    <div><span className="cap">{t("spentMonth")}</span><b>{formatCents(credit.spentMonthCents)}</b></div>
-                    <div><span className="cap">{t("includedMonth")}</span><b>{credit.includedMonth.toLocaleString("en-US")}</b></div>
-                  </div>
-                </section>
+                <SettingSection title={t("thisMonth")}>
+                  <SettingRow label={t("addedMonth")} value={formatCents(credit.addedMonthCents)} />
+                  <SettingRow label={t("spentMonth")} value={formatCents(credit.spentMonthCents)} />
+                  <SettingRow label={t("includedMonth")} value={credit.includedMonth.toLocaleString("en-US")} />
+                </SettingSection>
 
-                <section className="group in2">
-                  <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--line)" }}><h2 className="h2" style={{ fontSize: 16, margin: 0 }}>{t("activity")}</h2></div>
+                <SettingSection title={t("activity")}>
                   {credit.rows.length === 0 ? <p className="cap" style={{ padding: 16 }}>{t("noRows")}</p> : (
                     <table className="dtable" data-testid="tc-rows">
                       <thead><tr><th>{t("colWhat")}</th><th>{t("colTexts")}</th><th>{t("colCost")}</th><th>{t("colBalance")}</th></tr></thead>
@@ -100,31 +96,23 @@ function Body({ a, sendOpen, setSendOpen }: { a: Access; sendOpen: boolean; setS
                       </tbody>
                     </table>
                   )}
-                </section>
+                </SettingSection>
 
                 <TextActivity salonId={a.salonId} demo={a.demo} />
               </div>
 
               <div className="tc-side">
-                <section className="card pad in2">
-                  <h2 className="h2" style={{ fontSize: 16, margin: 0 }}>{t("includedTitle")}</h2>
-                  <p className="cap" style={{ margin: 0 }}>{t("includedSub")}</p>
-                </section>
-                <section className="card pad in3">
-                  <h2 className="h2" style={{ fontSize: 16, margin: 0 }}>{t("priceTitle")}</h2>
-                  <div className="line"><span>{t("pricePart")}</span><b>2¢</b></div>
-                  <div className="line"><span>{t("priceEn")}</span><b>{t("letters", { n: 160 })}</b></div>
-                  <div className="line"><span>{t("priceVi")}</span><b>{t("letters", { n: 70 })}</b></div>
-                  <p className="cap" style={{ margin: 0 }}>{t("priceNote")}</p>
-                </section>
-                <section className="group in3">
-                  <div className="row s"><span className="g">{t("warnAt")}</span>
-                    {[10, 20, 30].map((p) => <Chip key={p} on={credit.warnPct === p} onClick={() => void save({ warnPct: p })}>{p}%</Chip>)}
-                  </div>
-                  <div className="row s"><span className="g">{t("autoAdd")}<span className="cap">{t("autoAddSub", { add: formatCents(credit.autoAdd.cents), max: formatCents(credit.autoAdd.maxCents) })}</span></span>
-                    <Switch label={t("autoAdd")} on={credit.autoAdd.on} onChange={(v) => void save({ autoAddOn: v })} />
-                  </div>
-                </section>
+                <SettingSection title={t("includedTitle")} lead={t("includedSub")} />
+                <SettingSection title={t("priceTitle")} lead={t("priceNote")}>
+                  <SettingRow label={t("pricePart")} value="2¢" />
+                  <SettingRow label={t("priceEn")} value={t("letters", { n: 160 })} />
+                  <SettingRow label={t("priceVi")} value={t("letters", { n: 70 })} />
+                </SettingSection>
+                <SettingSection title={t("alerts")}>
+                  <SettingRow label={t("warnAt")} control={<span className="tc-warn">{[10, 20, 30].map((p) => <Chip key={p} on={credit.warnPct === p} onClick={() => void save({ warnPct: p })}>{p}%</Chip>)}</span>} />
+                  <SettingRow label={t("autoAdd")} desc={t("autoAddSub", { add: formatCents(credit.autoAdd.cents), max: formatCents(credit.autoAdd.maxCents) })}
+                    control={<Switch label={t("autoAdd")} on={credit.autoAdd.on} onChange={(v) => void save({ autoAddOn: v })} />} />
+                </SettingSection>
               </div>
             </div>
       {sendOpen && <PromoSend credit={credit} loadAudience={audience} send={send} onClose={() => setSendOpen(false)}
