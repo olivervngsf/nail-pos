@@ -29,6 +29,9 @@ import { printTicketSlip } from "@/lib/print/slip";
 import { clientLoyalty, pointsFor, type ClientLoyalty } from "@/lib/loyalty/loyalty";
 import { getProfile, profileFor, type Profile, type Who } from "@/lib/clients";
 import { EditDrawer } from "@/app/clients/ClientParts";
+import { useAppts } from "@/lib/booking/appts";
+import { at, dayKey, fmtMin, minutesOf } from "@/lib/booking/grid";
+import { todayClients } from "@/lib/checkout/clientChips";
 import { blockers, changeCents, quickCash, splitTipByPrice, staffOn, ticketLabel, totals, type Discount, type ServiceLine, type Ticket } from "@/lib/checkout/ticket";
 
 const uuid = () => crypto.randomUUID();
@@ -74,6 +77,7 @@ export default function TicketScreen({ id, pay }: { id: string; pay?: boolean })
           {ticket.status === "open" && step === "ticket" && <Button variant="ghost" size="sm" onClick={() => router.push("/checkout")}>‹ {t("title")}</Button>}
           {title}
         </span>}>
+          <CkSteps at={ticket.status !== "open" ? 2 : step === "ticket" ? 0 : 1} />
           <SyncPill />
         </TopBar>
         <OfflineBanner />
@@ -88,6 +92,17 @@ export default function TicketScreen({ id, pay }: { id: string; pay?: boolean })
       </div>
       {toast && <Toast>{toast}</Toast>}
     </div>
+  );
+}
+
+/* Goal-gradient: where the desk is in checkout (Services · Pay · Done). Facts only, not buttons. */
+function CkSteps({ at }: { at: 0 | 1 | 2 }) {
+  const t = useTranslations("checkout");
+  const names = [t("stepServices"), t("stepPay"), t("stepDone")];
+  return (
+    <ol className="ck-steps" data-testid="ck-steps" aria-label={t("stepsLabel")}>
+      {names.map((n, i) => <li key={n} className={i < at ? "done" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}><i aria-hidden>{i < at ? "✓" : i + 1}</i><span>{n}</span></li>)}
+    </ol>
   );
 }
 
@@ -396,6 +411,10 @@ function ClientPanel({ desk, ticket, save }: { desk: Desk; ticket: Ticket; save:
     if (!c) return;
     try { setEdit(await getProfile(who, c.client_id)); } catch { setEditErr(t("lookupOffline")); }
   };
+  const day = dayKey(new Date());
+  const appts = useAppts(desk.salonId, at(day, 0), at(day, 24 * 60));
+  const chips = useMemo(() => todayClients(appts, new Date()), [appts]);
+  const pick = (cp: { name: string; phone: string }) => { const p = cp.phone ? fmtPhone(cp.phone) : ""; setPhone(p); setName(cp.name); commit(p, cp.name); setLocked(true); };
   const canAdd = phoneOk(phone) || (!phone && !!name.trim());
   const showNew = !locked && (phoneOk(phone) ? !c : !phone);
 
@@ -406,6 +425,12 @@ function ClientPanel({ desk, ticket, save }: { desk: Desk; ticket: Ticket; save:
         <div style={{ flex: 1, minWidth: 0 }}><div className="h2" data-testid="client-name">{name || t("walkIn")}</div><div className="cap num">{phone || t("client")}</div></div>
         {c && c.visits > 2 ? <Tag tone="jade">{t("rRegular")}</Tag> : phoneOk(phone) && !c && found !== "offline" ? <Tag>{t("newClient")}</Tag> : null}
       </div>
+      {!locked && !phone && !name && chips.length > 0 && <div data-testid="today-clients">
+        <div className="cap" style={{ marginBottom: 8 }}>{t("todayClients")}</div>
+        <div className="ck-cchips">{chips.map((cp) => (
+          <Chip key={cp.key} data-testid="client-chip" onClick={() => pick(cp)}>{cp.name}<span className="cap num">{cp.here ? t("chipHere") : fmtMin(minutesOf(cp.at))}</span></Chip>
+        ))}</div>
+      </div>}
       {!locked && <>
         <Field id="cphone" label={t("clientPhone")} inputMode="tel" autoComplete="off" value={phone} onChange={(e) => { const p = fmtPhone(e.target.value); setPhone(p); if (phoneOk(p)) commit(p, ""); }} />
         {showNew && <Field id="cname" label={phoneOk(phone) ? t("newClientName") : t("clientName")} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)}

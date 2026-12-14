@@ -366,7 +366,13 @@
     "readyReopenErr": "Couldn't reopen. Check the internet and try again.",
     "theTech": "The tech",
     "startedTag": "Started by {name} · {time}",
-    "giveChange": "Give back change"
+    "giveChange": "Give back change",
+    "stepsLabel": "Checkout steps",
+    "stepServices": "Services",
+    "stepPay": "Pay",
+    "stepDone": "Done",
+    "todayClients": "Booked today · tap to add",
+    "chipHere": "here"
   },
   "pay": {
     "title": "Pay {salon}",

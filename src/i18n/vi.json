@@ -366,7 +366,13 @@
     "readyReopenErr": "Chưa mở lại được. Kiểm tra mạng rồi thử lại.",
     "theTech": "Thợ",
     "startedTag": "{name} bắt đầu · {time}",
-    "giveChange": "Thối lại cho khách"
+    "giveChange": "Thối lại cho khách",
+    "stepsLabel": "Các bước tính tiền",
+    "stepServices": "Dịch vụ",
+    "stepPay": "Thanh toán",
+    "stepDone": "Xong",
+    "todayClients": "Khách hẹn hôm nay · chạm để chọn",
+    "chipHere": "đã đến"
   },
   "pay": {
     "title": "Trả tiền cho {salon}",

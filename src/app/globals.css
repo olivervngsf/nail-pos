@@ -2979,3 +2979,18 @@ button.tm-tile:hover { border-color: var(--line); }
 /* Calendar: two bookings on one tech at once = solid red outline + ⚠ line. Stripes stay "not confirmed" only (design laws: similarity) */
 .cb.clash { box-shadow: inset 0 0 0 2px var(--red); }
 .cb.clash .s { color: var(--red-text); font-weight: 600; }
+/* Checkout steps in the top bar (design laws: goal-gradient). Phones show only the current step's name. */
+.ck-steps { display: flex; align-items: center; gap: 6px; margin: 0 8px 0 auto; padding: 0; list-style: none; font-size: 13px; color: var(--ink-soft); }
+.ck-steps li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ck-steps li + li::before { content: ""; width: 16px; height: 1px; background: var(--line); }
+.ck-steps i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-style: normal; font-size: 11px; font-weight: 600; background: var(--fill); color: var(--ink-soft); }
+.ck-steps li.now { color: var(--ink); font-weight: 600; }
+.ck-steps li.now i { background: var(--ink); color: var(--paper); }
+.ck-steps li.done i { background: var(--jade-soft); color: var(--jade-text); }
+@media (max-width: 599px) { /* phones: 3 small dots, no words, so the page title keeps its room */
+  .ck-steps { gap: 4px; margin-right: 4px; } .ck-steps span, .ck-steps li + li::before { display: none; }
+  .ck-steps i { width: 8px; height: 8px; font-size: 0; } }
+/* Ticket: today's booked clients as tap chips (design laws: recognition over recall) */
+.ck-cchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ck-cchips .chip { gap: 6px; white-space: nowrap; }
+.ck-cchips .chip .cap { font-size: 12px; }
