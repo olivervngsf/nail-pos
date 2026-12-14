@@ -12,7 +12,7 @@ import { formatCents } from "@/lib/money";
 import { isoDay } from "@/lib/closeday";
 import { TechShell, useTechMe } from "./tech";
 import { fmtMins, minsSince, minsUntil } from "@/lib/booking/techday";
-import { canStart, svcNames, timeOf, useMyAppts, useMyEarnings, useNow } from "./data";
+import { canStart, svcCents, svcNames, timeOf, useMyAppts, useMyEarnings, useNow } from "./data";
 import { StartButton } from "./StartButton";
 
 type Staff = { membership_id: string; clocked_in: boolean; last_clock: string | null };
@@ -38,13 +38,10 @@ export default function TechHome() {
 
   const today = isoDay();
   const day = useMyAppts(me, today, 1);
-  const week = useMyEarnings(me, "week");
   const todayEarn = useMyEarnings(me, "today");
   const now = useNow();
   const inChair = useMemo(() => day.find((a) => a.status === "arrived" && a.ticketStatus !== "paid"), [day]);
   const next = useMemo(() => day.find((a) => (a.status === "booked" || a.status === "confirmed") && new Date(a.end).getTime() > now), [day, now]);
-  // Clients still to come today (not paid, not over yet): matches "next client" below.
-  const left = day.filter((a) => a.status !== "done" && a.status !== "blocked" && a.ticketStatus !== "paid" && new Date(a.end).getTime() > now).length;
 
   const doClock = async () => {
     if (!me) return;
@@ -83,13 +80,7 @@ export default function TechHome() {
 
         {why && <div className="note" data-testid="clock-why">{why}</div>}
 
-        <Card pad>
-          <div className="cap">{t("todaySoFar")}</div>
-          <div className="money" data-testid="today-total">{todayEarn ? $(todayEarn.total_cents) : "—"}</div>
-          {todayEarn && <div className="cap num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</div>}
-        </Card>
-
-        {inChair && <InChair name={inChair.client?.name ?? t("walkIn")} what={svcNames(inChair)} start={inChair.arrivedAt ?? inChair.start} planned={(new Date(inChair.end).getTime() - new Date(inChair.start).getTime()) / 60000} ticketId={inChair.ticketId} ready={!!inChair.ticketReady}>
+        {inChair && <InChair name={inChair.client?.name ?? t("walkIn")} what={svcNames(inChair)} start={inChair.arrivedAt ?? inChair.start} planned={(new Date(inChair.end).getTime() - new Date(inChair.start).getTime()) / 60000} ticketId={inChair.ticketId} ready={!!inChair.ticketReady} cents={svcCents(inChair)}>
           {canStart(inChair) && <StartButton me={me} a={inChair} testId="in-chair-start" onError={say} />}
         </InChair>}
 
@@ -97,7 +88,7 @@ export default function TechHome() {
           <div className="card" style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
             <Link href={`/t/schedule?open=${next.id}`} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }} data-testid="next-client">
               <span style={{ flex: 1 }}><b>{t("nextAt", { time: timeOf(next.start), name: next.client?.name ?? t("walkIn") })}</b>
-                <span className="cap" style={{ display: "block", color: next.status === "confirmed" ? undefined : "#B5470A" }}>{svcNames(next)} · {next.status === "confirmed" ? t("confirmed") : t("notConfirmed")}</span></span>
+                <span className="cap" style={{ display: "block", color: next.status === "confirmed" ? undefined : "var(--orange-text)" }}>{svcNames(next)} · {next.status === "confirmed" ? t("confirmed") : t("notConfirmed")}</span></span>
               {next.arrivedAt ? <span className="tag jade" data-testid="next-checked-in">{t("checkedInAgo", { time: fmtMins(minsSince(next.arrivedAt, now), t("minUnit")) })}</span> : <NextIn start={next.start} now={now} />}
               <span className="cap">›</span>
             </Link>
@@ -105,12 +96,14 @@ export default function TechHome() {
           </div>
         ) : <div className="cap">{t("noNext")}</div>}
 
-        <div className="t-tiles">
-          <Link className="tile" href="/t/book" data-testid="tech-book"><b>{t("bookTile")}</b><span className="cap">{t("bookSub")}</span></Link>
-          <Link className="tile" href="/t/schedule"><b>{t("tab_schedule")}</b><span className="cap">{t("clientsToday", { n: left })}</span></Link>
-          <Link className="tile" href="/t/earnings"><b>{t("myEarnings")}</b><span className="cap">{week ? t("weekAmount", { amount: $(week.total_cents) }) : "—"}</span></Link>
-          <Link className="tile" href="/clients" data-testid="tech-clients"><b>{t("clientsTile")}</b><span className="cap">{t("clientsSub")}</span></Link>
-        </div>
+        <Card pad>
+          <div className="cap">{t("todaySoFar")}</div>
+          <div className="money" data-testid="today-total">{todayEarn ? $(todayEarn.total_cents) : "—"}</div>
+          {todayEarn && <div className="cap num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</div>}
+        </Card>
+
+        {/* Schedule, Book and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
+        <Link className="t-link" href="/clients" data-testid="tech-clients"><b>{t("clientsTile")}</b><span className="cap">{t("clientsSub")}</span><span className="cap">›</span></Link>
       </>}
       {toast && <Toast>{toast}</Toast>}
     </TechShell>
@@ -121,28 +114,36 @@ export default function TechHome() {
 function NextIn({ start, now }: { start: string; now: number }) {
   const t = useTranslations("tech");
   const m = minsUntil(start, now);
-  return <span className="tag" data-testid="next-in" style={m <= 10 ? { background: "var(--orange-soft)", color: "#B5470A" } : undefined}>{m <= 0 ? t("nowShort") : t("inMins", { time: fmtMins(m, t("minUnit")) })}</span>;
+  return <span className="tag" data-testid="next-in" style={m <= 10 ? { background: "var(--orange-soft)", color: "var(--orange-text)" } : undefined}>{m <= 0 ? t("nowShort") : t("inMins", { time: fmtMins(m, t("minUnit")) })}</span>;
 }
 
-/** Who is in my chair: minutes so far vs the usual time for the service. Over the usual time = orange, plain words. */
-function InChair({ name, what, start, planned, ticketId, ready, children }: { name: string; what: string; start: string; planned: number; ticketId?: string | null; ready?: boolean; children?: React.ReactNode }) {
+/** Who is in my chair, in the desk's colours (motion = meaning, Dec 14): calm blue that fills with time used + the blue
+ *  light trace while in the chair; over the usual time = orange trace; Finished = still amber. Two buttons, two jobs:
+ *  small "+ Add service" and the one dark "Finish · $X" (opens the ticket straight on the finish question). */
+function InChair({ name, what, start, planned, ticketId, ready, cents, children }: { name: string; what: string; start: string; planned: number; ticketId?: string | null; ready?: boolean; cents: number; children?: React.ReactNode }) {
   const t = useTranslations("tech");
   const now = useNow();
   const mins = minsSince(start, now);
   const usual = Math.max(1, Math.round(planned));
   const over = mins - usual;
   const pct = Math.min(100, Math.round((mins / usual) * 100));
+  const state = ready ? "ready" : over > 0 ? "over" : "chair";
   return (
-    <div className="card" style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: 6, background: over > 0 ? "var(--orange-soft)" : "var(--jade-soft)" }} data-testid="in-chair">
-      <b>{t("inChair", { name })}</b>
-      <span className="cap">{t("inChairSub", { what, mins: fmtMins(mins, t("minUnit")), usual: fmtMins(usual, t("minUnit")) })}</span>
-      <div className={`t-bar ${over > 0 ? "orange" : "jade"}`}><span style={{ width: `${pct}%` }} /></div>
-      {over > 0 && <span className="cap" data-testid="in-chair-over" style={{ color: "#B5470A" }}>{t("overBy", { time: fmtMins(over, t("minUnit")) })}</span>}
-      {/* Upsell during the visit: straight to this ticket (same page as scanning the slip), no paper needed. */}
-      {/* Finished = ready for receipt: locked for the tech, so no add button. */}
+    <div className={`t-chair ${state}`} style={{ "--used": `${pct}%` } as React.CSSProperties} data-testid="in-chair" data-state={state}>
+      <div className="t-chair-h">
+        <b>{name}</b>
+        <span className="t-chair-tag" data-testid="in-chair-tag">{ready ? t("readyTag") : over > 0 ? t("overTag", { time: fmtMins(over, t("minUnit")) }) : t("chairTag", { mins: fmtMins(mins, t("minUnit")) })}</span>
+      </div>
+      <span className="cap">{t("chairSub", { what, usual: fmtMins(usual, t("minUnit")) })}</span>
+      {over > 0 && !ready && <span className="cap" data-testid="in-chair-over" style={{ color: "var(--orange-text)" }}>{t("overBy", { time: fmtMins(over, t("minUnit")) })}</span>}
+      {/* Finished = ready for receipt: locked for the tech, so no buttons. */}
       {ticketId && (ready ? <span className="cap" data-testid="in-chair-ready">{t("sentToDesk")}</span>
-        : <Link href={`/t/ticket/${ticketId}`} className="btn primary block" data-testid="in-chair-add">{t("addService")}</Link>)}
+        : <div className="t-chair-acts">
+            <Link href={`/t/ticket/${ticketId}`} className="btn sm" data-testid="in-chair-add">{t("addOne")}</Link>
+            <Link href={`/t/ticket/${ticketId}?finish=1`} className="btn primary" data-testid="in-chair-finish">{cents > 0 ? t("finishAmt", { amount: $(cents) }) : t("finish")}</Link>
+          </div>)}
       {children}
+      {!ready && <span className={`trace-over${over > 0 ? " late" : ""}`} aria-hidden data-testid={over > 0 ? "trace-over" : "trace-chair"} />}
     </div>
   );
 }
