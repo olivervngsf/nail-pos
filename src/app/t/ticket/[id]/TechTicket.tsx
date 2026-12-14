@@ -11,6 +11,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { SMS_ON, isSignedIn, rpc } from "@/lib/auth";
 import { formatCents as $, parseDollars } from "@/lib/money";
 import { DEMO_DESK } from "@/lib/desk";
+import { patchLocal } from "@/lib/checkout/store";
 import { readTop, saveUse, topIds, type TopCounts } from "@/lib/techTop";
 
 type Line = { id: string; name: string; cents: number; staff_id: string | null; staff: string | null };
@@ -115,7 +116,7 @@ export default function TechTicket({ id }: { id: string }) {
   const send = async () => {
     setBusy(true);
     try {
-      if (demo) setTk((x) => x && ({ ...x, ready_at: new Date().toISOString(), ready_by: DEMO_DESK.staff[0].name }));
+      if (demo) { const at = new Date().toISOString(); setTk((x) => x && ({ ...x, ready_at: at, ready_by: DEMO_DESK.staff[0].name })); patchLocal(id, { readyAt: at, readyBy: DEMO_DESK.staff[0].name }); }
       else { await rpc("tech_ready", { p_ticket: id }); await load(); }
       setAsking(false); say(t("sentToDesk"));
     } catch (e) { say(why(e)); }

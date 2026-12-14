@@ -27,8 +27,8 @@ export function liveBoard(staff: { id: string; name: string; clockedIn: boolean;
     const mine = live.filter((a) => a.staffId === s.id).sort((a, b) => a.start.localeCompare(b.start));
     const base = { id: s.id, name: s.name, turns: s.turns, appt: null, secs: null, pct: 0, nextAt: null, here: false };
     if (!s.clockedIn) return { ...base, state: "out" };
-    // In the chair until the booked end; after that it's "ready for bill" on the grid and the tech counts as free (same as turns).
-    const cur = mine.find((a) => secOf(a.start) <= nowSec && secOf(a.end) > nowSec && (a.status === "arrived" || isBlocked(a)));
+    // In the chair until the booked end (or until the tech tapped Finish = ready to pay, Dec 14); after that it's "ready for bill" on the grid and the tech counts as free (same as turns).
+    const cur = mine.find((a) => secOf(a.start) <= nowSec && secOf(a.end) > nowSec && (a.status === "arrived" || isBlocked(a)) && !a.readyAt);
     if (cur) {
       const st = secOf(cur.start), en = secOf(cur.end);
       return { ...base, state: isBlocked(cur) ? "break" : "busy", appt: cur, secs: en - nowSec, pct: Math.min(100, Math.max(0, Math.round(((nowSec - st) / Math.max(1, en - st)) * 100))) };
