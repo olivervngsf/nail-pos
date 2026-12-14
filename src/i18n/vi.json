@@ -1275,7 +1275,9 @@
     "addH": "Thêm dịch vụ",
     "usualTag": "Hay làm",
     "plusMin": "+{n} phút",
-    "nServices": "{n} dịch vụ"
+    "nServices": "{n} dịch vụ",
+    "backHome": "‹ Trang chính",
+    "doneHome": "Về trang chính"
   },
   "book": {
     "photos": "Ảnh tiệm",

@@ -154,7 +154,8 @@ export default function TechTicket({ id }: { id: string }) {
 
   return (
     <main className="phone tk-phone">
-      <PhoneBar title={t("ticket", { n: tk.number })} />
+      {/* Always a way back to the tech's Home (Oliver, Dec 14: after Start → Finish the tech was stuck here). */}
+      <PhoneBar title={t("ticket", { n: tk.number })} left={<button type="button" className="btn ghost" data-testid="tk-back" onClick={() => router.push("/t")}>{t("backHome")}</button>} />
       <div className={`pbody${canEdit && mine.length > 0 ? " tk-has-bar" : ""}`}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Avatar name={tk.client || "?"} />
@@ -167,6 +168,7 @@ export default function TechTicket({ id }: { id: string }) {
         {ready && <div className="note" data-testid="slip-ready">
           <b>{t("readyAt", { time: hhmm(tk.ready_at!), name: tk.ready_by ?? "" })}</b>
           <div className="cap">{t("readyLocked")}</div>
+          <Button style={{ marginTop: 10 }} onClick={() => router.push("/t")} data-testid="ready-home">{t("doneHome")}</Button>
         </div>}
 
         <h3 className="tk-h">{t("yours")}</h3>

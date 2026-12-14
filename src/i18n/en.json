@@ -1275,7 +1275,9 @@
     "addH": "Add a service",
     "usualTag": "Your usual",
     "plusMin": "+{n} min",
-    "nServices": "{n, plural, one {# service} other {# services}}"
+    "nServices": "{n, plural, one {# service} other {# services}}",
+    "backHome": "‹ Home",
+    "doneHome": "Back to Home"
   },
   "book": {
     "photos": "Salon photos",
