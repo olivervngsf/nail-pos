@@ -1,6 +1,7 @@
 "use client";
 // Checkout home: open tickets (this desk + others), paid today, New ticket. Two layouts (List / Cards, HomeViews.tsx);
 // the owner picks one for the salon in Settings → Payments.
+import { useLivePull } from "@/lib/live";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -54,15 +55,12 @@ export default function CheckoutHome() {
   const wide = useWide();
   const snug = useSnug();
 
-  useEffect(() => {
-    if (!desk || desk.mode !== "live") return;
+  useEffect(() => { if (desk?.mode === "live") keepTapWarm(desk.salonId); }, [desk]); // iPhone app: Tap to Pay ready before the first tap
+  useLivePull(desk?.salonId, desk?.mode === "live", () => {
+    if (!desk) return;
     const name = (id: string) => desk.staff.find((s) => s.id === id)?.name ?? "";
-    const pull = () => void pullTickets(desk.salonId, name, startOfDay()).catch(() => { /* offline: device copy */ });
-    pull();
-    keepTapWarm(desk.salonId); // iPhone app: Tap to Pay ready before the first tap (no-op elsewhere)
-    const iv = setInterval(pull, 30_000);
-    return () => clearInterval(iv);
-  }, [desk]);
+    void pullTickets(desk.salonId, name, startOfDay()).catch(() => { /* offline: device copy */ });
+  }, ["tickets", "ticket_lines", "payments"]);
 
   // "New ticket" from a client's profile: /checkout?new=1 with the client waiting in this tab.
   useEffect(() => {

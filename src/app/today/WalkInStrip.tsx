@@ -1,6 +1,7 @@
 "use client";
 // Today · walk-ins right now (Main Screens Today H1: in chair · waiting · booked later; PRD KPI walk-in wait + walk-outs).
 // From the calendar's device copy, refreshed every minute; offline it shows the last saved state.
+import { useLivePull } from "@/lib/live";
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { pullAppts, useAppts } from "@/lib/booking/appts";
@@ -13,13 +14,8 @@ export default function WalkInStrip({ salonId }: { salonId: string }) {
   const from = useMemo(() => at(today, 0), [today]), to = useMemo(() => at(today, 24 * 60), [today]);
   const appts = useAppts(salonId, from, to);
   useTick();
-  useEffect(() => {
-    setLive(true);
-    const pull = () => void pullAppts(salonId, from, to).catch(() => { /* offline: device copy */ });
-    pull();
-    const i = setInterval(pull, 60_000);
-    return () => clearInterval(i);
-  }, [salonId, from, to]);
+  useEffect(() => { setLive(true); }, []);
+  useLivePull(salonId, true, () => void pullAppts(salonId, from, to).catch(() => { /* offline: device copy */ }), ["appointments", "tickets"]);
   const f = walkFacts(appts, today);
   const later = appts.filter((a) => (a.status === "booked" || a.status === "confirmed") && a.source !== "kiosk" && a.source !== "walk_in" && new Date(a.start).getTime() > Date.now()).length;
   const tiles: [string, string, string, string?][] = [

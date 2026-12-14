@@ -1,6 +1,7 @@
 "use client";
 // Checkout · one ticket (Checkout board Tk1–Tk7, Pay, Cash Cs1–Cs2, Done, An5 receipt).
 // Saved on this device after every tap; sent to the server through the outbox (works offline).
+import { useLivePull } from "@/lib/live";
 import { pinLenFor } from "@/lib/pin";
 import { canOk, useRolePerms } from "@/lib/roles";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -121,16 +122,11 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
   const sum = totals(ticket);
   const block = blockers(ticket);
 
-  // Ticket slip: techs add services from their phone, so check the server for new lines every few seconds.
-  useEffect(() => {
-    if (desk.mode !== "live") return;
+  // Ticket slip: techs add services from their phone; the salon's bell pulls this ticket within a second (5 s timer if the bell is down).
+  useLivePull(desk.salonId, desk.mode === "live", () => {
     const name = (id: string) => desk.staff.find((x) => x.id === id)?.name ?? "";
-    const tick = () => { if (navigator.onLine) void pullTickets(desk.salonId, name, "", ticket.id).catch(() => null); };
-    tick();
-    const iv = setInterval(tick, 6000);
-    window.addEventListener("focus", tick);
-    return () => { clearInterval(iv); window.removeEventListener("focus", tick); };
-  }, [desk, ticket.id]);
+    if (navigator.onLine) void pullTickets(desk.salonId, name, "", ticket.id).catch(() => null);
+  }, ["tickets", "ticket_lines", "payments"]);
 
   const printSlip = async () => {
     setSlipBusy(true); setSlipMsg("");

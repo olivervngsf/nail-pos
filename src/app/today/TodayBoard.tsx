@@ -4,6 +4,7 @@
 // screens): check in, seat, done, charge. Each move is the same step the calendar / checkout already does (same
 // outbox, works offline). Any day: ‹ date › (past days show what happened, no moves). Phones: 5 count tiles on top,
 // one column at a time (frame "C · Today board on a phone"). Calendar in the List · Calendar · Board switch = /calendar.
+import { useLivePull } from "@/lib/live";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -80,17 +81,11 @@ function Board({ desk }: { desk: Desk }) {
   const appts = useAppts(desk.salonId, from, to);
   const tickets = useTickets(desk.salonId);
   useTick(30_000);
-  useEffect(() => {
-    if (desk.mode !== "live") return;
+  useLivePull(desk.salonId, desk.mode === "live", () => {
     const name = (id: string) => desk.staff.find((s) => s.id === id)?.name ?? "";
-    const pull = () => {
-      void pullAppts(desk.salonId, from, to).catch(() => { /* offline: device copy */ });
-      void pullTickets(desk.salonId, name, from).catch(() => { /* offline */ });
-    };
-    pull();
-    const i = setInterval(pull, 60_000);
-    return () => clearInterval(i);
-  }, [desk, from, to]);
+    void pullAppts(desk.salonId, from, to).catch(() => { /* offline: device copy */ });
+    void pullTickets(desk.salonId, name, from).catch(() => { /* offline */ });
+  });
 
   const now = Date.now();
   const isToday = day === today;
