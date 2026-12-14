@@ -532,7 +532,6 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                     {k !== "blocked" && (e - s) >= 30 && L.lanes === 1 && <span className={`cb-src ${srcTag[0]}`}>{srcTag[1]}</span>}
                     {k !== "blocked" && <span className="m">{svc}{svc ? " · " : ""}{fmtMin(s).replace(/ [AP]M$/, "")}</span>}
                     <span className="s">{status}</span>
-                    {k === "chair" && <span className="pb" style={{ width: `${Math.min(100, Math.round((inFor / Math.max(1, usual)) * 100))}%` }} />}
                     <span className="cb-rs" aria-hidden />
                     {isToday && k === "chair" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
                     {k === "ready" && isToday && !finished(a) && <span className="trace-over late" aria-hidden data-testid="trace-over" />}
