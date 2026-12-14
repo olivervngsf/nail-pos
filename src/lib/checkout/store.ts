@@ -249,6 +249,8 @@ export function patchLocal(id: string, patch: Partial<Ticket>) {
 /** Local-only change (no server send), e.g. which receipt was picked. */
 function putLocal(t: Ticket) { load()[t.id] = t; persist(); }
 
+/** Every ticket kept on this device (the Find anything box searches these, no internet needed). */
+export const allTickets = (): Ticket[] => Object.values(load());
 /** Open tickets on this device for the menu badge (Design laws: Zeigarnik). `salonId` undefined = all (test copy).
  *  `ready` = how many a tech already finished ("Ready to pay"). */
 export function useOpenCount(salonId: string | undefined) {

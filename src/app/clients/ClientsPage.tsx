@@ -78,7 +78,7 @@ export default function ClientsPage() {
   const saveCols = (c: Col[]) => { setCols(c); localStorage.setItem(COLS_KEY, JSON.stringify(c)); };
   const saveSort = (s: Sort) => { setSort(s); localStorage.setItem(SORT_KEY, JSON.stringify(s)); };
   // ?c=<id> (back from the full page, or a link) opens that client's panel.
-  useEffect(() => { const c = new URLSearchParams(location.search).get("c"); if (c) setSel(c); }, []);
+  useEffect(() => { const u = new URLSearchParams(location.search); const c = u.get("c"); if (c) setSel(c); if (u.get("new") === "1") setEdit("new"); }, []);
   useEffect(() => {
     const u = new URL(location.href);
     if (sel) u.searchParams.set("c", sel); else u.searchParams.delete("c");

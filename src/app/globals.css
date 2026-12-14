@@ -2911,6 +2911,38 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cb.here { box-shadow: inset 0 0 0 2px var(--jade), 0 1px 3px color-mix(in srgb, var(--jade) 28%, transparent); }
 .cb.chair { box-shadow: inset 0 0 0 1px #C9D7F5, 0 1px 3px rgba(42, 85, 176, .14); }
 .cb.walk { box-shadow: inset 0 0 0 1px #F4C9AF, 0 1px 3px color-mix(in srgb, var(--orange) 16%, transparent); }
+
+/* ---------- Find anything (design "Twenty CRM ideas" frame D, Dec 13; Ctrl/⌘ K) ---------- */
+.bar-findbtn { width: 36px; padding: 0; justify-content: center; color: var(--ink-soft); flex: none; }
+@media (max-width: 899px) { .bar.has-find .bar-findbtn { display: none; } } /* Checkout keeps its scan box room on small screens */
+.fa-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(22, 22, 26, .28); animation: fadeIn var(--t-mid) var(--ease) both; }
+.fa-box { position: absolute; left: 50%; top: 88px; width: min(640px, calc(100vw - 24px)); margin-left: calc(min(640px, calc(100vw - 24px)) / -2); --origin: top center;
+  display: flex; flex-direction: column; max-height: calc(var(--vh) - 120px); background: var(--paper); border-radius: 16px; box-shadow: var(--shadow-lg); overflow: hidden; }
+.fa-in { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 18px; border-bottom: 1px solid var(--line); color: var(--ink-soft); flex: none; }
+.fa-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 18px; color: var(--ink); }
+.fa-in:focus-within { box-shadow: inset 0 -2px 0 var(--ink); } /* polish: the find box keeps a visible ring */
+.fa-esc { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
+.fa-list { flex: 1; min-height: 0; overflow: auto; padding: 6px 8px 8px; }
+.fa-h { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); padding: 12px 12px 4px; }
+.fa-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 15px; color: var(--ink); text-align: left; cursor: pointer; }
+.fa-r.on { background: var(--fill); }
+.fa-r b { font-weight: 700; }
+.fa-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--fill); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none; }
+.fa-r.on .fa-ic { background: var(--paper); }
+.fa-ic.here { background: var(--jade-soft); }
+.fa-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fa-enter { flex: none; }
+.fa-none { padding: 16px 12px; }
+.fa-foot { display: flex; gap: 16px; padding: 10px 18px; border-top: 1px solid var(--line); flex: none; white-space: nowrap; overflow: hidden; }
+.fa-try { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 599px) {
+  .fa-box { top: 12px; }
+  .fa-in input { font-size: 16px; }
+  .fa-t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .fa-r { padding: 8px 10px; }
+  .fa-foot { display: none; }
+  .fa-enter { display: none; }
+}
 /* ---------- Clients table (design "Twenty CRM ideas" frame A + Phone_Clients, Dec 13) ---------- */
 .cl4-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 24px 20px; overflow: hidden; }
 .cl4-find { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 300px; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink-soft); }
