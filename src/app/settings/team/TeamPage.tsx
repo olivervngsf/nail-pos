@@ -95,12 +95,13 @@ function Team({ a, edit, setEdit }: { a: Access; edit: Member | null; setEdit: (
 
   return (
     <>
-      <div className="tm-tiles" data-testid="team-tiles">
-        <div className="tm-tile tm-total"><b>{team.length}</b><span className="cap">{t("team.people")}</span></div>
+      {/* Settings rule R6 (Dec 14, design laws): no stat tiles. One quiet line of round chips = who's in + what needs
+          a look; tap = show only those, tap again = everyone. The total lives in the "Everyone n" dropdown. */}
+      <div className="tm-need" data-testid="team-tiles">
         {tiles.filter((x) => x.show).map((x) => (
-          <button key={x.f} type="button" className={`tm-tile${filter === x.f ? " on" : ""}`} aria-pressed={filter === x.f} data-testid={`tile-${x.f}`} onClick={() => pick(x.f)}>
-            <b>{x.n > 0 && <StatusIcon tone={x.tone} size={18} />}{x.n}</b><span className="cap">{t(`team.tile.${x.f}`)}</span>
-          </button>
+          <Chip key={x.f} on={filter === x.f} aria-pressed={filter === x.f} data-testid={`tile-${x.f}`} onClick={() => pick(x.f)}>
+            {x.n > 0 && <StatusIcon tone={x.tone} size={14} />}<b className="num">{x.n}</b> {t(`team.tile.${x.f}`)}
+          </Chip>
         ))}
       </div>
       {/* One quiet bar (Oliver, Nov 28): search on the left, who + order as two dropdowns on the right. A tile's filter
@@ -122,7 +123,7 @@ function Team({ a, edit, setEdit }: { a: Access; edit: Member | null; setEdit: (
             const list = shown.filter((m) => groupOf(m.role) === g);
             return list.length ? (
               <section key={g} className="tm-group">
-                <div className="tm-gh"><span className="eyebrow">{t(`team.g.${g}`)}</span><span className="cap">{list.length}</span></div>
+                <h3 className="tm-gh">{t(`team.g.${g}`)} <span className="cap">{list.length}</span></h3>
                 <ListGroup>{list.map(row)}</ListGroup>
               </section>
             ) : null;

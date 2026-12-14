@@ -365,7 +365,15 @@
     "readyReopen": "Cho {name} thêm dịch vụ",
     "readyReopenErr": "Chưa mở lại được. Kiểm tra mạng rồi thử lại.",
     "theTech": "Thợ",
-    "startedTag": "{name} bắt đầu · {time}"
+    "startedTag": "{name} bắt đầu · {time}",
+    "giveChange": "Thối lại cho khách",
+    "stepsLabel": "Các bước tính tiền",
+    "stepServices": "Dịch vụ",
+    "stepPay": "Thanh toán",
+    "stepDone": "Xong",
+    "todayClients": "Khách hẹn hôm nay · chạm để chọn",
+    "chipHere": "đã đến",
+    "usualPay": "Hay dùng nhất"
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
@@ -1121,7 +1129,7 @@
     "lbOff": "Nghỉ hôm nay",
     "lbOnBreak": "Đang nghỉ",
     "lbFreeDay": "Rảnh cả ngày",
-    "lbFreeNext": "Rảnh {min} phút · tiếp {time}",
+    "lbFreeNext": "Rảnh {h, plural, =0 {{m} phút} other {# giờ{m, plural, =0 {} other { {m} phút}}}} · tiếp {time}",
     "lbBook": "Đặt ›",
     "fBusy": "Bận",
     "fFree": "Rảnh",
@@ -1224,7 +1232,9 @@
     "sendNo": "Chưa",
     "sentToDesk": "Đã xong · chờ hóa đơn",
     "readyAt": "Xong lúc {time} · {name}",
-    "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý."
+    "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
+    "usual": "Bạn hay làm · chạm một lần",
+    "allMenu": "Cả menu"
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -3767,10 +3777,10 @@
     "waitMin": "{n} phút",
     "anyTech": "thợ nào cũng được",
     "freeNow": "{name} đang rảnh",
-    "freeIn": "{name} rảnh sau {n} phút",
+    "freeIn": "{name} rảnh sau {h, plural, =0 {{m} phút} other {# giờ{m, plural, =0 {} other { {m} phút}}}}",
     "bookedAt": "Hẹn {time}",
-    "leftMin": "còn {n} phút",
-    "timeUp": "Hết giờ {n} phút trước",
+    "leftMin": "còn {h, plural, =0 {{m} phút} other {# giờ{m, plural, =0 {} other { {m} phút}}}}",
+    "timeUp": "Hết giờ {h, plural, =0 {{m} phút} other {# giờ{m, plural, =0 {} other { {m} phút}}}} trước",
     "timeUpNow": "Hết giờ",
     "fromCheckout": "Mở ở quầy tính tiền",
     "step_here": "Check in",

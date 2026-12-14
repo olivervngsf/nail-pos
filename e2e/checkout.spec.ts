@@ -56,6 +56,7 @@ test("front desk builds a ticket, takes cash with change + tips, ticket stays pa
   await page.context().setOffline(true);
   await page.getByTestId("cash-received").click();
   await expect(page.getByTestId("paid-total")).toHaveText("$62.00 cash");
+  await expect(page.getByTestId("give-change")).toContainText("$38.00"); // change to hand back is the loud line
   await expect(page.getByTestId("salon-keeps")).toHaveText("$55.00");
   // receipt (design C): Text with no phone on file → type it in place → listed under "Sent for this ticket"
   await expect(page.getByTestId("receipt-text")).toContainText("Add phone");

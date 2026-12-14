@@ -29,6 +29,10 @@ import { printTicketSlip } from "@/lib/print/slip";
 import { clientLoyalty, pointsFor, type ClientLoyalty } from "@/lib/loyalty/loyalty";
 import { getProfile, profileFor, type Profile, type Who } from "@/lib/clients";
 import { EditDrawer } from "@/app/clients/ClientParts";
+import { useAppts } from "@/lib/booking/appts";
+import { at, dayKey, fmtMin, minutesOf } from "@/lib/booking/grid";
+import { notePay, readPay, usualPay, type PayCounts, type PayKey } from "@/lib/checkout/payPick";
+import { todayClients } from "@/lib/checkout/clientChips";
 import { blockers, changeCents, quickCash, splitTipByPrice, staffOn, ticketLabel, totals, type Discount, type ServiceLine, type Ticket } from "@/lib/checkout/ticket";
 
 const uuid = () => crypto.randomUUID();
@@ -74,6 +78,7 @@ export default function TicketScreen({ id, pay }: { id: string; pay?: boolean })
           {ticket.status === "open" && step === "ticket" && <Button variant="ghost" size="sm" onClick={() => router.push("/checkout")}>‹ {t("title")}</Button>}
           {title}
         </span>}>
+          <CkSteps at={ticket.status !== "open" ? 2 : step === "ticket" ? 0 : 1} />
           <SyncPill />
         </TopBar>
         <OfflineBanner />
@@ -88,6 +93,17 @@ export default function TicketScreen({ id, pay }: { id: string; pay?: boolean })
       </div>
       {toast && <Toast>{toast}</Toast>}
     </div>
+  );
+}
+
+/* Goal-gradient: where the desk is in checkout (Services · Pay · Done). Facts only, not buttons. */
+function CkSteps({ at }: { at: 0 | 1 | 2 }) {
+  const t = useTranslations("checkout");
+  const names = [t("stepServices"), t("stepPay"), t("stepDone")];
+  return (
+    <ol className="ck-steps" data-testid="ck-steps" aria-label={t("stepsLabel")}>
+      {names.map((n, i) => <li key={n} className={i < at ? "done" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}><i aria-hidden>{i < at ? "✓" : i + 1}</i><span>{n}</span></li>)}
+    </ol>
   );
 }
 
@@ -396,6 +412,10 @@ function ClientPanel({ desk, ticket, save }: { desk: Desk; ticket: Ticket; save:
     if (!c) return;
     try { setEdit(await getProfile(who, c.client_id)); } catch { setEditErr(t("lookupOffline")); }
   };
+  const day = dayKey(new Date());
+  const appts = useAppts(desk.salonId, at(day, 0), at(day, 24 * 60));
+  const chips = useMemo(() => todayClients(appts, new Date()), [appts]);
+  const pick = (cp: { name: string; phone: string }) => { const p = cp.phone ? fmtPhone(cp.phone) : ""; setPhone(p); setName(cp.name); commit(p, cp.name); setLocked(true); };
   const canAdd = phoneOk(phone) || (!phone && !!name.trim());
   const showNew = !locked && (phoneOk(phone) ? !c : !phone);
 
@@ -406,6 +426,12 @@ function ClientPanel({ desk, ticket, save }: { desk: Desk; ticket: Ticket; save:
         <div style={{ flex: 1, minWidth: 0 }}><div className="h2" data-testid="client-name">{name || t("walkIn")}</div><div className="cap num">{phone || t("client")}</div></div>
         {c && c.visits > 2 ? <Tag tone="jade">{t("rRegular")}</Tag> : phoneOk(phone) && !c && found !== "offline" ? <Tag>{t("newClient")}</Tag> : null}
       </div>
+      {!locked && !phone && !name && chips.length > 0 && <div data-testid="today-clients">
+        <div className="cap" style={{ marginBottom: 8 }}>{t("todayClients")}</div>
+        <div className="ck-cchips">{chips.map((cp) => (
+          <Chip key={cp.key} data-testid="client-chip" onClick={() => pick(cp)}>{cp.name}<span className="cap num">{cp.here ? t("chipHere") : fmtMin(minutesOf(cp.at))}</span></Chip>
+        ))}</div>
+      </div>}
       {!locked && <>
         <Field id="cphone" label={t("clientPhone")} inputMode="tel" autoComplete="off" value={phone} onChange={(e) => { const p = fmtPhone(e.target.value); setPhone(p); if (phoneOk(p)) commit(p, ""); }} />
         {showNew && <Field id="cname" label={phoneOk(phone) ? t("newClientName") : t("clientName")} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)}
@@ -485,8 +511,13 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
   const [gift, setGift] = useState(false);
   const online = typeof navigator === "undefined" || navigator.onLine;
   const why = desk.mode === "demo" ? t("payDemo") : !desk.pay.ready ? t("needStripe") : !online ? t("onlineOnly") : "";
+  // The salon's usual way (learned on this device) gets a ring + "Most used here". A hint only: nothing is pre-picked.
+  const [counts, setCounts] = useState<PayCounts>({});
+  useEffect(() => setCounts(readPay(desk.salonId)), [desk.salonId]);
   const tile = (id: string, title: React.ReactNode, sub: string, fee: string, on: boolean, go: () => void, note?: string) => on
-    ? <button type="button" className="tile" data-testid={id} onClick={go} style={{ border: 0, font: "inherit", textAlign: "left", cursor: "pointer" }}>
+    ? <button type="button" className={`tile${usual === id.slice(4) ? " pay-usual" : ""}`} data-testid={id} data-usual={usual === id.slice(4) || undefined}
+        onClick={() => { notePay(desk.salonId, id.slice(4) as PayKey); go(); }} style={{ border: 0, font: "inherit", textAlign: "left", cursor: "pointer" }}>
+        {usual === id.slice(4) && <span className="pay-usual-tag">{t("usualPay")}</span>}
         <div className="h2">{title}</div><div style={{ fontSize: 15 }}>{sub}</div><div className="cap num">{fee}</div></button>
     : <div className="tile" aria-disabled="true" data-testid={id} style={{ opacity: 0.55 }}>
         <div className="h2">{title}</div><div style={{ fontSize: 15 }}>{sub}</div><div className="cap num">{fee}</div>{note && <div className="demo">{note}</div>}</div>;
@@ -508,6 +539,12 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
     ? <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{/* eslint-disable-next-line @next/next/no-img-element -- Apple's symbol, a small picture handed over by the app */}
       {tap.icon && <img src={tap.icon} alt="" width={26} height={26} data-testid="tap-symbol" />}{t("tapTitleIphone")}</span>
     : t("tapTitle");
+  const shown: PayKey[] = [
+    ...(tap?.supported && !why && !tap.nfcOff && !tapOff ? ["tap" as const] : []),
+    ...(appReader && !why ? ["app" as const] : []),
+    ...(cardOk ? ["reader" as const] : []),
+    "cash", ...(!why ? ["link" as const] : []), "gift"];
+  const usual = usualPay(counts, shown);
   const tapFee = tap?.ios && warm.state !== "off" ? `${t("readerFee")} · ${warm.state === "ready" ? t("tapReady") : warm.state === "warming" ? t("tapWarming") : ""}`.replace(/ · $/, "") : t("readerFee");
   return (
     <main data-share-to={`ticket-${ticket.id}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "24px 16px" }}>
@@ -657,7 +694,8 @@ function Cash({ desk, ticket, save, onPart }: { desk: Desk; ticket: Ticket; save
   return (
     <main className="ck-main ck-cash" data-share-to={`ticket-${ticket.id}`}>
       <section className="card ck-left" style={{ padding: "24px 28px", gap: 18 }}>
-        <div className="line"><span style={{ fontSize: 17 }}>{t("due")}</span><span className="num" style={{ fontSize: 20, fontWeight: 600 }}>{$(sum.due + sum.gift)}</span></div>
+        {/* Occam: "Due" only when something changes it (gift, cash part, tip); else Total says it once. */}
+        {(sum.giftPaid > 0 || sum.cashPaid > 0 || sum.tip > 0) && <div className="line"><span style={{ fontSize: 17 }}>{t("due")}</span><span className="num" style={{ fontSize: 20, fontWeight: 600 }}>{$(sum.due + sum.gift)}</span></div>}
         {sum.giftPaid > 0 && <div className="line"><span>{t("giftCardPaid")}</span><span>−{$(sum.giftPaid)}</span></div>}
         {sum.cashPaid > 0 && <div className="line"><span>{t("cashPartPaid")}</span><span>−{$(sum.cashPaid)}</span></div>}
         {sum.tip > 0 && <div className="line"><span>{t("tips")}</span><span>{$(sum.tip)}</span></div>}
@@ -669,9 +707,9 @@ function Cash({ desk, ticket, save, onPart }: { desk: Desk; ticket: Ticket; save
           </div>
         </div>
         <div data-testid="change-box" data-short={short} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 20px", borderRadius: 16, background: short && typed ? "var(--orange-soft)" : "var(--surface)" }}>
-          <span style={{ fontSize: 17, fontWeight: 600 }}>{short ? t("stillDue") : t("change")}
+          <span style={{ fontSize: 17, fontWeight: 600 }}>{short && typed ? t("stillDue") : t("change")}
             {typed && short && <span className="cap" style={{ display: "block", fontWeight: 400 }}>{t("notEnough", { amount: $(given) })}</span>}</span>
-          <span className="money fade" style={{ fontSize: 40, color: short && typed ? "var(--orange)" : undefined }} data-roll data-testid="change">{$(Math.abs(typed ? diff : sum.left))}</span>
+          <span className="money fade" style={{ fontSize: 40, color: short && typed ? "var(--orange)" : undefined }} data-roll data-testid="change">{typed ? $(Math.abs(diff)) : "—"}</span>
         </div>
         <div className="sep" />
         <div className="ck-tips">
@@ -744,6 +782,8 @@ function Done({ desk, ticket, say }: { desk: Desk; ticket: Ticket; say: (s: stri
             <div className="cap num">{t("paidLine", { services: $(sum.due), tip: $(sum.tip) })}</div>
           </div>
         </div>
+        {/* Peak-end + Von Restorff: the one thing to do now with cash = hand back the change. */}
+        {!isCard && !giftOnly && ticket.status === "paid" && given > sum.left && <div className="ck-give" data-testid="give-change"><span>{t("giveChange")}</span><b className="money num">{$(given - sum.left)}</b></div>}
         <div style={{ overflowX: "auto" }}>
           <table className="num svc">
             <thead><tr><th>{t("staff")}</th><th className="r">{t("service")}</th><th className="r">{isCard ? t("cardTip") : t("cashTip")}</th></tr></thead>

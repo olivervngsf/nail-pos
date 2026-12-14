@@ -12,6 +12,8 @@ import { CreditRing } from "@/components/CreditRing";
 import { hide, isHidden, unhide, type Keep } from "@/lib/banners";
 import { collapseOut } from "@/lib/motion";
 import { useMe } from "@/lib/me";
+import { SMS_ON } from "@/lib/auth";
+import { useOpenCount } from "@/lib/checkout/store";
 import { IconSwap } from "./IconSwap";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -400,6 +402,8 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
   // owner is the one unlocked by PIN). The database checks the same (numbers_facts = is_owner), so a QR device never shows it.
   const who = useMe();
   const owner = who.me?.role === "owner" && (!who.isDevice || who.acting?.role === "owner");
+  // Open tickets waiting to be charged: a count on Checkout (orange when a tech already finished one).
+  const open = useOpenCount(SMS_ON ? who.me?.salonId ?? "" : undefined);
   return (
     <nav className="rail" aria-label="Menu">
       <div className="logo">{salonInitials}</div>
@@ -407,6 +411,8 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
         <a key={m.name} href={m.href} className={cx(m.name === active && "on", (m.name === "Close day" || m.name === "Numbers") && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{m.icon}</svg>
           {m.name}
+          {m.name === "Checkout" && open.open > 0 && <span className={cx("rail-badge", open.ready > 0 && "ready")} data-testid="open-badge"
+            aria-label={`${open.open} open`}>{open.open > 9 ? "9+" : open.open}</span>}
         </a>
       ))}
       {/* phones: Close day + the profile live under More (a list page), so the bar holds 5 big targets */}
