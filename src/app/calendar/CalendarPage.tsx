@@ -515,7 +515,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                   <div key={a.id} className={`cb ${k}${fin ? " fin" : ""}${clash ? " clash" : ""} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
                     style={{ top: (s - H0) * PX + GAP_Y / 2, height: Math.max(22, (e - s) * PX - GAP_Y), left: `calc(${col * w}% + ${GUT}px + (${w}% - ${2 * GUT - LANE_GAP}px) * ${L.lane / L.lanes})`, width: `calc((${w}% - ${2 * GUT + LANE_GAP * (L.lanes - 1)}px) / ${L.lanes})`,
                       ...(k === "chair" && isToday ? { "--used": `${Math.min(100, Math.round((inFor / Math.max(1, usual)) * 100))}%` } as React.CSSProperties : {}) }}
-                    data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} data-ready={fin ? "1" : undefined} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
+                    data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} data-ready={fin ? "1" : undefined} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)} · ${status}`}
                     onKeyDown={(ev) => ev.key === "Enter" && onOpen(a.id)} {...peek.bind(a)}
                     onContextMenu={(ev) => { ev.preventDefault(); ev.stopPropagation(); if (!hold.current) setMenu({ x: ev.clientX, y: ev.clientY, id: a.id }); }}
                     onPointerDown={(ev) => {
