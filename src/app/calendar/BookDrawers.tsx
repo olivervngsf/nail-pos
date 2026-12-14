@@ -178,7 +178,7 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
       list.forEach((e) => seen.set((e.target as HTMLElement).dataset.cat ?? "", e.isIntersecting));
       const top = els.map((x) => x.dataset.cat ?? "").find((c) => seen.get(c));
       if (top && Date.now() > spyHold.current) setSpy(top);
-    }, { rootMargin: "-90px 0px -55% 0px" });
+    }, { rootMargin: "-140px 0px -50% 0px" });
     els.forEach((x) => io.observe(x));
     return () => io.disconnect();
   }, [wide, q, catKey]);

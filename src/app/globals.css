@@ -340,7 +340,9 @@ button:disabled { cursor: not-allowed; }
 .bk-two { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .bk-wide .bk-two { grid-template-columns: 1fr 1fr; }
 .bk-found-c { background: var(--surface); border-radius: 10px; padding: 8px 10px; }
-.bk-search { position: relative; }
+/* Search stays in view under the step heading while the services scroll */
+.bk-search { position: sticky; top: 44px; z-index: 2; background: var(--paper); padding: 4px 0 8px; margin-top: -4px; }
+.bk-ticket .bk-search { background: var(--surface); }
 .bk-search .inp { width: 100%; }
 .bk-search:has(.bk-found) .inp { padding-right: 96px; }
 .bk-found { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; }
@@ -416,12 +418,12 @@ button:disabled { cursor: not-allowed; }
 .bk-ticket .bk-sh { background: var(--surface); }
 .bk-ticket .bk-pick, .bk-ticket .bk-tbx { background: var(--paper); }
 .bk-rail-wrap { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; align-items: start; }
-.bk-rail { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 64px; }
+.bk-rail { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 116px; }
 .bk-rail button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink); cursor: pointer; text-align: left; }
 .bk-rail button span { margin-left: auto; color: var(--muted); font-weight: 500; }
 .bk-rail button.on { background: var(--fill); }
 .bk-all-list { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
-.bk-sec { scroll-margin-top: 56px; }
+.bk-sec { scroll-margin-top: 116px; }
 .bk-sec-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .bk-sec-h span { color: var(--muted); font-weight: 500; }
 .bk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
