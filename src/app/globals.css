@@ -3055,17 +3055,26 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rp-head { font-size: 13px; letter-spacing: 0; text-transform: none; }
 .rp-sec { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink); padding-top: 16px; }
 
+/* ---------- Live sessions (Dec 14, Oliver picked "A + slow trace on over time") ---------- */
+/* In the chair = calm blue that fills top-down with time used; the fill edge meets the red now line. Kit .lap (one lap on
+   Start / Finish) + .trace-over (over time, the one loop) sit as the last child of the card. */
+.cb.chair, .cb.walk.chair { background: linear-gradient(to bottom, var(--live-fill) var(--used, 0%), var(--live-soft) var(--used, 0%)); box-shadow: inset 0 0 0 1px var(--live-line); }
+.cb.chair .s { color: var(--live); }
+.cb.fin .trace-over { display: none; }
+/* Ready to pay (tech tapped Finish) = solid amber fill, the stripe colour of "Messaged", darker edge (Oliver, Dec 14: over time and ready to pay looked the same) */
+.cb.ready.fin, .tb-card.fin { background: var(--ready-fill); box-shadow: inset 0 0 0 1.5px var(--ready-line); }
+.cb.ready.fin .s { color: var(--ready-text); }
+.tb-card, .lb-row { position: relative; }
+.tb-card.fin .trace-over { display: none; }
 /* ---------- Ready to pay (Dec 14): the tech tapped Finish → the desk sees it everywhere ---------- */
 /* Calendar: a finished booking is the one solid orange block on the grid (Von Restorff); time-up stays an outline. */
-.cb.ready.fin { background: var(--orange-text); box-shadow: none; border: 0; color: var(--paper); }
-.cb.ready.fin b, .cb.ready.fin .m, .cb.ready.fin .s { color: var(--paper); }
-.cb.ready.fin .cb-src { color: var(--paper); background: rgba(255, 255, 255, .22); }
+/* Oliver (Dec 14, later): solid amber fill in the "Messaged" stripe colour, so it never looks like over time (cream + orange light). */
 /* Booking drawer: one more step + a quiet line under the time. */
 .ad-steps { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .tag.ad-ready { background: var(--orange-text); color: var(--paper); }
 .ad-fin { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; font-weight: 600; }
 /* Today board: finished cards lead the To bill column. */
-.tb-card.fin { background: var(--paper); box-shadow: inset 3px 0 0 var(--orange), var(--shadow-sm); }
+.tb-card.fin { box-shadow: inset 3px 0 0 var(--ready-line), var(--shadow-sm); }
 .tb-fin { font-size: 13px; font-weight: 600; color: var(--orange-text); }
 /* Desk pop-up: bottom right on computers, above the bottom menu on phones (check-in alerts own the top). */
 .rd-stack { position: fixed; z-index: 60; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: min(440px, calc(100vw - 24px));
@@ -3086,3 +3095,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { .rd-one { animation: none; } }
 /* Phones: 6 steps don't fit with words; the bars stay, only the current step keeps its word. */
 @media (max-width: 599px) { .ad-steps li { font-size: 0; gap: 0; } .ad-steps li.now { font-size: 12px; gap: 6px; overflow: visible; } }
+/* Not in today (Oliver, Dec 14): grey, never orange. The header goes grey and the column gets grey stripes; a booking still on
+   their column keeps its own colour, and "needs cover" stays in the bell. */
+.cal-head.out { background: var(--surface); }
+.cal-head.out .cal-hname, .cal-head.out .cal-hsub { color: var(--muted); }
+.cal-outcol { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 7%, transparent) 0 6px, transparent 6px 12px); }
+

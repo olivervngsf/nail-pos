@@ -27,6 +27,7 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
   const nowMs = useSecond();
   const d = new Date(nowMs), nowSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
   const rows = liveBoard(order, dayList, nowSec);
+  // Live sessions (Dec 14, Oliver): a busy tech row gets the blue light trace (kit .trace-over), always on.
   const busy = rows.filter((r) => r.state === "busy").length, free = rows.filter((r) => r.state === "free").length;
   const sorted = [...waiting].sort((a, b) => (a.arrivedAt || a.start).localeCompare(b.arrivedAt || b.start));
   const waits = sorted.map((a) => waitedMin(a, nowMs));
@@ -77,6 +78,7 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
               {(r.state === "busy" || r.state === "break") && <span className="lb-bar"><i style={{ width: `${r.pct}%`, background: timerColor }} /></span>}
             </span>
             <span className="lb-timer" style={{ color: timerColor }}>{r.state === "free" ? t("lbBook") : r.secs !== null ? mmss(r.secs) : ""}</span>
+            {r.state === "busy" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
           </button>);
       })}
     </div>
