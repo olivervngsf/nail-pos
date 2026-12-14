@@ -1616,7 +1616,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
   .ck-cash > section { display: contents; }
   .ck-cash .sep { display: none; }
   .ck-cash .ck-keys > * { order: 1; }
-  .ck-cash .ck-tips { order: 2; }
+  .ck-cash .ck-tips { order: 0; } /* tips before the keypad so they're never missed under the pinned button */
   .ck-cash .ck-offnote { order: 3; }
   .ck-cash .key { height: 52px; }
   .ck-pin { position: fixed; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto !important; z-index: 30; height: 56px !important; }
@@ -2972,3 +2972,10 @@ button.tm-tile:hover { border-color: var(--line); }
 .cl4-pl2 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cl4-pl3 { display: flex; }
 @media (max-width: 1099px) { .cl4-care, .cl4-care-in { max-width: 150px; } .cl4-carec { max-width: 160px; } }
+
+/* Paid screen (cash): change to hand back = the one loud line (design laws: peak-end, Von Restorff) */
+.ck-give { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-radius: var(--r-lg); background: var(--jade-soft); color: var(--jade-text); font-size: 17px; font-weight: 600; }
+.ck-give .money { font-size: 32px; line-height: 36px; font-weight: 700; color: var(--ink); }
+/* Calendar: two bookings on one tech at once = solid red outline + ⚠ line. Stripes stay "not confirmed" only (design laws: similarity) */
+.cb.clash { box-shadow: inset 0 0 0 2px var(--red); }
+.cb.clash .s { color: var(--red-text); font-weight: 600; }

@@ -37,3 +37,14 @@ describe("freeStarts", () => {
     expect(freeStarts([], 540, 600, 45)).toEqual([540, 555]);
   });
 });
+
+import { hm } from "./grid";
+import { describe as d2, it as i2, expect as e2 } from "vitest";
+d2("hm", () => {
+  i2("splits minutes into hours + minutes", () => {
+    e2(hm(367)).toEqual({ h: 6, m: 7 });
+    e2(hm(45)).toEqual({ h: 0, m: 45 });
+    e2(hm(120)).toEqual({ h: 2, m: 0 });
+    e2(hm(-3)).toEqual({ h: 0, m: 0 });
+  });
+});

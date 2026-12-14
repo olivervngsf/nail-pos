@@ -657,7 +657,8 @@ function Cash({ desk, ticket, save, onPart }: { desk: Desk; ticket: Ticket; save
   return (
     <main className="ck-main ck-cash" data-share-to={`ticket-${ticket.id}`}>
       <section className="card ck-left" style={{ padding: "24px 28px", gap: 18 }}>
-        <div className="line"><span style={{ fontSize: 17 }}>{t("due")}</span><span className="num" style={{ fontSize: 20, fontWeight: 600 }}>{$(sum.due + sum.gift)}</span></div>
+        {/* Occam: "Due" only when something changes it (gift, cash part, tip); else Total says it once. */}
+        {(sum.giftPaid > 0 || sum.cashPaid > 0 || sum.tip > 0) && <div className="line"><span style={{ fontSize: 17 }}>{t("due")}</span><span className="num" style={{ fontSize: 20, fontWeight: 600 }}>{$(sum.due + sum.gift)}</span></div>}
         {sum.giftPaid > 0 && <div className="line"><span>{t("giftCardPaid")}</span><span>−{$(sum.giftPaid)}</span></div>}
         {sum.cashPaid > 0 && <div className="line"><span>{t("cashPartPaid")}</span><span>−{$(sum.cashPaid)}</span></div>}
         {sum.tip > 0 && <div className="line"><span>{t("tips")}</span><span>{$(sum.tip)}</span></div>}
@@ -669,9 +670,9 @@ function Cash({ desk, ticket, save, onPart }: { desk: Desk; ticket: Ticket; save
           </div>
         </div>
         <div data-testid="change-box" data-short={short} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 20px", borderRadius: 16, background: short && typed ? "var(--orange-soft)" : "var(--surface)" }}>
-          <span style={{ fontSize: 17, fontWeight: 600 }}>{short ? t("stillDue") : t("change")}
+          <span style={{ fontSize: 17, fontWeight: 600 }}>{short && typed ? t("stillDue") : t("change")}
             {typed && short && <span className="cap" style={{ display: "block", fontWeight: 400 }}>{t("notEnough", { amount: $(given) })}</span>}</span>
-          <span className="money fade" style={{ fontSize: 40, color: short && typed ? "var(--orange)" : undefined }} data-roll data-testid="change">{$(Math.abs(typed ? diff : sum.left))}</span>
+          <span className="money fade" style={{ fontSize: 40, color: short && typed ? "var(--orange)" : undefined }} data-roll data-testid="change">{typed ? $(Math.abs(diff)) : "—"}</span>
         </div>
         <div className="sep" />
         <div className="ck-tips">
@@ -744,6 +745,8 @@ function Done({ desk, ticket, say }: { desk: Desk; ticket: Ticket; say: (s: stri
             <div className="cap num">{t("paidLine", { services: $(sum.due), tip: $(sum.tip) })}</div>
           </div>
         </div>
+        {/* Peak-end + Von Restorff: the one thing to do now with cash = hand back the change. */}
+        {!isCard && !giftOnly && ticket.status === "paid" && given > sum.left && <div className="ck-give" data-testid="give-change"><span>{t("giveChange")}</span><b className="money num">{$(given - sum.left)}</b></div>}
         <div style={{ overflowX: "auto" }}>
           <table className="num svc">
             <thead><tr><th>{t("staff")}</th><th className="r">{t("service")}</th><th className="r">{isCard ? t("cardTip") : t("cashTip")}</th></tr></thead>

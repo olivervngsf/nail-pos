@@ -506,8 +506,9 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                   : k === "cancel" ? (st === "no_show" ? t("stx_noshow") : t("stx_cancel"))
                   : k === "conf" ? t("stx_conf") : k === "msg" ? t("stx_msg") : t("stx_unconf");
                 const tg = sourceTag(a.source), srcTag = [tg === "phone" ? "" : tg, t(SOURCE_TAG_KEY[tg])];
+                const clash = k !== "blocked" && overlapIds.has(a.id) && live(a); // overlap = red outline, never stripes (stripes = not confirmed)
                 return (
-                  <div key={a.id} className={`cb ${k} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
+                  <div key={a.id} className={`cb ${k}${clash ? " clash" : ""} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
                     style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)` }}
                     data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
                     onKeyDown={(ev) => ev.key === "Enter" && onOpen(a.id)} {...peek.bind(a)}

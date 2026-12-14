@@ -12,7 +12,7 @@ import { addDaysIso } from "@/components/kit/DatePicker";
 import { useDesk, type Desk } from "@/lib/desk";
 import { formatCents } from "@/lib/money";
 import { putAppt, pullAppts, useAppts, type Appt } from "@/lib/booking/appts";
-import { at, dayKey, fmtMin, minutesOf } from "@/lib/booking/grid";
+import { at, dayKey, fmtMin, hm, minutesOf } from "@/lib/booking/grid";
 import { liveBoard } from "@/lib/booking/board";
 import { turnCounts, turnOrder } from "@/lib/booking/turns";
 import { STAGES, canMove, colCents, forStaff, nextStage, todayBoard, type BoardCard, type Stage } from "@/lib/booking/todayBoard";
@@ -112,7 +112,7 @@ function Board({ desk }: { desk: Desk }) {
   const rows = isToday ? liveBoard(staff, appts, nowSec) : [];
   const free = rows.find((r) => r.state === "free");
   const soonest = rows.filter((r) => r.state === "busy" && r.secs !== null).sort((a, b) => (a.secs ?? 0) - (b.secs ?? 0))[0];
-  const freeHint = free ? t("freeNow", { name: free.name }) : soonest ? t("freeIn", { name: soonest.name, n: Math.max(1, Math.ceil((soonest.secs ?? 0) / 60)) }) : "";
+  const freeHint = free ? t("freeNow", { name: free.name }) : soonest ? t("freeIn", { name: soonest.name, ...hm(Math.max(1, Math.ceil((soonest.secs ?? 0) / 60))) }) : "";
 
   const move = (c: BoardCard, to: Stage) => {
     if (!canMove(c, to)) return say(t("cantMove"));
@@ -160,12 +160,12 @@ function Board({ desk }: { desk: Desk }) {
       right = <span className={`cap num ${warn ? "tb-warn" : ""}`}>{t("waitMin", { n: c.waitMin ?? 0 })}</span>;
       extra = <span className="cap">{c.walkIn && !a?.staffId ? freeHint : a ? t("bookedAt", { time: fmtMin(minutesOf(a.start)) }) : ""}</span>;
     } else if (c.stage === "chair") {
-      right = <span className="cap num">{t("leftMin", { n: c.minsLeft ?? 0 })}</span>;
-      extra = <span className="tb-bar" role="progressbar" aria-valuenow={c.pct ?? 0} aria-valuemin={0} aria-valuemax={100} aria-label={t("leftMin", { n: c.minsLeft ?? 0 })}><i style={{ width: `${c.pct ?? 0}%` }} /></span>;
+      right = <span className="cap num">{t("leftMin", hm(c.minsLeft ?? 0))}</span>;
+      extra = <span className="tb-bar" role="progressbar" aria-valuenow={c.pct ?? 0} aria-valuemin={0} aria-valuemax={100} aria-label={t("leftMin", hm(c.minsLeft ?? 0))}><i style={{ width: `${c.pct ?? 0}%` }} /></span>;
     } else if (c.stage === "bill") {
       right = <span className="num">{$(c.cents)}</span>;
       extra = <>
-        {c.appt ? (c.overMin ? <span className="cap tb-warn">{t("timeUp", { n: c.overMin })}</span> : null) : <span className="cap">{t("fromCheckout")}</span>}
+        {c.appt ? (c.overMin ? <span className="cap tb-warn">{t("timeUp", hm(c.overMin))}</span> : null) : <span className="cap">{t("fromCheckout")}</span>}
         <Button variant="primary" size="sm" className="tb-charge" onClick={() => move(c, "paid")} data-testid="board-charge">{t("step_paid")}</Button>
       </>;
     } else if (c.stage === "paid") {

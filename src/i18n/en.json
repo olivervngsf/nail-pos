@@ -365,7 +365,8 @@
     "readyReopen": "Let {name} add more",
     "readyReopenErr": "Couldn't reopen. Check the internet and try again.",
     "theTech": "The tech",
-    "startedTag": "Started by {name} · {time}"
+    "startedTag": "Started by {name} · {time}",
+    "giveChange": "Give back change"
   },
   "pay": {
     "title": "Pay {salon}",
@@ -1121,7 +1122,7 @@
     "lbOff": "Off today",
     "lbOnBreak": "On a break",
     "lbFreeDay": "Free rest of day",
-    "lbFreeNext": "Free {min} min · next {time}",
+    "lbFreeNext": "Free {h, plural, =0 {{m} min} other {#h{m, plural, =0 {} other { {m} min}}}} · next {time}",
     "lbBook": "Book ›",
     "fBusy": "Busy",
     "fFree": "Free",
@@ -3767,10 +3768,10 @@
     "waitMin": "{n} min",
     "anyTech": "any tech",
     "freeNow": "{name} is free now",
-    "freeIn": "{name} free in {n} min",
+    "freeIn": "{name} free in {h, plural, =0 {{m} min} other {#h{m, plural, =0 {} other { {m} min}}}}",
     "bookedAt": "Booked {time}",
-    "leftMin": "{n} min left",
-    "timeUp": "Time up {n} min ago",
+    "leftMin": "{h, plural, =0 {{m} min} other {#h{m, plural, =0 {} other { {m} min}}}} left",
+    "timeUp": "Time up {h, plural, =0 {{m} min} other {#h{m, plural, =0 {} other { {m} min}}}} ago",
     "timeUpNow": "Time up",
     "fromCheckout": "Opened at checkout",
     "step_here": "Check in",
