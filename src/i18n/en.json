@@ -1260,7 +1260,7 @@
     "customName": "What did you do?",
     "customPrice": "Price",
     "customAdd": "Add",
-    "customBad": "Type a name and a price up to $1,000.",
+    "customBad": "Type a name (2+ letters) and a price up to $1,000.",
     "logged": "Everything you add or remove is saved in the salon's activity log with your name.",
     "sendDesk": "Finish ticket",
     "sendAsk": "Finish ticket for {amount}?",
@@ -1277,7 +1277,27 @@
     "plusMin": "+{n} min",
     "nServices": "{n, plural, one {# service} other {# services}}",
     "backHome": "‹ Home",
-    "doneHome": "Back to Home"
+    "doneHome": "Back to Home",
+    "saving": "Saving… the desk sees it when it's sent",
+    "deskHas": "✓ Desk has it",
+    "byYou": "You",
+    "byYouAt": "You · {time}",
+    "fromDesk": "From the desk",
+    "undo": "Undo",
+    "dupAsk": "{name} is already on. Add a 2nd?",
+    "dupSub": "It shows as ×2 on the ticket, with its time added.",
+    "dupYes": "Add a 2nd",
+    "dupNo": "No",
+    "endsAt": "Ends ~{time}",
+    "nextAt": "Next: {name} at {time}",
+    "runsInto": "Runs {n} min into {name} at {time}. Tell the front desk.",
+    "noNext": "No one after this client",
+    "nextClient": "next client",
+    "lessTime": "15 minutes less",
+    "moreTime": "15 minutes more",
+    "timeFloor": "Can't end before now.",
+    "timeMax": "A visit can be up to 8 hours.",
+    "customHint": "Type a name with 2 or more letters."
   },
   "book": {
     "photos": "Salon photos",
@@ -3310,7 +3330,8 @@
       "booking_tech_book": "Tech booked a client",
       "ticket_tech_ready": "Tech finished the ticket (ready for receipt)",
       "ticket_tech_reopened": "Front desk let the tech add more",
-      "ticket_tech_started": "Tech started a ticket"
+      "ticket_tech_started": "Tech started a ticket",
+      "booking_tech_time": "Tech changed the end time of their visit"
     }
   },
   "picker": {

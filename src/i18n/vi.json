@@ -1260,7 +1260,7 @@
     "customName": "Bạn đã làm gì?",
     "customPrice": "Giá",
     "customAdd": "Thêm",
-    "customBad": "Nhập tên và giá tối đa $1,000.",
+    "customBad": "Gõ tên (2 chữ trở lên) và giá tối đa $1,000.",
     "logged": "Mọi thứ bạn thêm hoặc bỏ đều được lưu trong nhật ký của tiệm, kèm tên bạn.",
     "sendDesk": "Xong ticket",
     "sendAsk": "Xong ticket {amount}?",
@@ -1277,7 +1277,27 @@
     "plusMin": "+{n} phút",
     "nServices": "{n} dịch vụ",
     "backHome": "‹ Trang chính",
-    "doneHome": "Về trang chính"
+    "doneHome": "Về trang chính",
+    "saving": "Đang lưu… quầy thấy khi đã gửi",
+    "deskHas": "✓ Quầy đã nhận",
+    "byYou": "Bạn",
+    "byYouAt": "Bạn · {time}",
+    "fromDesk": "Quầy thêm",
+    "undo": "Hoàn tác",
+    "dupAsk": "{name} đã có rồi. Thêm cái thứ 2?",
+    "dupSub": "Sẽ hiện ×2 trên phiếu, cộng thêm thời gian.",
+    "dupYes": "Thêm cái thứ 2",
+    "dupNo": "Không",
+    "endsAt": "Xong khoảng {time}",
+    "nextAt": "Kế tiếp: {name} lúc {time}",
+    "runsInto": "Lố {n} phút vào {name} lúc {time}. Báo quầy.",
+    "noNext": "Không có khách sau",
+    "nextClient": "khách kế",
+    "lessTime": "Bớt 15 phút",
+    "moreTime": "Thêm 15 phút",
+    "timeFloor": "Không thể xong trước bây giờ.",
+    "timeMax": "Mỗi lượt tối đa 8 tiếng.",
+    "customHint": "Gõ tên có 2 chữ trở lên."
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -3310,7 +3330,8 @@
       "booking_tech_book": "Thợ đặt lịch cho khách",
       "ticket_tech_ready": "Thợ xong ticket (chờ hóa đơn)",
       "ticket_tech_reopened": "Quầy cho thợ thêm dịch vụ",
-      "ticket_tech_started": "Thợ bắt đầu ticket"
+      "ticket_tech_started": "Thợ bắt đầu ticket",
+      "booking_tech_time": "Thợ đổi giờ xong của lượt mình"
     }
   },
   "picker": {
