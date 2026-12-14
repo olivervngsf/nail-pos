@@ -2943,7 +2943,12 @@
     "startPaid": "Đã trả tiền rồi. Hãy hỏi quầy.",
     "myAlerts": "Thông báo của tôi",
     "sCheckedIn": "Đã check-in",
-    "checkedInAgo": "Đã check-in · {time}"
+    "checkedInAgo": "Đã check-in · {time}",
+    "newsNew": "Lịch mới: {client} · {time}",
+    "newsMoved": "{client} đổi sang {time}",
+    "newsCancelled": "{client} lúc {time} đã huỷ",
+    "newsMore": "+{n} thay đổi khác",
+    "newsOpen": "Mở"
   },
   "go": {
     "title": "Cài thiết bị này",
