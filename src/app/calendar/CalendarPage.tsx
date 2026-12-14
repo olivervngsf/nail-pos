@@ -1,7 +1,7 @@
 "use client";
 // Booking calendar (desk). Booking board: D1–D13 day (drag create / move / resize, 15-min snap, undo, overlaps side by side +
 // alert, peek → details, quick-book card), W1–W2 week, M1–M2 month, phone = one staff column at a time.
-import { SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceTag";
+import { ONLINE_SOURCES, SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceTag";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -282,7 +282,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       if (isBlocked(a)) continue;
       const k = kind(a);
       if (k !== "cancel") c.all++;
-      if (ONLINE.has(a.source)) c.online++;
+      if (ONLINE_SOURCES.has(a.source)) c.online++;
       if (sourceTag(a.source) === "walk") c.walk++;
       if (k === "msg") c.unconf++; // "Not confirmed" filter = red + yellow
       else if (k in c) c[k]++;
@@ -306,7 +306,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       || (desk.staff.find((s) => s.id === a.staffId)?.name ?? "").toLowerCase().includes(ql))) return false;
     if (filter === "all") return true;
     if (filter === "overlap") return overlapIds.has(a.id);
-    if (filter === "online") return ONLINE.has(a.source);
+    if (filter === "online") return ONLINE_SOURCES.has(a.source);
     if (filter === "walk") return sourceTag(a.source) === "walk";
     const k = kind(a);
     return k === filter || (filter === "unconf" && k === "msg");
@@ -654,7 +654,6 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   );
 }
 
-const ONLINE = new Set(["web", "google", "website", "instagram", "qr", "text"]);
 /** Bottom "Show" pills (Live design): All · Not confirmed · Here · To bill · Cancelled · Online · Walk-in. */
 const COUNTS: [string, string, string][] = [["all", "", ""], ["unconf", "", ""], ["here", "", ""], ["ready", "", ""], ["cancel", "", ""], ["online", "", ""], ["walk", "", ""]];
 /** Timeline row height (px per minute), picked per device: S · M · L · XL. */

@@ -249,14 +249,14 @@ function useOverlay(box: RefObject<HTMLElement | null>, onClose?: () => void) {
 /** True inside the Settings window: there every panel opens as a box IN the window, never a side panel (Oliver, Dec 13). */
 export const InWindow = createContext(false);
 /** `eyebrow` = small grey caps label above the title, says what kind of thing this is ("Client"). */
-export function Drawer({ title, eyebrow, onClose, footer, children }: { title: string; eyebrow?: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+export function Drawer({ title, eyebrow, onClose, footer, children, className }: { title: string; eyebrow?: string; onClose: () => void; footer?: ReactNode; children: ReactNode; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const host = useOverlay(box, onClose);
   const boxed = useContext(InWindow);
   const ui = boxed ? (
     <>
       <button className="dlg-scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
-      <div ref={box} className="dlg dlg-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+      <div ref={box} className={`dlg dlg-panel${className ? ` ${className}` : ""}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
         <div className="dlg-h"><h2 className="dlg-t">{eyebrow && <span className="eyebrow dh-eb" data-testid="drawer-eyebrow">{eyebrow}</span>}{title}</h2><button type="button" className="dlg-x" aria-label="Close" onClick={onClose}><XIcon /></button></div>
         <div className="dlg-b">{children}</div>
         {footer && <div className="dlg-f">{footer}</div>}
@@ -265,7 +265,7 @@ export function Drawer({ title, eyebrow, onClose, footer, children }: { title: s
   ) : (
     <>
       <button className="scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
-      <div ref={box} className="drawer" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+      <div ref={box} className={`drawer${className ? ` ${className}` : ""}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
         <div className={`drawer-h${eyebrow ? " has-eb" : ""}`}><span className="dh-t">{eyebrow && <span className="eyebrow dh-eb" data-testid="drawer-eyebrow">{eyebrow}</span>}{title}</span><Button variant="ghost" size="sm" aria-label="Close" onClick={onClose}>✕</Button></div>
         <div className="drawer-b">{children}</div>
         {footer && <div className="drawer-f">{footer}</div>}
