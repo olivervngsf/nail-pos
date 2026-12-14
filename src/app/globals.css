@@ -3023,3 +3023,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tc-sec .sset-rows { gap: 12px; }
 .rp-head { font-size: 13px; letter-spacing: 0; text-transform: none; }
 .rp-sec { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink); padding-top: 16px; }
+
+/* ---------- Live sessions (Dec 14, Oliver picked "A + slow trace on over time") ---------- */
+/* In the chair = calm blue that fills top-down with time used; the fill edge meets the red now line. Kit .lap (one lap on
+   Start / Finish) + .trace-over (over time, the one loop) sit as the last child of the card. */
+.cb.chair, .cb.walk.chair { background: linear-gradient(to bottom, var(--live-fill) var(--used, 0%), var(--live-soft) var(--used, 0%)); box-shadow: inset 0 0 0 1px var(--live-line); }
+.cb.chair .s { color: var(--live); }
+.cb.chair .pb { background: var(--live); }
+.cb.fin .trace-over { display: none; }
+.tb-card, .lb-row { position: relative; }
+.tb-card.fin .trace-over { display: none; }

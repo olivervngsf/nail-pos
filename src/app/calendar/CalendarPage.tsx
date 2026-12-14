@@ -24,6 +24,7 @@ import { OmniSearch } from "./OmniSearch";
 import { liveBoard } from "@/lib/booking/board";
 import { weekdayOrder } from "@/lib/weekStart";
 import { useWeekStart } from "@/lib/useWeekStart";
+import { useLaps } from "@/lib/liveLap";
 import { addDays, at, clamp, dayKey, fmtMin, fromDayKey, lanes, minutesOf, overlapping, snap, startOfWeek } from "@/lib/booking/grid";
 import { BookDrawer, DetailsDrawer, statusOf, ticketFor, type BookDraft } from "./BookDrawers";
 
@@ -273,6 +274,8 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const cols = useMemo(() => [...staff.map((s) => ({ id: s.id, name: s.name, on: isToday ? s.clockedIn : true })), ...(hasAny ? [{ id: ANY, name: t("anyone"), on: true }] : [])], [staff, hasAny, t, isToday]);
   const colOf = (a: Appt) => cols.findIndex((c) => c.id === (a.staffId ?? ANY));
   const kind = (a: Appt) => blockKind(a, isToday ? nowM : -1);
+  // Live sessions (Dec 14): one lap of light when a block turns "in chair" (Start) or "finished" (tech tapped Finish) on this screen.
+  const laps = useLaps("cal", isToday ? dayList.map((a) => [a.id, kind(a) + (finished(a) ? ":fin" : "")] as [string, string]) : [], LAP_ON);
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: 0, online: 0, walk: 0, unconf: 0, conf: 0, here: 0, chair: 0, ready: 0, cancel: 0 };
     for (const a of dayList) {
@@ -509,7 +512,8 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                 const clash = k !== "blocked" && overlapIds.has(a.id) && live(a); // overlap = red outline, never stripes (stripes = not confirmed)
                 return (
                   <div key={a.id} className={`cb ${k}${clash ? " clash" : ""} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
-                    style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)` }}
+                    style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)`,
+                      ...(k === "chair" && isToday ? { "--used": `${Math.min(100, Math.round((inFor / Math.max(1, usual)) * 100))}%` } as React.CSSProperties : {}) }}
                     data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
                     onKeyDown={(ev) => ev.key === "Enter" && onOpen(a.id)} {...peek.bind(a)}
                     onContextMenu={(ev) => { ev.preventDefault(); ev.stopPropagation(); if (!hold.current) setMenu({ x: ev.clientX, y: ev.clientY, id: a.id }); }}
@@ -530,6 +534,8 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                     <span className="s">{status}</span>
                     {k === "chair" && <span className="pb" style={{ width: `${Math.min(100, Math.round((inFor / Math.max(1, usual)) * 100))}%` }} />}
                     <span className="cb-rs" aria-hidden />
+                    {k === "ready" && isToday && !finished(a) && <span className="trace-over" aria-hidden data-testid="trace-over" />}
+                    {laps.has(a.id) && <span className={`lap ${laps.get(a.id) === "orange" ? "or" : ""}`} aria-hidden data-testid="lap" />}
                   </div>
                 );
               });
@@ -679,6 +685,10 @@ function payHow(tk: ReturnType<typeof getTicket>, t: (k: "paidCard" | "paidCash"
   const m = tk?.payment?.method;
   return m === "cash" ? t("paidCash") : m ? t("paidCard") : tk?.giftPays?.length ? t("paidGift") : t("paidCard");
 }
+
+/** The tech tapped Finish (ready to pay). `readyAt` comes from the Ready to pay work (#299); absent = not finished. */
+const finished = (a: Appt) => !!(a as Appt & { readyAt?: string | null }).readyAt;
+const LAP_ON = { chair: "blue", "ready:fin": "orange" } as const;
 
 const CLS: Record<string, string> = { blocked: "blocked", booked: "unconf", confirmed: "conf", arrived: "chair", done: "paid", no_show: "cancel", canceled: "cancel" };
 
