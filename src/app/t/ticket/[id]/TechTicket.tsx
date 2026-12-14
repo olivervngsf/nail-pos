@@ -3,11 +3,11 @@
 // under their name. Front desk sees them appear and charges. (Ticket slip flow.)
 // Ready for bill (Dec 13, Oliver + Elang): while the client is in the chair the tech adds upsells freely; "Finish
 // desk" then locks the ticket for techs (database: tech_ready / _tech_ticket_open). Only the desk can reopen it.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLivePull } from "@/lib/live";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, PhoneBar, Toast } from "@/components/kit";
+import { Avatar, Button, Dialog, PhoneBar, Toast } from "@/components/kit";
 import { getSupabase } from "@/lib/supabase/client";
 import { SMS_ON, isSignedIn, rpc } from "@/lib/auth";
 import { formatCents as $, parseDollars } from "@/lib/money";
@@ -24,6 +24,7 @@ export default function TechTicket({ id }: { id: string }) {
   const t = useTranslations("slip");
   const f = useFormatter();
   const router = useRouter();
+  const params = useSearchParams();
   const [tk, setTk] = useState<T | null>(null);
   const [me, setMe] = useState<string | null>(null);
   const [svc, setSvc] = useState<Svc[]>([]);
@@ -75,6 +76,13 @@ export default function TechTicket({ id }: { id: string }) {
   useLivePull(tk?.salon_id, !demo && !!me && tk?.status === "open", () => void load(), ["tickets", "ticket_lines", "payments"]);
 
   useEffect(() => { if (tk?.salon_id && me) setTop(readTop(tk.salon_id, me)); }, [tk?.salon_id, me]);
+  // Home "Finish · $X" opens the ticket straight on the finish question (only while it can still be finished).
+  const askedOnce = useRef(false);
+  useEffect(() => {
+    if (askedOnce.current || !tk || !me || params.get("finish") !== "1") return;
+    askedOnce.current = true;
+    if (tk.status === "open" && !tk.ready_at && tk.lines.some((l) => l.staff_id === me)) setAsking(true);
+  }, [tk, me, params]);
 
   const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 2500); };
   /** Plain words for a refused change (paid, or already sent to the front desk). */
@@ -134,17 +142,21 @@ export default function TechTicket({ id }: { id: string }) {
   const hhmm = (iso: string) => f.dateTime(new Date(iso), { hour: "numeric", minute: "2-digit" });
   const list = svc.filter((s) => (s.name + " " + s.category).toLowerCase().includes(q.trim().toLowerCase()));
   const usual = topIds(top, svc.map((s) => s.id)).map((sid) => svc.find((s) => s.id === sid)!);
-  const optRow = (s: Svc, test: string) => (
-    <button key={s.id} type="button" className="opt" disabled={busy} data-testid={test} onClick={() => void add(s)}>
-      <span className="g"><b style={{ fontWeight: 600 }}>{s.name}</b><span className="cap" style={{ display: "block" }}>{s.category} · {s.minutes} min</span></span>
+  // One list: the tech's usual first (tagged), then the rest of the menu. Minutes + price lined up on the right.
+  const usualIds = new Set(usual.map((u) => u.id));
+  const optRow = (s: Svc, test: string, isUsual = false) => (
+    <button key={s.id} type="button" className="opt tk-opt" disabled={busy} data-testid={test} onClick={() => void add(s)}>
+      <span className="g"><b style={{ fontWeight: 500 }}>{s.name}</b>{isUsual && <span className="tk-usual">{t("usualTag")}</span>}</span>
+      {s.minutes > 0 && <span className="tk-min">{t("plusMin", { n: s.minutes })}</span>}
       <span className="num">{$(Number(s.price_cents))}{s.price_from ? "+" : ""}</span>
     </button>
   );
 
   return (
     <main className="phone tk-phone">
-      <PhoneBar title={t("ticket", { n: tk.number })} />
-      <div className="pbody">
+      {/* Always a way back to the tech's Home (Oliver, Dec 14: after Start → Finish the tech was stuck here). */}
+      <PhoneBar title={t("ticket", { n: tk.number })} left={<button type="button" className="btn ghost" data-testid="tk-back" onClick={() => router.push("/t")}>{t("backHome")}</button>} />
+      <div className={`pbody${canEdit && mine.length > 0 ? " tk-has-bar" : ""}`}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Avatar name={tk.client || "?"} />
           <div style={{ flex: 1 }}><div className="h2">{tk.client || t("walkIn")}</div><div className="cap">{tk.salon}</div></div>
@@ -156,9 +168,10 @@ export default function TechTicket({ id }: { id: string }) {
         {ready && <div className="note" data-testid="slip-ready">
           <b>{t("readyAt", { time: hhmm(tk.ready_at!), name: tk.ready_by ?? "" })}</b>
           <div className="cap">{t("readyLocked")}</div>
+          <Button style={{ marginTop: 10 }} onClick={() => router.push("/t")} data-testid="ready-home">{t("doneHome")}</Button>
         </div>}
 
-        <div className="eyebrow">{t("yours")}</div>
+        <h3 className="tk-h">{t("yours")}</h3>
         <div className="group" data-testid="my-lines">
           {mine.length ? mine.map((l) => (
             <div className="row" key={l.id}>
@@ -170,12 +183,12 @@ export default function TechTicket({ id }: { id: string }) {
         </div>
 
         {others.length > 0 && <>
-          <div className="eyebrow">{t("others")}</div>
+          <h3 className="tk-h">{t("others")}</h3>
           <div className="group">{others.map((l) => <div className="row s" key={l.id}><span className="g">{l.name}<span className="cap">{l.staff ?? t("noTech")}</span></span><span className="num">{$(Number(l.cents))}</span></div>)}</div>
         </>}
 
         {!open && tk.my_tip && <>
-          <div className="eyebrow">{t("yourTip")}</div>
+          <h3 className="tk-h">{t("yourTip")}</h3>
           <div className="group" data-testid="my-tip"><div className="row">
             {tk.my_tip.cash_cents + tk.my_tip.card_cents > 0 ? <>
               <span className="g"><b style={{ fontWeight: 600 }} className="num">{$(Number(tk.my_tip.cash_cents) + Number(tk.my_tip.card_cents))}</b>
@@ -188,34 +201,28 @@ export default function TechTicket({ id }: { id: string }) {
           </div></div>
         </>}
 
-        {canEdit && mine.length > 0 && (asking ? (
-          <div className="card pad" data-testid="send-ask" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <b>{t("sendAsk", { amount: $(total) })}</b>
-            <span className="cap">{t("sendAskSub")}</span>
-            <Button variant="primary" block disabled={busy} onClick={() => void send()} data-testid="send-yes">{t("sendYes")}</Button>
-            <Button block disabled={busy} onClick={() => setAsking(false)}>{t("sendNo")}</Button>
-          </div>
-        ) : <Button variant="primary" block disabled={busy} onClick={() => setAsking(true)} data-testid="send-desk">{t("sendDesk")}</Button>)}
-
         {canEdit && <>
-          <div className="eyebrow">{t("addWhat")}</div>
-          {usual.length > 0 && <>
-            <div className="cap">{t("usual")}</div>
-            <div className="group" data-testid="usual">{usual.map((s) => optRow(s, `usual-${s.name}`))}</div>
-            <div className="cap">{t("allMenu")}</div>
-          </>}
+          <h3 className="tk-h">{t("addH")}</h3>
           <input className="inp" placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="group">{list.map((s) => optRow(s, `add-${s.name}`))}</div>
-          <div className="eyebrow">{t("customTitle")}</div>
+          {!q.trim() && usual.length > 0 && <div className="group" data-testid="usual">{usual.map((s) => optRow(s, `usual-${s.name}`, true))}</div>}
+          <div className="group">{list.filter((s) => q.trim() || !usualIds.has(s.id)).map((s) => optRow(s, `add-${s.name}`, usualIds.has(s.id)))}</div>
+          <h3 className="tk-h">{t("customTitle")}</h3>
           <div className="group" style={{ padding: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
             <input className="inp" style={{ flex: "2 1 160px" }} placeholder={t("customName")} aria-label={t("customName")} maxLength={60} value={cName} onChange={(e) => setCName(e.target.value)} data-testid="custom-name" />
             <input className="inp num" style={{ flex: "1 1 90px" }} inputMode="decimal" placeholder="$0.00" aria-label={t("customPrice")} value={cPrice} onChange={(e) => setCPrice(e.target.value)} data-testid="custom-price" />
-            <Button variant="primary" disabled={busy || !cName.trim() || !cPrice.trim()} onClick={() => void addCustom()} data-testid="custom-add">{t("customAdd")}</Button>
+            <Button disabled={busy || !cName.trim() || !cPrice.trim()} onClick={() => void addCustom()} data-testid="custom-add">{t("customAdd")}</Button>
           </div>
-          <div className="cap" style={{ textAlign: "center" }}>{t("deskSees")}</div>
-          <div className="cap" style={{ textAlign: "center" }}>{t("logged")}</div>
         </>}
       </div>
+      {/* Finish sits at the bottom with the running total: the one dark button on this page. */}
+      {canEdit && mine.length > 0 && <div className="tk-bar" data-testid="tk-bar"><div className="tk-bar-in">
+        <span className="g"><span className="cap">{t("nServices", { n: mine.length })}</span><b>{$(total)}</b></span>
+        <Button variant="primary" disabled={busy} onClick={() => setAsking(true)} data-testid="send-desk">{t("sendDesk")}</Button>
+      </div></div>}
+      {asking && <Dialog title={t("sendAsk", { amount: $(total) })} onClose={() => setAsking(false)} testId="send-ask"
+        footer={<><Button disabled={busy} onClick={() => setAsking(false)} data-testid="send-no">{t("sendNo")}</Button><Button variant="primary" disabled={busy} onClick={() => void send()} data-testid="send-yes">{t("sendYes")}</Button></>}>
+        <p className="cap" style={{ margin: 0 }}>{t("sendAskSub")}</p>
+      </Dialog>}
       {toast && <Toast>{toast}</Toast>}
     </main>
   );

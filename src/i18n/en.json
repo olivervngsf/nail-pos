@@ -1271,7 +1271,13 @@
     "readyAt": "Finished {time} · {name}",
     "readyLocked": "Ready for receipt. To change it, ask the front desk or a manager.",
     "usual": "Your usual · one tap",
-    "allMenu": "Whole menu"
+    "allMenu": "Whole menu",
+    "addH": "Add a service",
+    "usualTag": "Your usual",
+    "plusMin": "+{n} min",
+    "nServices": "{n, plural, one {# service} other {# services}}",
+    "backHome": "‹ Home",
+    "doneHome": "Back to Home"
   },
   "book": {
     "photos": "Salon photos",
@@ -2948,7 +2954,14 @@
     "newsMoved": "{client} moved to {time}",
     "newsCancelled": "{client} at {time} was cancelled",
     "newsMore": "+{n} more changes",
-    "newsOpen": "Open"
+    "newsOpen": "Open",
+    "chairTag": "In chair · {mins}",
+    "overTag": "{time} over",
+    "readyTag": "Ready to pay",
+    "chairSub": "{what} · usual {usual}",
+    "addOne": "+ Add service",
+    "finish": "Finish",
+    "finishAmt": "Finish · {amount}"
   },
   "go": {
     "title": "Set up this device",

@@ -18,6 +18,10 @@ test("tech adds an upsell, sends to the front desk, then the ticket is locked on
   await expect(page.getByTestId("custom-add")).toHaveCount(0);
   await expect(page.getByTestId("send-desk")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Remove/ })).toHaveCount(0);
+  // Never stuck here: Home is one tap away (bar + the finished note).
+  await expect(page.getByTestId("tk-back")).toBeVisible();
+  await page.getByTestId("ready-home").click();
+  await expect(page).toHaveURL(/\/t$/);
 });
 
 test("front desk sees Ready to pay and can let the tech add more", async ({ page }) => {

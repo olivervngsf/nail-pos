@@ -1271,7 +1271,13 @@
     "readyAt": "Xong lúc {time} · {name}",
     "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
     "usual": "Bạn hay làm · chạm một lần",
-    "allMenu": "Cả menu"
+    "allMenu": "Cả menu",
+    "addH": "Thêm dịch vụ",
+    "usualTag": "Hay làm",
+    "plusMin": "+{n} phút",
+    "nServices": "{n} dịch vụ",
+    "backHome": "‹ Trang chính",
+    "doneHome": "Về trang chính"
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -2948,7 +2954,14 @@
     "newsMoved": "{client} đổi sang {time}",
     "newsCancelled": "{client} lúc {time} đã huỷ",
     "newsMore": "+{n} thay đổi khác",
-    "newsOpen": "Mở"
+    "newsOpen": "Mở",
+    "chairTag": "Đang làm · {mins}",
+    "overTag": "Quá {time}",
+    "readyTag": "Chờ tính tiền",
+    "chairSub": "{what} · thường {usual}",
+    "addOne": "+ Thêm dịch vụ",
+    "finish": "Xong",
+    "finishAmt": "Xong · {amount}"
   },
   "go": {
     "title": "Cài thiết bị này",
