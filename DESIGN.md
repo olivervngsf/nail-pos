@@ -233,7 +233,7 @@ JS animation (Motion library, `motion`): only via `src/lib/motionTokens.ts` (`mt
 | 16 | States overlap | kit `Swap` (booking steps, Day/Week/Month) |
 | 18 | Icons crossfade + blur | kit `IconSwap` (SaveCheck, SyncPill, StatusIcon) |
 | 20 | Tapped thing grows into what it opens | `shareGo` + `data-share` / `data-share-to` (src/lib/sharedNav.ts); in one screen `m.div layoutId` + `mt.move` |
-| Live | A session just changed = one lap of light | kit `.lap` (blue Start, `.or` orange Finish, `--t-lap` 1.6s, once) + `useLaps` (`src/lib/liveLap.ts`: never on load or refresh); in the chair = `--live*` fill with time used; over time, not finished = kit `.trace-over` (`--t-trace` 6s loop, the P3 exception) |
+| Live | In the chair = blue light running round the card (kit `.trace-over`, `--t-trace` 3.6s loop) + `--live*` fill with time used; over time, not finished = orange `.trace-over.late`; ready to pay (Finish) = solid `--ready-fill`, still, one orange `.lap.or` on Finish (`useLaps`, never on load) | Oliver, Dec 14: one in-chair state, trace always on |
 
 Skipped on purpose: #5 knob stretch, #7 arcs, #19 rubber band. #17 masks = marketing / onboarding pages only.
 
@@ -302,7 +302,7 @@ From a designer's 9 tips, adapted for a POS staff use all day. Check every new o
 |---|---|---|
 | P1 | No repeat labels | Delete an eyebrow / small caps label that says the same as its title or the page name. Keep one only when it adds something (a date, "Client" above a name). |
 | P2 | Fewer lines | A surface gets a background OR a border, never both. Space groups things (law 2); hairlines only for table rows, inputs, setting rows and a scrolling footer. Pop-ups = shadow only. No line under the drawer header or the left menu. |
-| P3 | Nothing blinks forever | No pulsing dots. Working = kit `.spin-sm` only while it really works (syncing, waiting for the card, checking Stripe). OK = still check `.pill-ic` ✓ + its word, never a green dot. `.pulse` beats 3 times and stops (old boards only). One written exception (Dec 14, Oliver): a session over its time and not finished gets kit `.trace-over`, a slow orange light round the card, because it needs the desk; still orange edge with reduced motion. |
+| P3 | Nothing blinks forever | No pulsing dots. Working = kit `.spin-sm` only while it really works (syncing, waiting for the card, checking Stripe). OK = still check `.pill-ic` ✓ + its word, never a green dot. `.pulse` beats 3 times and stops (old boards only). One written exception (Dec 14, Oliver): live sessions get kit `.trace-over`, a light running round the card: blue while in the chair, orange (`.late`) when over time and not finished. Still coloured edge with reduced motion. Ready to pay is still (solid amber fill). |
 | P4 | One clear main button | One dark `.btn.primary` per screen, 44px on a mouse, 48px on touch, far right / bottom (law 7). Everything else = plain or ghost. |
 | P5 | Room to breathe | Body line-height 1.5 (`--lh`), captions + hints 20px, 8px rhythm. Mouse screens stay compact in height, not in leading. |
 | P6 | Gradient + grain, rarely | No glows. Kit `.lux` (two-stop wash + film grain `--grain`) or `.lux.warm` only on special moments: sign-in, the Paid card, the booking page top. Never on work screens, lists or tables. |

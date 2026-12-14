@@ -9,7 +9,6 @@ import { liveBoard, mmss, waitLabel, type BoardRow } from "@/lib/booking/board";
 import { onGrid, waitedMin, type TurnFact } from "@/lib/booking/turns";
 import StatusIcon from "@/components/StatusIcon";
 import { techTold, type Told } from "@/lib/checkinAlerts";
-import { useLaps } from "@/lib/liveLap";
 
 const COLOR: Record<BoardRow["state"], string> = { busy: "#2A55B0", break: "#5E5E66", soon: "#C2410C", free: "#1F7A33", out: "#8E8E93" };
 
@@ -28,8 +27,7 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
   const nowMs = useSecond();
   const d = new Date(nowMs), nowSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
   const rows = liveBoard(order, dayList, nowSec);
-  // Live sessions (Dec 14): one blue lap round a tech's row when they start a client (state turns busy with a new booking).
-  const laps = useLaps("live", rows.map((r) => [r.id, r.state === "busy" ? `busy:${r.appt?.id ?? ""}` : r.state] as [string, string]), BUSY_LAP(rows));
+  // Live sessions (Dec 14, Oliver): a busy tech row gets the blue light trace (kit .trace-over), always on.
   const busy = rows.filter((r) => r.state === "busy").length, free = rows.filter((r) => r.state === "free").length;
   const sorted = [...waiting].sort((a, b) => (a.arrivedAt || a.start).localeCompare(b.arrivedAt || b.start));
   const waits = sorted.map((a) => waitedMin(a, nowMs));
@@ -80,7 +78,7 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
               {(r.state === "busy" || r.state === "break") && <span className="lb-bar"><i style={{ width: `${r.pct}%`, background: timerColor }} /></span>}
             </span>
             <span className="lb-timer" style={{ color: timerColor }}>{r.state === "free" ? t("lbBook") : r.secs !== null ? mmss(r.secs) : ""}</span>
-            {laps.has(r.id) && <span className="lap" aria-hidden data-testid="lap" />}
+            {r.state === "busy" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
           </button>);
       })}
     </div>
@@ -143,9 +141,4 @@ export function DayPlan({ day, dayList, techs, onToday, onBook, onOpen }: {
       </>}
     </div>
   );
-}
-
-/** Every "busy:<booking>" state on the board laps blue (a new client in the chair). */
-function BUSY_LAP(rows: BoardRow[]) {
-  return Object.fromEntries(rows.filter((r) => r.state === "busy").map((r) => [`busy:${r.appt?.id ?? ""}`, "blue" as const]));
 }

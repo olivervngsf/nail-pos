@@ -60,7 +60,7 @@ export default function TodayBoard() {
 
 /** The tech tapped Finish (from the Ready to pay work, #299); absent = not finished. */
 const finishedAt = (c: BoardCard) => (c as BoardCard & { finishedAt?: string }).finishedAt;
-const LAP_ON = { chair: "blue", "bill:fin": "orange" } as const;
+const LAP_ON = { "bill:fin": "orange" } as const;
 
 function Board({ desk }: { desk: Desk }) {
   const t = useTranslations("board");
@@ -185,14 +185,15 @@ function Board({ desk }: { desk: Desk }) {
       : [c.services.join(" + "), tn || (c.walkIn ? t("anyTech") : "")].filter(Boolean).join(" · ");
     const draggable = isToday && wide && !!nextStage(c) && c.stage !== "bill";
     return (
-      <li key={c.id} className={`tb-card flow ${warn ? "warn" : ""} ${c.stage === "paid" ? "paid" : ""} ${drag?.id === c.id ? "dragging" : ""}`} data-testid="board-card" data-stage={c.stage} data-name={nameOf(c)}
+      <li key={c.id} className={`tb-card flow ${warn ? "warn" : ""} ${c.stage === "bill" && finishedAt(c) ? "fin" : ""} ${c.stage === "paid" ? "paid" : ""} ${drag?.id === c.id ? "dragging" : ""}`} data-testid="board-card" data-stage={c.stage} data-name={nameOf(c)}
         draggable={draggable} onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; setDrag(c); }}
         onDragEnd={() => { setDrag(null); setOver(null); }}>
         <div className="tb-top"><b>{nameOf(c)}</b>{right}</div>
         {sub && <div className="cap tb-sub">{sub}</div>}
         {extra}
         {step && step !== "paid" && <Button size="sm" className="tb-step" onClick={() => move(c, step)} data-testid={`board-step-${step}`}>{t(`step_${step}`)}</Button>}
-        {isToday && c.stage === "bill" && c.appt && (c.overMin ?? 0) > 0 && !finishedAt(c) && <span className="trace-over" aria-hidden data-testid="trace-over" />}
+        {isToday && c.stage === "chair" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
+        {isToday && c.stage === "bill" && c.appt && (c.overMin ?? 0) > 0 && !finishedAt(c) && <span className="trace-over late" aria-hidden data-testid="trace-over" />}
         {laps.has(c.id) && <span className={`lap ${laps.get(c.id) === "orange" ? "or" : ""}`} aria-hidden data-testid="lap" />}
       </li>
     );

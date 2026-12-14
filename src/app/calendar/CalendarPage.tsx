@@ -511,7 +511,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                 const tg = sourceTag(a.source), srcTag = [tg === "phone" ? "" : tg, t(SOURCE_TAG_KEY[tg])];
                 const clash = k !== "blocked" && overlapIds.has(a.id) && live(a); // overlap = red outline, never stripes (stripes = not confirmed)
                 return (
-                  <div key={a.id} className={`cb ${k}${clash ? " clash" : ""} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
+                  <div key={a.id} className={`cb ${k}${k === "ready" && finished(a) ? " fin" : ""}${clash ? " clash" : ""} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
                     style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)`,
                       ...(k === "chair" && isToday ? { "--used": `${Math.min(100, Math.round((inFor / Math.max(1, usual)) * 100))}%` } as React.CSSProperties : {}) }}
                     data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
@@ -534,7 +534,8 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                     <span className="s">{status}</span>
                     {k === "chair" && <span className="pb" style={{ width: `${Math.min(100, Math.round((inFor / Math.max(1, usual)) * 100))}%` }} />}
                     <span className="cb-rs" aria-hidden />
-                    {k === "ready" && isToday && !finished(a) && <span className="trace-over" aria-hidden data-testid="trace-over" />}
+                    {isToday && k === "chair" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
+                    {k === "ready" && isToday && !finished(a) && <span className="trace-over late" aria-hidden data-testid="trace-over" />}
                     {laps.has(a.id) && <span className={`lap ${laps.get(a.id) === "orange" ? "or" : ""}`} aria-hidden data-testid="lap" />}
                   </div>
                 );
@@ -688,7 +689,7 @@ function payHow(tk: ReturnType<typeof getTicket>, t: (k: "paidCard" | "paidCash"
 
 /** The tech tapped Finish (ready to pay). `readyAt` comes from the Ready to pay work (#299); absent = not finished. */
 const finished = (a: Appt) => !!(a as Appt & { readyAt?: string | null }).readyAt;
-const LAP_ON = { chair: "blue", "ready:fin": "orange" } as const;
+const LAP_ON = { "ready:fin": "orange" } as const;
 
 const CLS: Record<string, string> = { blocked: "blocked", booked: "unconf", confirmed: "conf", arrived: "chair", done: "paid", no_show: "cancel", canceled: "cancel" };
 

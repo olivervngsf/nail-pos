@@ -449,14 +449,14 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
    of light round the card edge (.lap, --t-lap), then still. Over time, not finished = the one thing that keeps moving:
    a slow orange light round the edge (.trace-over, --t-trace), the only loop besides spinners (written P3 exception).
    Put either as the last child of a positioned card with a border-radius. Reduced motion: no lap, a still orange edge. */
-:root{--live:#2A55B0;--live-soft:#EAF0FC;--live-line:#C9D7F5;--live-fill:#D6E2F9;--late:#F2A33A;--t-lap:1600ms;--t-trace:6s}
+:root{--live:#2A55B0;--live-soft:#EAF0FC;--live-line:#C9D7F5;--live-fill:#D6E2F9;--late:#F2A33A;--ready-fill:#FDE3A7;--ready-line:#E0A100;--ready-text:#7A5200;--t-lap:1600ms;--t-trace:3.6s}
 @property --lap-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .lap,.trace-over{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:3;--lap-c:var(--live);
   background:conic-gradient(from var(--lap-a),transparent 0 62%,color-mix(in srgb,var(--lap-c) 18%,transparent) 75%,var(--lap-c) 92%,color-mix(in srgb,var(--lap-c) 45%,#fff) 96%,transparent 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .lap{opacity:0;animation:lapOnce var(--t-lap) var(--ease) 1 both}
-.lap.or,.trace-over{--lap-c:var(--late)}
-.trace-over{animation:lapSpin var(--t-trace) linear infinite}
+.lap.or,.trace-over.late{--lap-c:var(--late)}
+.trace-over{padding:2.5px;animation:lapSpin var(--t-trace) linear infinite;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--lap-c) 70%,transparent))}
 @keyframes lapOnce{0%{opacity:0;--lap-a:0deg}10%{opacity:1}85%{opacity:1}100%{opacity:0;--lap-a:360deg}}
 @keyframes lapSpin{to{--lap-a:360deg}}
-@media (prefers-reduced-motion:reduce){.lap{display:none}.trace-over{background:var(--late)}}
+@media (prefers-reduced-motion:reduce){.lap{display:none}.trace-over{animation:none;background:var(--lap-c)}}

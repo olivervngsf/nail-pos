@@ -3031,5 +3031,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cb.chair .s { color: var(--live); }
 .cb.chair .pb { background: var(--live); }
 .cb.fin .trace-over { display: none; }
+/* Ready to pay (tech tapped Finish) = solid amber fill, the stripe colour of "Messaged", darker edge (Oliver, Dec 14: over time and ready to pay looked the same) */
+.cb.ready.fin, .tb-card.fin { background: var(--ready-fill); box-shadow: inset 0 0 0 1.5px var(--ready-line); }
+.cb.ready.fin .s { color: var(--ready-text); }
 .tb-card, .lb-row { position: relative; }
 .tb-card.fin .trace-over { display: none; }

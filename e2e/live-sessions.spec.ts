@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// Live sessions (Dec 14, Oliver picked "A + slow trace on over time"): in-chair blocks fill with time used, one lap of light
-// only when a session changes on screen (never on load), and a slow orange trace only on over-time sessions.
-test("live sessions: no lap on load, one lap on Start, fill + over-time trace", async ({ page }) => {
+// Live sessions (Dec 14, Oliver): in the chair = blue fill with time used + a blue light trace, always on; over time = orange
+// trace; ready to pay = solid amber, one orange lap on Finish (never on load).
+test("live sessions: no lap on load, in-chair trace, fill + over-time trace", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const phone = test.info().project.name === "phone";
@@ -20,8 +20,8 @@ test("live sessions: no lap on load, one lap on Start, fill + over-time trace", 
     if (phone) await page.getByTestId("board-stage-chair").click();
     const card = page.locator(`[data-testid="board-card"][data-stage="chair"][data-name="${name}"]`);
     await expect(card).toHaveCount(1);
-    await expect(card.getByTestId("lap")).toHaveCount(1);    // one lap (hidden under reduced motion, still in the page)
-    await expect(card.getByTestId("lap")).toHaveCount(0, { timeout: 4000 }); // …and it goes away by itself
+    await expect(card.getByTestId("trace-chair")).toHaveCount(1); // in the chair = blue light trace, always on
+    await expect(card.getByTestId("lap")).toHaveCount(0);         // no extra lap on Start (Oliver: one in-chair look)
   }
   // over time, not finished = the one looping trace; only on To bill cards that ran over
   for (const tr of await page.getByTestId("trace-over").all()) {
@@ -31,6 +31,7 @@ test("live sessions: no lap on load, one lap on Start, fill + over-time trace", 
   await page.goto("/calendar");
   await expect(page.getByTestId("cal-grid")).toBeVisible();
   await expect(page.getByTestId("lap")).toHaveCount(0);
+  for (const tr of await page.getByTestId("trace-chair").all()) await expect(tr.locator("xpath=..")).toHaveClass(/\bchair\b/);
   for (const b of await page.locator(".cb.chair").all()) {
     expect(await b.evaluate((el) => (el as HTMLElement).style.getPropertyValue("--used"))).toMatch(/^\d+%$/);
   }
