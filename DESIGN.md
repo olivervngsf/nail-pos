@@ -260,6 +260,35 @@ One look for every page inside the Settings window, copied from how Claude's own
 - **R7 Tables**: plain table, grey column heads, a small tag for "You / Current", row → sub-page. Phones: one card per row.
 - **R8 Quiet**: no NEW badges, no shadows on rows, colour only for a switch that is on, a status icon or danger. The left menu splits groups with a thin line, no headings.
 
+## UX laws (Dec 14, Oliver: the 20 laws, always apply)
+
+Check every new or changed screen against this list. One line = what the law means here.
+
+| # | Law | In PolishOS |
+|---|---|---|
+| 1 | Aesthetic-usability | Calm, tidy screens feel easier and get forgiven more. Kit only, no hand-made bits. |
+| 2 | Proximity | Things that belong together sit close; space groups, not lines or boxes. |
+| 3 | Von Restorff | Only what needs action stands out (late, checked in, ready to pay, money errors). Everything else stays quiet. One dark button per screen. |
+| 4 | Zeigarnik | Unfinished work stays visible until done: open tickets, not saved, setup steps left, missing clock-outs. |
+| 5 | Tesler | The app carries the hard part (tip split, commission, card fee, payout math, reminders), never the owner or tech. |
+| 6 | Prägnanz | Simplest shape wins: one card per thing, one icon per status, no decoration. |
+| 7 | Serial position | Most-used action first or last in a list/bar; main button always far right / bottom. |
+| 8 | Progressive disclosure | Basics first; rare options behind More, a sub-page or "Show details". |
+| 9 | Common region | One card or panel per subject (one ticket, one tech, one client). |
+| 10 | Goal-gradient | Show how close the job is: "Step n of 5", checkout steps, setup progress, "left to pay". |
+| 11 | Similarity | Same look = same kind of thing: status colours, chips, money, tags look the same on every screen. |
+| 12 | Recognition over recall | Pick, don't type: faces, service chips with price, recent clients, last tech, saved printer. |
+| 13 | Pareto | The daily 20% (new ticket, charge, book, clock in, check in) is 1 tap from home. |
+| 14 | Occam's razor | Remove a field, step or setting before adding one. |
+| 15 | Parkinson's law | Short tasks feel short: sensible defaults, no extra confirm steps, autofill. |
+| 16 | Uniform connectedness | Linked items share a line, frame or colour (booking → ticket → receipt; tech → their clients). |
+| 17 | Paradox of the active user | Staff never read help. The screen itself says the next step; one big next action. |
+| 18 | Cognitive load | One job per screen, few choices, plain words, EN/VI. Hide what isn't needed now. |
+| 19 | Default effect | Pick the safe, common choice for them (usual tip, usual tech, card, print receipt). Defaults must be fair to the client and tech. |
+| 20 | Peak-end | Make the peak (paid) and the end (receipt, close day, booked screen) feel good and clear. |
+
+Laws never beat the house rules: fair tips, nothing hidden, honest reviews, offline first.
+
 ## Do's and Don'ts
 
 - Do use kit classes / components. Don't hand-make a menu, bar, button, chip, banner or `<select>`.
@@ -268,3 +297,4 @@ One look for every page inside the Settings window, copied from how Claude's own
 - Don't name app classes after kit modifiers (`.ok`, `.on`, `.warn`).
 - Do design + check phone, tablet AND desktop for every change.
 - Do let every date filter pick any date or custom range, back and forward.
+- Do check new or changed screens against the 20 UX laws above.
