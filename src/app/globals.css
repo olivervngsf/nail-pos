@@ -2993,3 +2993,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rail a { position: relative; }
 .rail-badge { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .rail-badge.ready { background: var(--orange); }
+/* Settings rule R2 (Dec 14): group heading inside a settings list = plain sentence case + quiet count, never caps */
+.set-gh { margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: baseline; gap: 6px; }
+/* Settings → Devices as rows (Dec 14, R1/R6) */
+.dv-row { width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dv-row .srow-t { flex: 1; min-width: 0; }
+.dv-row.is-off .srow-v { color: var(--orange-text); }
+.dv-count { margin-left: 8px; font-weight: 400; }
+.bill-low { color: var(--orange-text); font-weight: 600; }
+/* Settings rule R6 (Dec 14): no resting "Saved" pill on Settings pages. The sync pill still shows when it matters
+   (offline, sending, not saved) and the tick for a moment right after a save. */
+.set-bar-r .pill[data-testid="sync-pill"][data-state="online"]:not(:has(.pill-ck)) { display: none; }
+/* Phones: a long top-bar action shrinks to its "+" so the page title isn't cut ("Service men…") */
+@media (max-width: 600px) { .set-bar-r .act-long { display: none; } }
