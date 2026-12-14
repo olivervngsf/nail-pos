@@ -1,7 +1,7 @@
 "use client";
 // Quick-book card (D2: phone first, top services, who is free, time, repeat, reminder texts) and the booking details
 // panel (D4 peek / D12 details: confirm, check in → checkout, no-show, cancel, client profile).
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
@@ -53,10 +53,6 @@ export function statusOf(a: Appt): Appt["status"] {
   return a.status;
 }
 
-<<<<<<< HEAD
-/** Where a desk booking came from: Online (a message, DM or link; saved as "text") · Phone · Walk-in (Oliver, Dec 14). */
-const FROM: [ApptSource, string][] = [["text", "src3_online"], ["phone", "src3_phone"], ["walk_in", "src3_walk_in"]];
-=======
 /** The tech tapped Finish (tech_ready) on this booking's open ticket = ready to pay. This device's ticket copy wins
  *  (the desk may have let the tech add more), else the server's booking row. */
 export function finishedOf(a: Appt): { at: string; by: string } | null {
@@ -73,24 +69,53 @@ export function dueOf(a: Appt): number {
   const tk = a.ticketId ? getTicket(a.ticketId) : undefined;
   return tk && tk.lines.length ? totals(tk).toPay : a.services.reduce((x, s) => x + s.cents, 0);
 }
->>>>>>> origin/main
+
+/** Where a desk booking came from: Online (a message, DM or link; saved as "text") · Phone · Walk-in (Oliver, Dec 14). */
+const FROM: [ApptSource, string][] = [["text", "src3_online"], ["phone", "src3_phone"], ["walk_in", "src3_walk_in"]];
 
 type Found = { client_id: string; name: string; notes: string; visits: number; last_services: string | null };
 
 // Section header that stays pinned at the top of the drawer while its section is on screen.
-function Pin({ label, value, children }: { label: string; value?: string; children?: ReactNode }) {
-  return <div className="bk-pin"><div className="bk-pin-h"><span className="eyebrow">{label}</span>{value && <span className="bk-pin-v">{value}</span>}</div>{children}</div>;
+/** Media query hook: true at or above `px` wide (C = two panes on the front desk computer). */
+function useMinWidth(px: number) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${px}px)`);
+    const f = () => setOn(mq.matches);
+    f(); mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
+  }, [px]);
+  return on;
 }
+
+/** One numbered step: number turns into ✓ once done; the value sits on the right only when picked (no repeat labels, P1). */
+function Step({ n, done, title, value, edit, onEdit, children, ...p }: { n: number; done: boolean; title: string; value?: string; edit?: string; onEdit?: () => void; children?: ReactNode } & { "data-testid"?: string }) {
+  return (
+    <section className={`bk-step${children ? "" : " shut"}`} {...p}>
+      <header className="bk-sh">
+        <span className={`bk-n${done ? " ok" : ""}`} aria-hidden>{done ? "✓" : n}</span>
+        <h3>{title}</h3>
+        {value && <span className="bk-sv">{value}</span>}
+        {onEdit && <button type="button" className="btn sm act-sm" onClick={onEdit}>{edit}</button>}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+const SHOW = 4; // rows per folded group before "Show all"
 
 export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged }: { desk: Desk; draft: BookDraft; all: Appt[]; onClose: () => void; onBooked: (n: number, name: string) => void; onMenuChanged?: () => void }) {
   const t = useTranslations("calendar");
+  const wide = useMinWidth(1100);
   const [source, setSource] = useState<ApptSource>("phone");
   const [phone, setPhone] = useState(draft.client?.phone ? fmtPhone(draft.client.phone) : "");
   const [name, setName] = useState(draft.client?.name ?? "");
   const [found, setFound] = useState<Found | null>(null);
   const [svcs, setSvcs] = useState<ApptService[]>(draft.services ?? []);
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState("");
+  const [openG, setOpenG] = useState<string | null | undefined>(undefined);
+  const [allG, setAllG] = useState<string[]>([]);
   const [staffId, setStaffId] = useState<string | undefined>(draft.staffId);
   const [tq, setTq] = useState("");
   const [start, setStart] = useState(draft.start);
@@ -99,9 +124,15 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const [day, setDay] = useState(draft.day);
   const [rep, setRep] = useState<{ every: number; times: number } | null>(null);
   const [note, setNote] = useState("");
+  const [more, setMore] = useState(false);
   const [cx, setCx] = useState(false);
+  const [clientOpen, setClientOpen] = useState(true);
+  const phoneBox = useRef<HTMLInputElement>(null);
   const minutes = svcs.reduce((a, s) => a + s.minutes, 0) || draft.minutes;
   const totalCents = svcs.reduce((a, s) => a + s.cents, 0);
+
+  // The cursor starts in the phone box (never a focus ring on the first chip). Touch screens skip it: no keyboard jumping up.
+  useEffect(() => { if (!draft.client && window.matchMedia("(pointer: fine)").matches) phoneBox.current?.focus({ preventScroll: true }); }, [draft.client]);
 
   useEffect(() => {
     if (!phoneOk(phone) || desk.mode !== "live") { setFound(null); return; }
@@ -120,21 +151,38 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const cats = useMemo(() => [...new Set(coded.map((s) => s.cat))], [coded]);
   const hits = codeHits(q, coded);
   const ql = q.trim().toLowerCase();
-  const shownSvcs = coded.filter((s) => ql ? (hits.length ? hits.includes(s) : s.name.toLowerCase().includes(ql) || s.code.toLowerCase().startsWith(ql)) : !cat || s.cat === cat);
-  const groups = cats.map((c) => ({ cat: c, items: shownSvcs.filter((s) => s.cat === c) })).filter((g) => g.items.length);
+  const matches = ql ? coded.filter((s) => (hits.length ? hits.includes(s) : s.name.toLowerCase().includes(ql) || s.code.toLowerCase().startsWith(ql))) : [];
+  const byCat = (c: string) => coded.filter((s) => s.cat === c);
+  // The client's usual: what they booked before (this device's calendar) + their last visit from the lookup. One tap each.
+  const usual = useMemo(() => {
+    if (!phoneOk(phone)) return [];
+    const p = e164(phone), n = new Map<string, number>();
+    for (const a of all) if (a.client?.phone === p && a.status !== "canceled") for (const s of a.services) if (s.serviceId) n.set(s.serviceId, (n.get(s.serviceId) ?? 0) + 1);
+    for (const nm of (found?.last_services ?? "").split(/\s*[,·+]\s*/)) { const s = coded.find((x) => x.name.toLowerCase() === nm.toLowerCase()); if (s?.id) n.set(s.id, (n.get(s.id) ?? 0) + 2); }
+    return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => coded.find((s) => s.id === id)).filter((s): s is (typeof coded)[number] => !!s).slice(0, 3);
+  }, [phone, all, found, coded]);
+  const first = (name.trim() || found?.name || "").split(" ")[0];
+  const shownG = openG === undefined ? (usual[0]?.cat ?? cats[0] ?? null) : openG;
+
   const busyOf = (sid: string) => all
     .filter((a) => a.staffId === sid && a.status !== "canceled" && a.status !== "no_show" && new Date(a.start).toDateString() === new Date(at(day, 0)).toDateString())
     .map((a) => ({ id: a.id, start: minutesOf(a.start), end: minutesOf(a.end) }));
   const busyTill = (sid: string) => { const b = busyOf(sid).filter((x) => x.start < start + minutes && start < x.end).sort((x, y) => y.end - x.end)[0]; return b?.end; };
   const techs = desk.staff.filter((s) => s.role === "tech");
   const need = skillsNeeded(svcs.map((x) => ({ name: x.name, cat: desk.services.find((d) => d.id === x.serviceId)?.cat })));
+  const fits = (have: string[] | undefined) => need.every((k) => (have ?? []).includes(k));
+  // Free + clocked in + good fit first. Facts only: the desk decides.
   const who = [...techs].filter((s) => !tq || s.name.toLowerCase().includes(tq.toLowerCase()))
-    .sort((a, b) => Number(isFree(busyOf(b.id), start, start + minutes)) - Number(isFree(busyOf(a.id), start, start + minutes)) || Number(b.clockedIn) - Number(a.clockedIn));
+    .sort((a, b) => Number(b.clockedIn) - Number(a.clockedIn) || Number(isFree(busyOf(b.id), start, start + minutes)) - Number(isFree(busyOf(a.id), start, start + minutes)) || Number(fits(b.skills)) - Number(fits(a.skills)));
   // A typed start time that can't be read blocks Book (never save at the old time by mistake).
   const typedBad = tText !== null && parseTime(tText) === null;
-  const ok = (phoneOk(phone) || name.trim()) && svcs.length > 0 && !typedBad;
+  const hasClient = phoneOk(phone) || !!name.trim();
+  const ok = hasClient && svcs.length > 0 && !typedBad;
 
-  const add = (s: { id?: string; name: string; minutes: number; cents: number }) => setSvcs((x) => [...x, { serviceId: s.id, name: s.name, minutes: s.minutes, cents: s.cents }]);
+  const add = (s: { id?: string; name: string; minutes: number; cents: number }) => {
+    setSvcs((x) => [...x, { serviceId: s.id, name: s.name, minutes: s.minutes, cents: s.cents }]);
+    if (hasClient && !wide) setClientOpen(false); // client done: fold it to one line, the menu moves up
+  };
   const addCodes = () => { if (!hits.length) return; hits.forEach(add); setQ(""); };
   const commitTime = () => { if (tText === null) return; const m = parseTime(tText); if (m === null) { setTErr(true); return; } setStart(m); setTText(null); setTErr(false); };
   const book = () => {
@@ -154,94 +202,136 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const dayIn = (n: number) => { const d = new Date(today); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const dayLbl = (k: string) => new Date(at(k, 0)).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const dayWord = day === dayIn(0) ? t("today") : day === dayIn(1) ? t("b2_tomorrow") : dayLbl(day);
+  const techName = staffId ? desk.staff.find((x) => x.id === staffId)?.name : undefined;
+  const svcLine = svcs.length ? `${t("b2_sum", { n: svcs.length, min: minutes })} · ${formatCents(totalCents)}` : undefined;
 
-  return (
-    <Drawer title={t("newBooking")} onClose={onClose} footer={<div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div className="bk-sum"><span>{svcs.length ? t("b2_sum", { n: svcs.length, min: minutes }) : t("b2_noSvc")}</span><b className="num">{formatCents(totalCents)}</b></div>
-      <Button variant="primary" block disabled={!ok} onClick={book} data-testid="book-save">{rep ? t("bookTimes", { n: rep.times }) : t("bookIt")}</Button>
-      <span className="cap">{t("textNote")}</span>
-    </div>}>
-      <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><span className="cap" style={{ width: 40 }}>{t("from")}</span>
-        {FROM.map(([s, k]) => <Chip key={s} on={source === s} onClick={() => setSource(s)}>{t(k)}</Chip>)}</div>
-      <input className="inp" inputMode="tel" placeholder={t("phoneFirst")} aria-label={t("phone")} value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} data-testid="book-phone" style={{ border: "1.5px solid var(--ink)" }} />
-      <input className="inp" placeholder={t("name")} aria-label={t("name")} value={name} onChange={(e) => setName(e.target.value)} data-testid="book-name" />
-      {found && <div className="cap fade" style={{ background: "#F5F5F7", borderRadius: 8, padding: "6px 8px" }}>
-        {t("usually", { name: found.name, n: found.visits })}{found.last_services ? `: ${found.last_services}` : ""}{found.notes ? ` · ${found.notes}` : ""}</div>}
+  // ── pieces ──
+  const svcCount = (id?: string) => svcs.filter((x) => x.serviceId === id).length;
+  const Code = ({ cat, code }: { cat: string; code: string }) => { const col = catColor(cat); return <span className="bk-code" style={{ background: col[0], color: col[1] }}>{code}</span>; };
+  const svcRow = (s: (typeof coded)[number], sub?: string) => { const n = svcCount(s.id); return (
+    <button key={s.id} type="button" className={`bk-row${n ? " on" : ""}`} onClick={() => add(s)} data-testid="book-svc">
+      <Code cat={s.cat} code={s.code} />
+      <span className="bk-rn"><b>{s.name}</b><span>{sub ?? t("min", { n: s.minutes })}</span></span>
+      <b className="num">{formatCents(s.cents).replace(/\.00$/, "")}{s.priceFrom ? "+" : ""}</b>
+      <span className="bk-plus" aria-hidden>{n > 1 ? `×${n}` : n ? "✓" : "+"}</span>
+    </button>); };
+  const svcCard = (s: (typeof coded)[number]) => { const n = svcCount(s.id); return (
+    <button key={s.id} type="button" className={`bk-card${n ? " on" : ""}`} onClick={() => add(s)} data-testid="book-svc">
+      <span className="bk-ct"><Code cat={s.cat} code={s.code} /><b>{s.name}</b></span>
+      <span className="cap">{t("min", { n: s.minutes })} · {formatCents(s.cents).replace(/\.00$/, "")}{s.priceFrom ? "+" : ""}{n ? ` · ${n > 1 ? `×${n}` : "✓"}` : ""}</span>
+    </button>); };
+  const picked = svcs.length > 0 && <div className="bk-picked">{svcs.map((s, i) => { const c = coded.find((x) => x.id === s.serviceId); const col = catColor(c?.cat ?? "Custom"); return (
+    <span className="bk-pick" key={i}><span className="bk-code" style={{ background: col[0], color: col[1] }}>{c?.code ?? "—"}</span><span className="bk-pick-n">{s.name}</span><b className="num">{formatCents(s.cents).replace(/\.00$/, "")}</b>
+      <button type="button" className="bk-pick-x" aria-label={`${t("remove")} ${s.name}`} onClick={() => setSvcs(svcs.filter((_, j) => j !== i))}>✕</button></span>); })}</div>;
 
-      {/* Each section pins its header + what was picked while you scroll through it; the next section's header takes over. */}
-      <section className="bk-sec" data-testid="sec-service">
-      <Pin label={t("service")} value={svcs.length ? `${t("b2_sum", { n: svcs.length, min: minutes })} · ${formatCents(totalCents)}` : t("b2_noSvc")}>
-        {svcs.length > 0 && <div className="bk-picked">{svcs.map((s, i) => { const c = coded.find((x) => x.id === s.serviceId); const col = catColor(c?.cat ?? "Custom"); return (
-          <span className="bk-pick" key={i} style={{ background: col[0] }}><span className="bk-code" style={{ background: "#fff", color: col[1] }}>{c?.code ?? "—"}</span><span className="bk-pick-n">{s.name}</span><b className="num">{formatCents(s.cents).replace(/\.00$/, "")}</b>
-            <button type="button" className="bk-pick-x" aria-label={`${t("remove")} ${s.name}`} onClick={() => setSvcs(svcs.filter((_, j) => j !== i))}>✕</button></span>); })}</div>}
-      </Pin>
-      <input className="inp" placeholder={t("b2_codesPh")} aria-label={t("allServices")} value={q} onChange={(e) => setQ(e.target.value)} data-testid="book-q"
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCodes(); } }} style={{ height: 40 }} />
-      {hits.length > 0 && <Button variant="primary" onClick={addCodes} data-testid="book-codes">↵ {t("b2_addCodes", { list: hits.map((s) => `${s.code} ${s.name}`).join(" + ") })}</Button>}
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <Chip on={!cat && !q} onClick={() => { setCat(""); setQ(""); }}>{t("b2_all")}</Chip>
-        {cats.map((c) => <Chip key={c} on={cat === c && !q} onClick={() => { setCat(c); setQ(""); }}><i className="bk-dot" style={{ background: catColor(c)[1] }} />{c}</Chip>)}
-      </div>
-      <div className="bk-groups">{groups.map((g) => { const col = catColor(g.cat); return (
-        <div key={g.cat} className="bk-grp" style={{ background: col[0] }}>
-          <div className="bk-gh" style={{ color: col[1] }}>{g.cat}<span>{g.items.length}</span></div>
-          <div className="bk-grid">{g.items.map((s) => { const n = svcs.filter((x) => x.serviceId === s.id).length; return (
-            <button key={s.id} type="button" className={`bk-svc ${n ? "on" : ""}`} style={n ? { boxShadow: `0 0 0 2px ${col[1]}` } : undefined} onClick={() => add(s)} data-testid="book-svc">
-              <b><span className="bk-code" style={{ background: col[0], color: col[1] }}>{s.code}</span>{s.name}</b>
-              <span>{t("min", { n: s.minutes })} · {formatCents(s.cents).replace(/\.00$/, "")}{s.priceFrom ? "+" : ""}{n > 1 ? ` · ×${n}` : ""}</span></button>); })}</div>
-        </div>); })}</div>
-      {!cx ? <button type="button" className="bk-cxbtn" onClick={() => setCx(true)} data-testid="cx-open">{t("b2_custom")}</button>
-        : <CustomService desk={desk} cats={cats} cat0={cat} onAdd={add} onClose={() => setCx(false)} onMenuChanged={onMenuChanged} />}
-      </section>
+  const searchBox = <>
+    <div className="bk-search">
+      <input className="inp" placeholder={t("bk_search", { n: coded.length })} aria-label={t("allServices")} value={q} onChange={(e) => setQ(e.target.value)} data-testid="book-q"
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCodes(); } if (e.key === "Escape" && q) { e.stopPropagation(); setQ(""); } }} />
+      {q && <span className="bk-found cap">{t("bk_found", { n: matches.length })}<button type="button" aria-label={t("bk_clear")} onClick={() => setQ("")}>✕</button></span>}
+    </div>
+    {hits.length > 0 && <Button variant="primary" onClick={addCodes} data-testid="book-codes">↵ {t("b2_addCodes", { list: hits.map((s) => `${s.code} ${s.name}`).join(" + ") })}</Button>}
+  </>;
+  const usualChips = !q && usual.length > 0 && <div className="bk-usual" data-testid="book-usual"><span className="cap">{first ? t("bk_usual", { name: first }) : t("bk_usualAnon")}</span>
+    <div className="bk-chips">{usual.map((s) => <Chip key={s.id} on={svcCount(s.id) > 0} onClick={() => add(s)}><Code cat={s.cat} code={s.code} />{s.name}{svcCount(s.id) ? " ✓" : " +"}</Chip>)}</div></div>;
+  const results = q && (matches.length
+    ? <div className="bk-list">{matches.map((s) => svcRow(s, `${t("min", { n: s.minutes })} · ${s.cat}`))}</div>
+    : <p className="cap">{t("bk_none")}</p>);
+  const custom = !cx ? <button type="button" className="bk-cxbtn" onClick={() => setCx(true)} data-testid="cx-open">{t("b2_custom")}</button>
+    : <CustomService desk={desk} cats={cats} cat0={shownG ?? ""} onAdd={add} onClose={() => setCx(false)} onMenuChanged={onMenuChanged} />;
+  // Phone / tablet: groups folded with a count; the open one shows 4 rows, then "Show all n".
+  const folded = !q && <div className="bk-groups">{cats.map((c) => { const items = byCat(c), open = shownG === c, full = allG.includes(c); return (
+    <div key={c} className={`bk-g${open ? " open" : ""}`}>
+      <button type="button" className="bk-gh" aria-expanded={open} onClick={() => setOpenG(open ? null : c)}><i className="bk-dot" style={{ background: catColor(c)[1] }} /><b>{c}</b><span className="cap">{items.length}</span><span className="bk-chev" aria-hidden>›</span></button>
+      {open && <div className="bk-list">{(full ? items : items.slice(0, SHOW)).map((s) => svcRow(s))}
+        {!full && items.length > SHOW && <button type="button" className="bk-all" onClick={() => setAllG([...allG, c])}>{t("bk_showAll", { n: items.length })} ›</button>}</div>}
+    </div>); })}</div>;
+  // Computer: group rail on the left, cards on the right.
+  const railed = !q && <div className="bk-rail-wrap">
+    <nav className="bk-rail" aria-label={t("bk_services")}>{cats.map((c) => <button key={c} type="button" className={shownG === c ? "on" : ""} aria-pressed={shownG === c} onClick={() => setOpenG(c)}><i className="bk-dot" style={{ background: catColor(c)[1] }} />{c}<span>{byCat(c).length}</span></button>)}</nav>
+    <div className="bk-cards">{shownG && byCat(shownG).map(svcCard)}</div>
+  </div>;
 
-      <section className="bk-sec" data-testid="sec-when">
-      <Pin label={t("b2_when")} value={`${day === dayIn(0) ? t("today") : day === dayIn(1) ? t("b2_tomorrow") : dayLbl(day)} · ${fmtMin(start)} → ${fmtMin(start + minutes)}`} />
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {[0, 1].map((n) => <Chip key={n} on={day === dayIn(n)} onClick={() => setDay(dayIn(n))}>{n === 0 ? t("today") : t("b2_tomorrow")}</Chip>)}
-        {[14, 21, 28, 42].map((n) => <Chip key={n} on={day === dayIn(n)} onClick={() => setDay(dayIn(n))}>{t("b2_inWk", { n: n / 7, date: dayLbl(dayIn(n)) })}</Chip>)}
-        <DatePicker label={t("date")} value={day} onChange={(v) => v && setDay(v)} data-testid="book-date" />
+  const fromSeg = <div className="seg bk-from" role="group" aria-label={t("from")}>{FROM.map(([s, k]) => <button key={s} type="button" className={source === s ? "on" : ""} aria-pressed={source === s} onClick={() => setSource(s)}>{t(k)}</button>)}</div>;
+  const clientStep = clientOpen || wide
+    ? <Step n={1} done={hasClient} title={t("bk_client")} value={hasClient ? (name.trim() || phone) : undefined} data-testid="sec-client">
+        {fromSeg}
+        <div className="bk-two">
+          <input ref={phoneBox} className="inp" inputMode="tel" placeholder={t("phoneFirst")} aria-label={t("phone")} value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} data-testid="book-phone" />
+          <input className="inp" placeholder={t("name")} aria-label={t("name")} value={name} onChange={(e) => setName(e.target.value)} data-testid="book-name" />
+        </div>
+        {found && <div className="cap fade bk-found-c">{t("usually", { name: found.name, n: found.visits })}{found.last_services ? `: ${found.last_services}` : ""}{found.notes ? ` · ${found.notes}` : ""}</div>}
+      </Step>
+    : <Step n={1} done={hasClient} title={t("bk_client")} value={name.trim() || phone || t(SOURCE_KIND_KEY[sourceKind(source)])} edit={t("bk_edit")} onEdit={() => setClientOpen(true)} data-testid="sec-client" />;
+  const svcStep = <Step n={2} done={svcs.length > 0} title={t("bk_services")} value={wide ? undefined : svcLine} data-testid="sec-service">
+    {!wide && picked}{searchBox}{usualChips}{results}{wide ? railed : folded}{custom}
+  </Step>;
+  const whenStep = <Step n={3} done={!typedBad} title={t("b2_when")} value={`${dayWord} · ${fmtMin(start)} → ${fmtMin(start + minutes)}`} data-testid="sec-when">
+    <div className="bk-chips bk-scroll">
+      {[0, 1].map((n) => <Chip key={n} on={day === dayIn(n)} onClick={() => setDay(dayIn(n))}>{n === 0 ? t("today") : t("b2_tomorrow")}</Chip>)}
+      {[14, 21, 28, 42].map((n) => <Chip key={n} on={day === dayIn(n)} onClick={() => setDay(dayIn(n))}>{t("b2_inWk", { n: n / 7, date: dayLbl(dayIn(n)) })}</Chip>)}
+    </div>
+    <DatePicker label={t("date")} value={day} onChange={(v) => v && setDay(v)} data-testid="book-date" />
+    <div className="bk-time">
+      <label className="bk-tbx"><span className="cap">{t("b2_start")}</span>
+        <input value={tText ?? fmtMin(start)} onChange={(e) => { setTText(e.target.value); setTErr(false); }} onBlur={commitTime}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitTime(); } }} aria-label={t("time")} data-testid="book-time" /></label>
+      <span aria-hidden>→</span>
+      <div className="bk-tbx"><span className="cap">{t("b2_end")}</span><b>{fmtMin(start + minutes)}</b></div>
+      <div className="bk-nudge">
+        <Chip aria-label="−15 min" onClick={() => { setStart(Math.max(8 * 60, start - 15)); setTText(null); }}>−15</Chip>
+        <Chip aria-label="+15 min" onClick={() => { setStart(Math.min(21 * 60, start + 15)); setTText(null); }}>+15</Chip>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <label className="bk-tbx"><span className="cap">{t("b2_start")}</span>
-          <input value={tText ?? fmtMin(start)} onChange={(e) => { setTText(e.target.value); setTErr(false); }} onBlur={commitTime}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitTime(); } }} aria-label={t("time")} data-testid="book-time" /></label>
-        <span aria-hidden>→</span>
-        <div className="bk-tbx"><span className="cap">{t("b2_end")}</span><b>{fmtMin(start + minutes)}</b><span className="cap">{t("min", { n: minutes })}</span></div>
-      </div>
-      {tErr && <div className="hint err">{t("b2_timeErr")}</div>}
-      <div style={{ display: "flex", gap: 6 }}>
-        <Chip onClick={() => { setStart(Math.max(8 * 60, start - 15)); setTText(null); }}>−15</Chip>
-        <Chip onClick={() => { setStart(Math.min(21 * 60, start + 15)); setTText(null); }}>+15</Chip>
-      </div>
-      </section>
-
-      <section className="bk-sec" data-testid="sec-who">
-      <Pin label={t("who")} value={staffId ? desk.staff.find((x) => x.id === staffId)?.name ?? t("anyone") : t("anyone")}>
-        {need.length > 0 && <span className="cap" data-testid="skill-need">{t("sk_need", { list: need.join(" · ") })}</span>}
-      </Pin>
-      {techs.length > 5 && <input className="inp" placeholder={t("b2_findTech")} aria-label={t("b2_findTech")} value={tq} onChange={(e) => setTq(e.target.value)} style={{ height: 36 }} />}
-      <div className="bk-techs">
-        <button type="button" className={`bk-tech ${!staffId ? "on" : ""}`} onClick={() => setStaffId(undefined)}><span className="av" style={{ width: 30, height: 30 }}>★</span><span style={{ flex: 1, minWidth: 0 }}><b>{t("anyone")}</b></span></button>
-        {who.map((s) => { const free = isFree(busyOf(s.id), start, start + minutes), till = busyTill(s.id); return (
-          <button key={s.id} type="button" className={`bk-tech ${staffId === s.id ? "on" : ""}`} onClick={() => setStaffId(s.id)} data-testid={`book-staff-${s.name}`}>
-            <span className="av" style={{ width: 30, height: 30, boxShadow: `0 0 0 2px #fff, 0 0 0 3.5px ${!s.clockedIn ? "#8E8E93" : free ? "#2F9E44" : "#E8590C"}` }}>{s.name[0]}</span>
-            <span style={{ flex: 1, minWidth: 0 }}><b>{s.name}</b> <GoodFit have={s.skills} need={need} /><span className="cap" style={{ display: "block" }}>{t("headSub", { t: s.turns, a: busyOf(s.id).length })}</span><SkillTags have={s.skills} need={need} /></span>
-            <span className="cap" style={{ fontWeight: 600, color: free ? "#1F7A33" : "#B5470A" }}>{free ? t("b2_free") : t("b2_busyTill", { time: fmtMin(till ?? start) })}</span>
-          </button>); })}
-      </div>
-      {staffId && !isFree(busyOf(staffId), start, start + minutes) && <div className="cap" style={{ color: "#B5470A" }}>⚠ {t("overlapWarn")}</div>}
-      </section>
-
-      <section className="bk-sec" data-testid="sec-repeat">
-      <Pin label={t("repeat")} value={rep ? `${t("everyWk", { n: rep.every })} · ${rep.times}×` : t("noRepeat")} />
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+    </div>
+    {tErr && <div className="hint err">{t("b2_timeErr")}</div>}
+  </Step>;
+  const techStep = <Step n={4} done={!!staffId} title={t("bk_tech")} value={techName ?? t("anyone")} data-testid="sec-who">
+    {need.length > 0 && <span className="cap" data-testid="skill-need">{t("sk_need", { list: need.join(" · ") })}</span>}
+    {techs.length > 5 && <input className="inp" placeholder={t("b2_findTech")} aria-label={t("b2_findTech")} value={tq} onChange={(e) => setTq(e.target.value)} />}
+    <div className="bk-techs">
+      {who.map((s) => { const free = isFree(busyOf(s.id), start, start + minutes), till = busyTill(s.id), off = !s.clockedIn; return (
+        <button key={s.id} type="button" className={`bk-tech${staffId === s.id ? " on" : ""}${off ? " off" : ""}`} aria-pressed={staffId === s.id} onClick={() => setStaffId(s.id)} data-testid={`book-staff-${s.name}`}>
+          <span className={`av bk-av ${off ? "off" : free ? "free" : "busy"}`}>{s.name[0]}</span>
+          <span className="bk-rn"><b>{s.name} <GoodFit have={s.skills} need={need} /></b><span>{off ? t("bk_notIn") : t("headSub", { t: s.turns, a: busyOf(s.id).length })}</span><SkillTags have={s.skills} need={need} /></span>
+          <span className={`bk-st ${off ? "off" : free ? "free" : "busy"}`}>{off ? t("bk_off") : free ? t("b2_free") : t("b2_busyTill", { time: fmtMin(till ?? start) })}</span>
+        </button>); })}
+      <button type="button" className={`bk-tech${!staffId ? " on" : ""}`} aria-pressed={!staffId} onClick={() => setStaffId(undefined)} data-testid="book-anyone">
+        <span className="av bk-av">★</span><span className="bk-rn"><b>{t("anyone")}</b><span>{t("bk_anyoneSub")}</span></span></button>
+    </div>
+    {staffId && !isFree(busyOf(staffId), start, start + minutes) && <div className="cap bk-warn">⚠ {t("overlapWarn")}</div>}
+  </Step>;
+  const moreStep = <section className="bk-step" data-testid="sec-repeat">
+    <button type="button" className="bk-more" aria-expanded={more || !!rep || !!note} onClick={() => setMore(!more)}>
+      <span>{t("bk_more")}</span><span className="cap">{rep ? `${t("everyWk", { n: rep.every })} · ${rep.times}×` : note ? t("note") : t("noRepeat")}</span><span className="bk-chev" aria-hidden>›</span></button>
+    {(more || rep || note) && <>
+      <div className="bk-chips">
         <Chip on={!rep} onClick={() => setRep(null)}>{t("noRepeat")}</Chip>
         {[2, 3, 4, 6].map((w) => <Chip key={w} on={rep?.every === w} onClick={() => setRep({ every: w, times: rep?.times ?? 6 })}>{t("everyWk", { n: w })}</Chip>)}
       </div>
-      {rep && <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><span className="cap">{t("times")}</span>
+      {rep && <div className="bk-chips"><span className="cap">{t("times")}</span>
         {[4, 6, 12].map((n) => <Chip key={n} on={rep.times === n} onClick={() => setRep({ ...rep, times: n })}>{n}×</Chip>)}</div>}
       <textarea className="inp bk-note" placeholder={t("notePh")} aria-label={t("note")} value={note} onChange={(e) => setNote(e.target.value)} />
-      </section>
+    </>}
+  </section>;
+
+  const sumLine = [svcs.length ? t("b2_sum", { n: svcs.length, min: minutes }) : t("b2_noSvc"), `${dayWord} ${fmtMin(start)}`, techName].filter(Boolean).join(" · ");
+  const bookLabel = !svcs.length ? t("bk_needSvc") : !hasClient ? t("bk_needClient") : rep ? t("bookTimes", { n: rep.times }) : first ? t("bk_bookName", { name: first }) : t("bookIt");
+  const footer = <div className="bk-foot">
+    <div className="bk-sum"><span>{sumLine}</span><b className="num">{formatCents(totalCents)}</b></div>
+    <Button variant="primary" block disabled={!ok} onClick={book} data-testid="book-save">{bookLabel}</Button>
+    <span className="cap">{first ? t("bk_textNote", { name: first }) : t("textNote")}</span>
+  </div>;
+
+  return (
+    <Drawer title={t("newBooking")} onClose={onClose} footer={footer} className={wide ? "bk-wide" : "bk-narrow"}>
+      {wide ? <div className="bk-c">
+        <div className="bk-pane">{clientStep}{svcStep}</div>
+        <div className="bk-pane bk-ticket">
+          <section className="bk-step" data-testid="bk-this"><header className="bk-sh"><h3>{t("bk_this")}</h3>{svcLine && <span className="bk-sv">{svcLine}</span>}</header>{picked || <p className="cap">{t("b2_noSvc")}</p>}</section>
+          {whenStep}{techStep}{moreStep}
+        </div>
+      </div> : <>{clientStep}{svcStep}{whenStep}{techStep}{moreStep}</>}
     </Drawer>
   );
 }
@@ -318,13 +408,8 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
     </div>}>
       <div className="ad-hero">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-<<<<<<< HEAD
-          <span className={`tag ${st === "confirmed" || st === "arrived" || here ? "jade" : st === "booked" ? "warn" : ""}`} data-testid="appt-status">{here ? t("hereTag", { min: hereMin }) : t(`st_${st}`)}</span>
-          <span className="cap">{t(SOURCE_KIND_KEY[sourceKind(a.source)])}</span>
-=======
           <span className={`tag ${fin ? "ad-ready" : st === "confirmed" || st === "arrived" || here ? "jade" : st === "booked" ? "warn" : ""}`} data-testid="appt-status">{fin ? t("st_ready") : here ? t("hereTag", { min: hereMin }) : t(`st_${st}`)}</span>
-          <span className="cap">{t(`src_${a.source}`)}</span>
->>>>>>> origin/main
+          <span className="cap">{t(SOURCE_KIND_KEY[sourceKind(a.source)])}</span>
           {a.repeatRuleId && <span className="tag">{t("repeats")}</span>}
         </div>
         <div className="ad-time num">{fmtMin(sm)}</div>
