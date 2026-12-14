@@ -3247,3 +3247,37 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cal-head.out .cal-hname, .cal-head.out .cal-hsub { color: var(--muted); }
 .cal-outcol { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 7%, transparent) 0 6px, transparent 6px 12px); }
 
+
+/* Tech phone · In chair card (Dec 14, tech phone plan PR 1): the desk's look for a live session (motion = meaning).
+   Blue fill = time used vs the usual time (--used), blue light trace while in the chair, orange trace over time,
+   still amber once Finished. Kit .trace-over is the last child. One dark button: Finish. */
+.t-chair{position:relative;border-radius:var(--r-lg);padding:14px 16px;display:flex;flex-direction:column;gap:6px;
+  background:linear-gradient(to right,var(--live-fill) var(--used,0%),var(--live-soft) var(--used,0%));box-shadow:inset 0 0 0 1px var(--live-line)}
+.t-chair.ready{background:var(--ready-fill);box-shadow:inset 0 0 0 1.5px var(--ready-line)}
+.t-chair-h{display:flex;align-items:center;gap:10px}
+.t-chair-h>b{flex:1;font-size:16px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-chair-tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--paper);color:var(--live)}
+.t-chair.over .t-chair-tag{color:var(--orange-text)}
+.t-chair.ready .t-chair-tag{color:var(--ready-text)}
+.t-chair-acts{display:flex;align-items:center;gap:10px;margin-top:4px}
+.t-chair-acts .btn.sm{background:var(--paper)}
+.t-chair-acts .btn.primary{margin-left:auto;min-height:48px;padding:0 20px}
+.t-link{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:var(--r-lg);background:var(--paper);box-shadow:var(--shadow);text-decoration:none;color:inherit;min-height:52px;box-sizing:border-box}
+.t-link>b{font-weight:500}
+.t-link>.cap:first-of-type{flex:1}
+
+/* Tech phone · ticket page (PR 1): Finish lives in a sticky bar at the bottom with the running total (goal-gradient).
+   Menu rows: name left, minutes + price lined up right. No eyebrows, no help paragraphs. */
+.tk-phone .pbody.tk-has-bar{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.tk-bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:rgba(255,255,255,.94);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);
+  padding:12px calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.tk-bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.tk-bar-in .g{flex:1;min-width:0;display:flex;flex-direction:column}
+.tk-bar-in .g b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.tk-bar-in .btn.primary{flex:0 1 220px;min-height:48px}
+.tk-h{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
+.tk-opt{display:flex;align-items:center;gap:10px}
+.tk-opt .g{flex:1;min-width:0}
+.tk-opt .tk-min{color:var(--ink-soft);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tk-opt .num{width:64px;text-align:right;flex:none}
+.tk-usual{font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:var(--fill);color:var(--ink-soft);margin-left:6px;white-space:nowrap}

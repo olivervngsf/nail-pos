@@ -1271,7 +1271,11 @@
     "readyAt": "Xong lúc {time} · {name}",
     "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
     "usual": "Bạn hay làm · chạm một lần",
-    "allMenu": "Cả menu"
+    "allMenu": "Cả menu",
+    "addH": "Thêm dịch vụ",
+    "usualTag": "Hay làm",
+    "plusMin": "+{n} phút",
+    "nServices": "{n} dịch vụ"
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -2943,7 +2947,14 @@
     "startPaid": "Đã trả tiền rồi. Hãy hỏi quầy.",
     "myAlerts": "Thông báo của tôi",
     "sCheckedIn": "Đã check-in",
-    "checkedInAgo": "Đã check-in · {time}"
+    "checkedInAgo": "Đã check-in · {time}",
+    "chairTag": "Đang làm · {mins}",
+    "overTag": "Quá {time}",
+    "readyTag": "Chờ tính tiền",
+    "chairSub": "{what} · thường {usual}",
+    "addOne": "+ Thêm dịch vụ",
+    "finish": "Xong",
+    "finishAmt": "Xong · {amount}"
   },
   "go": {
     "title": "Cài thiết bị này",
