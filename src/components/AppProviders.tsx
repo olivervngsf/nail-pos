@@ -12,6 +12,7 @@ import { startLeaveWatch } from "@/lib/motion";
 import MotionRoot from "@/components/MotionRoot";
 import SupportBanner from "@/components/SupportBanner";
 import TwoStepGate from "@/components/TwoStepGate";
+import FindAnything from "@/components/FindAnything";
 import { applyTextSize, getTextSize } from "@/lib/textSize";
 import { applyMenuHidden, getMenuHidden } from "@/lib/menuFold";
 
@@ -63,6 +64,7 @@ export default function AppProviders({ children }: { children: React.ReactNode }
         <OfflineStart />
         <CheckinAlerts />
         <MotionRoot>{children}</MotionRoot>
+        <FindAnything />
         <TwoStepGate />
       </NextIntlClientProvider>
     </LangCtx.Provider>
