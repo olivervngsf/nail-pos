@@ -160,7 +160,7 @@ function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () =
     </div>
   );
   return (
-    <Drawer eyebrow={tb("client")} title={a.client?.name || t("walkIn")} onClose={onClose} footer={footer}>
+    <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={footer}>
       <div data-testid="appt-detail" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="cap">{timeOf(a.start)} – {timeOf(a.end)} · {dayLabel(dayKey(new Date(a.start)), { weekday: "short", month: "short", day: "numeric" })} · {fmtMins((new Date(a.end).getTime() - new Date(a.start).getTime()) / 60000, t("minUnit"))}</div>
         <div className="group" style={{ boxShadow: "none", border: "1px solid var(--line)" }}>

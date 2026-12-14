@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import { enqueue, registerHandler } from "@/lib/offline/outbox";
 import { rpc } from "@/lib/auth";
-import { isLive } from "@/lib/checkout/store";
+import { getTicket, isLive, onTicketsChange } from "@/lib/checkout/store";
+import { sameServices, servicesWithTicket } from "./apptTicket";
 import { DEMO_DESK } from "@/lib/desk";
 import { at, dayKey } from "./grid";
 
@@ -45,7 +46,15 @@ function persist() {
   listeners.forEach((l) => l());
 }
 
-export const getAppt = (id: string) => load()[id];
+/** Once a booking has a ticket, its services = the ticket's (this device's copy wins; the server sends its own). */
+export function withTicket(a: Appt): Appt {
+  const tk = a.ticketId ? getTicket(a.ticketId) : undefined;
+  if (!tk) return a;
+  const services = servicesWithTicket(a.services, tk.lines);
+  return sameServices(services, a.services) ? a : { ...a, services };
+}
+
+export const getAppt = (id: string) => { const a = load()[id]; return a && withTicket(a); };
 export const allAppts = () => Object.values(load());
 
 /** Save on this device and queue for the server. */
@@ -68,10 +77,11 @@ function toPayload(a: Appt) {
 export function useAppts(salonId: string, from: string, to: string) {
   const [list, setList] = useState<Appt[]>([]);
   useEffect(() => {
-    const f = () => setList(Object.values(load()).filter((a) => a.salonId === salonId && a.start < to && a.end > from).sort((a, b) => a.start.localeCompare(b.start)));
+    const f = () => setList(Object.values(load()).filter((a) => a.salonId === salonId && a.start < to && a.end > from).map(withTicket).sort((a, b) => a.start.localeCompare(b.start)));
     f();
     listeners.add(f);
-    return () => void listeners.delete(f);
+    const off = onTicketsChange(f);
+    return () => { listeners.delete(f); off(); };
   }, [salonId, from, to]);
   return list;
 }

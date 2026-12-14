@@ -1202,7 +1202,7 @@
     "bk_textNote": "Reminder texts go out 1 day + 2h before, if {name} said yes to texts.",
     "bk_clear": "Clear search",
     "bk_none": "No service matches. Add it as a custom service below.",
-    "adStep_ready": "Ready",
+    "adStep_ready": "Finished",
     "st_ready": "Ready to pay",
     "chargeAmt": "Charge {amt}",
     "chargeHint": "{name} finished at {time}. Take payment.",

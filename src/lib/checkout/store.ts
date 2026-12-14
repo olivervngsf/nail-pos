@@ -45,6 +45,12 @@ function persist() {
 
 export const getTicket = (id: string): Ticket | undefined => load()[id];
 
+/** Tell me when any ticket on this device changes (bookings show their ticket's services). */
+export function onTicketsChange(f: () => void): () => void {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+}
+
 /** Save a ticket change on this device and queue it for the server (edits wait 600 ms; payment goes now). */
 export function putTicket(t: Ticket, opts: { now?: boolean } = {}) {
   load()[t.id] = { ...t, seenLineIds: seenIds(t), synced: false };
