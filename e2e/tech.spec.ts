@@ -11,9 +11,12 @@ test("tech app: home, my schedule (day, week, details), earnings, me (language) 
   await expect(page).toHaveURL(/\/t\/schedule/);
   const appts = page.getByTestId("my-appt");
   await expect(appts.first()).toBeVisible();
-  // Today's list has the red now line (sample day = today) and the swipe hint.
+  // My calendar (PR 3): desk-look blocks, a quiet now line, free slots with + Book, no swipe hint.
   await expect(page.getByTestId("now-line")).toHaveCount(1);
   await expect(page.getByTestId("day-title")).toContainText("Today");
+  await expect(page.getByText("Swipe left or right")).toHaveCount(0);
+  await expect(page.getByTestId("tab-book")).toHaveCount(0);
+  await expect(page.getByTestId("tab-schedule")).toContainText("Calendar");
   // Next day and back (same as a swipe), then the list is today again.
   await page.getByRole("button", { name: "After", exact: true }).click();
   await expect(page.getByTestId("day-title")).not.toContainText("Today");
@@ -34,6 +37,8 @@ test("tech app: home, my schedule (day, week, details), earnings, me (language) 
   await expect(page.getByTestId("tab-home")).toContainText("Trang chủ");
   await page.getByRole("button", { name: "English" }).click();
 
-  await page.getByTestId("tab-book").click();
+  await page.getByTestId("tab-schedule").click();
+  await page.getByTestId("cal-book").click();
   await expect(page).toHaveURL(/\/t\/book/);
+  await expect(page.getByTestId("tab-schedule")).toHaveAttribute("aria-current", "page");
 });

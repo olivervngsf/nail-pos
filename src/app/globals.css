@@ -3299,3 +3299,29 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tk-paid b { font-weight: 500; }
 .tk-paid-ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--jade-text); color: var(--surface); font-size: 16px; }
 .tk-tip { font-size: 22px; font-weight: 700; }
+
+/* Tech phone · My calendar (Dec 14, tech phone plan PR 3): the desk calendar, one column, only my bookings. Blocks reuse
+   the desk's .cb looks (blue in the chair + light, orange light over time, amber finished, red stripes not confirmed).
+   Free time = dashed slot + filled + Book. Now line = thin ink line + small time chip (red is for problems). */
+.tc-grid { position: relative; margin-left: 4px; }
+.tc-hr { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
+.tc-hr > span { position: absolute; left: 0; top: -8px; width: 44px; font-size: 11px; color: var(--muted); background: var(--surface); line-height: 16px; font-variant-numeric: tabular-nums; }
+.tc-hr:first-child > span { top: 2px; }
+.tc-grid .cb { left: 52px; right: 4px; width: auto; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 0; padding: 4px 9px; line-height: 15px; }
+.tc-grid .cb b { padding-right: 0; font-size: 14px; line-height: 18px; font-weight: 500; }
+.tc-grid .cb .m { font-size: 12px; }
+.tc-grid .cb .s { font-size: 12px; font-weight: 500; }
+.tc-grid .cb.mid .m { display: none; }
+.tc-grid .cb.xs { flex-direction: row; align-items: center; gap: 8px; padding: 0 9px; }
+.tc-grid .cb.xs .m { display: none; }
+.tc-title { font-size: 15px; font-weight: 500; line-height: 1.5; }
+.tc-free { position: absolute; left: 52px; right: 4px; box-sizing: border-box; border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; color: inherit; text-decoration: none; }
+a.tc-free:hover { background: var(--fill); }
+.tc-free .btn.sm { pointer-events: none; }
+.tc-now { position: absolute; left: 0; right: 0; height: 0; z-index: 6; pointer-events: none; display: flex; align-items: center; }
+.tc-now > span { flex: none; width: 46px; font-size: 11px; font-weight: 500; line-height: 18px; text-align: center; border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.tc-now > i { flex: 1; height: 1.5px; background: var(--ink); transform: translateY(-50%); margin-left: 4px; border-radius: 1px; }
+.tc-arrow { min-width: 36px; padding: 0; }
+.tk-bar-r { display: inline-flex; align-items: center; gap: 8px; }
+/* No resting "Saved" pill on the tech phone (P3 / R6): it shows only while saving, offline, stuck, or for a moment after a save. */
+.tk-phone .pbar .pill[data-testid="sync-pill"][data-state="online"]:not(:has(.pill-ck)) { display: none; }

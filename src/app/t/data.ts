@@ -4,7 +4,7 @@
 import { useLivePull } from "@/lib/live";
 import { useEffect, useMemo, useState } from "react";
 import { rpc } from "@/lib/auth";
-import { pullMyAppts, putAppt, useAppts, type Appt } from "@/lib/booking/appts";
+import { allAppts, pullAppts, pullMyAppts, putAppt, useAppts, type Appt } from "@/lib/booking/appts";
 import { addDays, at, dayKey } from "@/lib/booking/grid";
 import { demoPayout, isoDay, nums, weekStart, type PayoutRow } from "@/lib/closeday";
 import type { TechMe } from "./tech";
@@ -16,6 +16,23 @@ export function useNow(everyMs = 30000) {
   return now;
 }
 
+/** One line handed from the Book steps back to My calendar (sessionStorage): {text, undo?: new booking id}. */
+export const SAY_KEY = "nailpos.techSay";
+export function sayOnCalendar(text: string, undo?: string) {
+  try { sessionStorage.setItem(SAY_KEY, JSON.stringify({ text, undo })); } catch { /* private mode */ }
+}
+
+/** Undo a booking I just made (staff_unbook, own + just made only). Test copy = cancel the device copy. */
+export async function undoTechBooking(me: TechMe | null, id: string) {
+  if (me?.live) {
+    await rpc("staff_unbook", { p_id: id });
+    const d = new Date();
+    await pullAppts(me.salonId, at(dayKey(d), 0), at(dayKey(addDays(d, 14)), 0)).catch(() => {});
+    return;
+  }
+  const a = allAppts().find((x) => x.id === id);
+  if (a) putAppt({ ...a, status: "canceled" });
+}
 
 /** My bookings from `fromDay` for `days` days (YYYY-MM-DD), newest server copy merged in. */
 export function useMyAppts(me: TechMe | null, fromDay: string, days: number) {
