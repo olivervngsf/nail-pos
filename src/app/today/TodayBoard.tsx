@@ -20,6 +20,7 @@ import { STAGES, canMove, colCents, forStaff, nextStage, todayBoard, type BoardC
 import { pullTickets, useTickets } from "@/lib/checkout/store";
 import { SeatDrawer, WalkInDrawer, seatAppt, useTick } from "@/app/calendar/WalkIns";
 import { ticketFor } from "@/app/calendar/BookDrawers";
+import { useLaps } from "@/lib/liveLap";
 
 const VIEW_KEY = "nailpos.todayView";
 const $ = (c: number) => formatCents(c);
@@ -57,6 +58,10 @@ export default function TodayBoard() {
   return <Board desk={desk} />;
 }
 
+/** The tech tapped Finish (from the Ready to pay work, #299); absent = not finished. */
+const finishedAt = (c: BoardCard) => c.finishedAt;
+const LAP_ON = { "bill:fin": "orange" } as const;
+
 function Board({ desk }: { desk: Desk }) {
   const t = useTranslations("board");
   const router = useRouter();
@@ -90,6 +95,8 @@ function Board({ desk }: { desk: Desk }) {
   const now = Date.now();
   const isToday = day === today;
   const board = todayBoard(appts, tickets, day, now);
+  // Live sessions (Dec 14): one lap when a card moves into In chair (Start) or the tech taps Finish; nothing on load.
+  const laps = useLaps("today", isToday ? STAGES.flatMap((st) => board[st].map((c) => [c.id, st + (finishedAt(c) ? ":fin" : "")] as [string, string])) : [], LAP_ON);
   const [tech, setTech] = useState<string | null>(null);
   const [picked, setPhoneStage] = useState<Stage | null>(null);
   // phone: open on the stage that needs the desk now (in chair, then waiting, to bill, booked) until someone picks one
@@ -186,6 +193,9 @@ function Board({ desk }: { desk: Desk }) {
         {sub && <div className="cap tb-sub">{sub}</div>}
         {extra}
         {step && step !== "paid" && <Button size="sm" className="tb-step" onClick={() => move(c, step)} data-testid={`board-step-${step}`}>{t(`step_${step}`)}</Button>}
+        {isToday && c.stage === "chair" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
+        {isToday && c.stage === "bill" && c.appt && (c.overMin ?? 0) > 0 && !finishedAt(c) && <span className="trace-over late" aria-hidden data-testid="trace-over" />}
+        {laps.has(c.id) && <span className={`lap ${laps.get(c.id) === "orange" ? "or" : ""}`} aria-hidden data-testid="lap" />}
       </li>
     );
   };

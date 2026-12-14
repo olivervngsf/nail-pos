@@ -159,8 +159,8 @@ function DevicePrinter({ p }: { p: PrinterState }) {
       {p.ok && !p.app && (
         <div className="ps-dev-links">
           <span className="cap">{t("devNotListed")}</span>
-          <button type="button" className="ps-link" data-testid="printer-all" onClick={() => void p.change(true)}>{tc("btAll")}</button>
-          {p.builtIn && <button type="button" className="ps-link" data-testid="printer-builtin" onClick={() => void p.change(false, true)}>{tc("btBuiltIn")}</button>}
+          <Button size="sm" data-testid="printer-all" onClick={() => void p.change(true)}>{tc("btAll")}</Button>
+          {p.builtIn && <Button size="sm" data-testid="printer-builtin" onClick={() => void p.change(false, true)}>{tc("btBuiltIn")}</Button>}
         </div>
       )}
       {p.rawHint && <p className="cap">{tc("btRawbtHint")} <Button size="sm" variant="ghost" data-testid="printer-rawbt" onClick={p.useRawbt}>{tc("btRawbt")}</Button></p>}

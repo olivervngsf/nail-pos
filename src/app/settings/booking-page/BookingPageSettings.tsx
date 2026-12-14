@@ -259,7 +259,7 @@ function Settings({ desk }: { desk: Desk }) {
                   <div className="bp-ideas">
                     <span className="cap">{t("calAdd")}</span>
                     {(["calIdeaPark", "calIdeaEarly", "calIdeaLate", "calIdeaGel"] as const).map((k) => (
-                      <Chip key={k} disabled={note.includes(t(k).trim())} onClick={() => setRules({ ...rules, calendar_note: `${note.trim() ? `${note.trimEnd()}\n` : ""}${t(k)}`.slice(0, NOTE_MAX) })}>+ {t(k).replace(/:\s*$/, "")}</Chip>))}
+                      <Chip key={k} disabled={note.includes(t(k).trim())} onClick={() => setRules({ ...rules, calendar_note: `${note.trim() ? `${note.trimEnd()}\n` : ""}${t(k)}`.slice(0, NOTE_MAX) })} title={t(k)}><span className="chip-t">+ {t(k).replace(/:\s*$/, "")}</span></Chip>))}
                     <span className="cap bp-left">{t("calLeft", { n: NOTE_MAX - note.length })}</span>
                   </div>
                 </div>

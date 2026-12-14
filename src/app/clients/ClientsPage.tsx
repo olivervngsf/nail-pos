@@ -78,7 +78,7 @@ export default function ClientsPage() {
   const saveCols = (c: Col[]) => { setCols(c); localStorage.setItem(COLS_KEY, JSON.stringify(c)); };
   const saveSort = (s: Sort) => { setSort(s); localStorage.setItem(SORT_KEY, JSON.stringify(s)); };
   // ?c=<id> (back from the full page, or a link) opens that client's panel.
-  useEffect(() => { const c = new URLSearchParams(location.search).get("c"); if (c) setSel(c); }, []);
+  useEffect(() => { const u = new URLSearchParams(location.search); const c = u.get("c"); if (c) setSel(c); if (u.get("new") === "1") setEdit("new"); }, []);
   useEffect(() => {
     const u = new URL(location.href);
     if (sel) u.searchParams.set("c", sel); else u.searchParams.delete("c");
@@ -244,7 +244,10 @@ export default function ClientsPage() {
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.id} className={sel === r.id ? "on" : undefined} tabIndex={0} data-testid="client-row" aria-current={sel === r.id ? "true" : undefined}
-                        onClick={() => setSel(r.id)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) setSel(r.id); }}>
+                        onMouseDown={(e) => { if (e.target instanceof HTMLElement && !e.target.closest("input,button,a")) e.preventDefault(); }}
+                        onClick={() => setSel(r.id)} onKeyDown={(e) => { if (e.target !== e.currentTarget) return;
+                          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel(r.id); }
+                          if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ((e.key === "ArrowDown" ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling) as HTMLElement | null)?.focus(); } }}>
                         {show("no") && <td className="cap num">{r.number ?? ""}</td>}
                         <td className="cl4-who">{name(r)}</td>
                         {show("phone") && <td className="num">{r.phone ? `••${last4(r.phone)}` : <span className="cap">{t("noPhone")}</span>}</td>}
