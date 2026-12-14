@@ -858,7 +858,7 @@
     "mv_shorter": "15 min shorter",
     "mv_longer": "15 min longer",
     "holdHint": "Hold on empty time to book · hold a booking to move it",
-    "b2_sum": "{n} service(s) · {min} min",
+    "b2_sum": "{n, plural, one {# service} other {# services}} · {min} min",
     "b2_noSvc": "No services yet",
     "b2_codesPh": "Type codes (P1 G3 ↵) or a name",
     "b2_addCodes": "Add {list}",

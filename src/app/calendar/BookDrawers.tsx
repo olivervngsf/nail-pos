@@ -130,6 +130,7 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const phoneBox = useRef<HTMLInputElement>(null);
   const secRefs = useRef<Record<string, HTMLElement | null>>({});
   const [spy, setSpy] = useState<string | null>(null);
+  const [peek, setPeek] = useState(false);
   const spyHold = useRef(0); // after a tap on the rail, keep that group marked while the list scrolls there
   const minutes = svcs.reduce((a, s) => a + s.minutes, 0) || draft.minutes;
   const totalCents = svcs.reduce((a, s) => a + s.cents, 0);
@@ -348,7 +349,12 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const sumLine = [svcs.length ? t("b2_sum", { n: svcs.length, min: minutes }) : t("b2_noSvc"), `${dayWord} ${fmtMin(start)}`, techName].filter(Boolean).join(" · ");
   const bookLabel = !svcs.length ? t("bk_needSvc") : !hasClient ? t("bk_needClient") : rep ? t("bookTimes", { n: rep.times }) : first ? t("bk_bookName", { name: first }) : t("bookIt");
   const footer = <div className="bk-foot">
-    <div className="bk-sum"><span>{sumLine}</span><b className="num">{formatCents(totalCents)}</b></div>
+    {/* Phones + tablets: tap the summary to see what's added (and remove), without scrolling back up. */}
+    {!wide && svcs.length > 0 && peek && <div className="bk-peek" id="bk-peek" data-testid="bk-peek">{picked}</div>}
+    {!wide && svcs.length > 0
+      ? <button type="button" className="bk-sum bk-sum-btn" aria-expanded={peek} aria-controls="bk-peek" onClick={() => setPeek(!peek)} data-testid="bk-sum">
+          <span>{sumLine}</span><b className="num">{formatCents(totalCents)}</b><span className={`bk-chev${peek ? " up" : ""}`} aria-hidden>›</span></button>
+      : <div className="bk-sum"><span>{sumLine}</span><b className="num">{formatCents(totalCents)}</b></div>}
     <Button variant="primary" block disabled={!ok} onClick={book} data-testid="book-save">{bookLabel}</Button>
     <span className="cap">{first ? t("bk_textNote", { name: first }) : t("textNote")}</span>
   </div>;
