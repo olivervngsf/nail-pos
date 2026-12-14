@@ -81,8 +81,8 @@ function Form({ a }: { a: Access }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [a.demo, a.salonId]);
 
-  if (!a.owner) return <div className="card pad" data-testid="roles-owner-only">{T("Only the owner can change roles + permissions.", "Chỉ chủ tiệm mới đổi được quyền.")}</div>;
-  if (!saved) return <div className="card pad" aria-busy="true">{T("Loading…", "Đang tải…")}</div>;
+  if (!a.owner) return <div className="rem-lead" data-testid="roles-owner-only">{T("Only the owner can change roles + permissions.", "Chỉ chủ tiệm mới đổi được quyền.")}</div>;
+  if (!saved) return <div aria-busy="true">{T("Loading…", "Đang tải…")}</div>;
 
   const flip = (role: EditRole | "tech", k: Perm) => setDraft((d) => ({ ...d, [role]: { ...(d[role] ?? {}), [k]: !can(d, role, k) } }));
   // One tech's own switch; tapping it back to the column's value drops it (diffFromDefaults).
@@ -165,7 +165,7 @@ function Form({ a }: { a: Access }) {
         const cur = levelOf(draft, r);
         return (
           <div key={r} className="rp-levels" data-testid={`levels-${r}`}>
-            <div className="eyebrow">{roleName(r)}{!cur && <span className="rp-custom">{T("Custom", "Tùy chỉnh")}</span>}</div>
+            <h3 className="set-gh">{roleName(r)}{!cur && <span className="rp-custom">{T("Custom", "Tùy chỉnh")}</span>}</h3>
             <div className="rp-level-row" role="radiogroup" aria-label={roleName(r)}>
               {LEVELS[r].map((l) => {
                 const w = LEVEL_WORDS[r][l.key]!;
@@ -196,7 +196,7 @@ function Form({ a }: { a: Access }) {
       </div>
       {techs && techs.length > 0 && (
         <section className="rp-own" data-testid="roles-techs" aria-label={T("Each tech", "Từng thợ")}>
-          <div className="rp-own-h"><span className="eyebrow">{T("Each tech", "Từng thợ")}</span>
+          <div className="rp-own-h"><h3 className="set-gh">{T("Each tech", "Từng thợ")}</h3>
             <span className="cap">{T("Starts like the Tech column. Change a box to give one tech their own rule.", "Giống cột Thợ. Đổi một ô để thợ đó có quyền riêng.")}</span></div>
           <div className="rp-own-list">
             <div className="rp-own-row rp-own-head" aria-hidden><span />{TECH_PERMS.map((k) => <span key={k} className="rp-c">{vi ? SHORT[k][1] : SHORT[k][0]}</span>)}</div>
@@ -229,8 +229,8 @@ function Form({ a }: { a: Access }) {
       </ul>
 
       {/* In short (Nov 27): a calm card under the grid, not a floating bar; Save = ✓ in the header like every Settings page. */}
-      <section className="card rp-sum">
-        <span className="eyebrow">{T("In short", "Tóm lại")}</span>
+      <section className="rp-sum">
+        <h3 className="set-gh">{T("In short", "Tóm lại")}</h3>
         <span className="rp-short" data-testid="roles-short">
           {ROLES.map((r) => <span key={r}><b>{roleName(r)}</b> {short(r)}</span>)}
           <span><b>{T("Tech", "Thợ")}</b> {techShort()}</span>

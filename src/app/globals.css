@@ -1158,7 +1158,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 /* Settings → Printer: options left, paper preview right (stacks on phones). */
 .ps{flex:1;overflow:auto;padding:18px 24px;display:grid;grid-template-columns:minmax(0,560px) auto;justify-content:start;gap:40px;align-items:start}
 .ps-left{display:flex;flex-direction:column;gap:12px;max-width:560px}
-.ps-opts{padding:4px 16px}
+.ps-opts{padding:0}
 .ps-right{display:flex;flex-direction:column;gap:8px;position:sticky;top:0}
 .ps-paper{background:var(--paper);color:#111;font:12px/17px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;padding:16px 14px 22px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 10px 28px rgba(0,0,0,.08)}
 .ps-paper{box-sizing:content-box}
@@ -1894,10 +1894,10 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 .set-access > div { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .set-access b { width: 100%; font-size: 13px; }
 .si-page { display: flex; flex-direction: column; gap: 12px; max-width: 760px; width: 100%; padding-bottom: 72px; }
-.card.si-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.si-grid { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
 .si-full { grid-column: 1 / -1; }
 .si-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.si-hours { padding: 4px 16px; }
+.si-hours { padding: 0; }
 .si-day { display: flex; align-items: center; gap: 14px; min-height: 52px; border-bottom: 1px solid var(--line); }
 .si-day:last-child { border-bottom: 0; }
 .si-dn { width: 44px; }
@@ -1916,7 +1916,7 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 .me-app .me-main { max-width: 720px; }
 .card.pad.me-head { flex-direction: row; align-items: center; text-align: left; gap: 14px; }
 @media (max-width: 600px) {
-  .card.si-grid, .si-two { grid-template-columns: 1fr; }
+  .si-grid, .si-two { grid-template-columns: 1fr; }
   .si-day { flex-wrap: wrap; gap: 8px 12px; padding: 8px 0; }
   .si-times { width: 100%; margin-left: 0; }
   .si-times .inp, .si-times .tp-btn { width: auto; flex: 1; min-width: 0; }
@@ -1946,7 +1946,8 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 .tl-foot{padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
 .tr{flex:1;overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px;max-width:760px}
 .set-main .tr{padding:0;flex:none}
-.tr-sec{gap:8px;scroll-margin-top:16px}
+.tr-sec{display:flex;flex-direction:column;gap:8px;scroll-margin-top:16px}
+.tr{display:flex;flex-direction:column;gap:32px}
 .tr-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
 @media (max-width:599px){.tr{padding:16px}.tl-row{padding:12px}}
 
@@ -1954,7 +1955,7 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 .biz{flex:1;overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px;max-width:760px}
 .set-main .biz{padding:0;flex:none}
 .set-main .ps, .set-main .bp, .set-main .ly { padding: 0; flex: none; overflow: visible; }
-.biz-card{gap:14px}
+.biz-card .sset-rows{gap:14px}
 .biz-confirm{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;cursor:pointer}
 .biz-confirm input{width:20px;height:20px;margin-top:2px;flex:none}
 @media (max-width:599px){.biz{padding:16px}}
@@ -2419,7 +2420,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .pr-v { color: var(--ink-soft); white-space: nowrap; }
 .pr-chev { color: var(--muted); font-size: 18px; }
 /* Settings → Printer (Nov 27): this device's printer as one clean card; preview label above the paper; big title centred. */
-.ps-dev { padding: 4px 16px; }
+.ps-dev { padding: 0; border-bottom: 1px solid var(--line); }
 .ps-dev-row { display: flex; align-items: center; gap: 12px; min-height: 64px; }
 .ps-dev-row + .ps-dev-row { border-top: 1px solid var(--line); }
 .ps-dev-paper { min-height: 56px; }
@@ -3006,3 +3007,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .set-bar-r .pill[data-testid="sync-pill"][data-state="online"]:not(:has(.pill-ck)) { display: none; }
 /* Phones: a long top-bar action shrinks to its "+" so the page title isn't cut ("Service men…") */
 @media (max-width: 600px) { .set-bar-r .act-long { display: none; } }
+/* Settings phase 4 (Dec 14, R1/R2/R6): Booking page, Business, Printer, Roles, Texting, Timesheet, Activity log
+   lose their cards + caps; plain headings and rows. */
+.bp { gap: 32px; }
+.bp-where .opt { background: none; border: 0; border-radius: 0; padding: 14px 0; min-height: 56px; }
+.bp-where .opt + .opt { border-top: 1px solid var(--line); }
+.bp-sec > .sset-h { margin: 0; }
+.rp-sum { padding: 0; }
+.ps-right .set-gh { margin: 0 0 8px; }
+.set-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-facts .chip { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.set-facts .chip b { font-weight: 700; }
+.set-facts .chip b.warn { color: var(--orange-text); }
+.tc-warn { display: inline-flex; gap: 6px; }
+.tc-sec .sset-rows { gap: 12px; }
+.rp-head { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.rp-sec { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink); padding-top: 16px; }
