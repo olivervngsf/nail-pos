@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Banner, Button, DataTable, Drawer, StatusPill, Toast } from "@/components/kit";
+import { Banner, Button, DataTable, Drawer, SettingRow, SettingSection, StatusPill, Toast } from "@/components/kit";
 import { api } from "@/lib/api";
 import { formatCents } from "@/lib/money";
 import { useStored } from "@/lib/useStored";
@@ -145,36 +145,30 @@ function BillingView({ a }: { a: Access }) {
         </div>
       )}
 
-      <div className="eyebrow">{t("addOns")}</div>
-      <section className="card pad">
-        <div className="bill-addon">
-          <div className="g"><b>{t("battery")}</b><span className="cap">{t("batteryNote", { n: TEXT_PACK.texts, price: formatCents(TEXT_PACK.cents) })}</span></div>
-          <span className={`pill${lowTexts ? " warn" : ""}`} data-testid="text-balance">{credit ? `${t("left", { n: textsLeft(credit) })} · ${formatCents(credit.balanceCents)}` : "…"}</span>
-          <Button variant="primary" disabled={dis || !credit} data-testid="buy-texts" onClick={() => { void add(TEXT_PACK.cents).then(() => say(t("added", { n: TEXT_PACK.texts }))).catch((e: Error) => say(e.message)); }}>{t("buy", { price: formatCents(TEXT_PACK.cents) })}</Button>
-        </div>
-        <Link className="cap" href="/settings/texting" data-testid="manage-credit">{t("manageCredit")}</Link>
-      </section>
+      {/* Settings rules R1/R2 (Dec 14): add-ons, card and invoices = plain sections of rows, no caps, no cards. */}
+      <SettingSection title={t("addOns")}>
+        <SettingRow label={t("battery")}
+          desc={<>{t("batteryNote", { n: TEXT_PACK.texts, price: formatCents(TEXT_PACK.cents) })} <Link href="/settings/texting" data-testid="manage-credit">{t("manageCredit")}</Link></>}
+          value={<span className={lowTexts ? "bill-low" : undefined} data-testid="text-balance">{credit ? `${t("left", { n: textsLeft(credit) })} · ${formatCents(credit.balanceCents)}` : "…"}</span>}
+          control={<Button size="sm" disabled={dis || !credit} data-testid="buy-texts" onClick={() => { void add(TEXT_PACK.cents).then(() => say(t("added", { n: TEXT_PACK.texts }))).catch((e: Error) => say(e.message)); }}>{t("buy", { price: formatCents(TEXT_PACK.cents) })}</Button>} />
+      </SettingSection>
 
-      <div className="set-two">
-        <div>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>{t("payWith")}</div>
-          <div className="group">
-            {view.card
-              ? <div className="row s"><span className="g"><b style={{ textTransform: "capitalize" }}>{view.card.brand} ••{view.card.last4}</b><span className="cap">{t("expires", { d: view.card.exp })}</span></span><Button size="sm" disabled={dis || !view.hadPlan} onClick={() => void act("portal")}>{t("change")}</Button></div>
-              : <div className="row s"><span className="g cap">{t("noCard")}</span></div>}
-          </div>
-        </div>
-        <div>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>{t("invoices")}</div>
-          {view.invoices.length === 0
-            ? <div className="card pad cap">{trial ? t("noInvoicesTrial") : t("noInvoices")}</div>
-            : <div className="set-table"><DataTable head={[t("date"), t("amount"), ""]} rows={view.invoices.map((i) => [
-                fmtDate(i.date), formatCents(i.cents),
-                i.url ? <a key="u" href={i.url} target="_blank" rel="noreferrer" className={`tag${i.status === "paid" ? " jade" : ""}`}>{t(`inv.${i.status === "paid" ? "paid" : i.status === "open" ? "open" : "other"}`)} ↗</a>
-                  : <span key="s" className="tag">{t(`inv.${i.status === "paid" ? "paid" : "other"}`)}</span>,
-              ])} /></div>}
-        </div>
-      </div>
+      <SettingSection title={t("payWith")}>
+        {view.card
+          ? <SettingRow label={<span style={{ textTransform: "capitalize" }}>{view.card.brand} ••{view.card.last4}</span>} desc={t("expires", { d: view.card.exp })}
+              control={<Button size="sm" disabled={dis || !view.hadPlan} onClick={() => void act("portal")}>{t("change")}</Button>} />
+          : <SettingRow label={t("noCard")} />}
+      </SettingSection>
+
+      <SettingSection title={t("invoices")}>
+        {view.invoices.length === 0
+          ? <SettingRow label={trial ? t("noInvoicesTrial") : t("noInvoices")} />
+          : <div className="set-table"><DataTable head={[t("date"), t("amount"), ""]} rows={view.invoices.map((i) => [
+              fmtDate(i.date), formatCents(i.cents),
+              i.url ? <a key="u" href={i.url} target="_blank" rel="noreferrer" className={`tag${i.status === "paid" ? " jade" : ""}`}>{t(`inv.${i.status === "paid" ? "paid" : i.status === "open" ? "open" : "other"}`)} ↗</a>
+                : <span key="s" className="tag">{t(`inv.${i.status === "paid" ? "paid" : "other"}`)}</span>,
+            ])} /></div>}
+      </SettingSection>
 
       {off ? <div className="demo">{t("demo")}</div> : view.test && <div className="demo">{t("testMode")}</div>}
       {err && <p className="hint err">{err}</p>}
