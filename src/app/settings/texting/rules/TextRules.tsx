@@ -15,9 +15,9 @@ export default function TextRules() {
         <div className="tr" data-testid="textrules">
           <p className="cap" style={{ margin: 0 }}>{t("intro")}</p>
           {OWNERS.map((o) => (
-            <section key={o} id={o} className="card pad in2 tr-sec">
-              <div className="eyebrow">{t(`${o}.who`)}</div>
-              <h2 className="h2" style={{ fontSize: 17, margin: 0 }}>{t(`${o}.title`)}</h2>
+            <section key={o} id={o} className="tr-sec">
+              <h2 className="sset-h">{t(`${o}.title`)}</h2>
+              <p className="sset-lead">{t(`${o}.who`)}</p>
               <ul className="tr-list">
                 {(t.raw(`${o}.items`) as string[]).map((x, i) => <li key={i}>{x}</li>)}
               </ul>

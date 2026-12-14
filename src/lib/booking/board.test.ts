@@ -39,6 +39,10 @@ describe("live board", () => {
     expect(rows[1].nextAt).toBe(14 * 3600);
     expect(rows[2].nextAt).toBeNull();
   });
+  it("tech tapped Finish = free now, even before the booked end (Ready to pay)", () => {
+    const rows = liveBoard(staff.slice(0, 1), [ap("a1", staff[0].id, 11, 30, 12, 30, { status: "arrived", ticketId: "t", readyAt: "x" })], now);
+    expect(rows[0].state).toBe("free");
+  });
   it("formats countdowns and waits", () => {
     expect(mmss(754)).toBe("12:34");
     expect(mmss(-190)).toBe("+3:10");

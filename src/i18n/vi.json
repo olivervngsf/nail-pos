@@ -365,7 +365,15 @@
     "readyReopen": "Cho {name} thêm dịch vụ",
     "readyReopenErr": "Chưa mở lại được. Kiểm tra mạng rồi thử lại.",
     "theTech": "Thợ",
-    "startedTag": "{name} bắt đầu · {time}"
+    "startedTag": "{name} bắt đầu · {time}",
+    "giveChange": "Thối lại cho khách",
+    "stepsLabel": "Các bước tính tiền",
+    "stepServices": "Dịch vụ",
+    "stepPay": "Thanh toán",
+    "stepDone": "Xong",
+    "todayClients": "Khách hẹn hôm nay · chạm để chọn",
+    "chipHere": "đã đến",
+    "usualPay": "Hay dùng nhất"
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
@@ -737,10 +745,55 @@
     "consentStop": "từ chối nhận tin {date}, {where}",
     "consentNoRecord": "đồng ý nhận tin nhưng không có ghi nhận: hỏi lại",
     "consentPage": "trang đặt lịch",
+    "consentDeskAnon": "tại quầy",
     "consentDesk": "tại quầy ({by})",
     "consentText": "trả lời tin nhắn",
     "consentOther": "khác",
-    "consentRows": "{n, plural, other {# lần trả lời được ghi}}"
+    "consentRows": "{n, plural, other {# lần trả lời được ghi}}",
+    "v_all": "Tất cả khách",
+    "v_regular": "Khách quen",
+    "v_lost": "Sắp mất khách",
+    "v_lostShort": "Sắp mất",
+    "v_bday": "Sinh nhật tháng này",
+    "v_bdayShort": "Sinh nhật",
+    "v_nophone": "Chưa có số",
+    "views": "Danh sách đã lưu",
+    "lastChip": "Lần cuối: {when}",
+    "anyTime": "bất kỳ lúc nào",
+    "last30": "30 ngày qua",
+    "d60": "hơn 60 ngày trước",
+    "pickDates": "Chọn ngày…",
+    "lastRange": "Lần cuối trong khoảng",
+    "techChip": "Thợ quen: {name}",
+    "spentChip": "Đã chi trên {amt}",
+    "addFilter": "Lọc",
+    "fTech": "Thợ quen",
+    "fSpent": "Đã chi trên",
+    "removeF": "Bỏ lọc {what}",
+    "sortChip": "Xếp: {key}",
+    "sortVisits": "Lần đến",
+    "sortUp": "Cũ / nhỏ trước",
+    "sortDown": "Mới / lớn trước",
+    "columns": "Cột",
+    "colPhone": "Điện thoại",
+    "colTech": "Thợ quen",
+    "colCare": "Ghi chú chăm sóc",
+    "colStatus": "Tình trạng",
+    "colNo": "#",
+    "noPhone": "Chưa có số",
+    "addPhone": "Thêm số",
+    "stSlipping": "Sắp mất · {n} ngày",
+    "daysAgoN": "{n} ngày trước",
+    "yesterday": "Hôm qua",
+    "careAdd": "Thêm",
+    "careEdit": "Sửa ghi chú chăm sóc của {name}",
+    "careSaved": "Đã lưu ghi chú chăm sóc",
+    "footCount": "{n} khách · đang xem {m}",
+    "footAvg": "trung bình {n} lần",
+    "footSum": "tổng {amt}",
+    "footSaved": "Đã lưu trên máy này",
+    "noMatch": "Không có khách nào khớp",
+    "clearAll": "Bỏ hết lọc"
   },
   "calendar": {
     "prev": "Trước",
@@ -1077,7 +1130,7 @@
     "lbOff": "Nghỉ hôm nay",
     "lbOnBreak": "Đang nghỉ",
     "lbFreeDay": "Rảnh cả ngày",
-    "lbFreeNext": "Rảnh {min} phút · tiếp {time}",
+    "lbFreeNext": "Rảnh {h, plural, =0 {{m} phút} other {# giờ{m, plural, =0 {} other { {m} phút}}}} · tiếp {time}",
     "lbBook": "Đặt ›",
     "fBusy": "Bận",
     "fFree": "Rảnh",
@@ -1119,7 +1172,14 @@
     "boardHide": "Ẩn bảng",
     "boardShow": "Hiện bảng",
     "colW": "Cột",
-    "colFit": "{n} thợ trên màn hình"
+    "colFit": "{n} thợ trên màn hình",
+    "adStep_ready": "Chờ trả",
+    "st_ready": "Chờ tính tiền",
+    "chargeAmt": "Tính {amt}",
+    "chargeHint": "{name} làm xong lúc {time}. Thu tiền.",
+    "finLine": "{name} làm xong lúc {time} · chờ tính tiền",
+    "stx_fin": "{name} làm xong · {amt}",
+    "theTech": "Thợ"
   },
   "receiptPage": {
     "notFound": "Không tìm thấy hóa đơn.",
@@ -1180,7 +1240,9 @@
     "sendNo": "Chưa",
     "sentToDesk": "Đã xong · chờ hóa đơn",
     "readyAt": "Xong lúc {time} · {name}",
-    "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý."
+    "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
+    "usual": "Bạn hay làm · chạm một lần",
+    "allMenu": "Cả menu"
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -1940,7 +2002,9 @@
     "autoAdd": "Tự động nạp",
     "autoAddSub": "Tắt trừ khi bạn bật: khi tín dụng thấp, thẻ của gói bị trừ {add}, tối đa {max} mỗi tháng.",
     "sendPromo": "Gửi tin khuyến mãi",
-    "cardAdd": "Trả ngay bằng thẻ của gói. Chưa có thẻ hoặc thẻ cần xác nhận? Trang Stripe sẽ mở để trả."
+    "cardAdd": "Trả ngay bằng thẻ của gói. Chưa có thẻ hoặc thẻ cần xác nhận? Trang Stripe sẽ mở để trả.",
+    "thisMonth": "Tháng này",
+    "alerts": "Cảnh báo"
   },
   "account": {
     "menu": "Tài khoản",
@@ -3601,7 +3665,7 @@
     "next": "Khách sau",
     "openFull": "Mở cả trang ↗",
     "close": "Đóng",
-    "since": "khách từ {date}",
+    "since": "Khách từ {date}",
     "regular": "✓ Khách quen",
     "lost": "! Khách quen lâu chưa đến",
     "new": "Mới",
@@ -3619,6 +3683,7 @@
     "everyNone": "Chưa rõ",
     "noCare": "Chưa có",
     "editCare": "Sửa",
+    "addCare": "Thêm",
     "textsNo": "Chưa đồng ý",
     "pointsVal": "{n} điểm",
     "giftVal": "còn {amount} · ••{last4}",
@@ -3723,10 +3788,10 @@
     "waitMin": "{n} phút",
     "anyTech": "thợ nào cũng được",
     "freeNow": "{name} đang rảnh",
-    "freeIn": "{name} rảnh sau {n} phút",
+    "freeIn": "{name} rảnh sau {h, plural, =0 {{m} phút} other {# giờ{m, plural, =0 {} other { {m} phút}}}}",
     "bookedAt": "Hẹn {time}",
-    "leftMin": "còn {n} phút",
-    "timeUp": "Hết giờ {n} phút trước",
+    "leftMin": "còn {h, plural, =0 {{m} phút} other {# giờ{m, plural, =0 {} other { {m} phút}}}}",
+    "timeUp": "Hết giờ {h, plural, =0 {{m} phút} other {# giờ{m, plural, =0 {} other { {m} phút}}}} trước",
     "timeUpNow": "Hết giờ",
     "fromCheckout": "Mở ở quầy tính tiền",
     "step_here": "Check in",
@@ -3755,7 +3820,9 @@
     "cantMove": "Không có bước này. Dùng nút trên thẻ.",
     "other": "Chọn cột",
     "pastDay": "Không phải hôm nay: thẻ chỉ cho xem, không chuyển được.",
-    "offline": "Mất mạng. Các bước lưu trên máy này và gửi khi có mạng lại."
+    "offline": "Mất mạng. Các bước lưu trên máy này và gửi khi có mạng lại.",
+    "finished": "{name} làm xong · {time}",
+    "theTech": "Thợ"
   },
   "checkin": {
     "walkIn": "Khách vãng lai",
@@ -3868,5 +3935,14 @@
       "team": "Nhân viên",
       "menu": "Bảng dịch vụ"
     }
+  },
+  "ready": {
+    "title": "{name} làm xong cho {client}",
+    "ticket": "Phiếu #{n}",
+    "gotIt": "Đã biết",
+    "charge": "Tính {amt}",
+    "more": "+{n} nữa · Đã biết",
+    "theTech": "Thợ",
+    "walkIn": "khách vãng lai"
   }
 }

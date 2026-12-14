@@ -9,10 +9,13 @@ import { useTranslations } from "next-intl";
 import { getMenuHidden, onMenuHidden, setMenuHidden } from "@/lib/menuFold";
 import { retryParked, subscribe, syncNow, type SyncState } from "@/lib/offline/outbox";
 import { CreditRing } from "@/components/CreditRing";
+import ReadyAlerts from "@/components/ReadyAlerts";
 import { hide, isHidden, unhide, type Keep } from "@/lib/banners";
 import { collapseOut } from "@/lib/motion";
 import { useMe } from "@/lib/me";
 import { openFind, useFindOn } from "@/lib/find";
+import { SMS_ON } from "@/lib/auth";
+import { useOpenCount } from "@/lib/checkout/store";
 import { IconSwap } from "./IconSwap";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -154,7 +157,7 @@ export const Avatar = ({ name, large, src, className }: { name: string; large?: 
   </span>
 );
 export const StatusPill = ({ tone, children }: { tone?: "ok" | "warn"; children: ReactNode }) => (
-  <span className={cx("pill", tone)}>{tone === "warn" ? <span aria-hidden>▲</span> : <span className="dot" aria-hidden />}{children}</span>
+  <span className={cx("pill", tone)}>{tone === "warn" ? <span aria-hidden>▲</span> : <span className="pill-ic" aria-hidden>✓</span>}{children}</span>
 );
 export function StatTile({ label, value, trend, on, onClick }: { label: string; value: ReactNode; trend?: { text: string; up: boolean }; on?: boolean; onClick?: () => void }) {
   return (
@@ -413,6 +416,8 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
   // owner is the one unlocked by PIN). The database checks the same (numbers_facts = is_owner), so a QR device never shows it.
   const who = useMe();
   const owner = who.me?.role === "owner" && (!who.isDevice || who.acting?.role === "owner");
+  // Open tickets waiting to be charged: a count on Checkout (orange when a tech already finished one).
+  const open = useOpenCount(SMS_ON ? who.me?.salonId ?? "" : undefined);
   return (
     <nav className="rail" aria-label="Menu">
       <div className="logo">{salonInitials}</div>
@@ -420,6 +425,8 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
         <a key={m.name} href={m.href} className={cx(m.name === active && "on", (m.name === "Close day" || m.name === "Numbers") && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{m.icon}</svg>
           {m.name}
+          {m.name === "Checkout" && open.open > 0 && <span className={cx("rail-badge", open.ready > 0 && "ready")} data-testid="open-badge"
+            aria-label={`${open.open} open`}>{open.open > 9 ? "9+" : open.open}</span>}
         </a>
       ))}
       {/* phones: Close day + the profile live under More (a list page), so the bar holds 5 big targets */}
@@ -430,6 +437,8 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
       <div style={{ flex: 1 }} />
       <CreditRing />
       <RailAccount initial={me} />
+      {/* A tech tapped Finish on their phone → "Kim finished · Charge $85" on every desk screen (not on a tech's own login). */}
+      {(who.isDevice || who.me?.role !== "tech") && <ReadyAlerts salonId={SMS_ON ? who.me?.salonId : undefined} />}
     </nav>
   );
 }
@@ -477,8 +486,8 @@ export function SyncPill() {
   // Something the server kept refusing: kept on this device, but someone needs to look (hover shows why).
   // Tap to send them again (e.g. after signing in, or once the server is fixed).
   if (s.parked) return <button type="button" className="pill warn" style={{ cursor: "pointer", font: "inherit", fontSize: 12, color: "var(--ink)" }} data-testid="sync-pill" data-state="stuck" title={s.lastError} onClick={() => void retryParked().then(syncNow)}><span aria-hidden>!</span>{t("stuck", { count: s.parked })}</button>;
-  if (s.syncing || s.pending) return <span className="pill" data-testid="sync-pill" data-state="syncing"><span className="dot pulse" aria-hidden />{t("syncing")}</span>;
-  return <span className="pill ok" data-testid="sync-pill" data-state="online" title={t("saved")}><IconSwap k={justSaved ? "ck" : "dot"}>{justSaved ? <DrawCheck size={12} className="pill-ck" /> : <span className="dot" aria-hidden />}</IconSwap><span className="pill-t">{t("saved")}</span></span>;
+  if (s.syncing || s.pending) return <span className="pill" data-testid="sync-pill" data-state="syncing"><span className="spin-sm" aria-hidden />{t("syncing")}</span>;
+  return <span className="pill ok" data-testid="sync-pill" data-state="online" title={t("saved")}><IconSwap k={justSaved ? "ck" : "dot"}>{justSaved ? <DrawCheck size={12} className="pill-ck" /> : <span className="pill-ic" aria-hidden>✓</span>}</IconSwap><span className="pill-t">{t("saved")}</span></span>;
 }
 
 /** Strip under the top bar while offline, or when something didn't save. X folds it into the sync pill. */

@@ -81,7 +81,7 @@ function TapToPay({ a }: { a: Access }) {
               {/* eslint-disable-next-line @next/next/no-img-element -- Apple's own symbol, handed over by the app */}
               {check.icon && <img src={check.icon} alt="" width={24} height={24} />}{tc("tapTitleIphone")}</span>}
             desc={on ? t("onWhy") : <>{t("offWhy")} {t("s1")} {t("s2")} {t("s3")}{busy && text && <span aria-live="polite"> · {text}</span>}</>}
-            value={<span className={`pill ${on ? "ok" : ""}`} data-testid="tap-state">{on && <span className="dot" aria-hidden />}{!on ? t("stateOff") : ready ? t("stateReady") : warm.state === "warming" ? t("stateWarming") : t("stateOn")}</span>}
+            value={<span className={`pill ${on ? "ok" : ""}`} data-testid="tap-state">{on && <span className="pill-ic" aria-hidden>✓</span>}{!on ? t("stateOff") : ready ? t("stateReady") : warm.state === "warming" ? t("stateWarming") : t("stateOn")}</span>}
             control={on
               ? <><HowToTapButton size="sm" /><Button size="sm" data-testid="tap-turn-off" disabled={busy} onClick={() => void turnOff()}>{t("turnOff")}</Button></>
               : <Button size="sm" data-testid="tap-turn-on" disabled={busy} onClick={() => void turnOn()}>{busy ? t("turningOn") : t("turnOn")}</Button>} />

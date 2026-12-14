@@ -58,7 +58,7 @@ function Readers({ a }: { a: Access }) {
       <SettingSection title={t("title")}>
         {list?.readers.map((r) => (
           <SettingRow key={r.id} label={r.label} desc={r.simulated ? t("testReader") : r.device}
-            value={<span className={`pill ${r.status === "online" ? "ok" : "warn"}`}>{r.status === "online" && <span className="dot" aria-hidden />}{r.status === "online" ? t("online") : r.status === "offline" ? t("offline") : t("unknown")}</span>}
+            value={<span className={`pill ${r.status === "online" ? "ok" : "warn"}`}>{r.status === "online" && <span className="pill-ic" aria-hidden>✓</span>}{r.status === "online" ? t("online") : r.status === "offline" ? t("offline") : t("unknown")}</span>}
             control={<Button size="sm" disabled={busy} onClick={() => setRemoving(r)}>{t("remove")}</Button>} />
         ))}
         {list && !list.readers.length && <SettingRow label={t("none")} />}

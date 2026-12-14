@@ -11,6 +11,8 @@ import { getSupabase } from "@/lib/supabase/client";
 import { SMS_ON, isSignedIn, rpc } from "@/lib/auth";
 import { formatCents as $, parseDollars } from "@/lib/money";
 import { DEMO_DESK } from "@/lib/desk";
+import { patchLocal } from "@/lib/checkout/store";
+import { readTop, saveUse, topIds, type TopCounts } from "@/lib/techTop";
 
 type Line = { id: string; name: string; cents: number; staff_id: string | null; staff: string | null };
 type Tip = { cash_cents: number; card_cents: number; fee_cents: number };
@@ -32,6 +34,7 @@ export default function TechTicket({ id }: { id: string }) {
   const [cPrice, setCPrice] = useState("");
   const poll = useRef<ReturnType<typeof setInterval>>(undefined);
   const [asking, setAsking] = useState(false);
+  const [top, setTop] = useState<TopCounts>({});
   // Test copy: a sample ticket on this device (Kim + Rosa), so the flow can be tried without the live site.
   const demo = !SMS_ON;
 
@@ -72,6 +75,8 @@ export default function TechTicket({ id }: { id: string }) {
     return () => clearInterval(poll.current);
   }, [id, load, router, t, demo]);
 
+  useEffect(() => { if (tk?.salon_id && me) setTop(readTop(tk.salon_id, me)); }, [tk?.salon_id, me]);
+
   const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 2500); };
   /** Plain words for a refused change (paid, or already sent to the front desk). */
   const why = (e: unknown) => { const m = (e as Error).message; return m.includes("front desk") ? t("readyLocked") : m.includes("paid") ? t("paid") : m; };
@@ -81,6 +86,7 @@ export default function TechTicket({ id }: { id: string }) {
     try {
       if (demo) demoLine(s.name, s.price_cents);
       else { await rpc("tech_add_service", { p_ticket: id, p_line: crypto.randomUUID(), p_service: s.id }); await load(); }
+      if (tk && me) setTop(saveUse(tk.salon_id, me, s.id));
       say(t("added", { name: s.name }));
     } catch (e) { say(why(e)); void load(); }
     setBusy(false);
@@ -110,7 +116,7 @@ export default function TechTicket({ id }: { id: string }) {
   const send = async () => {
     setBusy(true);
     try {
-      if (demo) setTk((x) => x && ({ ...x, ready_at: new Date().toISOString(), ready_by: DEMO_DESK.staff[0].name }));
+      if (demo) { const at = new Date().toISOString(); setTk((x) => x && ({ ...x, ready_at: at, ready_by: DEMO_DESK.staff[0].name })); patchLocal(id, { readyAt: at, readyBy: DEMO_DESK.staff[0].name }); }
       else { await rpc("tech_ready", { p_ticket: id }); await load(); }
       setAsking(false); say(t("sentToDesk"));
     } catch (e) { say(why(e)); }
@@ -128,6 +134,13 @@ export default function TechTicket({ id }: { id: string }) {
   const total = lines.reduce((x, l) => x + Number(l.cents), 0);
   const hhmm = (iso: string) => f.dateTime(new Date(iso), { hour: "numeric", minute: "2-digit" });
   const list = svc.filter((s) => (s.name + " " + s.category).toLowerCase().includes(q.trim().toLowerCase()));
+  const usual = topIds(top, svc.map((s) => s.id)).map((sid) => svc.find((s) => s.id === sid)!);
+  const optRow = (s: Svc, test: string) => (
+    <button key={s.id} type="button" className="opt" disabled={busy} data-testid={test} onClick={() => void add(s)}>
+      <span className="g"><b style={{ fontWeight: 600 }}>{s.name}</b><span className="cap" style={{ display: "block" }}>{s.category} · {s.minutes} min</span></span>
+      <span className="num">{$(Number(s.price_cents))}{s.price_from ? "+" : ""}</span>
+    </button>
+  );
 
   return (
     <main className="phone tk-phone">
@@ -187,15 +200,13 @@ export default function TechTicket({ id }: { id: string }) {
 
         {canEdit && <>
           <div className="eyebrow">{t("addWhat")}</div>
+          {usual.length > 0 && <>
+            <div className="cap">{t("usual")}</div>
+            <div className="group" data-testid="usual">{usual.map((s) => optRow(s, `usual-${s.name}`))}</div>
+            <div className="cap">{t("allMenu")}</div>
+          </>}
           <input className="inp" placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="group">
-            {list.map((s) => (
-              <button key={s.id} type="button" className="opt" disabled={busy} data-testid={`add-${s.name}`} onClick={() => void add(s)}>
-                <span className="g"><b style={{ fontWeight: 600 }}>{s.name}</b><span className="cap" style={{ display: "block" }}>{s.category} · {s.minutes} min</span></span>
-                <span className="num">{$(Number(s.price_cents))}{s.price_from ? "+" : ""}</span>
-              </button>
-            ))}
-          </div>
+          <div className="group">{list.map((s) => optRow(s, `add-${s.name}`))}</div>
           <div className="eyebrow">{t("customTitle")}</div>
           <div className="group" style={{ padding: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
             <input className="inp" style={{ flex: "2 1 160px" }} placeholder={t("customName")} aria-label={t("customName")} maxLength={60} value={cName} onChange={(e) => setCName(e.target.value)} data-testid="custom-name" />

@@ -9,7 +9,7 @@ const curve = (name: string) => kit.match(new RegExp(`--${name}:cubic-bezier\\((
 
 describe("Motion library tokens = kit.css", () => {
   it("speeds match", () => {
-    expect(DUR).toEqual({ fast: ms("t-fast"), mid: ms("t-mid"), slow: ms("t-slow"), out: ms("t-out"), outSlow: ms("t-out-slow"), pulse: ms("t-pulse") });
+    expect(DUR).toEqual({ fast: ms("t-fast"), mid: ms("t-mid"), slow: ms("t-slow"), out: ms("t-out"), outSlow: ms("t-out-slow"), pulse: ms("t-pulse"), count: ms("t-count") });
   });
   it("curves match", () => {
     expect([...EASE.enter]).toEqual(curve("ease"));

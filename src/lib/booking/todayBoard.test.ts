@@ -14,6 +14,20 @@ const tk = (id: string, status: Ticket["status"], extra: Partial<Ticket> = {}): 
 const now = new Date(iso(12)).getTime();
 
 describe("today board", () => {
+  it("tech tapped Finish = To bill right away, first in the column (Ready to pay, Dec 14)", () => {
+    const b = todayBoard([
+      ap("chair", 11, 30, 12, 30, { status: "arrived", ticketId: "t1" }),
+      ap("done", 11, 30, 12, 45, { status: "arrived", ticketId: "t2" }),
+      ap("timeup", 11, 0, 11, 54, { status: "arrived", ticketId: "t3" }),
+      ap("server", 11, 40, 12, 40, { status: "arrived", ticketId: "t9", readyAt: iso(11, 58), readyBy: "Lan" }),
+    ], [tk("t1", "open"), tk("t2", "open", { readyAt: iso(11, 55), readyBy: "Kim" }), tk("t3", "open")], day, now);
+    expect(b.chair.map((c) => c.id)).toEqual(["chair"]);
+    expect(b.bill.map((c) => c.id)).toEqual(["done", "server", "timeup"]);
+    expect(b.bill[0].finishedBy).toBe("Kim");
+    expect(b.bill[1].finishedBy).toBe("Lan");                             // no ticket on this device: the booking row says so
+    expect(b.bill[2].finishedAt).toBeUndefined();
+  });
+
   it("puts each client in one column", () => {
     const b = todayBoard([
       ap("booked", 13, 30, 14, 15),

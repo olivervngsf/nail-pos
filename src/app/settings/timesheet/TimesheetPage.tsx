@@ -92,11 +92,11 @@ function Sheet({ a }: { a: Access }) {
         </Banner>
       )}
 
-      <div className="act-tiles">
-        <div className="act-tile"><span className="eyebrow">{t("tile.inNow")}</span><b>{rows ? `${inNow}` : "–"}<span className="cap" style={{ fontWeight: 400 }}> / {all.length}</span></b><span className="cap">{t("tile.inNowSub")}</span></div>
-        <div className="act-tile"><span className="eyebrow">{t("tile.hours")}</span><b>{rows ? fmtMin(totalMin) : "–"}</b><span className="cap">{view === "day" ? t("tile.hoursDay") : t("tile.hoursWeek")}</span></div>
-        <div className="act-tile"><span className="eyebrow">{t("tile.meal")}</span><b className={mealLate ? "warn" : ""}>{rows ? mealLate : "–"}</b><span className="cap">{t("tile.mealSub")}</span></div>
-        <div className="act-tile"><span className="eyebrow">{t("tile.ot")}</span><b className={overtime ? "warn" : ""}>{rows ? overtime : "–"}</b><span className="cap">{t("tile.otSub")}</span></div>
+      <div className="set-facts" data-testid="facts">
+        <span className="chip" title={t("tile.inNowSub")}><b>{rows ? `${inNow}` : "–"}<span className="cap" style={{ fontWeight: 400 }}> / {all.length}</span></b> {t("tile.inNow")}</span>
+        <span className="chip" title={view === "day" ? t("tile.hoursDay") : t("tile.hoursWeek")}><b>{rows ? fmtMin(totalMin) : "–"}</b> {t("tile.hours")}</span>
+        <span className="chip" title={t("tile.mealSub")}><b className={mealLate ? "warn" : ""}>{rows ? mealLate : "–"}</b> {t("tile.meal")}</span>
+        <span className="chip" title={t("tile.otSub")}><b className={overtime ? "warn" : ""}>{rows ? overtime : "–"}</b> {t("tile.ot")}</span>
       </div>
 
       {view === "day" ? (

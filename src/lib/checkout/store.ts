@@ -251,3 +251,18 @@ function putLocal(t: Ticket) { load()[t.id] = t; persist(); }
 
 /** Every ticket kept on this device (the Find anything box searches these, no internet needed). */
 export const allTickets = (): Ticket[] => Object.values(load());
+/** Open tickets on this device for the menu badge (Design laws: Zeigarnik). `salonId` undefined = all (test copy).
+ *  `ready` = how many a tech already finished ("Ready to pay"). */
+export function useOpenCount(salonId: string | undefined) {
+  const [n, setN] = useState({ open: 0, ready: 0 });
+  useEffect(() => {
+    const f = () => {
+      const open = Object.values(load()).filter((t) => t.status === "open" && (salonId === undefined || t.salonId === salonId) && (t.lines.length > 0 || !!t.client?.name || !!t.number));
+      setN((x) => (x.open === open.length && x.ready === open.filter((t) => t.readyAt).length ? x : { open: open.length, ready: open.filter((t) => t.readyAt).length }));
+    };
+    f();
+    listeners.add(f);
+    return () => void listeners.delete(f);
+  }, [salonId]);
+  return n;
+}
