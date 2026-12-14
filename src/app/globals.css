@@ -420,6 +420,10 @@ button:disabled { cursor: not-allowed; }
 .bk-rail button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; text-align: left; }
 .bk-rail button span { margin-left: auto; color: var(--muted); font-weight: 500; }
 .bk-rail button.on { background: var(--fill); }
+.bk-all-list { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.bk-sec { scroll-margin-top: 56px; }
+.bk-sec-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.bk-sec-h span { color: var(--muted); font-weight: 500; }
 .bk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
 .bk-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 72px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
 .bk-card.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }

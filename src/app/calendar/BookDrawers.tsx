@@ -128,6 +128,9 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const [cx, setCx] = useState(false);
   const [clientOpen, setClientOpen] = useState(true);
   const phoneBox = useRef<HTMLInputElement>(null);
+  const secRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [spy, setSpy] = useState<string | null>(null);
+  const spyHold = useRef(0); // after a tap on the rail, keep that group marked while the list scrolls there
   const minutes = svcs.reduce((a, s) => a + s.minutes, 0) || draft.minutes;
   const totalCents = svcs.reduce((a, s) => a + s.cents, 0);
 
@@ -162,7 +165,23 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
     return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => coded.find((s) => s.id === id)).filter((s): s is (typeof coded)[number] => !!s).slice(0, 3);
   }, [phone, all, found, coded]);
   const first = (name.trim() || found?.name || "").split(" ")[0];
+  const spyG = spy ?? cats[0] ?? null;
   const shownG = openG === undefined ? (usual[0]?.cat ?? cats[0] ?? null) : openG;
+  // Mark the group in view while scrolling the full list (computer layout only).
+  const catKey = cats.join("|");
+  useEffect(() => {
+    if (!wide || q) return;
+    const els = Object.values(secRefs.current).filter((x): x is HTMLElement => !!x && x.isConnected);
+    if (!els.length || typeof IntersectionObserver === "undefined") return;
+    const seen = new Map<string, boolean>();
+    const io = new IntersectionObserver((list) => {
+      list.forEach((e) => seen.set((e.target as HTMLElement).dataset.cat ?? "", e.isIntersecting));
+      const top = els.map((x) => x.dataset.cat ?? "").find((c) => seen.get(c));
+      if (top && Date.now() > spyHold.current) setSpy(top);
+    }, { rootMargin: "-90px 0px -55% 0px" });
+    els.forEach((x) => io.observe(x));
+    return () => io.disconnect();
+  }, [wide, q, catKey]);
 
   const busyOf = (sid: string) => all
     .filter((a) => a.staffId === sid && a.status !== "canceled" && a.status !== "no_show" && new Date(a.start).toDateString() === new Date(at(day, 0)).toDateString())
@@ -247,10 +266,21 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
       {open && <div className="bk-list">{(full ? items : items.slice(0, SHOW)).map((s) => svcRow(s))}
         {!full && items.length > SHOW && <button type="button" className="bk-all" onClick={() => setAllG([...allG, c])}>{t("bk_showAll", { n: items.length })} ›</button>}</div>}
     </div>); })}</div>;
-  // Computer: group rail on the left, cards on the right.
+  // Computer: every group in one scrolling list (group name over its cards); the rail on the left jumps to a group
+  // and marks the one in view.
+  const jump = (c: string) => {
+    setSpy(c); spyHold.current = Date.now() + 900;
+    const el = secRefs.current[c]; if (!el) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  };
   const railed = !q && <div className="bk-rail-wrap">
-    <nav className="bk-rail" aria-label={t("bk_services")}>{cats.map((c) => <button key={c} type="button" className={shownG === c ? "on" : ""} aria-pressed={shownG === c} onClick={() => setOpenG(c)}><i className="bk-dot" style={{ background: catColor(c)[1] }} />{c}<span>{byCat(c).length}</span></button>)}</nav>
-    <div className="bk-cards">{shownG && byCat(shownG).map(svcCard)}</div>
+    <nav className="bk-rail" aria-label={t("bk_services")}>{cats.map((c) => <button key={c} type="button" className={spyG === c ? "on" : ""} aria-current={spyG === c ? "true" : undefined} onClick={() => jump(c)} data-testid={`rail-${c}`}><i className="bk-dot" style={{ background: catColor(c)[1] }} />{c}<span>{byCat(c).length}</span></button>)}</nav>
+    <div className="bk-all-list">{cats.map((c) => (
+      <section key={c} className="bk-sec" data-cat={c} ref={(el) => { secRefs.current[c] = el; }} aria-label={c} data-testid="bk-sec">
+        <h4 className="bk-sec-h"><i className="bk-dot" style={{ background: catColor(c)[1] }} />{c}<span>{byCat(c).length}</span></h4>
+        <div className="bk-cards">{byCat(c).map(svcCard)}</div>
+      </section>))}</div>
   </div>;
 
   const fromSeg = <div className="seg bk-from" role="group" aria-label={t("from")}>{FROM.map(([s, k]) => <button key={s} type="button" className={source === s ? "on" : ""} aria-pressed={source === s} onClick={() => setSource(s)}>{t(k)}</button>)}</div>;
