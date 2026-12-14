@@ -1,6 +1,7 @@
 "use client";
 // Booking calendar (desk). Booking board: D1–D13 day (drag create / move / resize, 15-min snap, undo, overlaps side by side +
 // alert, peek → details, quick-book card), W1–W2 week, M1–M2 month, phone = one staff column at a time.
+import { useLivePull } from "@/lib/live";
 import { ONLINE_SOURCES, SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceTag";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -67,14 +68,11 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
   const waiting = useMemo(() => all.filter((a) => isWaiting(a) && dayKey(new Date(a.arrivedAt || a.start)) === today), [all, today]);
   // Turns = today's tickets per tech (device copy, kept in step with other desks).
   const tickets = useTickets(desk.salonId);
-  useEffect(() => {
-    if (desk.mode !== "live") return;
+  // Live: the salon's bell (tech Start / Add / Finish, Paid on another desk) pulls within a second; timer = safety net.
+  useLivePull(desk.salonId, desk.mode === "live", () => {
     const name = (id: string) => desk.staff.find((s) => s.id === id)?.name ?? "";
-    const pull = () => void pullTickets(desk.salonId, name, at(dayKey(new Date()), 0)).catch(() => { /* offline */ });
-    pull();
-    const iv = setInterval(pull, 60_000);
-    return () => clearInterval(iv);
-  }, [desk]);
+    void pullTickets(desk.salonId, name, at(dayKey(new Date()), 0)).catch(() => { /* offline */ });
+  }, ["tickets", "ticket_lines", "payments"]);
   const deskT = useMemo<Desk>(() => {
     const c = turnCounts(tickets, today);
     return { ...desk, staff: desk.staff.map((s) => ({ ...s, turns: desk.mode === "demo" ? s.turns + (c[s.id] ?? 0) : Math.max(s.turns, c[s.id] ?? 0) })) };
@@ -85,13 +83,8 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
   const [alertsOpen, setAlertsOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const [walkIn, setWalkIn] = useState(false);
-  useEffect(() => {
-    if (desk.mode !== "live") return;
-    const pull = () => void pullAppts(desk.salonId, range.from, range.to).catch(() => { /* offline: device copy */ });
-    pull();
-    const iv = setInterval(pull, 30_000);
-    return () => clearInterval(iv);
-  }, [desk, range]);
+  useLivePull(desk.salonId, desk.mode === "live", () => void pullAppts(desk.salonId, range.from, range.to).catch(() => { /* offline: device copy */ }),
+    ["appointments", "tickets", "ticket_lines"]);
 
   const step = (n: number) => {
     const d = fromDayKey(day);

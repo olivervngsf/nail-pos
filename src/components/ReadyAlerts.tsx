@@ -5,6 +5,7 @@
 // Live: ready_tickets(salon) every 15 s (desk roles; works on a QR salon device too, no person needed) and the finish is
 // copied onto this device's ticket so the calendar, Today board and Checkout badge turn "Ready to pay" at once.
 // Test copy: this device's tickets with readyAt (the sample slip page sets it). Got it = remembered on this device.
+import { useLivePull } from "@/lib/live";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -21,7 +22,6 @@ import { keyOf, unseenReady, type ReadyRow } from "@/lib/checkout/readyAlerts";
 type Row = { id: string; number: number; client_name: string; cents: number; ready_at: string; ready_by: string; appt_id: string | null };
 
 const SEEN = "nailpos.readySeen";
-const POLL_MS = 15000;
 const seenList = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN) || "{}") as Record<string, string>; } catch { return {}; } };
 function markSeen(rows: ReadyRow[]) {
   const s = seenList(); const now = new Date().toISOString(); const old = Date.now() - 2 * 86400_000;
@@ -47,24 +47,18 @@ export default function ReadyAlerts({ salonId }: { salonId: string | undefined }
       cents: totals(x).toPay, at: x.readyAt!, by: x.readyBy ?? "", apptId: null })));
   }, [local]);
 
-  useEffect(() => {
-    if (!SMS_ON || !salonId) return;
-    let dead = false;
-    const pull = () => {
-      if (document.visibilityState === "hidden" || !navigator.onLine) return;
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, [salonId]);
+  useLivePull(salonId, SMS_ON && !!salonId, () => {
+      if (!navigator.onLine || !salonId) return;
       void rpc<Row[]>("ready_tickets", { p_salon: salonId }).then((r) => {
-        if (dead) return;
+        if (!alive.current) return;
         const list = (r ?? []).map((x): ReadyRow => ({ id: x.id, number: x.number, client: x.client_name, cents: Number(x.cents), at: x.ready_at, by: x.ready_by, apptId: x.appt_id }));
         // Copy the finish onto this device's ticket: calendar, Today board and the Checkout badge read it from there.
         for (const x of list) { const tk = getTicket(x.id); if (tk && tk.readyAt !== x.at) patchLocal(x.id, { readyAt: x.at, readyBy: x.by }); }
         setRows(list);
       }).catch(() => { /* offline or not a desk role: nothing to show */ });
-    };
-    pull();
-    const i = setInterval(pull, POLL_MS);
-    document.addEventListener("visibilitychange", pull);
-    return () => { dead = true; clearInterval(i); document.removeEventListener("visibilitychange", pull); };
-  }, [salonId]);
+  }, ["tickets"]);
 
   const unseen = unseenReady(rows, typeof window === "undefined" ? {} : seenList())
     .filter((r) => !path.startsWith(`/checkout/${r.id}`)); // already on that ticket

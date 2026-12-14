@@ -1,6 +1,7 @@
 "use client";
 // Tech app data: my bookings for a range (own only) and my earnings for a period (own only). Works offline from the
 // device copy; refreshes from the server when there is internet.
+import { useLivePull } from "@/lib/live";
 import { useEffect, useMemo, useState } from "react";
 import { rpc } from "@/lib/auth";
 import { pullMyAppts, putAppt, useAppts, type Appt } from "@/lib/booking/appts";
@@ -15,22 +16,15 @@ export function useNow(everyMs = 30000) {
   return now;
 }
 
-/** Pull again every minute and whenever the phone comes back to this screen (the desk may have moved a client). */
-const REFRESH_MS = 60000;
 
 /** My bookings from `fromDay` for `days` days (YYYY-MM-DD), newest server copy merged in. */
 export function useMyAppts(me: TechMe | null, fromDay: string, days: number) {
   const from = useMemo(() => at(fromDay, 0), [fromDay]);
   const to = useMemo(() => at(dayKey(addDays(new Date(`${fromDay}T12:00:00`), days)), 0), [fromDay, days]);
   const all = useAppts(me?.salonId ?? "", from, to);
-  useEffect(() => {
-    if (!me?.live) return;
-    const pull = () => { if (document.visibilityState !== "hidden") void pullMyAppts(me.salonId, from, to, me.id).catch(() => { /* offline: device copy */ }); };
-    pull();
-    const i = setInterval(pull, REFRESH_MS);
-    document.addEventListener("visibilitychange", pull);
-    return () => { clearInterval(i); document.removeEventListener("visibilitychange", pull); };
-  }, [me, from, to]);
+  // Live: the desk moving, changing or charging one of my bookings reaches the phone within a second.
+  useLivePull(me?.salonId, !!me?.live, () => { if (me) void pullMyAppts(me.salonId, from, to, me.id).catch(() => { /* offline: device copy */ }); },
+    ["appointments", "tickets", "payments"]);
   return useMemo(() => all.filter((a) => a.staffId === me?.id && !["canceled", "no_show", "walked_out"].includes(a.status)), [all, me]);
 }
 
