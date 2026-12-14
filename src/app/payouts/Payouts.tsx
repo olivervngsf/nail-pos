@@ -173,7 +173,7 @@ export default function Payouts() {
                   ))}
                 </tbody>
                 {!!rows?.length && <tfoot><tr style={{ fontWeight: 600 }}><td>{t("allStaff")}</td><td>{$(sum("services_cents"))}</td><td>{$(sum("pay_cents"))}</td><td>{$(sum("tips_card_cents"))}</td>
-                  <td>{$(sum("tips_cash_cents"))}</td><td>{$(sum("tip_fee_cents"))}</td><td data-testid="po-total">{$(sum("total_cents"))}</td><td /><td>{$(sum("check_cents"))}</td><td>{$(sum("cash_cents"))}</td><td /></tr></tfoot>}
+                  <td>{$(sum("tips_cash_cents"))}</td><td>{$(sum("tip_fee_cents"))}</td><td data-count data-testid="po-total">{$(sum("total_cents"))}</td><td /><td>{$(sum("check_cents"))}</td><td>{$(sum("cash_cents"))}</td><td /></tr></tfoot>}
               </table>
             </section>
             <div className="cap">{t("note")}</div>

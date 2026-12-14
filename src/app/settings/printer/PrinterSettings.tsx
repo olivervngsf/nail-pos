@@ -4,7 +4,7 @@
 import SettingsShell, { SaveCheck } from "../SettingsShell";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Field, Segmented, Switch, Toast } from "@/components/kit";
+import { Button, Field, Segmented, SettingRow, Switch, Toast } from "@/components/kit";
 import { usePrinter, type Printer as PrinterState } from "@/components/PrinterSetup";
 import { useDesk } from "@/lib/desk";
 import { demoPayout } from "@/lib/closeday";
@@ -100,11 +100,11 @@ function Printer() {
               <Segmented label={t("which")} value={kind} onChange={setKind}
                 options={[{ value: "receipt", label: t("kReceipt") }, { value: "staff", label: t("kStaff") }, { value: "slip", label: t("kSlip") }]} />
               <div className="cap">{t(`about_${kind}`)}</div>
-              <div className="card ps-opts" data-testid="ps-opts">
+              <div className="sset-rows ps-opts" data-testid="ps-opts">
                 {toggles.map((x) => {
                   const on = (draft[x.k] as Record<string, unknown>)[x.key] as boolean;
-                  return <div key={x.key} className="row s"><span className="g">{x.label}{x.sub && <span className="cap" style={{ display: "block" }}>{x.sub}</span>}</span>
-                    <Switch label={x.label} on={on} onChange={(v) => set(x.k, { [x.key]: v } as Partial<PrintSettings[typeof x.k]>)} /></div>;
+                  return <SettingRow key={x.key} label={x.label} desc={x.sub}
+                    control={<Switch label={x.label} on={on} onChange={(v) => set(x.k, { [x.key]: v } as Partial<PrintSettings[typeof x.k]>)} />} />;
                 })}
                 {kind === "receipt" && <div style={{ padding: "10px 0" }}><Field id="ps-thanks" label={t("rThanks")} placeholder={tc("thanks", { name: "" })} maxLength={60}
                   value={draft.receipt.thanks} onChange={(e) => set("receipt", { thanks: e.target.value })} /></div>}
@@ -118,7 +118,7 @@ function Printer() {
               <div className="cap">{t("note")}</div>
             </section>
             <section className="ps-right" aria-label={t("preview")}>
-              <div className="ps-eyebrow">{t("preview")} · {printer.paper} mm</div>
+              <h3 className="set-gh">{t("preview")} <span className="cap">{printer.paper} mm</span></h3>
               <div className={`ps-paper w${printer.paper}`} data-testid="ps-paper">
                 {lines.map((l, i) => "qr" in l ? <div key={i} className="ps-qr" aria-label="QR">QR</div>
                   // A big line is printed double width: its spaces are wider too, so centre it by CSS, not by the padding.
@@ -143,7 +143,7 @@ function DevicePrinter({ p }: { p: PrinterState }) {
   const name = p.app ? tc("btBuiltIn") : p.saved?.name;
   const where = p.ok ? (name ? t("devOnThis") : t("devNone")) : p.ios ? tc("btIos") : t("devComputer");
   return (
-    <div className="card ps-dev" data-testid="printer-setup">
+    <div className="ps-dev" data-testid="printer-setup">
       <div className="ps-dev-row">
         <span className="ps-dev-ico"><PrinterIco /></span>
         <span className="ps-dev-t"><b>{name ?? (p.ok ? t("devPickTitle") : t("devComputerTitle"))}</b><span className="cap">{where}</span></span>
@@ -159,8 +159,8 @@ function DevicePrinter({ p }: { p: PrinterState }) {
       {p.ok && !p.app && (
         <div className="ps-dev-links">
           <span className="cap">{t("devNotListed")}</span>
-          <button type="button" className="ps-link" data-testid="printer-all" onClick={() => void p.change(true)}>{tc("btAll")}</button>
-          {p.builtIn && <button type="button" className="ps-link" data-testid="printer-builtin" onClick={() => void p.change(false, true)}>{tc("btBuiltIn")}</button>}
+          <Button size="sm" data-testid="printer-all" onClick={() => void p.change(true)}>{tc("btAll")}</Button>
+          {p.builtIn && <Button size="sm" data-testid="printer-builtin" onClick={() => void p.change(false, true)}>{tc("btBuiltIn")}</Button>}
         </div>
       )}
       {p.rawHint && <p className="cap">{tc("btRawbtHint")} <Button size="sm" variant="ghost" data-testid="printer-rawbt" onClick={p.useRawbt}>{tc("btRawbt")}</Button></p>}

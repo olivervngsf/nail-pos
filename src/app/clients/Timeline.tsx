@@ -70,13 +70,13 @@ export function TimelineList({ who, events, actions, emptyText }: { who: Who; ev
         const staff = v ? staffOf(v) : "";
         title = <><b>{t(e.kind === "paid" ? "ev_paid" : "ev_refund", { amount: $(Number(v?.total ?? 0)) })}</b>{v && how(v) ? ` · ${how(v)}` : ""}{v && Number(v.tip) > 0 ? ` · ${t("evTip", { amount: $(Number(v.tip)), name: staff })}` : ""}</>;
         sub = [v ? t("evTicket", { n: v.number }) : "", (v?.services ?? []).map((s) => s.name).join(" + "), when(e.at)].filter(Boolean).join(" · ");
-        if (actions && v && e.kind === "paid") act = <Link className="btn ghost sm" href={`/r/${receiptCode(v.ticket_id)}`}>{t("resend")}</Link>;
+        if (actions && v && e.kind === "paid") act = <Link className="btn sm" href={`/r/${receiptCode(v.ticket_id)}`}>{t("resend")}</Link>;
         break;
       }
       case "booked":
         title = t("ev_booked", { when: f.dateTime(new Date(e.at), { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) });
         sub = [a ? what(a.services, a.staffId) : "", a?.source ? t("from", { source: src(a.source) }) : ""].filter(Boolean).join(" · ");
-        if (actions) act = <Link className="btn ghost sm" href={`/calendar?view=day&d=${dayKey(new Date(e.at))}`}>{t("open")}</Link>;
+        if (actions) act = <Link className="btn sm" href={`/calendar?view=day&d=${dayKey(new Date(e.at))}`}>{t("open")}</Link>;
         break;
       case "here": {
         const n = name(a?.staffId);

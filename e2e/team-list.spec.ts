@@ -14,9 +14,10 @@ test("team list: tiles filter, groups, status words, quick invite", async ({ pag
   await expect(page.locator(".tm-gh")).toHaveCount(3);
 });
 
-// Oliver (Nov 28): who-to-show is a dropdown on the right of the bar (not chips); on phones the tiles sit 3 in a row.
+// Oliver (Nov 28): who-to-show is a dropdown on the right of the bar. Dec 14 (Settings rule R6): no stat tiles, the
+// status filters are one line of small round chips.
 for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }], ["desktop", { width: 1280, height: 800 }]] as const) {
-  test(`team bar on ${name}: role dropdown right-aligned, filters the list; compact tiles`, async ({ page }, info) => {
+  test(`team bar on ${name}: role dropdown right-aligned, filters the list; status chips on one line`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "sizes set by hand below; run once");
     await page.setViewportSize(size);
     await page.goto("/settings/team");
@@ -32,8 +33,8 @@ for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", {
     await page.getByTestId("tile-invited").click();
     await expect(role).toHaveValue("invited");
     if (name === "phone") {
-      const tops = await page.locator(".tm-tiles .tm-tile:visible").evaluateAll((els) => els.slice(0, 3).map((e) => Math.round(e.getBoundingClientRect().top)));
-      expect(new Set(tops).size).toBe(1); // first 3 tiles share one row
+      const tops = await page.locator(".tm-need .chip:visible").evaluateAll((els) => els.slice(0, 2).map((e) => Math.round(e.getBoundingClientRect().top)));
+      expect(new Set(tops).size).toBe(1); // first 2 chips share one row
     }
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(wide).toBeLessThanOrEqual(0);

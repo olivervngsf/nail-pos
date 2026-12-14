@@ -25,6 +25,8 @@ export type Appt = {
   seatReason?: string | null;
   /** Last time a confirm / reminder (text or email) was really sent. Booked + this = "messaged, no reply" (yellow). */
   messagedAt?: string | null;
+  /** The tech tapped Finish on the ticket (tech_ready): the client is done, ready to pay. Server copy (appt_list). */
+  readyAt?: string | null; readyBy?: string | null;
   updatedAt: string; synced?: boolean;
 };
 

@@ -9,12 +9,10 @@ test("owner picks amenities → booking page shows them", async ({ page }) => {
   await page.goto("/settings/booking-page");
   const card = page.getByTestId("bp-amenities");
   await expect(card).toBeVisible();
-  await expect(page.getByTestId("bp-save-amen")).toBeDisabled();
+  // Chips save the moment they change (Settings rule R3): no Save button.
   await page.getByTestId("amen-wine").click();       // off
   await page.getByTestId("amen-parking").click();    // on
   await expect(page.getByTestId("amen-parking")).toHaveAttribute("aria-pressed", "true");
-  await page.getByTestId("bp-save-amen").click();
-  await expect(page.getByTestId("bp-save-amen")).toBeDisabled();
 
   await page.goto("/demo");
   const list = page.getByTestId("amenities");

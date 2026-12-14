@@ -365,7 +365,15 @@
     "readyReopen": "Let {name} add more",
     "readyReopenErr": "Couldn't reopen. Check the internet and try again.",
     "theTech": "The tech",
-    "startedTag": "Started by {name} · {time}"
+    "startedTag": "Started by {name} · {time}",
+    "giveChange": "Give back change",
+    "stepsLabel": "Checkout steps",
+    "stepServices": "Services",
+    "stepPay": "Pay",
+    "stepDone": "Done",
+    "todayClients": "Booked today · tap to add",
+    "chipHere": "here",
+    "usualPay": "Most used here"
   },
   "pay": {
     "title": "Pay {salon}",
@@ -737,6 +745,7 @@
     "consentStop": "said no to texts {date}, {where}",
     "consentNoRecord": "texts ✓ but no record of when: ask again",
     "consentPage": "booking page",
+    "consentDeskAnon": "at the desk",
     "consentDesk": "at the desk ({by})",
     "consentText": "by text reply",
     "consentOther": "other",
@@ -1121,7 +1130,7 @@
     "lbOff": "Off today",
     "lbOnBreak": "On a break",
     "lbFreeDay": "Free rest of day",
-    "lbFreeNext": "Free {min} min · next {time}",
+    "lbFreeNext": "Free {h, plural, =0 {{m} min} other {#h{m, plural, =0 {} other { {m} min}}}} · next {time}",
     "lbBook": "Book ›",
     "fBusy": "Busy",
     "fFree": "Free",
@@ -1163,7 +1172,14 @@
     "boardHide": "Hide board",
     "boardShow": "Show board",
     "colW": "Columns",
-    "colFit": "{n} techs on screen"
+    "colFit": "{n} techs on screen",
+    "adStep_ready": "Ready",
+    "st_ready": "Ready to pay",
+    "chargeAmt": "Charge {amt}",
+    "chargeHint": "{name} finished at {time}. Take payment.",
+    "finLine": "{name} finished at {time} · ready to pay",
+    "stx_fin": "{name} finished · {amt}",
+    "theTech": "The tech"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
@@ -1224,7 +1240,9 @@
     "sendNo": "Not yet",
     "sentToDesk": "Finished · ready for receipt",
     "readyAt": "Finished {time} · {name}",
-    "readyLocked": "Ready for receipt. To change it, ask the front desk or a manager."
+    "readyLocked": "Ready for receipt. To change it, ask the front desk or a manager.",
+    "usual": "Your usual · one tap",
+    "allMenu": "Whole menu"
   },
   "book": {
     "photos": "Salon photos",
@@ -1984,7 +2002,9 @@
     "autoAdd": "Auto add",
     "autoAddSub": "Off unless you turn it on: when credit is low, your plan card is charged {add}, max {max} a month.",
     "sendPromo": "Send promo text",
-    "cardAdd": "Paid with your plan card right away. No card yet, or it needs a check? Stripe's page opens to pay."
+    "cardAdd": "Paid with your plan card right away. No card yet, or it needs a check? Stripe's page opens to pay.",
+    "thisMonth": "This month",
+    "alerts": "Alerts"
   },
   "account": {
     "menu": "My account",
@@ -3645,7 +3665,7 @@
     "next": "Next client",
     "openFull": "Open full page ↗",
     "close": "Close",
-    "since": "client since {date}",
+    "since": "Client since {date}",
     "regular": "✓ Regular",
     "lost": "! Lost regular",
     "new": "New",
@@ -3663,6 +3683,7 @@
     "everyNone": "No pattern yet",
     "noCare": "None yet",
     "editCare": "Edit",
+    "addCare": "Add",
     "textsNo": "Not yet",
     "pointsVal": "{n} points",
     "giftVal": "{amount} left · ••{last4}",
@@ -3767,10 +3788,10 @@
     "waitMin": "{n} min",
     "anyTech": "any tech",
     "freeNow": "{name} is free now",
-    "freeIn": "{name} free in {n} min",
+    "freeIn": "{name} free in {h, plural, =0 {{m} min} other {#h{m, plural, =0 {} other { {m} min}}}}",
     "bookedAt": "Booked {time}",
-    "leftMin": "{n} min left",
-    "timeUp": "Time up {n} min ago",
+    "leftMin": "{h, plural, =0 {{m} min} other {#h{m, plural, =0 {} other { {m} min}}}} left",
+    "timeUp": "Time up {h, plural, =0 {{m} min} other {#h{m, plural, =0 {} other { {m} min}}}} ago",
     "timeUpNow": "Time up",
     "fromCheckout": "Opened at checkout",
     "step_here": "Check in",
@@ -3799,7 +3820,9 @@
     "cantMove": "That isn't a step. Use the button on the card.",
     "other": "Pick a column",
     "pastDay": "Not today: cards show what happened, no moves.",
-    "offline": "Offline. Moves save on this device and send when back online."
+    "offline": "Offline. Moves save on this device and send when back online.",
+    "finished": "{name} finished · {time}",
+    "theTech": "The tech"
   },
   "checkin": {
     "walkIn": "Walk-in",
@@ -3868,5 +3891,14 @@
     "planTextWant": "Noted: you'd like this. Nothing is sent or charged until it's ready and you say yes.",
     "costFoot": "Your text credit and every charge are in",
     "costLink": "Texting & credit"
+  },
+  "ready": {
+    "title": "{name} finished {client}",
+    "ticket": "Ticket #{n}",
+    "gotIt": "Got it",
+    "charge": "Charge {amt}",
+    "more": "+{n} more · Got it",
+    "theTech": "The tech",
+    "walkIn": "walk-in"
   }
 }

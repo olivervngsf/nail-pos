@@ -17,7 +17,7 @@ export default function MenuPage() {
   const t = useTranslations("settings");
   const [adding, setAdding] = useState(0);
   return (
-    <SettingsShell title={t("nav.menu")} actions={<Button variant="primary" onClick={() => setAdding((n) => n + 1)} data-testid="menu-add">+ {t("menuAdd")}</Button>}>
+    <SettingsShell title={t("nav.menu")} actions={<Button variant="primary" onClick={() => setAdding((n) => n + 1)} data-testid="menu-add" aria-label={t("menuAdd")}>+<span className="act-long"> {t("menuAdd")}</span></Button>}>
       {(a) => <Menu a={a} adding={adding} />}
     </SettingsShell>
   );
@@ -53,7 +53,7 @@ function Menu({ a, adding }: { a: Access; adding: number }) {
       {groups.map(([cat, items]) => (
         <div key={cat} className="si-group">
           <div className="si-gh">
-            <span className="eyebrow">{cat}</span>
+            <h3 className="set-gh">{cat} <span className="cap">{items.length}</span></h3>
             <button type="button" className="btn ghost sm" onClick={() => setEdit(blank(cat))}>+ {L("Add", "Thêm")}</button>
           </div>
           <div className="group">

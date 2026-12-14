@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Appt } from "@/lib/booking/appts";
-import { fmtMin } from "@/lib/booking/grid";
+import { fmtMin, hm } from "@/lib/booking/grid";
 import { liveBoard, mmss, waitLabel, type BoardRow } from "@/lib/booking/board";
 import { onGrid, waitedMin, type TurnFact } from "@/lib/booking/turns";
 import StatusIcon from "@/components/StatusIcon";
@@ -59,7 +59,7 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
         const line = r.state === "busy" ? `${r.appt?.client?.name || t("walkIn")} · ${r.appt?.services.map((s) => s.name).join(" + ") || ""}`
           : r.state === "break" ? t("lbOnBreak")
           : r.state === "soon" ? `${r.appt?.client?.name || t("walkIn")} · ${fmtMin(Math.floor((r.secs! + nowSec) / 60))}`
-          : r.state === "free" ? `${r.nextAt === null ? t("lbFreeDay") : t("lbFreeNext", { min: Math.round((r.nextAt - nowSec) / 60), time: fmtMin(Math.floor(r.nextAt / 60)) })} · ${t("turns", { n: r.turns })}`
+          : r.state === "free" ? `${r.nextAt === null ? t("lbFreeDay") : t("lbFreeNext", { ...hm((r.nextAt - nowSec) / 60), time: fmtMin(Math.floor(r.nextAt / 60)) })} · ${t("turns", { n: r.turns })}`
           : t("lbOff");
         const label = r.state === "busy" ? t("lbBusy") : r.state === "break" ? t("brk") : r.state === "soon" ? (r.here ? t("lbHere") : r.secs! < 0 ? t("lbLate") : t("lbNextUp"))
           : r.state === "free" ? t("lbFree") : t("lbNotIn");

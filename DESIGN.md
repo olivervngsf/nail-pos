@@ -45,12 +45,13 @@ typography:
   body:
     fontFamily: Inter
     fontSize: 15px
+    lineHeight: 1.5
     fontWeight: 400
     letterSpacing: -0.01em
   caption:
     fontFamily: Inter
     fontSize: 13px
-    lineHeight: 18px
+    lineHeight: 20px
     fontWeight: 400
   eyebrow:
     fontFamily: Inter
@@ -91,6 +92,9 @@ motion:
   pulse:
     duration: 700ms
     timingFunction: cubic-bezier(.2,.8,.2,1)
+  count:
+    duration: 600ms
+    timingFunction: cubic-bezier(.2,.8,.2,1)
 components:
   button:
     backgroundColor: "{colors.paper}"
@@ -101,7 +105,7 @@ components:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     rounded: "{rounded.sm}"
-    height: 40px
+    height: 44px
   button-ghost-hover:
     backgroundColor: "{colors.fill}"
     textColor: "{colors.ink-soft}"
@@ -209,7 +213,7 @@ Closing fades out via `startLeaveWatch` (`src/lib/motion.ts`); new overlay class
 Reduced motion = instant.
 JS animation (Motion library, `motion`): only via `src/lib/motionTokens.ts` (`mt.*`, `fx.*`, same tokens) and `m.*` elements; CSS stays the default.
 
-**The 16 rules (Dec 13, Oliver).** Tokens in kit.css: `--ease-move` (ease-in-out), `--press` .97, `--pop-from` .95, `--stagger` 30ms, `--t-pulse` 700ms.
+**The 16 rules (Dec 13, Oliver).** Tokens in kit.css: `--ease-move` (ease-in-out), `--press` .97, `--pop-from` .95, `--stagger` 30ms, `--t-pulse` 700ms, `--t-count` 600ms (numbers counting up: the only motion over 400ms, digits only, see Polish P7).
 
 | # | Rule | Where it lives |
 |---|---|---|
@@ -260,6 +264,52 @@ One look for every page inside the Settings window, copied from how Claude's own
 - **R7 Tables**: plain table, grey column heads, a small tag for "You / Current", row → sub-page. Phones: one card per row.
 - **R8 Quiet**: no NEW badges, no shadows on rows, colour only for a switch that is on, a status icon or danger. The left menu splits groups with a thin line, no headings.
 
+## UX laws (Dec 14, Oliver: the 20 laws, always apply)
+
+Check every new or changed screen against this list. One line = what the law means here.
+
+| # | Law | In PolishOS |
+|---|---|---|
+| 1 | Aesthetic-usability | Calm, tidy screens feel easier and get forgiven more. Kit only, no hand-made bits. |
+| 2 | Proximity | Things that belong together sit close; space groups, not lines or boxes. |
+| 3 | Von Restorff | Only what needs action stands out (late, checked in, ready to pay, money errors). Everything else stays quiet. One dark button per screen. |
+| 4 | Zeigarnik | Unfinished work stays visible until done: open tickets, not saved, setup steps left, missing clock-outs. |
+| 5 | Tesler | The app carries the hard part (tip split, commission, card fee, payout math, reminders), never the owner or tech. |
+| 6 | Prägnanz | Simplest shape wins: one card per thing, one icon per status, no decoration. |
+| 7 | Serial position | Most-used action first or last in a list/bar; main button always far right / bottom. |
+| 8 | Progressive disclosure | Basics first; rare options behind More, a sub-page or "Show details". |
+| 9 | Common region | One card or panel per subject (one ticket, one tech, one client). |
+| 10 | Goal-gradient | Show how close the job is: "Step n of 5", checkout steps, setup progress, "left to pay". |
+| 11 | Similarity | Same look = same kind of thing: status colours, chips, money, tags look the same on every screen. |
+| 12 | Recognition over recall | Pick, don't type: faces, service chips with price, recent clients, last tech, saved printer. |
+| 13 | Pareto | The daily 20% (new ticket, charge, book, clock in, check in) is 1 tap from home. |
+| 14 | Occam's razor | Remove a field, step or setting before adding one. |
+| 15 | Parkinson's law | Short tasks feel short: sensible defaults, no extra confirm steps, autofill. |
+| 16 | Uniform connectedness | Linked items share a line, frame or colour (booking → ticket → receipt; tech → their clients). |
+| 17 | Paradox of the active user | Staff never read help. The screen itself says the next step; one big next action. |
+| 18 | Cognitive load | One job per screen, few choices, plain words, EN/VI. Hide what isn't needed now. |
+| 19 | Default effect | Pick the safe, common choice for them (usual tip, usual tech, card, print receipt). Defaults must be fair to the client and tech. |
+| 20 | Peak-end | Make the peak (paid) and the end (receipt, close day, booked screen) feel good and clear. |
+
+Laws never beat the house rules: fair tips, nothing hidden, honest reviews, offline first.
+
+## Polish rules (Dec 14, Oliver: "small details, together they make it feel complete")
+
+From a designer's 9 tips, adapted for a POS staff use all day. Check every new or changed screen.
+
+| # | Rule | In PolishOS |
+|---|---|---|
+| P1 | No repeat labels | Delete an eyebrow / small caps label that says the same as its title or the page name. Keep one only when it adds something (a date, "Client" above a name). |
+| P2 | Fewer lines | A surface gets a background OR a border, never both. Space groups things (law 2); hairlines only for table rows, inputs, setting rows and a scrolling footer. Pop-ups = shadow only. No line under the drawer header or the left menu. |
+| P3 | Nothing blinks forever | No pulsing dots. Working = kit `.spin-sm` only while it really works (syncing, waiting for the card, checking Stripe). OK = still check `.pill-ic` ✓ + its word, never a green dot. `.pulse` beats 3 times and stops (old boards only). |
+| P4 | One clear main button | One dark `.btn.primary` per screen, 44px on a mouse, 48px on touch, far right / bottom (law 7). Everything else = plain or ghost. |
+| P5 | Room to breathe | Body line-height 1.5 (`--lh`), captions + hints 20px, 8px rhythm. Mouse screens stay compact in height, not in leading. |
+| P6 | Gradient + grain, rarely | No glows. Kit `.lux` (two-stop wash + film grain `--grain`) or `.lux.warm` only on special moments: sign-in, the Paid card, the booking page top. Never on work screens, lists or tables. |
+| P7 | Numbers come alive | Dashboard numbers count up once when they show (`COUNT` in motion.ts: `[data-count]`, `.stat .v`, Numbers KPIs, Checkout strip), `--t-count` 600ms ease-out; the headline (`data-count="hero"`: Paid total, admin today) 1.5x slower so the eye rests there. Cards settle in one after another (`STAGGERS`). Reduced motion = final number at once. |
+| P8 | Skipped: 3D tilt with the cursor | Staff tap; a moving target hurts precise taps and phones have no cursor. Marketing pages only, if ever. |
+
+Guard: `npm run design:check` fails if a screen uses the `pulse` class, a pulsing `dot`, or a raw `infinite` animation outside spinners + skeletons.
+
 ## Do's and Don'ts
 
 - Do use kit classes / components. Don't hand-make a menu, bar, button, chip, banner or `<select>`.
@@ -268,3 +318,5 @@ One look for every page inside the Settings window, copied from how Claude's own
 - Don't name app classes after kit modifiers (`.ok`, `.on`, `.warn`).
 - Do design + check phone, tablet AND desktop for every change.
 - Do let every date filter pick any date or custom range, back and forward.
+- Do check new or changed screens against the 20 UX laws above.
+- Do check new or changed screens against the Polish rules (P1–P7) above.
