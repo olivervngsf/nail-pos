@@ -3023,3 +3023,35 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tc-sec .sset-rows { gap: 12px; }
 .rp-head { font-size: 13px; letter-spacing: 0; text-transform: none; }
 .rp-sec { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink); padding-top: 16px; }
+
+/* ---------- Ready to pay (Dec 14): the tech tapped Finish → the desk sees it everywhere ---------- */
+/* Calendar: a finished booking is the one solid orange block on the grid (Von Restorff); time-up stays an outline. */
+.cb.ready.fin { background: var(--orange-text); box-shadow: none; border: 0; color: var(--paper); }
+.cb.ready.fin b, .cb.ready.fin .m, .cb.ready.fin .s { color: var(--paper); }
+.cb.ready.fin .cb-src { color: var(--paper); background: rgba(255, 255, 255, .22); }
+/* Booking drawer: one more step + a quiet line under the time. */
+.ad-steps { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tag.ad-ready { background: var(--orange-text); color: var(--paper); }
+.ad-fin { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; font-weight: 600; }
+/* Today board: finished cards lead the To bill column. */
+.tb-card.fin { background: var(--paper); box-shadow: inset 3px 0 0 var(--orange), var(--shadow-sm); }
+.tb-fin { font-size: 13px; font-weight: 600; color: var(--orange-text); }
+/* Desk pop-up: bottom right on computers, above the bottom menu on phones (check-in alerts own the top). */
+.rd-stack { position: fixed; z-index: 60; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: min(440px, calc(100vw - 24px));
+  display: flex; flex-direction: column; gap: 8px; align-items: stretch; pointer-events: none; }
+.rd-stack > * { pointer-events: auto; }
+.rd-one { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow-lg), inset 4px 0 0 var(--orange);
+  animation: fadeUp var(--t-mid) var(--ease) both; }
+.rd-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--orange-text); color: var(--paper); }
+.rd-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.5; }
+.rd-txt b { font-size: 15px; font-weight: 600; }
+.rd-acts { display: inline-flex; gap: 8px; align-items: center; flex: none; }
+.rd-more { align-self: flex-end; }
+@media (max-width: 599px) {
+  .rd-stack { left: 50%; right: auto; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
+  .rd-one { flex-wrap: wrap; }
+  .rd-acts { width: 100%; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) { .rd-one { animation: none; } }
+/* Phones: 6 steps don't fit with words; the bars stay, only the current step keeps its word. */
+@media (max-width: 599px) { .ad-steps li { font-size: 0; gap: 0; } .ad-steps li.now { font-size: 12px; gap: 6px; overflow: visible; } }

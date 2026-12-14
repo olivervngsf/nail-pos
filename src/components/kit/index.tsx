@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { getMenuHidden, onMenuHidden, setMenuHidden } from "@/lib/menuFold";
 import { retryParked, subscribe, syncNow, type SyncState } from "@/lib/offline/outbox";
 import { CreditRing } from "@/components/CreditRing";
+import ReadyAlerts from "@/components/ReadyAlerts";
 import { hide, isHidden, unhide, type Keep } from "@/lib/banners";
 import { collapseOut } from "@/lib/motion";
 import { useMe } from "@/lib/me";
@@ -423,6 +424,8 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
       <div style={{ flex: 1 }} />
       <CreditRing />
       <RailAccount initial={me} />
+      {/* A tech tapped Finish on their phone → "Kim finished · Charge $85" on every desk screen (not on a tech's own login). */}
+      {(who.isDevice || who.me?.role !== "tech") && <ReadyAlerts salonId={SMS_ON ? who.me?.salonId : undefined} />}
     </nav>
   );
 }
