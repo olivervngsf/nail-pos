@@ -3,7 +3,8 @@
 // under their name. Front desk sees them appear and charges. (Ticket slip flow.)
 // Ready for bill (Dec 13, Oliver + Elang): while the client is in the chair the tech adds upsells freely; "Finish
 // desk" then locks the ticket for techs (database: tech_ready / _tech_ticket_open). Only the desk can reopen it.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useLivePull } from "@/lib/live";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Avatar, Button, PhoneBar, Toast } from "@/components/kit";
@@ -32,7 +33,6 @@ export default function TechTicket({ id }: { id: string }) {
   const [toast, setToast] = useState("");
   const [cName, setCName] = useState("");
   const [cPrice, setCPrice] = useState("");
-  const poll = useRef<ReturnType<typeof setInterval>>(undefined);
   const [asking, setAsking] = useState(false);
   const [top, setTop] = useState<TopCounts>({});
   // Test copy: a sample ticket on this device (Kim + Rosa), so the flow can be tried without the live site.
@@ -44,7 +44,6 @@ export default function TechTicket({ id }: { id: string }) {
     try {
       const data = await rpc<T>("tech_ticket", { p_ticket: id });
       setTk(data);
-      if (data.status !== "open") clearInterval(poll.current);
       return data;
     } catch { setErr(t("notFound")); return undefined; }
   }, [id, t]);
@@ -71,9 +70,9 @@ export default function TechTicket({ id }: { id: string }) {
       const { data } = await getSupabase()!.from("services").select("id,category,name,minutes,price_cents,price_from").eq("salon_id", x.salon_id).is("archived_at", null).order("sort");
       setSvc((data ?? []) as Svc[]);
     })();
-    poll.current = setInterval(() => void load(), 8000);
-    return () => clearInterval(poll.current);
   }, [id, load, router, t, demo]);
+  // Live: the desk adding, removing or charging this ticket shows on the phone within a second (5 s timer if the bell is down).
+  useLivePull(tk?.salon_id, !demo && !!me && tk?.status === "open", () => void load(), ["tickets", "ticket_lines", "payments"]);
 
   useEffect(() => { if (tk?.salon_id && me) setTop(readTop(tk.salon_id, me)); }, [tk?.salon_id, me]);
 
