@@ -80,7 +80,6 @@ function Form({ a }: { a: Access }) {
       {err && <p className="hint err" role="alert">{err}</p>}
 
       <section className="card pad in2 biz-card">
-        <div className="eyebrow">{T("Your business", "Doanh nghiệp")}</div>
         <div>
           <label className="lbl" htmlFor="biz-legal">{T("Legal business name", "Tên doanh nghiệp hợp pháp")}</label>
           <input className="inp" id="biz-legal" data-testid="biz-legal" disabled={!edit} value={d.legalName} placeholder="Lotus Nails LLC" onChange={(e) => set({ legalName: e.target.value })} />

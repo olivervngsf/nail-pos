@@ -155,7 +155,7 @@ export const Avatar = ({ name, large, src, className }: { name: string; large?: 
   </span>
 );
 export const StatusPill = ({ tone, children }: { tone?: "ok" | "warn"; children: ReactNode }) => (
-  <span className={cx("pill", tone)}>{tone === "warn" ? <span aria-hidden>▲</span> : <span className="dot" aria-hidden />}{children}</span>
+  <span className={cx("pill", tone)}>{tone === "warn" ? <span aria-hidden>▲</span> : <span className="pill-ic" aria-hidden>✓</span>}{children}</span>
 );
 export function StatTile({ label, value, trend, on, onClick }: { label: string; value: ReactNode; trend?: { text: string; up: boolean }; on?: boolean; onClick?: () => void }) {
   return (
@@ -470,8 +470,8 @@ export function SyncPill() {
   // Something the server kept refusing: kept on this device, but someone needs to look (hover shows why).
   // Tap to send them again (e.g. after signing in, or once the server is fixed).
   if (s.parked) return <button type="button" className="pill warn" style={{ cursor: "pointer", font: "inherit", fontSize: 12, color: "var(--ink)" }} data-testid="sync-pill" data-state="stuck" title={s.lastError} onClick={() => void retryParked().then(syncNow)}><span aria-hidden>!</span>{t("stuck", { count: s.parked })}</button>;
-  if (s.syncing || s.pending) return <span className="pill" data-testid="sync-pill" data-state="syncing"><span className="dot pulse" aria-hidden />{t("syncing")}</span>;
-  return <span className="pill ok" data-testid="sync-pill" data-state="online" title={t("saved")}><IconSwap k={justSaved ? "ck" : "dot"}>{justSaved ? <DrawCheck size={12} className="pill-ck" /> : <span className="dot" aria-hidden />}</IconSwap><span className="pill-t">{t("saved")}</span></span>;
+  if (s.syncing || s.pending) return <span className="pill" data-testid="sync-pill" data-state="syncing"><span className="spin-sm" aria-hidden />{t("syncing")}</span>;
+  return <span className="pill ok" data-testid="sync-pill" data-state="online" title={t("saved")}><IconSwap k={justSaved ? "ck" : "dot"}>{justSaved ? <DrawCheck size={12} className="pill-ck" /> : <span className="pill-ic" aria-hidden>✓</span>}</IconSwap><span className="pill-t">{t("saved")}</span></span>;
 }
 
 /** Strip under the top bar while offline, or when something didn't save. X folds it into the sync pill. */
