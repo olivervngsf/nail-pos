@@ -89,9 +89,9 @@ function useMinWidth(px: number) {
 }
 
 /** One numbered step: number turns into ✓ once done; the value sits on the right only when picked (no repeat labels, P1). */
-function Step({ n, done, title, value, edit, onEdit, children, ...p }: { n: number; done: boolean; title: string; value?: string; edit?: string; onEdit?: () => void; children?: ReactNode } & { "data-testid"?: string }) {
+function Step({ n, done, title, value, edit, onEdit, children, sref, k, ...p }: { n: number; done: boolean; title: string; value?: string; edit?: string; onEdit?: () => void; children?: ReactNode; sref?: (el: HTMLElement | null) => void; k?: string } & { "data-testid"?: string }) {
   return (
-    <section className={`bk-step${children ? "" : " shut"}`} {...p}>
+    <section className={`bk-step${children ? "" : " shut"}`} ref={sref} data-step={k} {...p}>
       <header className="bk-sh">
         <span className={`bk-n${done ? " ok" : ""}`} aria-hidden>{done ? "✓" : n}</span>
         <h3>{title}</h3>
@@ -103,6 +103,8 @@ function Step({ n, done, title, value, edit, onEdit, children, ...p }: { n: numb
   );
 }
 
+const STEP_KEYS = ["client", "service", "when", "who"] as const;
+type StepKey = (typeof STEP_KEYS)[number];
 const SHOW = 4; // rows per folded group before "Show all"
 
 export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged }: { desk: Desk; draft: BookDraft; all: Appt[]; onClose: () => void; onBooked: (n: number, name: string) => void; onMenuChanged?: () => void }) {
@@ -131,6 +133,10 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const secRefs = useRef<Record<string, HTMLElement | null>>({});
   const [spy, setSpy] = useState<string | null>(null);
   const [peek, setPeek] = useState(false);
+  // Stepper on top: tap = scroll to that section; the section in view stays marked.
+  const stepRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [stepOn, setStepOn] = useState<StepKey>("client");
+  const stepHold = useRef(0);
   const spyHold = useRef(0); // after a tap on the rail, keep that group marked while the list scrolls there
   const minutes = svcs.reduce((a, s) => a + s.minutes, 0) || draft.minutes;
   const totalCents = svcs.reduce((a, s) => a + s.cents, 0);
@@ -179,10 +185,32 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
       list.forEach((e) => seen.set((e.target as HTMLElement).dataset.cat ?? "", e.isIntersecting));
       const top = els.map((x) => x.dataset.cat ?? "").find((c) => seen.get(c));
       if (top && Date.now() > spyHold.current) setSpy(top);
-    }, { rootMargin: "-140px 0px -50% 0px" });
+    }, { rootMargin: "-210px 0px -50% 0px" });
     els.forEach((x) => io.observe(x));
     return () => io.disconnect();
   }, [wide, q, catKey]);
+
+  useEffect(() => {
+    const els = STEP_KEYS.map((k) => stepRefs.current[k]).filter((x): x is HTMLElement => !!x && x.isConnected);
+    if (!els.length || typeof IntersectionObserver === "undefined") return;
+    const seen = new Map<string, boolean>();
+    const io = new IntersectionObserver((list) => {
+      list.forEach((e) => seen.set((e.target as HTMLElement).dataset.step ?? "", e.isIntersecting));
+      const top = STEP_KEYS.find((k) => seen.get(k));
+      if (top && Date.now() > stepHold.current) setStepOn(top);
+    }, { rootMargin: "-120px 0px -55% 0px" });
+    els.forEach((x) => io.observe(x));
+    return () => io.disconnect();
+  }, [wide, clientOpen]);
+  const goStep = (k: StepKey) => {
+    setStepOn(k); stepHold.current = Date.now() + 900; setPeek(false);
+    if (k === "client") setClientOpen(true);
+    requestAnimationFrame(() => {
+      const el = stepRefs.current[k]; if (!el) return;
+      el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+  };
+  const sref = (k: StepKey) => (el: HTMLElement | null) => { stepRefs.current[k] = el; };
 
   const busyOf = (sid: string) => all
     .filter((a) => a.staffId === sid && a.status !== "canceled" && a.status !== "no_show" && new Date(a.start).toDateString() === new Date(at(day, 0)).toDateString())
@@ -229,6 +257,9 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   // ── pieces ──
   const svcCount = (id?: string) => svcs.filter((x) => x.serviceId === id).length;
   const Code = ({ cat, code }: { cat: string; code: string }) => { const col = catColor(cat); return <span className="bk-code" style={{ background: col[0], color: col[1] }}>{code}</span>; };
+  const picked = svcs.length > 0 && <div className="bk-picked">{svcs.map((s, i) => { const c = coded.find((x) => x.id === s.serviceId); const col = catColor(c?.cat ?? "Custom"); return (
+    <span className="bk-pick" key={i}><span className="bk-code" style={{ background: col[0], color: col[1] }}>{c?.code ?? "—"}</span><span className="bk-pick-n">{s.name}</span><b className="num">{formatCents(s.cents).replace(/\.00$/, "")}</b>
+      <button type="button" className="bk-pick-x" aria-label={`${t("remove")} ${s.name}`} onClick={() => setSvcs(svcs.filter((_, j) => j !== i))}>✕</button></span>); })}</div>;
   const svcRow = (s: (typeof coded)[number], sub?: string) => { const n = svcCount(s.id); return (
     <button key={s.id} type="button" className={`bk-row${n ? " on" : ""}`} onClick={() => add(s)} data-testid="book-svc">
       <Code cat={s.cat} code={s.code} />
@@ -241,9 +272,6 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
       <span className="bk-ct"><Code cat={s.cat} code={s.code} /><b>{s.name}</b></span>
       <span className="cap">{t("min", { n: s.minutes })} · {formatCents(s.cents).replace(/\.00$/, "")}{s.priceFrom ? "+" : ""}{n ? ` · ${n > 1 ? `×${n}` : "✓"}` : ""}</span>
     </button>); };
-  const picked = svcs.length > 0 && <div className="bk-picked">{svcs.map((s, i) => { const c = coded.find((x) => x.id === s.serviceId); const col = catColor(c?.cat ?? "Custom"); return (
-    <span className="bk-pick" key={i}><span className="bk-code" style={{ background: col[0], color: col[1] }}>{c?.code ?? "—"}</span><span className="bk-pick-n">{s.name}</span><b className="num">{formatCents(s.cents).replace(/\.00$/, "")}</b>
-      <button type="button" className="bk-pick-x" aria-label={`${t("remove")} ${s.name}`} onClick={() => setSvcs(svcs.filter((_, j) => j !== i))}>✕</button></span>); })}</div>;
 
   const searchBox = <>
     <div className="bk-search">
@@ -286,7 +314,7 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
 
   const fromSeg = <div className="seg bk-from" role="group" aria-label={t("from")}>{FROM.map(([s, k]) => <button key={s} type="button" className={source === s ? "on" : ""} aria-pressed={source === s} onClick={() => setSource(s)}>{t(k)}</button>)}</div>;
   const clientStep = clientOpen || wide
-    ? <Step n={1} done={hasClient} title={t("bk_client")} value={hasClient ? (name.trim() || phone) : undefined} data-testid="sec-client">
+    ? <Step n={1} done={hasClient} title={t("bk_client")} value={hasClient ? (name.trim() || phone) : undefined} sref={sref("client")} k="client" data-testid="sec-client">
         {fromSeg}
         <div className="bk-two">
           <input ref={phoneBox} className="inp" inputMode="tel" placeholder={t("phoneFirst")} aria-label={t("phone")} value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} data-testid="book-phone" />
@@ -294,11 +322,11 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
         </div>
         {found && <div className="cap fade bk-found-c">{t("usually", { name: found.name, n: found.visits })}{found.last_services ? `: ${found.last_services}` : ""}{found.notes ? ` · ${found.notes}` : ""}</div>}
       </Step>
-    : <Step n={1} done={hasClient} title={t("bk_client")} value={name.trim() || phone || t(SOURCE_KIND_KEY[sourceKind(source)])} edit={t("bk_edit")} onEdit={() => setClientOpen(true)} data-testid="sec-client" />;
-  const svcStep = <Step n={2} done={svcs.length > 0} title={t("bk_services")} value={wide ? undefined : svcLine} data-testid="sec-service">
+    : <Step n={1} done={hasClient} title={t("bk_client")} value={name.trim() || phone || t(SOURCE_KIND_KEY[sourceKind(source)])} edit={t("bk_edit")} onEdit={() => setClientOpen(true)} sref={sref("client")} k="client" data-testid="sec-client" />;
+  const svcStep = <Step n={2} done={svcs.length > 0} title={t("bk_services")} value={svcLine} sref={sref("service")} k="service" data-testid="sec-service">
     {!wide && picked}{searchBox}{usualChips}{results}{wide ? railed : folded}{custom}
   </Step>;
-  const whenStep = <Step n={3} done={!typedBad} title={t("b2_when")} value={`${dayWord} · ${fmtMin(start)} → ${fmtMin(start + minutes)}`} data-testid="sec-when">
+  const whenStep = <Step n={3} done={!typedBad} title={t("bk_time")} value={`${dayWord} · ${fmtMin(start)} → ${fmtMin(start + minutes)}`} sref={sref("when")} k="when" data-testid="sec-when">
     <div className="bk-chips bk-scroll">
       {[0, 1].map((n) => <Chip key={n} on={day === dayIn(n)} onClick={() => setDay(dayIn(n))}>{n === 0 ? t("today") : t("b2_tomorrow")}</Chip>)}
       {[14, 21, 28, 42].map((n) => <Chip key={n} on={day === dayIn(n)} onClick={() => setDay(dayIn(n))}>{t("b2_inWk", { n: n / 7, date: dayLbl(dayIn(n)) })}</Chip>)}
@@ -317,7 +345,7 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
     </div>
     {tErr && <div className="hint err">{t("b2_timeErr")}</div>}
   </Step>;
-  const techStep = <Step n={4} done={!!staffId} title={t("bk_tech")} value={techName ?? t("anyone")} data-testid="sec-who">
+  const techStep = <Step n={4} done={!!staffId} title={t("bk_tech")} value={techName ?? t("anyone")} sref={sref("who")} k="who" data-testid="sec-who">
     {need.length > 0 && <span className="cap" data-testid="skill-need">{t("sk_need", { list: need.join(" · ") })}</span>}
     {techs.length > 5 && <input className="inp" placeholder={t("b2_findTech")} aria-label={t("b2_findTech")} value={tq} onChange={(e) => setTq(e.target.value)} />}
     <div className="bk-techs">
@@ -346,12 +374,46 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
     </>}
   </section>;
 
+  const stepVal: Record<StepKey, string | undefined> = {
+    client: hasClient ? (name.trim() || phone) : undefined,
+    service: svcs.length ? `${svcs.length} · ${formatCents(totalCents).replace(/\.00$/, "")}` : undefined,
+    when: `${dayWord} ${fmtMin(start)}`,
+    who: techName,
+  };
+  const stepDone: Record<StepKey, boolean> = { client: hasClient, service: svcs.length > 0, when: !typedBad, who: !!staffId };
+  const stepLbl: Record<StepKey, string> = { client: t("bk_client"), service: t("bk_services"), when: t("bk_time"), who: t("bk_tech") };
+  const stepper = <nav className="bk-stepper" aria-label={t("newBooking")} data-testid="bk-stepper">{STEP_KEYS.map((k, i) => (
+    <button key={k} type="button" className={`bk-stp${stepOn === k ? " on" : ""}${stepDone[k] ? " ok" : ""}`} aria-current={stepOn === k ? "step" : undefined} onClick={() => goStep(k)} data-testid={`stp-${k}`}>
+      <span className="bk-stp-n" aria-hidden>{stepDone[k] && stepOn !== k ? "✓" : i + 1}</span>
+      <span className="bk-stp-t"><b>{stepLbl[k]}</b>{wide && <span>{stepVal[k] ?? "—"}</span>}</span>
+    </button>))}</nav>;
+  // Read back to the client: every pick in one place; Edit jumps to its section.
+  const longDay = new Date(at(day, 0)).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  const techFree = staffId ? isFree(busyOf(staffId), start, start + minutes) : undefined;
+  const rbRow = (k: StepKey, label: string, body: ReactNode) => (
+    <div className={`bk-rb-row${k === "service" && svcs.length ? " stack" : ""}`} data-testid={`rb-${k}`}>
+      <span className="bk-rb-k">{label}</span><div className="bk-rb-v">{body}</div>
+      <button type="button" className="btn sm act-sm" onClick={() => goStep(k)}>{t("bk_edit")}</button>
+    </div>);
+  const notYet = <span className="bk-rb-none">{t("bk_notYet")}</span>;
+  const readBack = <div className="bk-rb" data-testid="bk-readback">
+    <div className="bk-rb-h"><h3>{t("bk_readBack")}</h3><span className="cap">{t("bk_readBackSub")}</span></div>
+    {rbRow("client", t("bk_client"), hasClient ? <><b>{name.trim() || phone}</b><span>{[name.trim() ? phone : "", t(SOURCE_KIND_KEY[sourceKind(source)]), found ? t("bk_visits", { n: found.visits }) : ""].filter(Boolean).join(" · ")}</span></> : notYet)}
+    {rbRow("service", t("bk_services"), svcs.length ? <div className="bk-rb-svcs">{svcs.map((x, i) => { const c = coded.find((y) => y.id === x.serviceId); const col = catColor(c?.cat ?? "Custom"); return (
+      <div className="bk-rb-svc" key={i}><span className="bk-code" style={{ background: col[0], color: col[1] }}>{c?.code ?? "—"}</span><span className="bk-rb-sn">{x.name}<small className="num">{t("min", { n: x.minutes })}</small></span><b className="num">{formatCents(x.cents).replace(/\.00$/, "")}</b>
+        <button type="button" className="bk-pick-x" aria-label={`${t("remove")} ${x.name}`} onClick={() => setSvcs(svcs.filter((_, j) => j !== i))}>✕</button></div>); })}</div> : notYet)}
+    {rbRow("when", t("bk_time"), <><b className="num">{fmtMin(start)} → {fmtMin(start + minutes)}</b><span>{longDay} · {dayWord} · {t("min", { n: minutes })}</span></>)}
+    {rbRow("who", t("bk_tech"), staffId ? <><b>{techName}</b><span>{techFree ? t("b2_free") : t("b2_busyTill", { time: fmtMin(busyTill(staffId) ?? start) })}</span></> : <><b>{t("anyone")}</b><span>{t("bk_anyoneSub")}</span></>)}
+    {(rep || note) && <div className="bk-rb-row"><span className="bk-rb-k">{t("bk_more")}</span><div className="bk-rb-v"><b>{rep ? `${t("everyWk", { n: rep.every })} · ${rep.times}×` : t("noRepeat")}</b>{note && <span>{note}</span>}</div></div>}
+    <div className="bk-rb-tot"><span className="cap">{t("bk_total")}</span><b className="num">{formatCents(totalCents)}</b></div>
+  </div>;
+
   const sumLine = [svcs.length ? t("b2_sum", { n: svcs.length, min: minutes }) : t("b2_noSvc"), `${dayWord} ${fmtMin(start)}`, techName].filter(Boolean).join(" · ");
   const bookLabel = !svcs.length ? t("bk_needSvc") : !hasClient ? t("bk_needClient") : rep ? t("bookTimes", { n: rep.times }) : first ? t("bk_bookName", { name: first }) : t("bookIt");
   const footer = <div className="bk-foot">
-    {/* Phones + tablets: tap the summary to see what's added (and remove), without scrolling back up. */}
-    {!wide && svcs.length > 0 && peek && <div className="bk-peek" id="bk-peek" data-testid="bk-peek">{picked}</div>}
-    {!wide && svcs.length > 0
+    {/* Phones + tablets: tap the summary = the same read-back as computers, without scrolling back up. */}
+    {!wide && peek && <div className="bk-peek" id="bk-peek" data-testid="bk-peek">{readBack}</div>}
+    {!wide
       ? <button type="button" className="bk-sum bk-sum-btn" aria-expanded={peek} aria-controls="bk-peek" onClick={() => setPeek(!peek)} data-testid="bk-sum">
           <span>{sumLine}</span><b className="num">{formatCents(totalCents)}</b><span className={`bk-chev${peek ? " up" : ""}`} aria-hidden>›</span></button>
       : <div className="bk-sum"><span>{sumLine}</span><b className="num">{formatCents(totalCents)}</b></div>}
@@ -362,12 +424,9 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   return (
     <Drawer title={t("newBooking")} onClose={onClose} footer={footer} className={wide ? "bk-wide" : "bk-narrow"}>
       {wide ? <div className="bk-c">
-        <div className="bk-pane">{clientStep}{svcStep}</div>
-        <div className="bk-pane bk-ticket">
-          <section className="bk-step" data-testid="bk-this"><header className="bk-sh"><h3>{t("bk_this")}</h3>{svcLine && <span className="bk-sv">{svcLine}</span>}</header>{picked || <p className="cap">{t("b2_noSvc")}</p>}</section>
-          {whenStep}{techStep}{moreStep}
-        </div>
-      </div> : <>{clientStep}{svcStep}{whenStep}{techStep}{moreStep}</>}
+        <div className="bk-pane">{stepper}{clientStep}{svcStep}{whenStep}{techStep}{moreStep}</div>
+        <div className="bk-pane bk-ticket">{readBack}</div>
+      </div> : <>{stepper}{clientStep}{svcStep}{whenStep}{techStep}{moreStep}</>}
     </Drawer>
   );
 }
