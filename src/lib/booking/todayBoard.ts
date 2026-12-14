@@ -28,6 +28,8 @@ export type BoardCard = {
   walkIn: boolean;
   /** chair: minutes left + 0–100 done. bill: minutes since time up (0 = ended early / no booking). here: minutes waiting. */
   minsLeft?: number; pct?: number; overMin?: number; waitMin?: number;
+  /** bill: the tech tapped Finish (who + when) = ready to pay. */
+  finishedBy?: string; finishedAt?: string;
 };
 export type Board = Record<Stage, BoardCard[]>;
 
@@ -59,7 +61,10 @@ export function todayBoard(appts: Appt[], tickets: Ticket[], day: string, now: n
       out.here.push({ ...base, stage: "here", at: ms(a.arrivedAt || a.start), waitMin: minsBetween(ms(a.arrivedAt || a.start), now) });
     } else if (a.status === "arrived" || a.status === "done") {
       const st = ms(a.start), en = ms(a.end);
-      if (a.status === "arrived" && en > now) {
+      // The tech tapped Finish (tech_ready) = ready to pay now, even before the booked end (Dec 14).
+      const fin = a.status === "arrived" ? (tk ? tk.readyAt : a.readyAt) : null;
+      if (fin) out.bill.push({ ...base, stage: "bill", at: ms(fin), finishedBy: (tk ? tk.readyBy : a.readyBy) || "", finishedAt: fin });
+      else if (a.status === "arrived" && en > now) {
         out.chair.push({ ...base, stage: "chair", minsLeft: Math.max(1, Math.ceil((en - now) / 60_000)), pct: Math.min(100, Math.max(0, Math.round(((now - st) / Math.max(1, en - st)) * 100))) });
       } else out.bill.push({ ...base, stage: "bill", at: en, overMin: minsBetween(en, now) });
     } else out.booked.push(base);
@@ -69,7 +74,7 @@ export function todayBoard(appts: Appt[], tickets: Ticket[], day: string, now: n
     if (dayKey(new Date(t.createdAt)) !== day) continue;
     if (t.status === "open") {
       if (used.has(t.id)) continue;
-      out.bill.push(ticketCard(t, "bill", 0));
+      out.bill.push(t.readyAt ? { ...ticketCard(t, "bill", 0), finishedBy: t.readyBy || "", finishedAt: t.readyAt } : ticketCard(t, "bill", 0));
       continue;
     }
     out.paid.push(ticketCard(t, "paid", 0));
@@ -77,7 +82,7 @@ export function todayBoard(appts: Appt[], tickets: Ticket[], day: string, now: n
   out.booked.sort((a, b) => a.at - b.at);
   out.here.sort((a, b) => a.at - b.at);              // longest wait first
   out.chair.sort((a, b) => (a.minsLeft ?? 0) - (b.minsLeft ?? 0));
-  out.bill.sort((a, b) => a.at - b.at);
+  out.bill.sort((a, b) => Number(!!b.finishedAt) - Number(!!a.finishedAt) || a.at - b.at); // finished by the tech first
   out.paid.sort((a, b) => b.at - a.at);               // newest paid first
   return out;
 }
