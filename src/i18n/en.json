@@ -372,7 +372,8 @@
     "stepPay": "Pay",
     "stepDone": "Done",
     "todayClients": "Booked today · tap to add",
-    "chipHere": "here"
+    "chipHere": "here",
+    "usualPay": "Most used here"
   },
   "pay": {
     "title": "Pay {salon}",
@@ -1231,7 +1232,9 @@
     "sendNo": "Not yet",
     "sentToDesk": "Finished · ready for receipt",
     "readyAt": "Finished {time} · {name}",
-    "readyLocked": "Ready for receipt. To change it, ask the front desk or a manager."
+    "readyLocked": "Ready for receipt. To change it, ask the front desk or a manager.",
+    "usual": "Your usual · one tap",
+    "allMenu": "Whole menu"
   },
   "book": {
     "photos": "Salon photos",

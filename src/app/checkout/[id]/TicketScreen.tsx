@@ -31,6 +31,7 @@ import { getProfile, profileFor, type Profile, type Who } from "@/lib/clients";
 import { EditDrawer } from "@/app/clients/ClientParts";
 import { useAppts } from "@/lib/booking/appts";
 import { at, dayKey, fmtMin, minutesOf } from "@/lib/booking/grid";
+import { notePay, readPay, usualPay, type PayCounts, type PayKey } from "@/lib/checkout/payPick";
 import { todayClients } from "@/lib/checkout/clientChips";
 import { blockers, changeCents, quickCash, splitTipByPrice, staffOn, ticketLabel, totals, type Discount, type ServiceLine, type Ticket } from "@/lib/checkout/ticket";
 
@@ -510,8 +511,13 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
   const [gift, setGift] = useState(false);
   const online = typeof navigator === "undefined" || navigator.onLine;
   const why = desk.mode === "demo" ? t("payDemo") : !desk.pay.ready ? t("needStripe") : !online ? t("onlineOnly") : "";
+  // The salon's usual way (learned on this device) gets a ring + "Most used here". A hint only: nothing is pre-picked.
+  const [counts, setCounts] = useState<PayCounts>({});
+  useEffect(() => setCounts(readPay(desk.salonId)), [desk.salonId]);
   const tile = (id: string, title: React.ReactNode, sub: string, fee: string, on: boolean, go: () => void, note?: string) => on
-    ? <button type="button" className="tile" data-testid={id} onClick={go} style={{ border: 0, font: "inherit", textAlign: "left", cursor: "pointer" }}>
+    ? <button type="button" className={`tile${usual === id.slice(4) ? " pay-usual" : ""}`} data-testid={id} data-usual={usual === id.slice(4) || undefined}
+        onClick={() => { notePay(desk.salonId, id.slice(4) as PayKey); go(); }} style={{ border: 0, font: "inherit", textAlign: "left", cursor: "pointer" }}>
+        {usual === id.slice(4) && <span className="pay-usual-tag">{t("usualPay")}</span>}
         <div className="h2">{title}</div><div style={{ fontSize: 15 }}>{sub}</div><div className="cap num">{fee}</div></button>
     : <div className="tile" aria-disabled="true" data-testid={id} style={{ opacity: 0.55 }}>
         <div className="h2">{title}</div><div style={{ fontSize: 15 }}>{sub}</div><div className="cap num">{fee}</div>{note && <div className="demo">{note}</div>}</div>;
@@ -533,6 +539,12 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
     ? <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{/* eslint-disable-next-line @next/next/no-img-element -- Apple's symbol, a small picture handed over by the app */}
       {tap.icon && <img src={tap.icon} alt="" width={26} height={26} data-testid="tap-symbol" />}{t("tapTitleIphone")}</span>
     : t("tapTitle");
+  const shown: PayKey[] = [
+    ...(tap?.supported && !why && !tap.nfcOff && !tapOff ? ["tap" as const] : []),
+    ...(appReader && !why ? ["app" as const] : []),
+    ...(cardOk ? ["reader" as const] : []),
+    "cash", ...(!why ? ["link" as const] : []), "gift"];
+  const usual = usualPay(counts, shown);
   const tapFee = tap?.ios && warm.state !== "off" ? `${t("readerFee")} · ${warm.state === "ready" ? t("tapReady") : warm.state === "warming" ? t("tapWarming") : ""}`.replace(/ · $/, "") : t("readerFee");
   return (
     <main data-share-to={`ticket-${ticket.id}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "24px 16px" }}>

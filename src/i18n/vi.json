@@ -372,7 +372,8 @@
     "stepPay": "Thanh toán",
     "stepDone": "Xong",
     "todayClients": "Khách hẹn hôm nay · chạm để chọn",
-    "chipHere": "đã đến"
+    "chipHere": "đã đến",
+    "usualPay": "Hay dùng nhất"
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
@@ -1231,7 +1232,9 @@
     "sendNo": "Chưa",
     "sentToDesk": "Đã xong · chờ hóa đơn",
     "readyAt": "Xong lúc {time} · {name}",
-    "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý."
+    "readyLocked": "Chờ hóa đơn. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
+    "usual": "Bạn hay làm · chạm một lần",
+    "allMenu": "Cả menu"
   },
   "book": {
     "photos": "Ảnh tiệm",
