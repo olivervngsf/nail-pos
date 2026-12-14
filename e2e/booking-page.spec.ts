@@ -40,7 +40,7 @@ test("booking page → calendar, no double booking, kiosk, staff phone, settings
   const block = page.locator('[data-testid="cal-block"][data-name="Lan Tran"]');
   await expect(block).toBeVisible();
   await block.click();
-  await expect(page.getByText("Instagram").first()).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Online", { exact: true }).first()).toBeVisible();
 
   // Kiosk: walk-in checks in → in line; welcome shows 1 ahead.
   await page.goto("/kiosk");
@@ -72,8 +72,8 @@ test("booking page → calendar, no double booking, kiosk, staff phone, settings
   // Owner settings: link is live, bookings by source include the page + kiosk.
   await page.goto("/settings/booking-page");
   await expect(page.getByTestId("bp-state")).toContainText("/demo");
-  await expect(page.getByTestId("bp-source").filter({ hasText: "Instagram" })).toBeVisible();
-  await expect(page.getByTestId("bp-source").filter({ hasText: "Kiosk" })).toBeVisible();
+  await expect(page.getByTestId("bp-source").filter({ hasText: "Online" })).toBeVisible();
+  await expect(page.getByTestId("bp-source").filter({ hasText: "Walk-in" })).toBeVisible();
 
   expect(errors).toEqual([]);
 });

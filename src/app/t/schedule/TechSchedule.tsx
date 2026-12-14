@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { sourceKind } from "@/lib/booking/sourceTag";
 import { Button, Drawer, Segmented } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { addDays, dayKey } from "@/lib/booking/grid";
@@ -166,7 +167,7 @@ function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () =
           {a.services.map((s, i) => <div key={i} className="row" style={{ minHeight: 44 }}><span className="grow">{s.name}<span className="cap" style={{ display: "block" }}>{t("minutes", { n: s.minutes })}</span></span><b className="num">{$(s.cents)}</b></div>)}
           {a.services.length > 1 && <div className="row" style={{ minHeight: 44 }}><b className="grow">{t("totalBeforeTip")}</b><b className="num">{$(svcCents(a))}</b></div>}
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><Status a={a} />{a.repeat && <span className="tag">{t("repeats", { n: a.repeat.everyWeeks })}</span>}{a.source === "web" || a.source === "website" || a.source === "instagram" || a.source === "google" ? <span className="tag">{t("bookedOnline")}</span> : null}{a.client?.care && <span className="tag" style={{ background: "#FDEEE6", color: "#B5470A" }}>{t("careNote")}</span>}</div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><Status a={a} />{a.repeat && <span className="tag">{t("repeats", { n: a.repeat.everyWeeks })}</span>}{sourceKind(a.source) === "online" ? <span className="tag">{t("bookedOnline")}</span> : null}{a.client?.care && <span className="tag" style={{ background: "#FDEEE6", color: "#B5470A" }}>{t("careNote")}</span>}</div>
         {a.note && <div className="note">{a.note}</div>}
         {a.client?.id && <Link className="btn" href={`/clients/${a.client.id}`} data-testid="appt-client">{t("clientProfile")}</Link>}
         {why ? <span className="cap" data-testid="sched-lock">{why}</span> : !upsell && (!mayEdit || !mayCancel) && <span className="cap">{t("askDesk")}</span>}
