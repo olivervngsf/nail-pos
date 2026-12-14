@@ -11,7 +11,7 @@ import type { Transition } from "motion/react";
 type Curve = [number, number, number, number];
 
 /** Seconds (Motion uses seconds; kit.css uses ms). */
-export const DUR = { fast: 0.14, mid: 0.22, slow: 0.36, out: 0.18, outSlow: 0.24, pulse: 0.7 } as const;
+export const DUR = { fast: 0.14, mid: 0.22, slow: 0.36, out: 0.18, outSlow: 0.24, pulse: 0.7, count: 0.6 } as const;
 
 /** cubic-bezier points, same as kit.css --ease (enter = ease-out), --ease-exit (leave), --ease-move (ease-in-out, things moving). */
 export const EASE = {

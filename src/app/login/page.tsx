@@ -41,7 +41,7 @@ export default function LoginPage() {
   const google = async () => { setMsg(""); const e = await signInWithGoogle(); if (e) setMsg(e); };
 
   return (
-    <main style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+    <main className="lux" style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div className="card pad in" style={{ width: "100%", maxWidth: 420, padding: 28, gap: 16 }}>
         <div className="logo" style={{ margin: 0 }}>P</div>
         {way === "password"

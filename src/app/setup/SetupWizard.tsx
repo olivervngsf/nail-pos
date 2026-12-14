@@ -610,7 +610,7 @@ function TapOffer({ salonId }: { salonId?: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- Apple's own symbol, handed over by the app */}
         {check?.icon && <img src={check.icon} alt="" width={28} height={28} />}
         <b style={{ fontSize: 17 }}>Tap to Pay on iPhone</b>
-        {on && <span className="pill ok" data-testid="setup-tap-on"><span className="dot" aria-hidden />On</span>}
+        {on && <span className="pill ok" data-testid="setup-tap-on"><span className="pill-ic" aria-hidden>✓</span>On</span>}
       </div>
       <div style={{ fontSize: 15 }}>Take cards on an iPhone too, no reader needed: the client taps their card or phone on the top of the iPhone. Same fee: 2.7% + 5¢.</div>
       {check?.supported && !on && <>
@@ -674,7 +674,7 @@ function StripeConnect({ s, set }: Pick<StepProps, "s" | "set">) {
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: 16 }}>
         <div className="okmark">✓</div>
         <div style={{ flex: 1 }}><b style={{ fontSize: 17 }}>Stripe account connected</b><div className="cap">Money goes straight to your bank. We never hold it.</div></div>
-        <span className="pill ok"><span className="dot" aria-hidden />{st.test ? "Test" : "Live"}</span>
+        <span className="pill ok"><span className="pill-ic" aria-hidden>✓</span>{st.test ? "Test" : "Live"}</span>
       </div>
       <div className="group" style={{ margin: "0 16px 16px" }}>
         <div className="row"><span className="g">Account</span><b>{name}</b></div>
@@ -695,7 +695,7 @@ function StripeConnect({ s, set }: Pick<StepProps, "s" | "set">) {
   return <>
     <H1>Connect payments</H1>
     <div className="cap lead">Your salon gets its own Stripe account. Money goes straight to your bank; we never hold it. Takes about 5 minutes: have your EIN (or SSN) and bank details ready.</div>
-    {!st && !err && <div className="card pad" role="status" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><span className="dot pulse" aria-hidden /> Checking Stripe…</div>}
+    {!st && !err && <div className="card pad" role="status" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><span className="spin-sm" aria-hidden /> Checking Stripe…</div>}
     {st?.on === false && <Banner tone="info">Card payments aren&apos;t switched on for this site yet (Stripe key missing). Call us.</Banner>}
     {pending && <div className="card pad" role="status" style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
       <div className="okmark" style={{ background: "var(--orange)" }}>…</div>
@@ -793,7 +793,7 @@ function PrinterStep({ s, set }: Pick<StepProps, "s" | "set">) {
         {way === "bt" && (p.ok ? <>
           <b>Bluetooth printer</b>
           {p.saved
-            ? <div className="group"><div className="row"><span className="g"><b>{p.saved.name}</b><span className="cap" style={{ display: "block" }}>Bluetooth · {p.saved.paper} mm · paired on this device</span></span><span className="pill ok"><span className="dot" aria-hidden />Ready</span></div></div>
+            ? <div className="group"><div className="row"><span className="g"><b>{p.saved.name}</b><span className="cap" style={{ display: "block" }}>Bluetooth · {p.saved.paper} mm · paired on this device</span></span><span className="pill ok"><span className="pill-ic" aria-hidden>✓</span>Ready</span></div></div>
             : <div className="cap">Turn the printer on, then tap Find printer and pick it from the list.</div>}
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <Button variant={p.saved ? undefined : "primary"} disabled={busy} onClick={() => void find()}>{p.saved ? "Change printer" : "Find printer"}</Button>

@@ -41,7 +41,7 @@ function Payments({ a }: { a: Access }) {
     catch (e) { setErr((e as Error).message); setBusy(false); }
   };
 
-  const pill = st?.chargesEnabled ? <span className="pill ok"><span className="dot" aria-hidden />{st.test ? t("test") : t("live")}</span>
+  const pill = st?.chargesEnabled ? <span className="pill ok"><span className="pill-ic" aria-hidden>✓</span>{st.test ? t("test") : t("live")}</span>
     : pending ? <span className="pill warn">{t("checking")}</span>
     : st?.connected ? <span className="pill warn">{t("needsInfo")}</span>
     : st ? <span className="pill">{t("notConnected")}</span> : null;

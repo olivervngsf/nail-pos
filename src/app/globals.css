@@ -481,7 +481,7 @@ button:disabled { cursor: not-allowed; }
 .rail-pop-h { display: flex; align-items: center; gap: 10px; }
 /* Profile pop-up, Claude-style (Nov 26): who on top, rows with a line icon, Sign out / Lock last. */
 /* Profile pop-up, like Claude (board "Settings, Activity log + Timesheet" → Profile pop-up A · B · C; exact board sizes). */
-.rail-pop.pm { width: 300px; padding: 6px; gap: 0; display: flex; flex-direction: column; overflow: visible; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(28, 28, 30, .14); box-sizing: border-box; }
+.rail-pop.pm { width: 300px; padding: 6px; gap: 0; display: flex; flex-direction: column; overflow: visible; background: var(--paper); border-radius: 16px; box-shadow: 0 12px 40px rgba(28, 28, 30, .14); box-sizing: border-box; }
 .pm-h { padding: 8px 10px 6px; font-size: 13px; color: var(--ink-soft); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pm-h.dev { display: flex; flex-direction: column; white-space: normal; }
 .pm-h.dev b { color: var(--ink); font-size: 14px; display: block; }
@@ -496,7 +496,7 @@ button:disabled { cursor: not-allowed; }
 .pm-subw { position: relative; }
 .rail .rail-pop a.pm-it { width: 100%; flex-direction: row; gap: 12px; padding: 0 10px; border-radius: 10px; font-size: 15px; color: var(--ink); }
 .rail .rail-pop a.pm-it:hover { background: var(--surface); }
-.pm-sub { position: absolute; z-index: 5; left: calc(100% + 10px); top: -6px; width: 200px; padding: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 40px rgba(28, 28, 30, .14); box-sizing: border-box; }
+.pm-sub { position: absolute; z-index: 5; left: calc(100% + 10px); top: -6px; width: 200px; padding: 6px; background: var(--paper); border-radius: 14px; box-shadow: 0 12px 40px rgba(28, 28, 30, .14); box-sizing: border-box; }
 .pm-sub.in { position: static; width: auto; margin: 2px 0 4px 32px; box-shadow: none; animation: none; }
 @media (pointer: coarse) { .rail-pop.pm .pm-it { height: 46px; } }
 /* C · tech phone: tap your face (top left) → sheet from the bottom. */
@@ -529,7 +529,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); }
 
 /* ---------- public booking page (Booking board BookWeb W1–W8) ---------- */
 .bw { min-height: var(--vh); background: var(--surface); display: flex; flex-direction: column; }
-.bw-hdr { display: flex; gap: 20px; align-items: center; padding: 18px 48px 14px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.bw-hdr { display: flex; gap: 20px; align-items: center; padding: 18px 48px 14px; }
 .bw-logo { width: 56px; height: 56px; border-radius: 14px; background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px; flex: none; }
 .bw-who { flex: 1; min-width: 0; }
 .bw-name { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
@@ -2916,7 +2916,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cl4-cm { position: relative; }
 .cl4-caret { font-size: 10px; color: var(--ink-soft); }
 .chip.on .cl4-caret { color: inherit; }
-.cl4-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px; max-height: 360px; overflow: auto; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-lg); }
+.cl4-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px; max-height: 360px; overflow: auto; padding: 6px; border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-lg); }
 .cl4-bar > .cl4-cm:nth-last-child(-n+2) .cl4-menu { left: auto; right: 0; --origin: top right; }
 .cl4-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 10px 0 6px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 14px; color: var(--ink); text-align: left; cursor: pointer; white-space: nowrap; }
 .cl4-item:hover, .cl4-item:focus-visible { background: var(--fill); outline: 0; }
