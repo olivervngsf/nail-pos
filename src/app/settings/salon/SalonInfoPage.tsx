@@ -2,9 +2,8 @@
 // Settings → Salon (Nov 25): name, phone, address, state, time zone + opening hours, the same facts as setup steps 1–2.
 // Owner/manager saves (salon_info_save, logged). The menu has its own page (Settings → Service menu).
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Banner, Segmented, Switch, TimePicker, Toast } from "@/components/kit";
+import { Banner, Segmented, SettingRow, SettingSection, Switch, TimePicker, Toast } from "@/components/kit";
 import { getWeekStart, setWeekStartLocal, type WeekStart } from "@/lib/weekStart";
 import { useLang } from "@/components/AppProviders";
 import { api } from "@/lib/api";
@@ -74,8 +73,8 @@ function Info({ a }: { a: Access }) {
   return (
     <div className="si-page" data-testid="salon-info">
       {!addressOk(parseAddress(saved.address, saved.state)) && <Banner tone="warn" data-testid="address-needed">{ta("needed")}</Banner>}
-      <div className="eyebrow">{L("Salon", "Tiệm")}</div>
-      <section className="card pad si-grid">
+      <SettingSection title={L("Salon", "Tiệm")}>
+      <div className="si-grid">
         <div className="si-full">
           <label className="lbl" htmlFor="si-name">{L("Salon name", "Tên tiệm")}</label>
           <input id="si-name" className={`inp${problem === "name" ? " err" : ""}`} value={s.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} data-testid="si-name" />
@@ -110,10 +109,11 @@ function Info({ a }: { a: Access }) {
           </select>
         </div>
         {STATES[s.state] && <div className="note si-full">{STATES[s.state]}</div>}
-      </section>
+      </div>
+      </SettingSection>
 
-      <div className="eyebrow">{L("Opening hours", "Giờ mở cửa")}</div>
-      <section className="card si-hours">
+      <SettingSection title={L("Opening hours", "Giờ mở cửa")}>
+      <div className="si-hours">
         <div className="si-day si-week" data-testid="week-start">
           <span className="si-wk-t"><b>{L("Week starts on", "Tuần bắt đầu")}</b><span className="cap">{L("Calendar, date pickers, \"This week\" pay and timesheets", "Lịch, chọn ngày, lương và bảng giờ \"Tuần này\"")}</span></span>
           <Segmented label={L("Week starts on", "Tuần bắt đầu")} value={String(ws)} onChange={(v) => setWs(v === "0" ? 0 : 1)}
@@ -132,11 +132,11 @@ function Info({ a }: { a: Access }) {
               : <span className="cap si-times">{L("Closed", "Nghỉ")}</span>}
           </div>
         ))}
-      </section>
+      </div>
+      </SettingSection>
       {problem === "hours" && <div className="hint err">{L("Closing time must be after opening time.", "Giờ đóng phải sau giờ mở.")}</div>}
 
-      <div className="eyebrow">{L("More from setup", "Các mục khác từ lúc cài đặt")}</div>
-      <div className="group">
+      <SettingSection title={L("More from setup", "Các mục khác từ lúc cài đặt")}>
         {([["/settings/business", L("Business details", "Thông tin doanh nghiệp"), L("Legal name, EIN, texting sign-up", "Tên pháp lý, EIN, đăng ký nhắn tin")],
            ["/settings/menu", L("Service menu", "Bảng dịch vụ"), L("Services, prices, minutes", "Dịch vụ, giá, thời gian")],
            ["/settings/team", L("Team", "Nhân viên"), L("Staff, roles, pay, PIN", "Thợ, vai trò, lương, PIN")],
@@ -144,11 +144,9 @@ function Info({ a }: { a: Access }) {
            ["/settings/reader", L("Card reader", "Máy quẹt thẻ"), L("Pair or remove", "Kết nối hoặc gỡ")],
            ["/settings/printer", L("Printer", "Máy in"), L("Receipt + slips", "Hoá đơn + phiếu")],
            ["/settings/devices", L("Devices", "Thiết bị"), L("Salon iPads + phones", "iPad + điện thoại của tiệm")]] as const).map(([href, title, note]) => (
-          <Link key={href} href={href} className="opt set-row" style={{ textDecoration: "none", color: "inherit" }}>
-            <span className="g" style={{ flex: 1 }}><b>{title}</b><span className="cap">{note}</span></span><span className="cap" aria-hidden>›</span>
-          </Link>
+          <SettingRow key={href} href={href} label={title} desc={note} />
         ))}
-      </div>
+      </SettingSection>
 
       {err && <Banner tone="bad" onClose={() => setErr("")}>{err}</Banner>}
       {a.demo && <div className="demo">{L("Test version: changes stay on this screen.", "Bản thử: thay đổi chỉ ở màn hình này.")}</div>}

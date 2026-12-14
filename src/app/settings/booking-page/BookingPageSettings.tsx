@@ -2,12 +2,12 @@
 // Owner / manager: the salon's booking page. Booking board PageSettings P1–P3: link + on/off, photos (first = cover),
 // where clients book (Google = booking link on their profile, website button, bio link, QR poster, texts, kiosk), rules, services shown online,
 // bookings by source (last 30 days, from the calendar).
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useTranslations } from "next-intl";
-import { Button, Chip, Segmented, Stepper, Switch, Toast } from "@/components/kit";
-import SettingsShell from "../SettingsShell";
+import { Button, Chip, Segmented, SettingRow, SettingSection, Stepper, Switch, Toast } from "@/components/kit";
+import SettingsShell, { SaveCheck } from "../SettingsShell";
 import { rpc } from "@/lib/auth";
 import { useDesk, type Desk } from "@/lib/desk";
 import { getSupabase } from "@/lib/supabase/client";
@@ -104,6 +104,11 @@ function Settings({ desk }: { desk: Desk }) {
     } catch { setMsg(t("failed")); }
   };
 
+  // R3: steppers + chips save on change (a short pause so tapping + five times is one save).
+  const soon = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const saveSoon = (patch: Partial<PageRules>) => { clearTimeout(soon.current); soon.current = setTimeout(() => void save(patch), 600); };
+  const setRule = <K extends keyof PageRules>(k: K, v: PageRules[K]) => { setRules((r) => ({ ...r, [k]: v })); saveSoon({ [k]: v } as Partial<PageRules>); };
+
   const addPhotos = async (files: FileList | null) => {
     if (!files || !conf) return;
     for (const file of Array.from(files)) {
@@ -154,8 +159,8 @@ function Settings({ desk }: { desk: Desk }) {
   const on = rules.on !== false;
   const note = rules.calendar_note ?? "";
   const amen: AmenityKey[] = cleanAmenities(rules.amenities);
-  const amenChanged = amen.join() !== cleanAmenities(conf?.settings.amenities).join();
   const alarm = rules.calendar_alarm_min ?? 60;
+  const calDirty = !!conf && (note.trim() !== (conf.settings.calendar_note ?? "").trim() || alarm !== (conf.settings.calendar_alarm_min ?? 60));
   const alarmLabel = (m: number) => (m >= 1440 ? t("alarmDay") : m >= 60 ? t("alarmHr", { n: m / 60 }) : t("alarmMin", { n: m }));
   return (
     <>
@@ -164,7 +169,7 @@ function Settings({ desk }: { desk: Desk }) {
         <div className="bp">
           <div className="bw-row"><span className="bw-grow" /><a className="btn sm" href={url()} target="_blank" rel="noreferrer" data-testid="bp-preview">{t("preview")} ↗</a></div>
           {msg && <p className="hint err" role="alert">{msg}</p>}
-          <section className="card pad bp-sec">
+          <section className="bp-sec">
             <div className="bw-row"><span className={`tag${on ? " jade" : ""}`} data-testid="bp-state">{on ? t("live", { url: url().replace(/^https?:\/\//, "") }) : t("off")}</span>
               <span className="bw-grow" /><span className="cap">{t("pageOn")}</span><Switch label={t("pageOn")} on={on} onChange={(v) => { setRules({ ...rules, on: v }); void save({ on: v }); }} /></div>
             <label className="cap" htmlFor="bp-slug">{t("link")}</label>
@@ -176,8 +181,8 @@ function Settings({ desk }: { desk: Desk }) {
             </div>
           </section>
 
-          <section className="card pad bp-sec">
-            <div className="bw-row"><h2 className="h2 bw-grow">{t("photos")}</h2><span className="cap">{t("photosSub")}</span></div>
+          <section className="bp-sec">
+            <div className="bw-row"><h2 className="sset-h bw-grow">{t("photos")}</h2><span className="cap">{t("photosSub")}</span></div>
             <div className="bp-photos">
               {conf.photos.map((p, i) => {
                 const src = p.url ?? photoUrl(p.path);
@@ -198,25 +203,22 @@ function Settings({ desk }: { desk: Desk }) {
           </section>
 
           {/* Amenities: free comforts the salon offers; shown on the booking page + receipt. One tap = on/off, Save once. */}
-          <section className="card pad bp-sec" data-testid="bp-amenities">
-            <div className="bw-row"><h2 className="h2 bw-grow">{ta("title")}</h2><span className="cap">{ta("sub")}</span></div>
+          <section className="bp-sec" data-testid="bp-amenities">
+            <div className="bw-row"><h2 className="sset-h bw-grow">{ta("title")}</h2><span className="cap">{ta("sub")}</span></div>
             <div className="bp-amen" role="group" aria-label={ta("title")}>
               {AMENITIES.map((a) => {
                 const on = amen.includes(a.key);
-                return <Chip key={a.key} on={on} aria-pressed={on} data-testid={`amen-${a.key}`} onClick={() => setRules({ ...rules, amenities: toggleAmenity(amen, a.key) })}>
+                return <Chip key={a.key} on={on} aria-pressed={on} data-testid={`amen-${a.key}`} onClick={() => { const next = toggleAmenity(amen, a.key); setRules({ ...rules, amenities: next }); void save({ amenities: next }); }}>
                   <span aria-hidden="true">{amenityIcon(a.key)}</span>{ta(a.key)}</Chip>;
               })}
             </div>
-            <div className="bw-row">
-              <span className="cap bw-grow">{amenChanged ? "" : amen.length ? "" : ta("none")}</span>
-              <Button variant="primary" data-testid="bp-save-amen" disabled={!amenChanged} onClick={() => void save({ amenities: amen })}>{t("save")}</Button>
-            </div>
+            {!amen.length && <span className="cap">{ta("none")}</span>}
           </section>
 
           <div className="bp-two">
-            <section className="card pad bp-sec">
-              <h2 className="h2">{t("where")}</h2>
-              <div className="group">
+            <section className="bp-sec">
+              <h2 className="sset-h">{t("where")}</h2>
+              <div className="sset-rows bp-where">
                 <div className="opt"><span className="bp-ico">G</span><span className="bw-grow"><b>{t("google")}</b><span className="cap" data-testid="g-row-state">{fromGoogle ? t("gRowOn", { n: fromGoogle }) : t("googleSub")}</span></span>
                   <button type="button" className="btn sm" data-testid="bp-google" onClick={() => setGOpen(true)}>{fromGoogle ? t("gSee") : t("gSetUp")}</button></div>
                 <div className="opt"><span className="bp-ico">www</span><span className="bw-grow"><b>{t("website")}</b><span className="cap">{t("websiteSub")}</span></span>
@@ -232,27 +234,23 @@ function Settings({ desk }: { desk: Desk }) {
               <p className="cap">{t("googleLater")}</p>
             </section>
 
-            <section className="card pad bp-sec">
-              <h2 className="h2" id="bp-rules">{t("rules")}</h2>
-              <div className="group">
-                <div className="opt"><span className="bw-grow">{t("daysAhead")}</span><Stepper label={t("daysAhead")} value={rules.days_ahead} min={1} max={90} step={1} format={(n) => t("daysN", { n })} onChange={(v) => setRules({ ...rules, days_ahead: v })} /></div>
-                <div className="opt"><span className="bw-grow">{t("latest")}</span><Stepper label={t("latest")} value={rules.latest_before_close} min={0} max={240} step={15} format={(n) => t("beforeClose", { n })} onChange={(v) => setRules({ ...rules, latest_before_close: v })} /></div>
-                <div className="opt"><span className="bw-grow">{t("groups")}</span><Stepper label={t("groups")} value={rules.group_max} min={1} max={6} format={(n) => t("upTo", { n })} onChange={(v) => setRules({ ...rules, group_max: v })} /></div>
-                <div className="opt"><span className="bw-grow">{t("cancel")}</span><Stepper label={t("cancel")} value={rules.cancel_hours} min={0} max={48} format={(n) => t("hoursBefore", { n })} onChange={(v) => setRules({ ...rules, cancel_hours: v })} /></div>
-                <div className="opt"><span className="bw-grow">{t("card")}</span><span className="cap">{t("cardOff")}</span></div>
-              </div>
-              <Button variant="primary" data-testid="bp-save-rules" onClick={() => void save({ days_ahead: rules.days_ahead, latest_before_close: rules.latest_before_close, group_max: rules.group_max, cancel_hours: rules.cancel_hours })}>{t("save")}</Button>
-            </section>
+            <SettingSection title={<span id="bp-rules">{t("rules")}</span>} className="bp-sec">
+              <SettingRow label={t("daysAhead")} control={<Stepper label={t("daysAhead")} value={rules.days_ahead} min={1} max={90} step={1} format={(n) => t("daysN", { n })} onChange={(v) => setRule("days_ahead", v)} />} />
+              <SettingRow label={t("latest")} control={<Stepper label={t("latest")} value={rules.latest_before_close} min={0} max={240} step={15} format={(n) => t("beforeClose", { n })} onChange={(v) => setRule("latest_before_close", v)} />} />
+              <SettingRow label={t("groups")} control={<Stepper label={t("groups")} value={rules.group_max} min={1} max={6} format={(n) => t("upTo", { n })} onChange={(v) => setRule("group_max", v)} />} />
+              <SettingRow label={t("cancel")} control={<Stepper label={t("cancel")} value={rules.cancel_hours} min={0} max={48} format={(n) => t("hoursBefore", { n })} onChange={(v) => setRule("cancel_hours", v)} />} />
+              <SettingRow label={t("card")} value={t("cardOff")} />
+            </SettingSection>
           </div>
 
-          <section className="card pad bp-sec" data-testid="bp-cal">
+          <section className="bp-sec" data-testid="bp-cal">
             <div>
-              <h2 className="h2">{t("calTitle")}</h2>
+              <h2 className="sset-h">{t("calTitle")}</h2>
               <p className="cap">{t("calSub")}</p>
             </div>
             <div className="bp-two bp-cal-grid">
               <div className="bp-sec">
-                <span className="eyebrow bp-mine"><Pencil />{t("calMine")}</span>
+                <span className="bp-lbl bp-mine"><Pencil />{t("calMine")}</span>
                 <div className="bp-field">
                   <label htmlFor="bp-cal-note" className="bp-lbl">{t("calNoteLabel")}</label>
                   <textarea id="bp-cal-note" className="inp bp-note" data-testid="bp-cal-note" rows={4} maxLength={NOTE_MAX}
@@ -269,15 +267,13 @@ function Settings({ desk }: { desk: Desk }) {
                   <Segmented label={t("alarm")} value={String(alarm)} onChange={(v) => setRules({ ...rules, calendar_alarm_min: Number(v) })}
                     options={ALARMS.map((m) => ({ value: String(m), label: t(`seg${m}` as "seg0") }))} />
                 </div>
-                <div className="bp-row bp-foot">
-                  <span className="cap">{t("calSaveHint")}</span>
-                  <Button variant="primary" data-testid="bp-save-cal" onClick={() => void save({ calendar_note: note.trim(), calendar_alarm_min: alarm })}>{t("save")}</Button>
-                </div>
+                <SaveCheck dirty={calDirty} onSave={() => void save({ calendar_note: note.trim(), calendar_alarm_min: alarm })}
+                  onUndo={() => setRules({ ...rules, calendar_note: conf.settings.calendar_note ?? "", calendar_alarm_min: conf.settings.calendar_alarm_min ?? 60 })} testId="bp-save-cal" />
               </div>
 
               <div className="bp-sec">
                 <div className="bp-row">
-                  <span className="eyebrow">{t("calPreview")}</span>
+                  <span className="bp-lbl">{t("calPreview")}</span>
                   <span className="bp-legend"><span><Lock />{t("calAuto")}</span><span className="bp-mine"><Pencil />{t("calMine")}</span></span>
                 </div>
                 <div className="bp-ev" aria-label={t("calPreview")}>
@@ -290,7 +286,7 @@ function Settings({ desk }: { desk: Desk }) {
                   <div className="bp-ev-row"><Pin />{[desk.salonName, info?.address].filter(Boolean).join(", ")}<Lock /></div>
                   <div className="bp-ev-row"><LinkIco />{url().replace(/^https?:\/\//, "")}<Lock /></div>
                   <div className="bp-ev-notes">
-                    <span className="eyebrow">{t("calNotes")}</span>
+                    <span className="bp-lbl">{t("calNotes")}</span>
                     <span className="bp-ev-auto">{t("calAutoNote", { hours: rules.cancel_hours, phone: info?.phone ?? "" })}</span>
                     {note.trim() ? <span className="bp-ev-own" data-testid="bp-cal-preview">{note.trim()}</span> : <span className="bp-ev-own empty">{t("calNoteEmpty")}</span>}
                   </div>
@@ -301,15 +297,15 @@ function Settings({ desk }: { desk: Desk }) {
           </section>
 
           <div className="bp-two">
-            <section className="card pad bp-sec">
-              <h2 className="h2">{t("online")}</h2>
+            <section className="bp-sec">
+              <h2 className="sset-h">{t("online")}</h2>
               <p className="cap">{t("onlineSub")}</p>
-              <div className="group bp-svcs">
-                {conf.services.map((s) => <div key={s.id} className="opt"><span className="bw-grow"><b>{s.name}</b><span className="cap">{s.cat}</span></span><Switch label={s.name} on={s.online} onChange={(v) => void setOnline(s.id, v)} /></div>)}
+              <div className="sset-rows bp-svcs">
+                {conf.services.map((s) => <SettingRow key={s.id} label={s.name} desc={s.cat} control={<Switch label={s.name} on={s.online} onChange={(v) => void setOnline(s.id, v)} />} />)}
               </div>
             </section>
-            <section className="card pad bp-sec">
-              <h2 className="h2">{t("bySource")}</h2>
+            <section className="bp-sec">
+              <h2 className="sset-h">{t("bySource")}</h2>
               {bySource.length === 0 ? <p className="cap">{t("none")}</p> : bySource.map(([src, n]) => (
                 <div key={src} className="bp-bar" data-testid="bp-source"><span>{tc(`src_${src}` as "src_web")}</span><span className="bp-track"><i style={{ width: `${(n / maxN) * 100}%` }} /></span><b className="num">{n}</b></div>))}
             </section>

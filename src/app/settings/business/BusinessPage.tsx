@@ -4,12 +4,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Banner, Button, Switch, Toast } from "@/components/kit";
+import { Banner, SettingRow, SettingSection, Switch, Toast } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
 import { useLang } from "@/components/AppProviders";
 import { rpc } from "@/lib/auth";
 import { BUSINESS_TYPES, CONSENT_METHODS, draftMissing, draftProblem, formatEin, sampleBusiness, toDraft, type Business, type BusinessDraft } from "@/lib/business";
-import SettingsShell, { type Access } from "../SettingsShell";
+import SettingsShell, { SaveCheck, type Access } from "../SettingsShell";
 
 export default function BusinessPage() {
   const t = useTranslations("settings");
@@ -48,11 +48,12 @@ function Form({ a }: { a: Access }) {
     void rpc<Business>("business_get", { p_salon: a.salonId }).then(load).catch((e: Error) => setErr(e.message));
   }, [a.demo, a.salonId]);
 
-  if (!b || !d) return <div className="card pad" aria-busy="true">{err || T("Loading…", "Đang tải…")}</div>;
+  if (!b || !d) return <div className="biz" aria-busy="true">{err || T("Loading…", "Đang tải…")}</div>;
   const edit = b.canEdit;
   const set = (p: Partial<BusinessDraft>) => setD({ ...d, ...p });
   const missing = draftMissing(d, b);
   const problem = draftProblem(d);
+  const dirty = JSON.stringify(d) !== JSON.stringify(toDraft(b));
   const booking = b.slug ? `polishosapp.com/${b.slug}` : "";
 
   const save = async () => {
@@ -79,7 +80,7 @@ function Form({ a }: { a: Access }) {
       {!edit && <Banner tone="info">{T("Only the owner can change business details.", "Chỉ chủ tiệm được sửa thông tin doanh nghiệp.")}</Banner>}
       {err && <p className="hint err" role="alert">{err}</p>}
 
-      <section className="card pad in2 biz-card">
+      <SettingSection title={T("Your business", "Doanh nghiệp")} className="biz-card">
         <div>
           <label className="lbl" htmlFor="biz-legal">{T("Legal business name", "Tên doanh nghiệp hợp pháp")}</label>
           <input className="inp" id="biz-legal" data-testid="biz-legal" disabled={!edit} value={d.legalName} placeholder="Lotus Nails LLC" onChange={(e) => set({ legalName: e.target.value })} />
@@ -111,10 +112,9 @@ function Form({ a }: { a: Access }) {
           <input className="inp" id="biz-web" data-testid="biz-web" disabled={!edit} inputMode="url" value={d.website} placeholder={booking || "yoursalon.com"} onChange={(e) => set({ website: e.target.value })} />
           <div className="hint">{T("No website? Leave it empty: we use your PolishOS booking page", "Không có trang web? Để trống: dùng trang đặt lịch PolishOS")}{booking ? ` (${booking}).` : "."}</div>
         </div>
-      </section>
+      </SettingSection>
 
-      <section className="card pad in2 biz-card">
-        <div className="eyebrow">{T("Texting your clients", "Nhắn tin cho khách")}</div>
+      <SettingSection title={T("Texting your clients", "Nhắn tin cho khách")} className="biz-card">
         <div className="grid2" style={{ gap: 16 }}>
           <div>
             <label className="lbl" htmlFor="biz-area">{T("Area code for your salon's text number", "Mã vùng cho số nhắn tin của tiệm")}</label>
@@ -130,26 +130,20 @@ function Form({ a }: { a: Access }) {
             <div className="hint">{T("From now on PolishOS records every yes (booking page checkbox, desk).", "Từ nay PolishOS ghi lại mọi lần khách đồng ý (trang đặt lịch, tại quầy).")}</div>
           </div>
         </div>
-        <div className="row s" style={{ padding: 0 }}>
-          <span className="g">{T("Send promo texts too", "Gửi cả tin khuyến mãi")}<span className="cap">{T("Reminders + receipts always. Promos only to clients who said yes in writing.", "Luôn có nhắc lịch + hóa đơn. Khuyến mãi chỉ gửi khách đã đồng ý bằng văn bản.")}</span></span>
-          <Switch label={T("Send promo texts too", "Gửi cả tin khuyến mãi")} on={d.promosOk} onChange={(v) => edit && set({ promosOk: v })} />
-        </div>
-      </section>
+        <SettingRow label={T("Send promo texts too", "Gửi cả tin khuyến mãi")} desc={T("Reminders + receipts always. Promos only to clients who said yes in writing.", "Luôn có nhắc lịch + hóa đơn. Khuyến mãi chỉ gửi khách đã đồng ý bằng văn bản.")}
+          control={<Switch label={T("Send promo texts too", "Gửi cả tin khuyến mãi")} on={d.promosOk} onChange={(v) => edit && set({ promosOk: v })} />} />
+      </SettingSection>
 
-      <section className="card pad in3 biz-card">
+      <SettingSection title={T("Confirm", "Xác nhận")} className="biz-card">
         <label className="biz-confirm">
           <input type="checkbox" data-testid="biz-confirm" disabled={!edit} checked={d.confirm} onChange={(e) => set({ confirm: e.target.checked })} />
           <span>{T("I confirm these details are true, and my clients agreed to get texts from my salon.", "Tôi xác nhận thông tin này là đúng, và khách của tôi đã đồng ý nhận tin nhắn từ tiệm.")}
             {b.confirmedAt && <span className="cap"> {T("Signed", "Đã ký")} {new Date(b.confirmedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>}</span>
         </label>
-        {edit && (
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-            <Button variant="primary" disabled={busy || !!problem} onClick={() => void save()} data-testid="biz-save">{busy ? T("Saving…", "Đang lưu…") : T("Save", "Lưu")}</Button>
-            {problem === "ein" && <span className="hint err" style={{ margin: 0 }}>{T("EIN has 9 digits.", "EIN có 9 số.")}</span>}
-            {problem === "area_code" && <span className="hint err" style={{ margin: 0 }}>{T("Area code has 3 digits.", "Mã vùng có 3 số.")}</span>}
-          </div>
-        )}
-      </section>
+        {problem === "ein" && <span className="hint err" style={{ margin: 0 }}>{T("EIN has 9 digits.", "EIN có 9 số.")}</span>}
+        {problem === "area_code" && <span className="hint err" style={{ margin: 0 }}>{T("Area code has 3 digits.", "Mã vùng có 3 số.")}</span>}
+      </SettingSection>
+      {edit && <SaveCheck dirty={dirty} busy={busy} disabled={!!problem} onSave={() => void save()} onUndo={() => setD(toDraft(b))} testId="biz-save" />}
       {toast && <Toast>{toast}</Toast>}
     </div>
   );

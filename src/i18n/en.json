@@ -1995,7 +1995,9 @@
     "autoAdd": "Auto add",
     "autoAddSub": "Off unless you turn it on: when credit is low, your plan card is charged {add}, max {max} a month.",
     "sendPromo": "Send promo text",
-    "cardAdd": "Paid with your plan card right away. No card yet, or it needs a check? Stripe's page opens to pay."
+    "cardAdd": "Paid with your plan card right away. No card yet, or it needs a check? Stripe's page opens to pay.",
+    "thisMonth": "This month",
+    "alerts": "Alerts"
   },
   "account": {
     "menu": "My account",
