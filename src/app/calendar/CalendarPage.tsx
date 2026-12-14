@@ -513,7 +513,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
                 const clash = k !== "blocked" && overlapIds.has(a.id) && live(a); // overlap = red outline, never stripes (stripes = not confirmed)
                 return (
                   <div key={a.id} className={`cb ${k}${fin ? " fin" : ""}${clash ? " clash" : ""} ${a.source === "kiosk" || a.source === "walk_in" ? "walk" : ""} ${(e - s) < 30 ? "xs" : ""} ${drag && drag.kind !== "new" && drag.id === a.id ? "drag" : ""} ${matches(a) ? "" : "dim"}`}
-                    style={{ top: (s - H0) * PX + 1, height: Math.max(22, (e - s) * PX - 2), left: `calc(${col * w + (L.lane * w) / L.lanes}% + 3px)`, width: `calc(${w / L.lanes}% - 6px)`,
+                    style={{ top: (s - H0) * PX + GAP_Y / 2, height: Math.max(22, (e - s) * PX - GAP_Y), left: `calc(${col * w}% + ${GUT}px + (${w}% - ${2 * GUT - LANE_GAP}px) * ${L.lane / L.lanes})`, width: `calc((${w}% - ${2 * GUT + LANE_GAP * (L.lanes - 1)}px) / ${L.lanes})`,
                       ...(k === "chair" && isToday ? { "--used": `${Math.min(100, Math.round((inFor / Math.max(1, usual)) * 100))}%` } as React.CSSProperties : {}) }}
                     data-testid="cal-block" data-name={k === "blocked" ? "__break" : a.client?.name ?? ""} data-ready={fin ? "1" : undefined} role="button" tabIndex={0} aria-label={`${a.client?.name ?? t("walkIn")} ${fmtMin(s)}`}
                     onKeyDown={(ev) => ev.key === "Enter" && onOpen(a.id)} {...peek.bind(a)}
@@ -542,10 +542,10 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
               });
             })}
             {drag?.kind === "new" && (() => { const ci = narrow ? 0 : drag.col, w = 100 / shown.length; return (
-              <div className="cb ghost" style={{ top: (drag.a - H0) * PX, height: (drag.b - drag.a) * PX, left: `calc(${ci * w}% + 3px)`, width: `calc(${w}% - 6px)` }}>
+              <div className="cb ghost" style={{ top: (drag.a - H0) * PX, height: (drag.b - drag.a) * PX, left: `calc(${ci * w}% + ${GUT}px)`, width: `calc(${w}% - ${2 * GUT}px)` }}>
                 <b>{fmtMin(drag.a)} – {fmtMin(drag.b)}</b></div>); })()}
             {dropAt && (() => { const ci = narrow ? 0 : dropAt.col, w = 100 / shown.length; return (
-              <div className="cb ghost" style={{ top: (dropAt.m - H0) * PX, height: 45 * PX, left: `calc(${ci * w}% + 3px)`, width: `calc(${w}% - 6px)` }}>
+              <div className="cb ghost" style={{ top: (dropAt.m - H0) * PX, height: 45 * PX, left: `calc(${ci * w}% + ${GUT}px)`, width: `calc(${w}% - ${2 * GUT}px)` }}>
                 <b>{cols[dropAt.col]?.name} · {fmtMin(dropAt.m)}</b></div>); })()}
             {isToday && nowM >= H0 && nowM <= H1 && <div className="cal-now" style={{ top: (nowM - H0) * PX }} />}
           </div>
@@ -690,6 +690,8 @@ function payHow(tk: ReturnType<typeof getTicket>, t: (k: "paidCard" | "paidCash"
 
 /** The tech tapped Finish (ready to pay). `readyAt` comes from the Ready to pay work (#299); absent = not finished. */
 const finished = (a: Appt) => !!finishedOf(a);
+/** Air around bookings (Dec 14, Oliver): 8px from each column line, 4px between side-by-side and stacked bookings. */
+const GUT = 8, LANE_GAP = 4, GAP_Y = 4;
 const LAP_ON = { "ready:fin": "orange" } as const;
 
 const CLS: Record<string, string> = { blocked: "blocked", booked: "unconf", confirmed: "conf", arrived: "chair", done: "paid", no_show: "cancel", canceled: "cancel" };
