@@ -41,7 +41,7 @@ export function Header({ page, home }: { page: Page; home?: (() => void) | null 
   const [viewing, setViewing] = useState<number | null>(null);
   const map = page.salon.address ? `https://maps.google.com/?q=${encodeURIComponent(`${page.salon.name}, ${page.salon.address}`)}` : null;
   return (
-    <header className="bw-hdr">
+    <header className="bw-hdr lux warm">
       {home === null ? <div className="bw-logo">{initials(page.salon.name)}</div>
         : home ? <button type="button" className="bw-logo bw-home" aria-label={t("home", { salon: page.salon.name })} data-testid="bw-home" onClick={home}>{initials(page.salon.name)}</button>
         : <a className="bw-logo bw-home" aria-label={t("home", { salon: page.salon.name })} data-testid="bw-home" href={`/${page.salon.slug}`}>{initials(page.salon.name)}</a>}

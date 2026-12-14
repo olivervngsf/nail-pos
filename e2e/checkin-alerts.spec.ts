@@ -6,8 +6,10 @@ import { expect, test } from "@playwright/test";
 test("check-in alert reaches the tech and the desk sees it was seen", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  // Kim's sample day has Lan at 9:30 AM; pin the page clock to 9:00 today so Lan is still "next" whatever time CI runs.
-  const nine = new Date(); nine.setHours(9, 0, 0, 0);
+  // Lan's sample booking is 9:30 today: pin the clock before it so Kim's Home still shows her as next / in chair
+  // (without this the test fails any time after ~10:15 on the runner's clock).
+  const nine = new Date();
+  nine.setHours(9, 5, 0, 0);
   await page.clock.setFixedTime(nine);
   await page.goto("/calendar");
   const lan = page.locator('[data-testid="cal-block"][data-name="Lan Tran"]');

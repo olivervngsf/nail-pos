@@ -329,9 +329,9 @@ function Totals({ s, d }: { s: SalonFacts; d: SalonDetail | null }) {
   return (
     <div className="card pad" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div className="ad-tiles" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
-        <div><div className="eyebrow">Today</div><div className="money" data-testid="salon-today">{$0(s.cents_today)}</div><div className="cap">{s.tickets_today} tickets</div></div>
-        <div><div className="eyebrow">Last 7 days</div><div className="money">{d ? $0(wk("cents")) : "…"}</div><div className="cap">{d ? `${wk("tickets")} tickets` : ""}</div></div>
-        <div><div className="eyebrow">Avg ticket (7 days)</div><div className="money">{d && wk("tickets") ? $0(wk("cents") / wk("tickets")) : "–"}</div><div className="cap">card + cash, with tips</div></div>
+        <div><div className="eyebrow">Today</div><div className="money" data-count="hero" data-testid="salon-today">{$0(s.cents_today)}</div><div className="cap">{s.tickets_today} tickets</div></div>
+        <div><div className="eyebrow">Last 7 days</div><div className="money" data-count>{d ? $0(wk("cents")) : "…"}</div><div className="cap">{d ? `${wk("tickets")} tickets` : ""}</div></div>
+        <div><div className="eyebrow">Avg ticket (7 days)</div><div className="money" data-count>{d && wk("tickets") ? $0(wk("cents") / wk("tickets")) : "–"}</div><div className="cap">card + cash, with tips</div></div>
       </div>
       {d && <div className="ad-bars" role="img" aria-label="Sales per day, last 8 days">
         {days.map((x, i) => (

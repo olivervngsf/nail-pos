@@ -289,7 +289,7 @@ export default function CloseDay() {
               {sum.refunds.count > 0 && <div className="line"><span>{t("refunds")}</span><span>−{$(sum.refunds.cents)}</span></div>}
               <div className="sep" />
               <div className="line"><span>{t("cardFees")}</span><span>−{$(sum.paid.fee_cents)}</span></div>
-              <div className="line" style={{ fontWeight: 600 }}><span>{t("toBankShort")}</span><span>{$(sum.paid.card_cents - sum.paid.fee_cents - sum.refunds.card_cents)}</span></div>
+              <div className="line" style={{ fontWeight: 600 }}><span>{t("toBankShort")}</span><span data-count>{$(sum.paid.card_cents - sum.paid.fee_cents - sum.refunds.card_cents)}</span></div>
               <div className="cap" data-testid="cd-unmatched">{sum.unmatched_cents === 0 ? t("allMatch") : t("unmatched")}</div>
             </aside>
           </main>

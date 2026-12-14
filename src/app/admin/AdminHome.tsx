@@ -75,7 +75,7 @@ function Inbox({ o, onHandle }: { o: Overview; onHandle: (salon: string, kind: s
       <aside className="ad-side" aria-label="All salons today">
         <div className="card pad">
           <div className="eyebrow">Today, all salons</div>
-          <div className="money" style={{ marginTop: 6 }} data-testid="today-total">{$0(t.centsToday)}</div>
+          <div className="money" style={{ marginTop: 6 }} data-count="hero" data-testid="today-total">{$0(t.centsToday)}</div>
           <div className="cap">{t.ticketsToday} tickets{trend ? ` · ${trend}` : ""} · salons’ money, not ours</div>
           <div style={{ display: "flex", gap: 24, marginTop: 14 }}>
             <div><b className="num" style={{ fontSize: 18 }}>{t.salons}</b><div className="cap">salons</div></div>

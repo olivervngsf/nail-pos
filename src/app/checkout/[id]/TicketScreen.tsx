@@ -665,7 +665,7 @@ function CardWait({ desk, ticket, method, onBack }: { desk: Desk; ticket: Ticket
         </div>
         <div className="cap">{t("qrFee")}</div>
         <div className="demo">{t("testCard")}</div>
-        <div className="cap" style={{ display: "flex", alignItems: "center", gap: 8 }}><span className="dot pulse" aria-hidden />{t("waitingPay")}</div>
+        <div className="cap" style={{ display: "flex", alignItems: "center", gap: 8 }}><span className="spin-sm" aria-hidden />{t("waitingPay")}</div>
       </>}
       {pr && <Button variant="ghost" onClick={() => void cancel()}>{t("cancelPay")}</Button>}
     </main>
@@ -774,11 +774,11 @@ function Done({ desk, ticket, say }: { desk: Desk; ticket: Ticket; say: (s: stri
 
   return (
     <main className="ck-main" data-share-to={`ticket-${ticket.id}`}>
-      <section className="card ck-left" style={{ padding: "24px 28px", gap: 16 }}>
+      <section className="card ck-left lux" style={{ padding: "24px 28px", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div className={`okmark pop${ticket.status === "refunded" ? "" : " glow"}`} aria-hidden style={ticket.status === "refunded" ? { background: "var(--orange)" } : undefined}>{ticket.status === "refunded" ? "↩" : <DrawCheck size={30} />}</div>
           <div>
-            <div className="money" data-testid="paid-total">{giftOnly ? t("paidGift", { amount: $(sum.total) }) : isCard ? t("paidBy", { amount: $(charged), how }) : t("paidCash", { amount: $(charged) })}</div>
+            <div className="money" data-count="hero" data-testid="paid-total">{giftOnly ? t("paidGift", { amount: $(sum.total) }) : isCard ? t("paidBy", { amount: $(charged), how }) : t("paidCash", { amount: $(charged) })}</div>
             <div className="cap num">{t("paidLine", { services: $(sum.due), tip: $(sum.tip) })}</div>
           </div>
         </div>

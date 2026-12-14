@@ -187,6 +187,54 @@ function roll(el: HTMLElement) {
   a.id = "roll";
 }
 
+/* ---------- Numbers come alive (Polish P7, Dec 14) ----------
+   A dashboard number (`[data-count]`, KPI tiles `.stat .v`, Numbers KPIs, Checkout's top strip) counts up from 0 the
+   first time it shows, so the page feels alive. The headline number (`data-count="hero"`) counts slower, so the eye
+   rests on it. Only the text changes (same width: tabular numbers); the real value is always the last frame, and a
+   new value from the app mid-count wins at once. Off with reduced motion (and so in Playwright). */
+export const COUNT = "[data-count], .stat .v, .oi-kpi .v, .co-stats .co-big";
+const counting = new WeakSet<Element>();
+/** "$1,284.50" → parts around the first number. null = nothing worth counting (no digits, a time, a date). */
+export function countParts(text: string): { pre: string; n: number; dec: number; post: string; comma: boolean } | null {
+  const m = text.match(/^([^\d]*?)(\d[\d,]*)(?:\.(\d+))?([\s\S]*)$/);
+  if (!m || /:\d/.test(text) || /\d\s*\/\s*\d/.test(text)) return null;
+  const n = Number(m[2].replace(/,/g, "") + (m[3] ? `.${m[3]}` : ""));
+  if (!Number.isFinite(n) || n === 0) return null;
+  return { pre: m[1], n, dec: m[3]?.length ?? 0, post: m[4], comma: m[2].includes(",") };
+}
+export function countText(p: NonNullable<ReturnType<typeof countParts>>, v: number) {
+  const s = v.toLocaleString("en-US", { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec, useGrouping: p.comma });
+  return p.pre + s + p.post;
+}
+function countUp(el: HTMLElement) {
+  if (counting.has(el) || el.closest(".lv")) return;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let node: Text | null = null;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/\d/.test(n.textContent || "")) { if (node) return; node = n as Text; }
+  if (!node) return;
+  const final = node.data, p = countParts(final);
+  if (!p) return;
+  counting.add(el);
+  const hero = el.closest("[data-count='hero']") !== null;
+  const dur = ms(DUR.count) * (hero ? 1.5 : 1), t0 = performance.now();
+  let last = countText(p, 0);
+  const text = node;
+  text.data = last;
+  const tick = (now: number) => {
+    if (text.data !== last) { counting.delete(el); return; } // the app wrote a new value: keep it
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); // ease-out
+    last = k >= 1 ? final : countText(p, p.n * e);
+    text.data = last;
+    if (k < 1) requestAnimationFrame(tick); else setTimeout(() => counting.delete(el), 50);
+  };
+  requestAnimationFrame(tick);
+}
+function countsIn(n: Node) {
+  if (!(n instanceof HTMLElement) || reducedMotion()) return;
+  if (n.matches(COUNT)) countUp(n);
+  n.querySelectorAll<HTMLElement>(COUNT).forEach(countUp);
+}
+
 /* ---------- Press (#4) ----------
    Every tap target gives a little (scale --press) while the finger is down, and eases back on release. Done here with
    el.animate() on the `scale` property, so it never fights a screen's own transform or transition. Wide thin rows
@@ -271,9 +319,10 @@ export function startLeaveWatch(): () => void {
   for (const ev of ["pointerup", "pointercancel", "dragstart"]) document.addEventListener(ev, pressUp, true);
   document.querySelectorAll<HTMLElement>(".seg").forEach(slideSeg);
   staggersIn(document.body);
+  countsIn(document.body);
   const mo = new MutationObserver((recs) => {
     for (const r of recs) {
-      r.addedNodes.forEach((n) => { segsIn(n, slideSeg); popsIn(n); staggersIn(n); });
+      r.addedNodes.forEach((n) => { segsIn(n, slideSeg); popsIn(n); staggersIn(n); countsIn(n); });
       if (r.addedNodes.length && r.target instanceof HTMLElement && r.target.matches(STAGGERS)) settleLater(r.target);
       r.removedNodes.forEach((n) => segsIn(n, (el) => { if (!el.isConnected) unSeg(el); }));
     }
@@ -289,7 +338,7 @@ export function startLeaveWatch(): () => void {
     for (const r of recs) {
       const t = r.target instanceof HTMLElement ? r.target : r.target.parentElement;
       const money = t?.closest<HTMLElement>(ROLL);
-      if (money && !money.closest(".lv") && (r.type === "characterData" || r.type === "childList")) rolls.add(money);
+      if (money && !counting.has(money) && !money.closest(".lv") && (r.type === "characterData" || r.type === "childList")) rolls.add(money);
       if (r.type !== "childList" || !r.target.isConnected || (r.target as Element).closest?.(".lv")) continue;
       if ((perList.get(r.target) ?? 0) > 2) continue;
       r.addedNodes.forEach((n) => { if (isFlow(n) && !removed.has(n) && n.isConnected) flowIn(n); });
