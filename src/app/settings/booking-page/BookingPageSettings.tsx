@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useTranslations } from "next-intl";
+import { SOURCE_KIND_KEY, bySourceKind } from "@/lib/booking/sourceTag";
 import { Button, Chip, Segmented, SettingRow, SettingSection, Stepper, Switch, Toast } from "@/components/kit";
 import SettingsShell, { SaveCheck } from "../SettingsShell";
 import { rpc } from "@/lib/auth";
@@ -86,7 +87,7 @@ function Settings({ desk }: { desk: Desk }) {
     for (const a of appts) if (a.status !== "canceled") m.set(a.source, (m.get(a.source) ?? 0) + 1);
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [appts]);
-  const maxN = Math.max(1, ...bySource.map(([, n]) => n));
+  const maxN = Math.max(1, ...bySourceKind(bySource.map(([source, n]) => ({ source, n }))).map((r) => r.n));
   const fromGoogle = bySource.find(([s]) => s === "google")?.[1] ?? 0;
 
   const origin = typeof window === "undefined" ? "https://polishosapp.com" : window.location.origin;
@@ -306,8 +307,8 @@ function Settings({ desk }: { desk: Desk }) {
             </section>
             <section className="bp-sec">
               <h2 className="sset-h">{t("bySource")}</h2>
-              {bySource.length === 0 ? <p className="cap">{t("none")}</p> : bySource.map(([src, n]) => (
-                <div key={src} className="bp-bar" data-testid="bp-source"><span>{tc(`src_${src}` as "src_web")}</span><span className="bp-track"><i style={{ width: `${(n / maxN) * 100}%` }} /></span><b className="num">{n}</b></div>))}
+              {bySource.length === 0 ? <p className="cap">{t("none")}</p> : bySourceKind(bySource.map(([source, n]) => ({ source, n }))).map(({ kind, n }) => (
+                <div key={kind} className="bp-bar" data-testid="bp-source"><span>{tc(SOURCE_KIND_KEY[kind] as "src_web")}</span><span className="bp-track"><i style={{ width: `${(n / maxN) * 100}%` }} /></span><b className="num">{n}</b></div>))}
             </section>
           </div>
         </div>)}

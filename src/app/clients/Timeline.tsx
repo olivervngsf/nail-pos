@@ -12,6 +12,7 @@ import { receiptCode } from "@/lib/receipt-code";
 import { isClientAppt, localDay, sections, type TLEvent } from "@/lib/clientTimeline";
 import type { Profile, Visit, Who } from "@/lib/clients";
 import { $ } from "./ClientParts";
+import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
 
 const DAY = 86400000;
 
@@ -38,12 +39,12 @@ export function useClientAppts(who: Who, p: Pick<Profile, "id" | "phone">) {
 }
 
 const ICON: Record<TLEvent["kind"], string> = { paid: "$", refund: "↺", booked: "B", here: "✓", noshow: "✕", canceled: "✕", note: "N", care: "!", gift: "G", photo: "P", joined: "+" };
-const SOURCES = new Set(["google", "web", "website", "instagram", "qr", "text", "phone", "desk", "walk_in", "kiosk", "staff", "staff_phone"]);
 const staffOf = (v: Visit) => [...new Set((v.services ?? []).map((s) => s.staff).filter(Boolean))].join(", ");
 
 export function TimelineList({ who, events, actions, emptyText }: { who: Who; events: TLEvent[]; actions?: boolean; emptyText?: string }) {
   const t = useTranslations("clientPanel");
   const tc = useTranslations("clients");
+  const tcal = useTranslations("calendar");
   const f = useFormatter();
   const name = useStaffName(who);
   const secs = sections(events);
@@ -59,7 +60,7 @@ export function TimelineList({ who, events, actions, emptyText }: { who: Who; ev
     const n = name(staffId);
     return w && n ? t("withName", { what: w, name: n }) : w || n;
   };
-  const src = (s: string) => (SOURCES.has(s) ? t(`src_${s}` as "src_web") : s);
+  const src = (s: string) => tcal(SOURCE_KIND_KEY[sourceKind(s)]);
 
   const row = (e: TLEvent) => {
     let title: React.ReactNode = "", sub = "", act: React.ReactNode = null, tone = "";

@@ -904,7 +904,7 @@
     "ct_paid": "Đã trả",
     "headBusy": "còn {left} · {t} lượt",
     "headFree": "Rảnh · {t} lượt",
-    "srcTagOnline": "WEB",
+    "srcTagOnline": "ONLINE",
     "srcTagPhone": "ĐT",
     "srcTagWalk": "VÃNG LAI",
     "overlap": "Trùng giờ",
@@ -1171,7 +1171,10 @@
     "boardHide": "Ẩn bảng",
     "boardShow": "Hiện bảng",
     "colW": "Cột",
-    "colFit": "{n} thợ trên màn hình"
+    "colFit": "{n} thợ trên màn hình",
+    "src3_online": "Online",
+    "src3_phone": "Điện thoại",
+    "src3_walk_in": "Vãng lai"
   },
   "receiptPage": {
     "notFound": "Không tìm thấy hóa đơn.",

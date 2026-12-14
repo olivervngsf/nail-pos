@@ -904,7 +904,7 @@
     "ct_paid": "Paid",
     "headBusy": "{left} left · {t} turns",
     "headFree": "Free · {t} turns",
-    "srcTagOnline": "WEB",
+    "srcTagOnline": "ONLINE",
     "srcTagPhone": "PHONE",
     "srcTagWalk": "WALK-IN",
     "overlap": "Overlap",
@@ -1171,7 +1171,10 @@
     "boardHide": "Hide board",
     "boardShow": "Show board",
     "colW": "Columns",
-    "colFit": "{n} techs on screen"
+    "colFit": "{n} techs on screen",
+    "src3_online": "Online",
+    "src3_phone": "Phone",
+    "src3_walk_in": "Walk-in"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",

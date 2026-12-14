@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { SOURCE_KIND_KEY, bySourceKind, sourceKind } from "@/lib/booking/sourceTag";
 import { Chip, DateRangePicker, Drawer, LeftMenu, OfflineBanner, Segmented, SyncPill, TopBar, Button } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
 import type { Desk } from "@/lib/desk";
@@ -322,6 +323,7 @@ function Services({ f, cur, cmp, picked, pick }: { f: Facts; cur: Range; cmp: Ra
 function Clients({ f, cur, now }: { f: Facts; cur: Range; now: Date }) {
   const t = useTranslations("insights");
   const m = clientMix(f, cur);
+  const tc = useTranslations("calendar");
   const src = sources(f, cur);
   const tot = Math.max(1, m.new + m.back + m.noName);
   const a = (m.new / tot) * 100, b = a + (m.back / tot) * 100;
@@ -336,7 +338,7 @@ function Clients({ f, cur, now }: { f: Facts; cur: Range; now: Date }) {
       </section>
       <section className="oi-card">
         <div className="oi-hd"><span className="h2">{t("newFrom")}</span></div>
-        {src.length ? <Bars rows={src.map((s) => ({ name: t(`src_${["web", "google", "instagram", "phone", "kiosk", "walk_in", "desk"].includes(s.source) ? s.source : "other"}`), v: String(s.n), n: s.n }))} /> : <p className="cap">{t("noNew")}</p>}
+        {src.length ? <Bars rows={bySourceKind(src).map((r) => ({ name: tc(SOURCE_KIND_KEY[r.kind]), v: String(r.n), n: r.n }))} /> : <p className="cap">{t("noNew")}</p>}
       </section>
     </div>
     <section className="oi-card" data-testid="oi-lost">
@@ -393,9 +395,10 @@ function Team({ f, cur, open }: { f: Facts; cur: Range; open: (d: Drill) => void
 /* ---------- Marketing ---------- */
 function Marketing({ f, cur, cmp }: { f: Facts; cur: Range; cmp: Range }) {
   const t = useTranslations("insights");
+  const tc = useTranslations("calendar");
   const src = sources(f, cur), prev = sources(f, cmp);
   const newA = sum(src.map((s) => s.n)), newB = sum(prev.map((s) => s.n));
-  const online = sum(src.filter((s) => s.source === "web" || s.source === "google" || s.source === "instagram").map((s) => s.n));
+  const online = sum(src.filter((s) => sourceKind(s.source) === "online").map((s) => s.n));
   return (<>
     <div className="oi-g oi-g2e">
       <section className="oi-card" style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
@@ -404,7 +407,7 @@ function Marketing({ f, cur, cmp }: { f: Facts; cur: Range; cmp: Range }) {
       </section>
       <section className="oi-card">
         <div className="oi-hd"><span className="h2">{t("newFrom")}</span></div>
-        {src.length ? <Bars rows={src.map((s) => ({ name: t(`src_${["web", "google", "instagram", "phone", "kiosk", "walk_in", "desk"].includes(s.source) ? s.source : "other"}`), v: String(s.n), n: s.n }))} /> : <p className="cap">{t("noNew")}</p>}
+        {src.length ? <Bars rows={bySourceKind(src).map((r) => ({ name: tc(SOURCE_KIND_KEY[r.kind]), v: String(r.n), n: r.n }))} /> : <p className="cap">{t("noNew")}</p>}
       </section>
     </div>
     <div className="oi-soon" data-testid="oi-soon"><b style={{ color: "var(--ink)" }}>{t("soonTitle")}</b><br />{t("soonText")}</div>

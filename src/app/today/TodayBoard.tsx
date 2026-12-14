@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { sourceKind } from "@/lib/booking/sourceTag";
 import { Button, Chip, DatePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar } from "@/components/kit";
 import { addDaysIso } from "@/components/kit/DatePicker";
 import { useDesk, type Desk } from "@/lib/desk";
@@ -21,7 +22,6 @@ import { SeatDrawer, WalkInDrawer, seatAppt, useTick } from "@/app/calendar/Walk
 import { ticketFor } from "@/app/calendar/BookDrawers";
 
 const VIEW_KEY = "nailpos.todayView";
-const ONLINE = new Set(["web", "google", "website", "instagram", "qr"]);
 const $ = (c: number) => formatCents(c);
 const $0 = (c: number) => formatCents(c).replace(/\.00$/, "");
 
@@ -154,7 +154,7 @@ function Board({ desk }: { desk: Desk }) {
     if (c.stage === "booked" && a) {
       right = <span className="cap num">{fmtMin(minutesOf(a.start)).replace(/ [AP]M$/, "")}</span>;
       extra = a.status === "booked" ? <span className="tag cl-lost">{t("notConfirmed")}</span>
-        : ONLINE.has(a.source) ? <span className="tag">{t("online")}</span> : <span className="tag jade">{t("confirmed")}</span>;
+        : sourceKind(a.source) === "online" ? <span className="tag">{t("online")}</span> : <span className="tag jade">{t("confirmed")}</span>;
     } else if (c.stage === "here") {
       warn = (c.waitMin ?? 0) >= 15;
       right = <span className={`cap num ${warn ? "tb-warn" : ""}`}>{t("waitMin", { n: c.waitMin ?? 0 })}</span>;

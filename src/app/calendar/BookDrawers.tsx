@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
 import { Button, Chip, DatePicker, Drawer } from "@/components/kit";
 import { e164, rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
@@ -50,6 +51,9 @@ export function statusOf(a: Appt): Appt["status"] {
   if (a.status === "arrived" && a.ticketId && (getTicket(a.ticketId)?.status === "paid" || a.ticketStatus === "paid")) return "done";
   return a.status;
 }
+
+/** Where a desk booking came from: Online (a message, DM or link; saved as "text") · Phone · Walk-in (Oliver, Dec 14). */
+const FROM: [ApptSource, string][] = [["text", "src3_online"], ["phone", "src3_phone"], ["walk_in", "src3_walk_in"]];
 
 type Found = { client_id: string; name: string; notes: string; visits: number; last_services: string | null };
 
@@ -138,7 +142,7 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
       <span className="cap">{t("textNote")}</span>
     </div>}>
       <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><span className="cap" style={{ width: 40 }}>{t("from")}</span>
-        {(["phone", "walk_in", "text", "desk"] as ApptSource[]).map((s) => <Chip key={s} on={source === s} onClick={() => setSource(s)}>{t(`src_${s}`)}</Chip>)}</div>
+        {FROM.map(([s, k]) => <Chip key={s} on={source === s} onClick={() => setSource(s)}>{t(k)}</Chip>)}</div>
       <input className="inp" inputMode="tel" placeholder={t("phoneFirst")} aria-label={t("phone")} value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} data-testid="book-phone" style={{ border: "1.5px solid var(--ink)" }} />
       <input className="inp" placeholder={t("name")} aria-label={t("name")} value={name} onChange={(e) => setName(e.target.value)} data-testid="book-name" />
       {found && <div className="cap fade" style={{ background: "#F5F5F7", borderRadius: 8, padding: "6px 8px" }}>
@@ -286,7 +290,7 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
       <div className="ad-hero">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <span className={`tag ${st === "confirmed" || st === "arrived" || here ? "jade" : st === "booked" ? "warn" : ""}`} data-testid="appt-status">{here ? t("hereTag", { min: hereMin }) : t(`st_${st}`)}</span>
-          <span className="cap">{t(`src_${a.source}`)}</span>
+          <span className="cap">{t(SOURCE_KIND_KEY[sourceKind(a.source)])}</span>
           {a.repeatRuleId && <span className="tag">{t("repeats")}</span>}
         </div>
         <div className="ad-time num">{fmtMin(sm)}</div>

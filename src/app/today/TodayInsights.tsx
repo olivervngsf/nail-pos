@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
 import { rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import { pullAppts, useAppts } from "@/lib/booking/appts";
@@ -54,7 +55,7 @@ export function NeedsAttention({ salonId, staff }: { salonId: string; staff: Sta
     if (mine.length && minutesOf(mine[0].start) <= nowM + 15) items.push({ id: `late-${s.membership_id}`, mark: "▲", tone: "warn", title: t("a_late", { name: s.display_name, n: mine.length }), sub: t("a_lateSub", { time: fmtMin(minutesOf(mine[0].start)) }), href: "/calendar", cta: t("cta_cover") });
   }
   for (const a of live.filter((x) => x.status === "booked" && x.source !== "kiosk" && x.source !== "walk_in" && minutesOf(x.start) > nowM && minutesOf(x.start) - nowM <= 180))
-    items.push({ id: `unc-${a.id}`, mark: "?", tone: "warn", title: t("a_unconf", { name: a.client?.name || tc("walkIn"), time: fmtMin(minutesOf(a.start)) }), sub: t("a_unconfSub", { src: tc(`src_${a.source}` as "src_web") }), href: "/calendar", cta: t("cta_open") });
+    items.push({ id: `unc-${a.id}`, mark: "?", tone: "warn", title: t("a_unconf", { name: a.client?.name || tc("walkIn"), time: fmtMin(minutesOf(a.start)) }), sub: t("a_unconfSub", { src: tc(SOURCE_KIND_KEY[sourceKind(a.source)]) }), href: "/calendar", cta: t("cta_open") });
   if (att?.readyForBill.length) items.push({ id: "ready", mark: "$", tone: "ink", title: t("a_ready", { n: att.readyForBill.length }),
     sub: att.readyForBill.slice(0, 3).map((r) => `${r.name || tc("walkIn")} ${formatCents(r.cents).replace(/\.00$/, "")}`).join(" · "), href: "/checkout", cta: t("cta_open") });
   for (const l of att?.licenses ?? []) {
