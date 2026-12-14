@@ -27,7 +27,9 @@ test("tech slip: my usual services on top after I add one", async ({ page }) => 
   await page.getByTestId("add-Gel color manicure").click();
   await expect(page.getByTestId("usual")).toContainText("Gel color manicure");
   await page.getByTestId("usual-Gel color manicure").click();
-  await expect(page.getByTestId("my-lines").getByText("Gel color manicure")).toHaveCount(2);
+  // Same service twice asks first, then shows as one row ×2.
+  await page.getByTestId("dup-yes").click();
+  await expect(page.getByTestId("my-lines")).toContainText("Gel color manicure ×2");
 });
 
 // Default effect + Von Restorff: the salon's usual pay way gets a ring after 3 picks; Zeigarnik: open tickets badge.
