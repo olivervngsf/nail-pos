@@ -2937,7 +2937,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cl4-tt tbody tr { cursor: pointer; transition: background var(--t-fast); }
 .cl4-tt tbody tr:hover { background: var(--surface); }
 .cl4-tt tbody tr.on { background: var(--fill); }
-.cl4-tt tbody tr:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--ink); }
+.cl4-tt tbody tr.on > td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.cl4-tt tbody tr:focus-visible { outline: 2px solid var(--jade); outline-offset: -2px; }
 .cl4-name { font-weight: 600; }
 .cl4-who { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .cl4-carec { max-width: 240px; min-width: 120px; padding: 0 8px !important; }
@@ -3007,6 +3008,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .set-bar-r .pill[data-testid="sync-pill"][data-state="online"]:not(:has(.pill-ck)) { display: none; }
 /* Phones: a long top-bar action shrinks to its "+" so the page title isn't cut ("Service men…") */
 @media (max-width: 600px) { .set-bar-r .act-long { display: none; } }
+
+/* Clickable looks clickable (Dec 14, Oliver: "why those clickable buttons look odd").
+   One rule: an inline action (Show, Edit, Add, Open full page, ‹ ›) = kit plain small button (.btn.sm: white fill + soft edge at rest,
+   darker on hover, press scale, the one jade focus ring). No underlined text buttons, no see-through buttons that read as plain text.
+   Ghost (no shape at rest) is only for the ✕ close and toolbar icons. */
+.btn.act-sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; vertical-align: middle; }
+.btn.act-ic { width: 30px; padding: 0; }
+.btn.act-ic:disabled { opacity: .4; cursor: default; }
+@media (pointer: coarse) { .btn.act-sm { height: 36px; padding: 0 12px; font-size: 14px; } .btn.act-ic { width: 44px; height: 44px; } }
+.cl4-tt tbody tr { caret-color: transparent; }
+.cpx-h { flex-wrap: nowrap; gap: 8px; }
+.cpx-h .cpx-nav { flex: none; }
+.cpx-who { flex-wrap: wrap; }
+.cpx-sub { row-gap: 4px; }
+.cpx-facts dd .btn { margin-left: 6px; }
+.cpx-since { margin-top: 2px; }
+.cpx-sub .btn { margin-left: 2px; }
+@media (max-width: 599px) { .cpx-who > .btn.primary { flex: 1 1 100%; } }
 /* Settings phase 4 (Dec 14, R1/R2/R6): Booking page, Business, Printer, Roles, Texting, Timesheet, Activity log
    lose their cards + caps; plain headings and rows. */
 .bp { gap: 32px; }

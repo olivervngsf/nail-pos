@@ -328,7 +328,7 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
             ? <span className="num" data-testid="appt-phone">{fmtPhone(phone)} <span className="tag">{t("adOwnerOnly")}</span></span>
             : <span className="num cap" data-testid="appt-phone">{t("adPhone", { last4: last4(phone) })}</span>
             : <span className="cap">—</span>}
-          {a.client?.id && <a href={`/clients/${a.client.id}`} className="ad-link">{t("profile")} ›</a>}
+          {a.client?.id && <a href={`/clients/${a.client.id}`} className="btn sm">{t("profile")} ›</a>}
         </div>
         {phone && (canContact(contact, viewer, "call") || canContact(contact, viewer, "text")) && <div className="ad-reach">
           {/* Reach the client without seeing the number (only the owner sees it); every tap is logged. */}

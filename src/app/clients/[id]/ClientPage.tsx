@@ -134,12 +134,12 @@ function Body({ who, p, reload, say }: { who: Who; p: Profile; reload: () => voi
           <div><dt>{t("fTexts")}</dt><dd>{isDesk(who.role) ? <ConsentNote who={who} p={p} bare /> : null}{!p.texts_ok && <span className="cap">{t("textsNo")}</span>}</dd></div>
         </dl>
         <div className="card cpg-note" data-testid="client-care">
-          <div className="cpg-note-h"><span className="eyebrow">{t("careCard")}</span><Button variant="ghost" size="sm" onClick={() => setNote("care")} data-testid="care-note">{t("editCare")}</Button></div>
+          <div className="cpg-note-h"><span className="eyebrow">{t("careCard")}</span><Button size="sm" onClick={() => setNote("care")} data-testid="care-note">{t("editCare")}</Button></div>
           {p.care ? <div className="cpg-note-b">{p.care}</div> : <div className="cap">{t("noCare")}</div>}
           {p.care && p.care_by && <div className="cap">{t("by", { name: p.care_by })} · {date(p.care_at ?? null)}</div>}
         </div>
         {p.can_edit && <div className="card cpg-note cpg-priv" data-testid="client-private">
-          <div className="cpg-note-h"><span className="eyebrow">{t("privateCard")}</span><Button variant="ghost" size="sm" onClick={() => setNote("private")} data-testid="private-note">{t("editCare")}</Button></div>
+          <div className="cpg-note-h"><span className="eyebrow">{t("privateCard")}</span><Button size="sm" onClick={() => setNote("private")} data-testid="private-note">{t("editCare")}</Button></div>
           {p.private_note ? <div className="cpg-note-b">{p.private_note.body}</div> : <div className="cap">{t("noPrivate")}</div>}
         </div>}
       </div>
