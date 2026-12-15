@@ -4,7 +4,27 @@ import { cancelFromCalendar, pinDay } from "./tech-helpers";
 // Tech phone plan PR 4 (Dec 14, Oliver): My clients = only the clients I did or booked, phone as ••last 4, Due back
 // first, search by name or last 4; one Rebook button that says the day + time; Rebook after Finish on the ticket.
 
-test.beforeEach(async ({ page }) => pinDay(page));
+// Dec 15 (Oliver): the Clients tab is OFF for techs until the owner turns it on in Settings → Roles. These tests turn it on
+// on the device (test copy keeps role switches in localStorage); the first test checks the default.
+const DEMO_SALON = "00000000-0000-4000-8000-00000000de00";
+test.beforeEach(async ({ page }, info) => {
+  await pinDay(page);
+  if (!info.title.startsWith("clients tab off")) await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ tech: { "tech.clients": true } })), `nailpos.roles.${DEMO_SALON}`);
+});
+
+test("clients tab off by default: no tab, the page says ask the owner", async ({ page }) => {
+  await page.goto("/t");
+  await expect(page.getByTestId("tab-home")).toBeVisible();
+  await expect(page.getByTestId("tab-clients")).toHaveCount(0);
+  await page.goto("/t/clients");
+  await expect(page.getByTestId("cl-off")).toContainText("Settings → Roles");
+  await expect(page.getByTestId("my-client")).toHaveCount(0);
+});
+
+test("clients tab: owner turns it on in Roles", async ({ page }) => {
+  await page.goto("/t");
+  await expect(page.getByTestId("tab-clients")).toBeVisible();
+});
 
 test("my clients: Clients tab, due back first, ••last 4, search", async ({ page }) => {
   await page.goto("/t");

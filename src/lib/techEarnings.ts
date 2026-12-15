@@ -66,7 +66,7 @@ export function demoLines(sample: PayLine[], r: EarnRange): PayLine[] {
     sample.forEach((l) => {
       const t = new Date(l.at);
       const at = new Date(`${day}T${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}:00`);
-      out.push({ ...l, number: l.number - i * 10, at: at.toISOString() });
+      out.push({ ...l, id: `demo-paid-${l.number - i * 10}`, number: l.number - i * 10, at: at.toISOString() });
     });
   }
   return out;

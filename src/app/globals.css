@@ -2988,14 +2988,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rp-own-h{display:flex;flex-direction:column;gap:2px}
 .rp-own-h .eyebrow{margin:0}
 .rp-own-list{background:var(--paper);border:1px solid var(--line);border-radius:16px}
-.rp-own-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 76px;align-items:center;padding:0 16px;min-height:52px;border-bottom:1px solid var(--line)}
+.rp-own-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 76px 76px;align-items:center;padding:0 16px;min-height:52px;border-bottom:1px solid var(--line)}
 .rp-own-row:last-child{border-bottom:0}
 .rp-own-row .rp-c{display:flex;justify-content:center}
 .rp-own-head{min-height:36px;font-size:12px;color:var(--ink-soft);font-weight:600}
 .rp-own-who{display:flex;flex-direction:column;gap:2px;min-width:0}
 .rp-own-reset{border:0;background:none;padding:0;text-align:left;font:inherit;font-size:12px;color:var(--orange-text);cursor:pointer}
 .rp-own-reset:hover{text-decoration:underline}
-@media (max-width:599px){.rp-own-row{grid-template-columns:minmax(0,1fr) 56px 56px 56px;padding:0 12px}}
+@media (max-width:599px){.rp-own-row{grid-template-columns:minmax(0,1fr) repeat(4,52px);padding:0 12px}}
 .set-win .rp-sum .eyebrow,.set-win .rp-own .eyebrow{margin:0}
 .cal-sub .cal-ico { display: inline-flex; align-items: center; color: var(--ink-soft); }
 
@@ -3384,6 +3384,10 @@ a.tc-free:hover { background: var(--fill); }
 .te-row + .te-row { border-top: 1px solid var(--line); }
 .te-when { display: flex; flex-direction: column; min-width: 64px; }
 .te-svc { flex: 1; min-width: 0; }
+.te-tip { white-space: nowrap; } /* "· tip $8.00" never splits over two lines */
+.te-link { color: inherit; text-decoration: none; }
+.te-link:hover { background: var(--surface); }
+.te-go { color: var(--ink-soft); align-self: center; }
 .te-print { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; }
 
 /* Tech phone 6 (Dec 14): My calendar works like the desk's. Tap empty time = New booking (shared panel); hold + drag to

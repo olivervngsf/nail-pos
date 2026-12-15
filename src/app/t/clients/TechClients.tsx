@@ -5,11 +5,11 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Dialog } from "@/components/kit";
+import { Dialog, Empty } from "@/components/kit";
 import { fromDayKey } from "@/lib/booking/grid";
 import { gapOf, isDue, lateDays, rebookHref, rebookPlan, splitClients, type MyClient } from "@/lib/booking/myClients";
 import { can, useRolePerms } from "@/lib/roles";
-import { TechShell, useTechMe } from "../tech";
+import { TechShell, useTechClientsOn, useTechMe } from "../tech";
 import { timeOf, useMyClients } from "../data";
 
 const dateOf = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -19,6 +19,7 @@ const dayLabel = (d: string) => fromDayKey(d).toLocaleDateString("en-US", { week
 export default function TechClients() {
   const t = useTranslations("techClients");
   const { me, err } = useTechMe();
+  const clientsOn = useTechClientsOn(me);
   const [q, setQ] = useState("");
   const { list, offline } = useMyClients(me, q);
   const [open, setOpen] = useState<MyClient | null>(null);
@@ -45,6 +46,7 @@ export default function TechClients() {
 
   return (
     <TechShell title={t("title")} me={me} err={err}>
+      {!clientsOn ? <Empty testId="cl-off" title={t("offTitle")} action={<Link className="btn" href="/t">{t("offHome")}</Link>}>{t("offText")}</Empty> : <>
       <input className="inp" type="search" aria-label={t("search")} placeholder={t("search")} value={q} onChange={(e) => setQ(e.target.value)} data-testid="cl-search" />
       {offline && <p className="cap" data-testid="cl-offline">{t("offline")}</p>}
       {list === null ? <div aria-busy="true" style={{ minHeight: 120 }} />
@@ -60,6 +62,7 @@ export default function TechClients() {
           </section>}
         </>}
       {open && <ClientSheet c={open} now={now} mayBook={mayBook} onClose={() => setOpen(null)} />}
+      </>}
     </TechShell>
   );
 }

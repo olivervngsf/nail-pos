@@ -54,13 +54,20 @@ export default function TechEarnings() {
               <div key={g.day} className="te-day" data-testid="earn-day">
                 {many && <div className="te-dh">{day(g.day)}</div>}
                 <div className="group">
-                  {g.lines.map((l) => (
-                    <div key={`${l.number}-${l.at}`} className="te-row">
+                  {g.lines.map((l) => {
+                    const body = <>
                       <span className="te-when"><b>#{l.number}</b><span className="cap">{timeOf(l.at)}</span></span>
-                      <span className="te-svc">{l.services}{l.tip_card_cents + l.tip_cash_cents ? <span className="cap"> · {t("tipAmount", { amount: $(l.tip_card_cents + l.tip_cash_cents) })}</span> : null}</span>
+                      <span className="te-svc">{l.services}{l.tip_card_cents + l.tip_cash_cents ? <span className="cap te-tip"> · {t("tipAmount", { amount: $(l.tip_card_cents + l.tip_cash_cents) })}</span> : null}</span>
                       <b className="num">{$(l.services_cents)}</b>
-                    </div>
-                  ))}
+                    </>;
+                    // Tap = the paid ticket, look only (Oliver, Dec 15). Rows without an id (older server) stay plain.
+                    return l.id ? (
+                      <Link key={`${l.number}-${l.at}`} className="te-row te-link" href={`/t/ticket/${l.id}?from=earn`} data-testid="earn-ticket"
+                        onClick={() => { if (l.id!.startsWith("demo-paid-")) try { sessionStorage.setItem(`nailpos.demoPaid.${l.id}`, JSON.stringify(l)); } catch { /* storage blocked */ } }}>
+                        {body}<span className="te-go" aria-hidden>›</span>
+                      </Link>
+                    ) : <div key={`${l.number}-${l.at}`} className="te-row">{body}</div>;
+                  })}
                 </div>
               </div>
             ))}

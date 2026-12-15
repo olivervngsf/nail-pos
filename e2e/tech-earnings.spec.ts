@@ -41,3 +41,24 @@ test("my earnings: any dates, plain dates, quiet print", async ({ page }) => {
   const back = new Date(`${from}T12:00:00`); back.setDate(back.getDate() - 7);
   await expect(range).toHaveAttribute("data-from", iso(back));
 });
+
+// Dec 15 (Oliver): tap a ticket on Earnings = see it, change nothing. "· tip $8.00" stays on one line.
+test("earnings ticket opens read-only and comes back to Earnings", async ({ page }) => {
+  await page.goto("/t/earnings");
+  const row = page.getByTestId("earn-ticket").first();
+  await expect(row).toBeVisible();
+  const tip = row.locator(".te-tip");
+  if (await tip.count()) expect(await tip.evaluate((e) => getComputedStyle(e).whiteSpace)).toBe("nowrap");
+  const num = (await row.locator(".te-when b").textContent())!.replace("#", "");
+  await row.click();
+  await expect(page).toHaveURL(/\/t\/ticket\/.+from=earn/);
+  await expect(page.getByTestId("slip-closed")).toBeVisible();
+  await expect(page.locator("body")).toContainText(`#${num}`);
+  await expect(page.getByTestId("tk-bar")).toHaveCount(0);
+  await expect(page.getByTestId("time-more")).toHaveCount(0);
+  await expect(page.getByTestId("tk-rebook")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
+  await expect(page.getByTestId("tk-back")).toHaveText("‹ Earnings");
+  await page.getByTestId("tk-back").click();
+  await expect(page).toHaveURL(/\/t\/earnings/);
+});

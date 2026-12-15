@@ -14,6 +14,7 @@ import { PhoneBar, SyncPill } from "@/components/kit";
 import { DEMO_DESK } from "@/lib/desk";
 import { setLive } from "@/lib/checkout/store";
 import TechNews from "./TechNews";
+import { can, useRolePerms } from "@/lib/roles";
 
 export type TechMe = { salonId: string; salonName: string; id: string; name: string; role: Membership["role"]; live: boolean };
 
@@ -55,13 +56,21 @@ const TABS = [
   { href: "/t/me", key: "me", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6" },
 ] as const;
 
+/** Clients tab on a tech's phone: OFF until the owner turns it on in Settings → Roles (Oliver, Dec 15).
+ *  The booking panel still finds the tech's own clients either way. */
+export function useTechClientsOn(me: Pick<TechMe, "salonId" | "id" | "role" | "live"> | null | undefined) {
+  const perms = useRolePerms(me?.salonId, !me?.live);
+  return !!me && can(perms, me.role, "tech.clients", me.id);
+}
+
 /** Bottom tabs (links, so the phone's back button works). */
-export function TechTabs() {
+export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" | "live"> | null }) {
   const t = useTranslations("tech");
   const path = usePathname();
+  const clientsOn = useTechClientsOn(me);
   return (
     <nav className="ptabs" aria-label={t("menu")}>
-      {TABS.map((x) => {
+      {TABS.filter((x) => x.key !== "clients" || clientsOn).map((x) => {
         // Booking steps belong to the calendar (the Book tab is gone, PR 3).
         const on = x.href === "/t" ? path === "/t" : path.startsWith(x.href) || (x.key === "schedule" && path.startsWith("/t/book"));
         return (
@@ -84,7 +93,7 @@ export function TechShell({ title, me, err, action, children }: { title: string;
         : !me ? <div className="pbody" aria-busy="true" />
         : <div className="pbody in">{!me.live && <TestNote />}{children}</div>}
       {me && <TechNews me={me} />}
-      <TechTabs />
+      <TechTabs me={me} />
     </div>
   );
 }

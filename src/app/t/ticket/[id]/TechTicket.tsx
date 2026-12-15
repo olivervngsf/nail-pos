@@ -37,8 +37,12 @@ export default function TechTicket({ id }: { id: string }) {
   const router = useRouter();
   const params = useSearchParams();
   // Back goes where the tech came from (Oliver, Dec 15): Calendar (?from=cal&d=day) or Home.
-  const fromCal = params.get("from") === "cal";
-  const backTo = fromCal ? `/t/schedule${params.get("d") ? `?d=${params.get("d")}` : ""}` : "/t";
+  const from = params.get("from");
+  const fromCal = from === "cal";
+  const fromEarn = from === "earn"; // opened from Earnings = look only (Oliver, Dec 15)
+  const backTo = fromCal ? `/t/schedule${params.get("d") ? `?d=${params.get("d")}` : ""}` : fromEarn ? "/t/earnings" : "/t";
+  const backWord = fromCal ? "backCal" : fromEarn ? "backEarn" : "backHome";
+  const doneWord = fromCal ? "doneCal" : fromEarn ? "doneEarn" : "doneHome";
   const [tk, setTk] = useState<T | null>(null);
   const [me, setMe] = useState<string | null>(null);
   const [svc, setSvc] = useState<Svc[]>([]);
@@ -84,6 +88,18 @@ export default function TechTicket({ id }: { id: string }) {
       try { started = JSON.parse(sessionStorage.getItem(`nailpos.demoStart.${id}`) ?? "null"); } catch { /* none */ }
       const n = Date.now();
       const fill = DEMO_DESK.services.find((s) => s.name === "Fill");
+      // A paid sample ticket opened from Earnings (test copy): the line the Earnings row showed, read-only.
+      if (id.startsWith("demo-paid-")) {
+        let pl: { number: number; at: string; services: string; services_cents: number; tip_card_cents: number; tip_cash_cents: number } | null = null;
+        try { pl = JSON.parse(sessionStorage.getItem(`nailpos.demoPaid.${id}`) ?? "null"); } catch { /* none */ }
+        const names = (pl?.services ?? "Fill").split(/,\s*/);
+        const each = Math.round((pl?.services_cents ?? 4000) / names.length);
+        setTk({ id, number: pl?.number ?? (Number(id.slice(10)) || 1284), status: "paid", paid_at: pl?.at ?? new Date(n).toISOString(), ready_at: null, ready_by: null, salon_id: DEMO_DESK.salonId, me: kim.id,
+          client: "Rosa", salon: DEMO_DESK.salonName, my_tip: { cash_cents: pl?.tip_cash_cents ?? 0, card_cents: pl?.tip_card_cents ?? 800, fee_cents: 0 }, appt: null,
+          lines: names.map((nm, i) => ({ id: `demo-p${i}`, name: nm, cents: each, staff_id: kim.id, staff: kim.name, phone: false })) });
+        setSvc([]);
+        return;
+      }
       setTk({ id, number: 1284, status: "open", paid_at: null, ready_at: null, ready_by: null, salon_id: DEMO_DESK.salonId, me: kim.id, client: started?.client || "Rosa", salon: DEMO_DESK.salonName, my_tip: null,
         appt: { id: "demo-appt", start: new Date(n - 30 * MIN).toISOString(), end: new Date(Math.ceil((n + 15 * MIN) / (5 * MIN)) * 5 * MIN).toISOString(), canEdit: true,
           next: { start: new Date(Math.ceil((n + 45 * MIN) / (15 * MIN)) * 15 * MIN).toISOString(), client: "Mai" } },
@@ -158,7 +174,7 @@ export default function TechTicket({ id }: { id: string }) {
   const perms = useRolePerms(demo ? "demo" : tk?.salon_id ?? "", demo);
   const mayBook = !!me && can(perms, "tech", "tech.book", me);
   const rebookId = tk ? allAppts().find((a) => a.ticketId === tk.id)?.id ?? (appt && allAppts().some((a) => a.id === appt.id) ? appt.id : null) : null;
-  const rebookBtn = mayBook && rebookId && tk ? <Link className="btn primary block" style={{ marginTop: 10 }} href={`/t/book?rebook=${rebookId}`} data-testid="tk-rebook">{t("rebook", { name: (tk.client || t("walkIn")).split(" ")[0] })}</Link> : null;
+  const rebookBtn = mayBook && rebookId && tk && !fromEarn ? <Link className="btn primary block" style={{ marginTop: 10 }} href={`/t/book?rebook=${rebookId}`} data-testid="tk-rebook">{t("rebook", { name: (tk.client || t("walkIn")).split(" ")[0] })}</Link> : null;
   const startMs = appt ? Date.parse(appt.start) : 0;
   const curEnd = appt ? endAt ?? Date.parse(appt.end) : 0;
   const moveEnd = (deltaMin: number) => { if (appt) setEndAt(stretchEnd(curEnd, deltaMin, startMs, Date.now())); };
@@ -225,7 +241,7 @@ export default function TechTicket({ id }: { id: string }) {
   const groups = groupLines(mine);
   const open = tk.status === "open";
   const ready = open && !!tk.ready_at;
-  const canEdit = open && !ready;
+  const canEdit = open && !ready && !fromEarn;
   const total = lines.reduce((x, l) => x + Number(l.cents), 0);
   const hhmm = (ms: number | string) => f.dateTime(new Date(ms), { hour: "numeric", minute: "2-digit" });
   const list = svc.filter((s) => (s.name + " " + s.category).toLowerCase().includes(q.trim().toLowerCase()));
@@ -247,7 +263,7 @@ export default function TechTicket({ id }: { id: string }) {
   return (
     <main className="phone tk-phone">
       {/* Always a way back to the tech's Home (Oliver, Dec 14: after Start → Finish the tech was stuck here). */}
-      <PhoneBar title={t("ticket", { n: tk.number })} left={<button type="button" className="btn ghost" data-testid="tk-back" onClick={() => router.push(backTo)}>{fromCal ? t("backCal") : t("backHome")}</button>} />
+      <PhoneBar title={t("ticket", { n: tk.number })} left={<button type="button" className="btn ghost" data-testid="tk-back" onClick={() => router.push(backTo)}>{t(backWord)}</button>} />
       <div className={`pbody${canEdit && mine.length > 0 ? " tk-has-bar" : ""}`}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Avatar name={tk.client || "?"} />
@@ -268,7 +284,7 @@ export default function TechTicket({ id }: { id: string }) {
           <b>{t("readyAt", { time: hhmm(tk.ready_at!), name: tk.ready_by ?? "" })}</b>
           <div className="cap">{t("readyLocked")}</div>
           {rebookBtn}
-          <Button block style={{ marginTop: 10 }} onClick={() => router.push(backTo)} data-testid="ready-home">{fromCal ? t("doneCal") : t("doneHome")}</Button>
+          <Button block style={{ marginTop: 10 }} onClick={() => router.push(backTo)} data-testid="ready-home">{t(doneWord)}</Button>
         </div>}
 
         {/* Ends ~2:45 PM · Next: Mai at 3:00. − 15 / + 15 never before now; a clash warns, the next client never moves. */}
