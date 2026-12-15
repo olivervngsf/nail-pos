@@ -3302,3 +3302,34 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tk-paid b { font-weight: 500; }
 .tk-paid-ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--jade-text); color: var(--surface); font-size: 16px; }
 .tk-tip { font-size: 22px; font-weight: 700; }
+
+/* ---------- Setup = 3 steps (Dec 14, onboarding A + C) ---------- */
+/* Menu check: a table on tablets + computers, one row per service on phones (nothing cut off at the side). */
+.svc-narrow { display: none; }
+@media (max-width: 599px) {
+  .svc-wide { display: none; }
+  .svc-narrow { display: block; }
+}
+.svc-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.svc-row:last-child { border-bottom: 0; }
+.svc-row > input[type="checkbox"] { width: 20px; height: 20px; margin-top: 12px; flex: none; }
+.svc-row-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.svc-row-b > .ed { width: 100%; }
+.svc-row-f { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+.svc-cat { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svc-num { display: inline-flex; align-items: center; gap: 4px; }
+.svc-num .ed { width: 52px; flex: none; }
+.svc-row-f .plus { flex: none; }
+.svc-row > .btn { margin-top: 6px; flex: none; }
+/* Team: name + mobile + Add on one line (stacked on phones), people as chips. */
+.team-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+@media (max-width: 599px) { .team-add { grid-template-columns: 1fr; } .team-add .btn { width: 100%; } }
+.team-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.team-chips .chip { max-width: 100%; }
+/* Set up: the salon is open; what's left = rows that open the real Settings page. */
+.setup-done { min-height: var(--vh-min); display: flex; justify-content: center; padding: 48px 16px; }
+.setup-done-in { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.setup-done-in .okmark { margin-bottom: 8px; }
+.setup-done-in .lead { max-width: 480px; margin: 0; }
+.setup-later { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 24px; text-align: left; }
+.setup-later .row { text-decoration: none; color: inherit; }
