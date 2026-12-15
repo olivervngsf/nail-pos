@@ -46,7 +46,7 @@ export default function MoreMenu() {
           <ListGroup>
             {item("/close-day", t("closeDay"), "more-close")}
             {admin && item("/payouts", t("payouts"), "more-payouts")}
-            {admin && item("/numbers", t("numbers"), "more-numbers")}
+            {role === "owner" && item("/numbers", t("numbers"), "more-numbers")}
             {admin && item("/gift-cards", t("giftCards"), "more-gift-cards")}
             {admin && item("/settings/loyalty", t("loyalty"), "more-loyalty")}
             {isDevice && item("/earnings", t("earnings"), "more-earnings")}

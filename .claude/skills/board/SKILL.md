@@ -14,7 +14,7 @@ argument-hint: "<flow or screen>"
 One flow = one board. Oliver picks (often a mix like "A + C"), then we build.
 
 ## Make
-1. Read what exists: CLAUDE.md line, current screen (screenshot via `/show`),
+1. Read `DESIGN.md` (repo root: tokens + do's/don'ts) and what exists: CLAUDE.md line, current screen (screenshot via `/show`),
    PRD/V1 scope. Don't invent flows outside V1.
 2. Source in `design/<flow>/`, using `design/kit/kit.css` (one look, Inter).
    Never hand-make menus/bars/buttons/chips. Real menu names + prices (Cosmo Nails).

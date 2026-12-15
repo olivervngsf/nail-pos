@@ -8,7 +8,7 @@ Sources (Nov 16): Oliver's screenshots of Google Maps "Book online" → booking 
 
 | Channel | Who starts it | How it reaches us | In V1 design? |
 |---|---|---|---|
-| Google Maps / Search "Book online" | Client | Reserve with Google → our booking page | NEW — designed now (was V1.1, issue #18: decide) |
+| Google Maps / Search "Book online" | Client | Dec 1: booking link `?src=google` on the salon's Google profile (Settings → Booking page → Google, built). Partner button (Reserve with Google) = V1.1, PRD https://claude.ai/artifact/Uyi4AkbBk8whcxHeSZz9MV | Option 1 built; partner = issue #18 |
 | Salon website / Instagram / Facebook "Book" button | Client | Link or button to our booking page | NEW — link + button code in Booking page settings |
 | Text link (confirmation, reminder, "time for a fill") | Client | Same booking page, phone already known | Partly (C/R replies) → rebook link added |
 | QR at the counter / on receipts | Client | Same booking page | Yes (calendar rail) |

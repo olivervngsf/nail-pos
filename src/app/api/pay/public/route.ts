@@ -2,7 +2,7 @@
 // The link id is a random uuid made for this one payment; it shows only the salon name, ticket #, amounts, the services
 // and each tech's first name (never a last name, phone or the client's details). The salon picks the layout.
 import { asServer, fail, getStripe, originOf, settle, ticketWork } from "@/lib/server/pay";
-import { asLayout, asSplit } from "@/lib/checkout/paypage";
+import { asLayout, asSplit, cleanExtras } from "@/lib/checkout/paypage";
 
 export const runtime = "nodejs";
 
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { id, tipCents, tipSplit } = (await req.json().catch(() => ({}))) as { id?: string; tipCents?: number; tipSplit?: string };
+  const { id, tipCents, tipSplit, extras } = (await req.json().catch(() => ({}))) as { id?: string; tipCents?: number; tipSplit?: string; extras?: number[] };
   const x = await load(id ?? null);
   if (!x) return fail(404, "This pay link isn't valid.");
   if (x.pr.status !== "pending") return fail(409, x.pr.status === "paid" ? "Already paid. Thank you!" : "This pay link was cancelled. Ask the front desk.");
@@ -49,17 +49,25 @@ export async function POST(req: Request) {
     if (now.status !== "pending") return fail(409, now.status === "paid" ? "Already paid. Thank you!" : "This pay link was cancelled. Ask the front desk.");
   }
   const tip = Math.max(0, Math.min(Math.round(tipCents ?? 0), Number(x.pr.amount_cents) * 2));
+  // Extra for one tech (on top of the shared tip; part of tipCents). The page only knows techs by their order, so match
+  // that order to staff ids here. Never more than the whole tip; two or more techs only (one tech gets it all anyway).
+  const work = await ticketWork(x.db, x.pr.ticket_id).catch(() => null);
+  const ex = work && work.techs.length > 1 ? cleanExtras(extras, work.techs.length) : [];
+  const tipExtras = ex.reduce((a, b) => a + b, 0) <= tip ? ex.flatMap((c, i) => (c > 0 ? [{ staffId: work!.techs[i].key, cents: c }] : [])) : [];
   // "Evenly" is only offered on the Quick pay layout; anything else shares the tip by service price.
   const split = x.layout === "quick" ? asSplit(tipSplit) : "service";
   const origin = originOf(req);
   const items = [{ quantity: 1, price_data: { currency: "usd", unit_amount: Number(x.pr.amount_cents), product_data: { name: `${x.salon} · ticket #${x.number}` } } }];
-  if (tip > 0) items.push({ quantity: 1, price_data: { currency: "usd", unit_amount: tip, product_data: { name: "Tip for your nail tech" } } });
+  // Shared tip, then one line per extra ("Extra tip for Kim") so Stripe's page shows the same split the client picked.
+  const shared = tip - tipExtras.reduce((a, e) => a + e.cents, 0);
+  if (shared > 0) items.push({ quantity: 1, price_data: { currency: "usd", unit_amount: shared, product_data: { name: "Tip for your nail tech" } } });
+  for (const e of tipExtras) items.push({ quantity: 1, price_data: { currency: "usd", unit_amount: e.cents, product_data: { name: `Extra tip for ${work?.techs.find((t) => t.key === e.staffId)?.name || "your nail tech"}` } } });
   const cs = await st.checkout.sessions.create({
     mode: "payment", line_items: items,
     success_url: `${origin}/pay/${x.pr.id}?done=1`, cancel_url: `${origin}/pay/${x.pr.id}`,
-    payment_intent_data: { metadata: { ticket_id: x.pr.ticket_id, salon_id: x.pr.salon_id, pay_request: x.pr.id, tip_cents: String(tip) } },
+    payment_intent_data: { metadata: { ticket_id: x.pr.ticket_id, salon_id: x.pr.salon_id, pay_request: x.pr.id, tip_cents: String(tip), ...(tipExtras.length ? { tip_extras: JSON.stringify(tipExtras).slice(0, 500) } : {}) } },
     metadata: { pay_request: x.pr.id },
   }, { stripeAccount: x.account });
-  await asServer()!.from("pay_requests").update({ checkout_session: cs.id, tip_cents: tip, tip_split: split, updated_at: new Date().toISOString() }).eq("id", x.pr.id);
+  await asServer()!.from("pay_requests").update({ checkout_session: cs.id, tip_cents: tip, tip_split: split, tip_extras: tipExtras, updated_at: new Date().toISOString() }).eq("id", x.pr.id);
   return Response.json({ url: cs.url });
 }

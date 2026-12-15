@@ -3,13 +3,13 @@
 // any time after setup. Bank + business details are changed on Stripe's own dashboard (the salon owns the account).
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Banner, Button } from "@/components/kit";
+import { Banner, Button, SettingRow, SettingSection } from "@/components/kit";
 import { api } from "@/lib/api";
 import { usePayLayout } from "@/lib/checkout/payLayout";
 import { PAY_LAYOUTS, type PayLayout } from "@/lib/checkout/paypage";
 import { useHomeLayout } from "@/lib/checkout/homeLayout";
 import { HOME_LAYOUTS, type HomeLayout } from "@/lib/checkout/home";
-import SettingsShell, { type Access } from "../SettingsShell";
+import SettingsShell, { SavedFlash, type Access } from "../SettingsShell";
 
 type Status = { on?: boolean; connected?: boolean; chargesEnabled?: boolean; payoutsEnabled?: boolean; detailsSubmitted?: boolean; test?: boolean; state?: string; missing?: string[]; name?: string };
 
@@ -41,46 +41,36 @@ function Payments({ a }: { a: Access }) {
     catch (e) { setErr((e as Error).message); setBusy(false); }
   };
 
-  const pill = st?.chargesEnabled ? <span className="pill ok"><span className="dot" aria-hidden />{st.test ? t("test") : t("live")}</span>
+  const pill = st?.chargesEnabled ? <span className="pill ok"><span className="pill-ic" aria-hidden>✓</span>{st.test ? t("test") : t("live")}</span>
     : pending ? <span className="pill warn">{t("checking")}</span>
     : st?.connected ? <span className="pill warn">{t("needsInfo")}</span>
     : st ? <span className="pill">{t("notConnected")}</span> : null;
 
+  const action = st?.chargesEnabled
+    ? <a className="btn sm" href="https://dashboard.stripe.com" target="_blank" rel="noreferrer">{t("dashboard")} ↗</a>
+    : st && st.on !== false && !pending ? <Button size="sm" disabled={busy || a.demo} onClick={() => void go()}>{st.connected ? t("continue") : t("connect")}</Button> : undefined;
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 640 }} data-testid="settings-payments">
-      <p className="cap" style={{ margin: 0 }}>{t("lead")}</p>
-      <div className="card pad" style={{ gap: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <b style={{ flex: 1, fontSize: 17 }}>Stripe</b>
-          {!st && !err ? <span className="cap" role="status">{t("loading")}</span> : pill}
-        </div>
+    <div className="si-page" data-testid="settings-payments">
+      {err && <Banner tone="bad" onClose={() => setErr("")}>{err}</Banner>}
+      {st?.test && <div className="demo">{t("testNote")}</div>}
+      <SettingSection title="Stripe" lead={t("lead")}>
+        <SettingRow label={t("account")} desc={st?.connected ? st.name || a.salonName : st && st.on !== false ? t("need") : undefined}
+          value={!st && !err ? <span role="status">{t("loading")}</span> : pill} control={<>{action}<Button size="sm" variant="ghost" onClick={() => void check()}>{t("checkAgain")}</Button></>} />
         {st?.on === false && <Banner tone="info">{t("off")}</Banner>}
-        {st?.connected && <div className="group">
-          <div className="row"><span className="g">{t("account")}</span><b>{st.name || a.salonName}</b></div>
-          <div className="row"><span className="g">{t("cards")}</span><b>{st.chargesEnabled ? t("on") : t("notYet")}</b></div>
-          <div className="row"><span className="g">{t("payouts")}</span><b>{st.payoutsEnabled ? t("on") : t("notYet")}</b></div>
-        </div>}
+        {st?.connected && <SettingRow label={t("cards")} value={st.chargesEnabled ? t("on") : t("notYet")} />}
+        {st?.connected && <SettingRow label={t("payouts")} desc={t("bankHow")} value={st.payoutsEnabled ? t("on") : t("notYet")} />}
         {st?.connected && !st.chargesEnabled && (
           <Banner tone={st.state === "rejected" ? "bad" : "warn"}>{st.state === "rejected" ? t("rejected") : st.missing?.length ? t("missing", { list: st.missing.join(" · ") }) : pending ? t("pendingWhy") : t("finish")}</Banner>
         )}
-        {st && !st.connected && st.on !== false && <div className="cap">{t("need")}</div>}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {st?.chargesEnabled
-            ? <a className="btn stripe" href="https://dashboard.stripe.com" target="_blank" rel="noreferrer">{t("dashboard")}</a>
-            : st && st.on !== false && !pending && <Button className="stripe" disabled={busy || a.demo} onClick={() => void go()}>{st.connected ? t("continue") : t("connect")}</Button>}
-          <Button onClick={() => void check()}>{t("checkAgain")}</Button>
-        </div>
-        {err && <div className="hint err" role="alert">{err}</div>}
-      </div>
-      <div className="group">
-        <div className="row"><span className="g">{t("feeReader")}</span><b>2.7% + 5¢</b></div>
-        <div className="row"><span className="g">{t("feeLink")}</span><b>2.9% + 30¢</b></div>
-        <div className="row"><span className="g">{t("feeUs")}</span><b>{t("feeUsV")}</b></div>
-      </div>
-      <p className="cap" style={{ margin: 0 }}>{t("bankHow")}</p>
+      </SettingSection>
+      <SettingSection title={t("feeTitle")}>
+        <SettingRow label={t("feeReader")} value="2.7% + 5¢" />
+        <SettingRow label={t("feeLink")} value="2.9% + 30¢" />
+        <SettingRow label={t("feeUs")} value={t("feeUsV")} />
+      </SettingSection>
       <HomeLayoutPick a={a} />
       <PayPageLayout a={a} />
-      {st?.test && <div className="demo">{t("testNote")}</div>}
     </div>
   );
 }
@@ -120,9 +110,9 @@ function PayPageLayout({ a }: { a: Access }) {
     setBusy(false);
   };
   return (
-    <div className="card pad" style={{ gap: 12 }} data-testid="pay-layout">
-      <div><b style={{ fontSize: 17 }}>{t("pageTitle")}</b><div className="cap">{t("pageLead")}</div></div>
-      <div className="paylay">
+    <SettingSection title={t("pageTitle")} lead={t("pageLead")} data-testid="pay-layout">
+      <SavedFlash status={msg ? (msg.ok ? "saved" : "error") : "idle"} />
+      <div className="paylay" style={{ marginTop: 8 }}>
         {PAY_LAYOUTS.map((l) => (
           <div key={l} style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
             <button type="button" className={`pick${layout === l ? " on" : ""}`} aria-pressed={layout === l} disabled={busy} data-testid={`pay-layout-${l}`} onClick={() => void pick(l)} style={{ flex: 1 }}>
@@ -134,8 +124,8 @@ function PayPageLayout({ a }: { a: Access }) {
           </div>
         ))}
       </div>
-      {msg && <div className={msg.ok ? "cap" : "hint err"} role={msg.ok ? "status" : "alert"}>{msg.text}</div>}
-    </div>
+      {msg && !msg.ok && <Banner tone="bad" onClose={() => setMsg(null)}>{msg.text}</Banner>}
+    </SettingSection>
   );
 }
 
@@ -173,9 +163,9 @@ function HomeLayoutPick({ a }: { a: Access }) {
     setBusy(false);
   };
   return (
-    <div className="card pad" style={{ gap: 12 }} data-testid="home-layout">
-      <div><b style={{ fontSize: 17 }}>{t("homeTitle")}</b><div className="cap">{t("homeLead")}</div></div>
-      <div className="paylay">
+    <SettingSection title={t("homeTitle")} lead={t("homeLead")} data-testid="home-layout">
+      <SavedFlash status={msg ? (msg.ok ? "saved" : "error") : "idle"} />
+      <div className="paylay" style={{ marginTop: 8 }}>
         {HOME_LAYOUTS.map((l) => (
           <button key={l} type="button" className={`pick${layout === l ? " on" : ""}`} aria-pressed={layout === l} disabled={busy} data-testid={`home-layout-${l}`} onClick={() => void pick(l)}>
             <HomeSketch layout={l} />
@@ -184,7 +174,7 @@ function HomeLayoutPick({ a }: { a: Access }) {
           </button>
         ))}
       </div>
-      {msg && <div className={msg.ok ? "cap" : "hint err"} role={msg.ok ? "status" : "alert"}>{msg.text}</div>}
-    </div>
+      {msg && !msg.ok && <Banner tone="bad" onClose={() => setMsg(null)}>{msg.text}</Banner>}
+    </SettingSection>
   );
 }

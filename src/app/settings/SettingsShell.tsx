@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Avatar, Button, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
+import { Avatar, Button, IconSwap, InWindow, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { lockDevice } from "@/components/RailAccount";
 import { rpc, signOut, SMS_ON, type Role } from "@/lib/auth";
@@ -32,6 +32,7 @@ const NAV = [
   { href: "/me/pin", key: "pin", group: "me", who: "all" },
   { href: "/me/language", key: "language", group: "me", who: "all" },
   { href: "/me/text-size", key: "textSize", group: "me", who: "all" },
+  { href: "/me/alerts", key: "alerts", group: "me", who: "all" },
   { href: "/settings/salon", key: "salon", group: "salon", who: "admin" },
   { href: "/settings/business", key: "business", group: "salon", who: "admin" },
   { href: "/settings/menu", key: "menu", group: "salon", who: "admin" },
@@ -73,8 +74,8 @@ const ICON: Record<string, string> = {
   payouts: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z", payRules: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z", activity: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h4",
   pin: "M5 11h14v10H5zM8 11V8a4 4 0 018 0v3M12 15v2", language: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
   textSize: "M4 18L9 6l5 12M6 14h6M15 18l3-7 3 7M16 15.5h4",
+  alerts: "M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zM10 19a2 2 0 004 0M18.5 3.5a5 5 0 012 3.5",
 };
-const NEW = new Set(["activity", "roles", "timesheet", "notifications"]);
 
 type Who = "all" | "admin" | "owner";
 /** Who may open a settings page: everyone (own profile), owner + manager, or the owner only.
@@ -121,14 +122,13 @@ export function SettingsNav({ role, q = "" }: { role: Role; q?: string }) {
     <nav ref={ref} className="set-nav" aria-label={t("title")} onScroll={keep}>
       <div className="set-nav-title">{t("title")}<span className="set-nav-who">{t("who")}</span></div>
       {groups.map(({ g, items }) => (
-        <div key={g} className="set-nav-group">
-          <div className="set-nav-h">{t(`group.${g}`)}</div>
+        // Groups split by a thin line, no ALL CAPS heading (Dec 13, like Claude); the name stays for screen readers.
+        <div key={g} className="set-nav-group" role="group" aria-label={t(`group.${g}`)}>
           <div className="set-nav-items">
             {items.map((n) => (
               <Link key={n.href} href={n.href} className={path === n.href ? "on" : ""} aria-current={path === n.href ? "page" : undefined} data-testid={`nav-${n.key}`}>
                 <svg className="set-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICON[n.key] ?? ICON.menu} /></svg>
                 <span style={{ flex: 1, minWidth: 0 }}>{t(`nav.${n.key}`)}</span>
-                {NEW.has(n.key) && <span className="new-tag">NEW</span>}
               </Link>
             ))}
           </div>
@@ -160,6 +160,7 @@ const HUB_ICON: Record<string, string> = { team: "team", pay: "payments", client
 const HUBS = ["team", "pay", "clients", "money", "safety"] as const;
 const ME_ROWS: LRow[] = [
   { key: "pin", href: "/me/pin", who: "all" }, { key: "language", href: "/me/language", who: "all" }, { key: "textSize", href: "/me/text-size", who: "all" },
+  { key: "alerts", href: "/me/alerts", who: "all" },
 ];
 const SALON_ROWS: LRow[] = [
   { key: "salon", href: "/settings/salon", who: "admin" }, { key: "menu", href: "/settings/menu", who: "admin" },
@@ -327,7 +328,7 @@ export function SettingsWindow({ role, title, actions, home, back, children }: {
   const close = () => { let to = "/today"; try { to = sessionStorage.getItem(BACK) || to; } catch { /* */ } keepQ(""); router.push(to); };
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { // Esc closes the window only when nothing smaller is open (a drawer, sheet, menu or popover closes first).
-      if (e.key === "Escape" && window.innerWidth >= 900 && !document.querySelector(".drawer, .sheet, .scrim, [role=menu], [data-testid=credit-pop], [aria-expanded=true]")) close(); };
+      if (e.key === "Escape" && window.innerWidth >= 900 && !document.querySelector(".drawer, .dlg, .sheet, .scrim, [role=menu], [data-testid=credit-pop], [aria-expanded=true]")) close(); };
     // Capture phase: look before a popover's own Esc handler closes it (else both would close at once).
     window.addEventListener("keydown", esc, true);
     return () => window.removeEventListener("keydown", esc, true);
@@ -354,7 +355,7 @@ export function SettingsWindow({ role, title, actions, home, back, children }: {
             <div className="col">
               <TopBar title={title} back={backTo}><span className="set-bar-r">{actions}<span id={SAVE_SLOT} className="set-save-slot" /><SyncPill /></span></TopBar>
               <OfflineBanner />
-              {children}
+              <InWindow.Provider value>{children}</InWindow.Provider>
             </div>
           )}
         </div>
@@ -377,15 +378,22 @@ export function SaveCheck({ dirty, busy, disabled, onSave, onUndo, testId }: {
   const t = useTranslations("settings");
   const [slot, setSlot] = useState<HTMLElement | null | undefined>(undefined);
   useEffect(() => { setSlot(document.getElementById(SAVE_SLOT)); }, []);
+  // Saved (#8): one soft ring on the ✓ when a save goes through.
+  const [ok, setOk] = useState(false);
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy && !dirty) { setOk(true); const h = setTimeout(() => setOk(false), 900); wasBusy.current = false; return () => clearTimeout(h); }
+    wasBusy.current = !!busy;
+  }, [busy, dirty]);
   // A page outside the Settings window (no header slot): a plain Save button where the page put this.
   if (slot === null) return <Button variant="primary" disabled={!dirty || !!disabled || !!busy} onClick={onSave} data-testid={testId}>{busy ? t("saving") : t("save")}</Button>;
   const ui = (
     <span className="set-save">
       {dirty && <span className="set-save-note" data-testid="save-note">{t("notSaved")}</span>}
       {dirty && onUndo && <button type="button" className="set-undo" onClick={onUndo} disabled={busy}>{t("undo")}</button>}
-      <button type="button" className={`set-check${dirty && !disabled ? " on" : ""}`} aria-label={busy ? t("saving") : t("save")} title={t("save")}
+      <button type="button" className={`set-check${dirty && !disabled ? " on" : ""}${ok ? " pulse-ok" : ""}`} aria-label={busy ? t("saving") : t("save")} title={t("save")}
         disabled={!dirty || !!disabled || !!busy} onClick={onSave} data-testid={testId}>
-        {busy ? <span className="set-spin" aria-hidden /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+        <IconSwap k={busy ? "busy" : "ck"}>{busy ? <span className="set-spin" aria-hidden /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}</IconSwap>
       </button>
     </span>
   );
@@ -437,4 +445,55 @@ export default function SettingsShell({ title, actions, children }: { title: str
       </SettingsWindow>
     </div>
   );
+}
+
+/* ---------- save on change (Dec 13, DESIGN.md R3) ----------
+   Switches, chips and dropdowns save the moment they change, like Claude's Settings: no Save button. The value moves
+   at once; the save runs in order behind it; a failed save puts the last saved value back and says why. A short
+   "Saved ✓" shows where the page's ✓ Save would sit. Text fields + multi-field forms keep <SaveCheck>. */
+export type SaveStatus = "idle" | "saving" | "saved" | "error";
+export function useInstantSave<T>(initial: T, persist: (next: T) => Promise<T | void>) {
+  const [value, setValue] = useState<T>(initial);
+  const [status, setStatus] = useState<SaveStatus>("idle");
+  const [err, setErr] = useState("");
+  const saved = useRef<T>(initial);
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
+  const persistRef = useRef(persist);
+  persistRef.current = persist;
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const cur = useRef<T>(initial);
+  cur.current = value;
+  /** Put a value loaded from the server (no save). */
+  const load = (v: T) => { saved.current = v; cur.current = v; setValue(v); };
+  const change = (next: T | ((v: T) => T)) => {
+    const v = typeof next === "function" ? (next as (v: T) => T)(cur.current) : next;
+    cur.current = v; setValue(v);
+    setErr(""); setStatus("saving"); clearTimeout(timer.current);
+    chain.current = chain.current.then(async () => {
+      try {
+        const back = await persistRef.current(v);
+        saved.current = (back ?? v) as T;
+        if (back && cur.current === v) setValue(back);
+        setStatus("saved");
+        timer.current = setTimeout(() => setStatus("idle"), 1600);
+      } catch (e) {
+        cur.current = saved.current; setValue(saved.current); setStatus("error"); setErr((e as Error).message);
+      }
+    });
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return { value, change, load, status, err, clearErr: () => { setErr(""); setStatus("idle"); } };
+}
+
+/** After a save-on-change: the header's Saved pill ticks (one "Saved" place, not two). A failed save says
+ *  "Not saved" in red where ✓ Save would sit. A hidden status line tells screen readers either way. */
+export function SavedFlash({ status }: { status: SaveStatus }) {
+  const t = useTranslations("settings");
+  const [slot, setSlot] = useState<HTMLElement | null | undefined>(undefined);
+  useEffect(() => { setSlot(document.getElementById(SAVE_SLOT)); }, []);
+  useEffect(() => { if (status === "saved") window.dispatchEvent(new Event("nailpos:saved")); }, [status]);
+  if (status === "saved") return <span className="sr-only" role="status" data-testid="saved-flash">{t("savedNow")}</span>;
+  if (status !== "error") return null;
+  const ui = <span className="saved-flash err" role="status" data-testid="saved-flash">{t("notSaved")}</span>;
+  return slot ? createPortal(ui, slot) : ui;
 }

@@ -1,18 +1,25 @@
 "use client";
 // Quick-book card (D2: phone first, top services, who is free, time, repeat, reminder texts) and the booking details
 // panel (D4 peek / D12 details: confirm, check in → checkout, no-show, cancel, client profile).
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { withFrom } from "@/lib/flowBack";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, Chip, DatePicker, Drawer } from "@/components/kit";
+import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
+import { Button, Chip, Dialog, Drawer } from "@/components/kit";
 import { e164, rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
+import { totals } from "@/lib/checkout/ticket";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { getActing, type Desk } from "@/lib/desk";
 import { getTicket, putTicket } from "@/lib/checkout/store";
 import { isBlocked, putAppt, type Appt, type ApptService, type ApptSource } from "@/lib/booking/appts";
 import { at, fmtMin, isFree, minutesOf, repeatDays } from "@/lib/booking/grid";
-import { catColor, codeHits, parseTime, withCodes } from "@/lib/booking/serviceCodes";
+import { parseTime } from "@/lib/booking/serviceCodes";
+import { BkReadBack, BkStep, MoreFold, BkStepper, BookFoot, RbRow, RbServices, ServicePicker, WhenFields, useMinWidth, useStepSpy } from "@/components/booking/BookParts";
+import { bookPowers, type BookPowers } from "@/lib/booking/bookPowers";
+
+const DESK_POWERS = bookPowers("manager", null);
 import { isHere } from "@/lib/booking/turns";
 import { skillsNeeded } from "@/lib/booking/skills";
 import { GoodFit, SkillTags } from "./SkillTags";
@@ -21,6 +28,8 @@ import { ClientFacts } from "./ClientFacts";
 import { last4 } from "@/lib/clients";
 import { useLang } from "@/components/AppProviders";
 import { canContact, logContact, reminderBody, seesFullPhone, smsHref, telHref, useContactSettings } from "@/lib/clientContact";
+import StatusIcon from "@/components/StatusIcon";
+import { techTold, useTold } from "@/lib/checkinAlerts";
 
 export type BookDraft = { day: string; start: number; minutes: number; staffId?: string;
   /** "Book a later time" from a waiting walk-in: start with their name, phone and services; the walk-in leaves the waitlist once booked. */
@@ -49,22 +58,43 @@ export function statusOf(a: Appt): Appt["status"] {
   return a.status;
 }
 
+/** The tech tapped Finish (tech_ready) on this booking's open ticket = ready to pay. This device's ticket copy wins
+ *  (the desk may have let the tech add more), else the server's booking row. */
+export function finishedOf(a: Appt): { at: string; by: string } | null {
+  if (a.status !== "arrived" || !a.ticketId) return null;
+  const tk = getTicket(a.ticketId);
+  if (tk && tk.status !== "open") return null;
+  if (!tk && a.ticketStatus && a.ticketStatus !== "open") return null;
+  const at = tk ? tk.readyAt : a.readyAt;
+  return at ? { at, by: (tk ? tk.readyBy : a.readyBy) || "" } : null;
+}
+
+/** What the client owes before tip: the ticket if this device has it, else the booked services. */
+export function dueOf(a: Appt): number {
+  const tk = a.ticketId ? getTicket(a.ticketId) : undefined;
+  return tk && tk.lines.length ? totals(tk).toPay : a.services.reduce((x, s) => x + s.cents, 0);
+}
+
+/** Where a desk booking came from: Online (a message, DM or link; saved as "text") · Phone · Walk-in (Oliver, Dec 14). */
+const FROM: [ApptSource, string][] = [["text", "src3_online"], ["phone", "src3_phone"], ["walk_in", "src3_walk_in"]];
+
 type Found = { client_id: string; name: string; notes: string; visits: number; last_services: string | null };
 
 // Section header that stays pinned at the top of the drawer while its section is on screen.
-function Pin({ label, value, children }: { label: string; value?: string; children?: ReactNode }) {
-  return <div className="bk-pin"><div className="bk-pin-h"><span className="eyebrow">{label}</span>{value && <span className="bk-pin-v">{value}</span>}</div>{children}</div>;
-}
+/** Media query hook: true at or above `px` wide (C = two panes on the front desk computer). */
+const STEP_KEYS = ["client", "service", "when", "who"] as const;
+type StepKey = (typeof STEP_KEYS)[number];
 
-export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged }: { desk: Desk; draft: BookDraft; all: Appt[]; onClose: () => void; onBooked: (n: number, name: string) => void; onMenuChanged?: () => void }) {
+/** New booking (desk: owner, manager, front desk). Built from the shared pieces in components/booking/BookParts (the tech's
+ *  phone uses the same ones); which parts show = bookPowers(role). */
+export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged, powers = DESK_POWERS }: { desk: Desk; draft: BookDraft; all: Appt[]; onClose: () => void; onBooked: (n: number, name: string) => void; onMenuChanged?: () => void; powers?: BookPowers }) {
   const t = useTranslations("calendar");
+  const wide = useMinWidth(1100);
   const [source, setSource] = useState<ApptSource>("phone");
   const [phone, setPhone] = useState(draft.client?.phone ? fmtPhone(draft.client.phone) : "");
   const [name, setName] = useState(draft.client?.name ?? "");
   const [found, setFound] = useState<Found | null>(null);
   const [svcs, setSvcs] = useState<ApptService[]>(draft.services ?? []);
-  const [q, setQ] = useState("");
-  const [cat, setCat] = useState("");
   const [staffId, setStaffId] = useState<string | undefined>(draft.staffId);
   const [tq, setTq] = useState("");
   const [start, setStart] = useState(draft.start);
@@ -73,9 +103,17 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const [day, setDay] = useState(draft.day);
   const [rep, setRep] = useState<{ every: number; times: number } | null>(null);
   const [note, setNote] = useState("");
+  const [more, setMore] = useState(false);
   const [cx, setCx] = useState(false);
+  const [clientOpen, setClientOpen] = useState(true);
+  const phoneBox = useRef<HTMLInputElement>(null);
+  const [peek, setPeek] = useState(false);
+  const spy = useStepSpy(STEP_KEYS, [wide, clientOpen]);
   const minutes = svcs.reduce((a, s) => a + s.minutes, 0) || draft.minutes;
   const totalCents = svcs.reduce((a, s) => a + s.cents, 0);
+
+  // The cursor starts in the phone box (never a focus ring on the first chip). Touch screens skip it: no keyboard jumping up.
+  useEffect(() => { if (!draft.client && window.matchMedia("(pointer: fine)").matches) phoneBox.current?.focus({ preventScroll: true }); }, [draft.client]);
 
   useEffect(() => {
     if (!phoneOk(phone) || desk.mode !== "live") { setFound(null); return; }
@@ -90,27 +128,37 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phone, desk.mode, desk.salonId]);
 
-  const coded = useMemo(() => withCodes(desk.services), [desk.services]);
-  const cats = useMemo(() => [...new Set(coded.map((s) => s.cat))], [coded]);
-  const hits = codeHits(q, coded);
-  const ql = q.trim().toLowerCase();
-  const shownSvcs = coded.filter((s) => ql ? (hits.length ? hits.includes(s) : s.name.toLowerCase().includes(ql) || s.code.toLowerCase().startsWith(ql)) : !cat || s.cat === cat);
-  const groups = cats.map((c) => ({ cat: c, items: shownSvcs.filter((s) => s.cat === c) })).filter((g) => g.items.length);
+  // The client's usual: what they booked before (this device's calendar) + their last visit from the lookup. One tap each.
+  const usualIds = useMemo(() => {
+    if (!phoneOk(phone)) return [];
+    const p = e164(phone), n = new Map<string, number>();
+    for (const a of all) if (a.client?.phone === p && a.status !== "canceled") for (const s of a.services) if (s.serviceId) n.set(s.serviceId, (n.get(s.serviceId) ?? 0) + 1);
+    for (const nm of (found?.last_services ?? "").split(/\s*[,·+]\s*/)) { const s = desk.services.find((x) => x.name.toLowerCase() === nm.toLowerCase()); if (s?.id) n.set(s.id, (n.get(s.id) ?? 0) + 2); }
+    return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  }, [phone, all, found, desk.services]);
+  const cats = useMemo(() => [...new Set(desk.services.map((s) => s.cat))], [desk.services]);
+  const first = (name.trim() || found?.name || "").split(" ")[0];
+  const goStep = (k: StepKey) => { setPeek(false); if (k === "client") setClientOpen(true); spy.go(k); };
+
   const busyOf = (sid: string) => all
     .filter((a) => a.staffId === sid && a.status !== "canceled" && a.status !== "no_show" && new Date(a.start).toDateString() === new Date(at(day, 0)).toDateString())
     .map((a) => ({ id: a.id, start: minutesOf(a.start), end: minutesOf(a.end) }));
   const busyTill = (sid: string) => { const b = busyOf(sid).filter((x) => x.start < start + minutes && start < x.end).sort((x, y) => y.end - x.end)[0]; return b?.end; };
   const techs = desk.staff.filter((s) => s.role === "tech");
   const need = skillsNeeded(svcs.map((x) => ({ name: x.name, cat: desk.services.find((d) => d.id === x.serviceId)?.cat })));
+  const fits = (have: string[] | undefined) => need.every((k) => (have ?? []).includes(k));
+  // Free + clocked in + good fit first. Facts only: the desk decides.
   const who = [...techs].filter((s) => !tq || s.name.toLowerCase().includes(tq.toLowerCase()))
-    .sort((a, b) => Number(isFree(busyOf(b.id), start, start + minutes)) - Number(isFree(busyOf(a.id), start, start + minutes)) || Number(b.clockedIn) - Number(a.clockedIn));
+    .sort((a, b) => Number(b.clockedIn) - Number(a.clockedIn) || Number(isFree(busyOf(b.id), start, start + minutes)) - Number(isFree(busyOf(a.id), start, start + minutes)) || Number(fits(b.skills)) - Number(fits(a.skills)));
   // A typed start time that can't be read blocks Book (never save at the old time by mistake).
   const typedBad = tText !== null && parseTime(tText) === null;
-  const ok = (phoneOk(phone) || name.trim()) && svcs.length > 0 && !typedBad;
+  const hasClient = phoneOk(phone) || !!name.trim();
+  const ok = hasClient && svcs.length > 0 && !typedBad;
 
-  const add = (s: { id?: string; name: string; minutes: number; cents: number }) => setSvcs((x) => [...x, { serviceId: s.id, name: s.name, minutes: s.minutes, cents: s.cents }]);
-  const addCodes = () => { if (!hits.length) return; hits.forEach(add); setQ(""); };
-  const commitTime = () => { if (tText === null) return; const m = parseTime(tText); if (m === null) { setTErr(true); return; } setStart(m); setTText(null); setTErr(false); };
+  const add = (s: { id?: string; name: string; minutes: number; cents: number }) => {
+    setSvcs((x) => [...x, { serviceId: s.id, name: s.name, minutes: s.minutes, cents: s.cents }]);
+    if (hasClient && !wide) setClientOpen(false); // client done: fold it to one line, the menu moves up
+  };
   const book = () => {
     const typed: number | null = tText === null ? start : parseTime(tText);
     if (typed === null) { setTErr(true); return; }
@@ -128,101 +176,95 @@ export function BookDrawer({ desk, draft, all, onClose, onBooked, onMenuChanged 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const dayIn = (n: number) => { const d = new Date(today); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const dayLbl = (k: string) => new Date(at(k, 0)).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const dayWord = day === dayIn(0) ? t("today") : day === dayIn(1) ? t("b2_tomorrow") : dayLbl(day);
+  const techName = staffId ? desk.staff.find((x) => x.id === staffId)?.name : undefined;
+  const svcLine = svcs.length ? `${t("b2_sum", { n: svcs.length, min: minutes })} · ${formatCents(totalCents)}` : undefined;
+
+  const custom = !powers.custom ? null : !cx ? <button type="button" className="bk-cxbtn" onClick={() => setCx(true)} data-testid="cx-open">{t("b2_custom")}</button>
+    : <CustomService desk={desk} cats={cats} cat0={cats[0] ?? ""} onAdd={add} onClose={() => setCx(false)} onMenuChanged={onMenuChanged} />;
+  const fromSeg = powers.source && <div className="seg bk-from" role="group" aria-label={t("from")}>{FROM.map(([s, k]) => <button key={s} type="button" className={source === s ? "on" : ""} aria-pressed={source === s} onClick={() => setSource(s)}>{t(k)}</button>)}</div>;
+  const clientStep = clientOpen || wide
+    ? <BkStep n={1} done={hasClient} title={t("bk_client")} value={hasClient ? (name.trim() || phone) : undefined} sref={spy.sref("client")} k="client" data-testid="sec-client">
+        {fromSeg}
+        <div className="bk-two">
+          <input ref={phoneBox} className="inp" inputMode="tel" placeholder={t("phoneFirst")} aria-label={t("phone")} value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} data-testid="book-phone" />
+          <input className="inp" placeholder={t("name")} aria-label={t("name")} value={name} onChange={(e) => setName(e.target.value)} data-testid="book-name" />
+        </div>
+        {found && <div className="cap fade bk-found-c">{t("usually", { name: found.name, n: found.visits })}{found.last_services ? `: ${found.last_services}` : ""}{found.notes ? ` · ${found.notes}` : ""}</div>}
+      </BkStep>
+    : <BkStep n={1} done={hasClient} title={t("bk_client")} value={name.trim() || phone || t(SOURCE_KIND_KEY[sourceKind(source)])} edit={t("bk_edit")} onEdit={() => setClientOpen(true)} sref={spy.sref("client")} k="client" data-testid="sec-client" />;
+  const svcStep = <BkStep n={2} done={svcs.length > 0} title={t("bk_services")} value={svcLine} sref={spy.sref("service")} k="service" data-testid="sec-service">
+    <ServicePicker services={desk.services} count={(id) => svcs.filter((x) => x.serviceId === id).length} onPick={add} wide={wide} usualIds={usualIds} first={first}
+      picked={svcs} onRemove={(i) => setSvcs(svcs.filter((_, j) => j !== i))} extra={custom} />
+  </BkStep>;
+  const whenStep = <BkStep n={3} done={!typedBad} title={t("bk_time")} value={`${dayWord} · ${fmtMin(start)} → ${fmtMin(start + minutes)}`} sref={spy.sref("when")} k="when" data-testid="sec-when">
+    <WhenFields day={day} setDay={setDay} start={start} setStart={setStart} minutes={minutes} tText={tText} setTText={setTText} tErr={tErr} setTErr={setTErr} />
+  </BkStep>;
+  const techStep = powers.pickTech && <BkStep n={4} done={!!staffId} title={t("bk_tech")} value={techName ?? t("anyone")} sref={spy.sref("who")} k="who" data-testid="sec-who">
+    {need.length > 0 && <span className="cap" data-testid="skill-need">{t("sk_need", { list: need.join(" · ") })}</span>}
+    {techs.length > 5 && <input className="inp" placeholder={t("b2_findTech")} aria-label={t("b2_findTech")} value={tq} onChange={(e) => setTq(e.target.value)} />}
+    <div className="bk-techs">
+      {who.map((s) => { const free = isFree(busyOf(s.id), start, start + minutes), till = busyTill(s.id), off = !s.clockedIn; return (
+        <button key={s.id} type="button" className={`bk-tech${staffId === s.id ? " on" : ""}${off ? " off" : ""}`} aria-pressed={staffId === s.id} onClick={() => setStaffId(s.id)} data-testid={`book-staff-${s.name}`}>
+          <span className={`av bk-av ${off ? "off" : free ? "free" : "busy"}`}>{s.name[0]}</span>
+          <span className="bk-rn"><b>{s.name} <GoodFit have={s.skills} need={need} /></b><span>{off ? t("bk_notIn") : t("headSub", { t: s.turns, a: busyOf(s.id).length })}</span><SkillTags have={s.skills} need={need} /></span>
+          <span className={`bk-st ${off ? "off" : free ? "free" : "busy"}`}>{off ? t("bk_off") : free ? t("b2_free") : t("b2_busyTill", { time: fmtMin(till ?? start) })}</span>
+        </button>); })}
+      <button type="button" className={`bk-tech${!staffId ? " on" : ""}`} aria-pressed={!staffId} onClick={() => setStaffId(undefined)} data-testid="book-anyone">
+        <span className="av bk-av">★</span><span className="bk-rn"><b>{t("anyone")}</b><span>{t("bk_anyoneSub")}</span></span></button>
+    </div>
+    {staffId && !isFree(busyOf(staffId), start, start + minutes) && <div className="cap bk-warn">⚠ {t("overlapWarn")}</div>}
+  </BkStep>;
+  const repeatChips = powers.repeat && <>
+    <div className="bk-chips">
+      <Chip on={!rep} onClick={() => setRep(null)}>{t("noRepeat")}</Chip>
+      {[2, 3, 4, 6].map((w) => <Chip key={w} on={rep?.every === w} onClick={() => setRep({ every: w, times: rep?.times ?? 6 })}>{t("everyWk", { n: w })}</Chip>)}
+    </div>
+    {rep && <div className="bk-chips"><span className="cap">{t("times")}</span>
+      {[4, 6, 12].map((n) => <Chip key={n} on={rep.times === n} onClick={() => setRep({ ...rep, times: n })}>{n}×</Chip>)}</div>}
+  </>;
+  const moreStep = (powers.repeat || powers.note) && <MoreFold label={t(powers.repeat ? "bk_more" : "note")} open={more || !!rep} setOpen={setMore}
+    summary={rep ? `${t("everyWk", { n: rep.every })} · ${rep.times}×` : note ? t("note") : powers.repeat ? t("noRepeat") : ""}
+    repeat={repeatChips || undefined} note={note} setNote={setNote} noteLabel={t("note")} notePh={t("notePh")} />;
+
+  const keys = powers.pickTech ? STEP_KEYS : STEP_KEYS.slice(0, 3);
+  const stepper = <BkStepper keys={keys} on={spy.on} onGo={goStep} wide={wide} label={t("newBooking")}
+    done={{ client: hasClient, service: svcs.length > 0, when: !typedBad, who: !!staffId }}
+    labels={{ client: t("bk_client"), service: t("bk_services"), when: t("bk_time"), who: t("bk_tech") }}
+    values={{ client: hasClient ? (name.trim() || phone) : undefined, service: svcs.length ? `${svcs.length} · ${formatCents(totalCents).replace(/\.00$/, "")}` : undefined, when: `${dayWord} ${fmtMin(start)}`, who: techName }} />;
+  const longDay = new Date(at(day, 0)).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  const techFree = staffId ? isFree(busyOf(staffId), start, start + minutes) : undefined;
+  const notYet = <span className="bk-rb-none">{t("bk_notYet")}</span>;
+  const readBack = <BkReadBack totalCents={totalCents}>
+    <RbRow k="client" label={t("bk_client")} onEdit={() => goStep("client")} body={hasClient ? <><b>{name.trim() || phone}</b><span>{[name.trim() ? phone : "", t(SOURCE_KIND_KEY[sourceKind(source)]), found ? t("bk_visits", { n: found.visits }) : ""].filter(Boolean).join(" · ")}</span></> : notYet} />
+    <RbRow k="service" label={t("bk_services")} onEdit={() => goStep("service")} stack={svcs.length > 0} body={svcs.length ? <RbServices services={desk.services} picked={svcs} onRemove={(i) => setSvcs(svcs.filter((_, j) => j !== i))} /> : notYet} />
+    <RbRow k="when" label={t("bk_time")} onEdit={() => goStep("when")} body={<><b className="num">{fmtMin(start)} → {fmtMin(start + minutes)}</b><span>{longDay} · {dayWord} · {t("min", { n: minutes })}</span></>} />
+    <RbRow k="who" label={t("bk_tech")} onEdit={powers.pickTech ? () => goStep("who") : undefined} body={staffId ? <><b>{techName}</b><span>{techFree ? t("b2_free") : t("b2_busyTill", { time: fmtMin(busyTill(staffId) ?? start) })}</span></> : <><b>{t("anyone")}</b><span>{t("bk_anyoneSub")}</span></>} />
+    {(rep || note) && <div className="bk-rb-row"><span className="bk-rb-k">{t("bk_more")}</span><div className="bk-rb-v"><b>{rep ? `${t("everyWk", { n: rep.every })} · ${rep.times}×` : t("noRepeat")}</b>{note && <span>{note}</span>}</div></div>}
+  </BkReadBack>;
+
+  const sumLine = [svcs.length ? t("b2_sum", { n: svcs.length, min: minutes }) : t("b2_noSvc"), `${dayWord} ${fmtMin(start)}`, techName].filter(Boolean).join(" · ");
+  const bookLabel = !svcs.length ? t("bk_needSvc") : !hasClient ? t("bk_needClient") : rep ? t("bookTimes", { n: rep.times }) : first ? t("bk_bookName", { name: first }) : t("bookIt");
+  const footer = <BookFoot wide={wide} peek={peek} setPeek={setPeek} readBack={readBack} sumLine={sumLine} totalCents={totalCents}
+    button={<Button variant="primary" block disabled={!ok} onClick={book} data-testid="book-save">{bookLabel}</Button>}
+    note={first ? t("bk_textNote", { name: first }) : t("textNote")} />;
 
   return (
-    <Drawer title={t("newBooking")} onClose={onClose} footer={<div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div className="bk-sum"><span>{svcs.length ? t("b2_sum", { n: svcs.length, min: minutes }) : t("b2_noSvc")}</span><b className="num">{formatCents(totalCents)}</b></div>
-      <Button variant="primary" block disabled={!ok} onClick={book} data-testid="book-save">{rep ? t("bookTimes", { n: rep.times }) : t("bookIt")}</Button>
-      <span className="cap">{t("textNote")}</span>
-    </div>}>
-      <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><span className="cap" style={{ width: 40 }}>{t("from")}</span>
-        {(["phone", "walk_in", "text", "desk"] as ApptSource[]).map((s) => <Chip key={s} on={source === s} onClick={() => setSource(s)}>{t(`src_${s}`)}</Chip>)}</div>
-      <input className="inp" inputMode="tel" placeholder={t("phoneFirst")} aria-label={t("phone")} value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} data-testid="book-phone" style={{ border: "1.5px solid var(--ink)" }} />
-      <input className="inp" placeholder={t("name")} aria-label={t("name")} value={name} onChange={(e) => setName(e.target.value)} data-testid="book-name" />
-      {found && <div className="cap fade" style={{ background: "#F5F5F7", borderRadius: 8, padding: "6px 8px" }}>
-        {t("usually", { name: found.name, n: found.visits })}{found.last_services ? `: ${found.last_services}` : ""}{found.notes ? ` · ${found.notes}` : ""}</div>}
-
-      {/* Each section pins its header + what was picked while you scroll through it; the next section's header takes over. */}
-      <section className="bk-sec" data-testid="sec-service">
-      <Pin label={t("service")} value={svcs.length ? `${t("b2_sum", { n: svcs.length, min: minutes })} · ${formatCents(totalCents)}` : t("b2_noSvc")}>
-        {svcs.length > 0 && <div className="bk-picked">{svcs.map((s, i) => { const c = coded.find((x) => x.id === s.serviceId); const col = catColor(c?.cat ?? "Custom"); return (
-          <span className="bk-pick" key={i} style={{ background: col[0] }}><span className="bk-code" style={{ background: "#fff", color: col[1] }}>{c?.code ?? "—"}</span><span className="bk-pick-n">{s.name}</span><b className="num">{formatCents(s.cents).replace(/\.00$/, "")}</b>
-            <button type="button" className="bk-pick-x" aria-label={`${t("remove")} ${s.name}`} onClick={() => setSvcs(svcs.filter((_, j) => j !== i))}>✕</button></span>); })}</div>}
-      </Pin>
-      <input className="inp" placeholder={t("b2_codesPh")} aria-label={t("allServices")} value={q} onChange={(e) => setQ(e.target.value)} data-testid="book-q"
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCodes(); } }} style={{ height: 40 }} />
-      {hits.length > 0 && <Button variant="primary" onClick={addCodes} data-testid="book-codes">↵ {t("b2_addCodes", { list: hits.map((s) => `${s.code} ${s.name}`).join(" + ") })}</Button>}
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <Chip on={!cat && !q} onClick={() => { setCat(""); setQ(""); }}>{t("b2_all")}</Chip>
-        {cats.map((c) => <Chip key={c} on={cat === c && !q} onClick={() => { setCat(c); setQ(""); }}><i className="bk-dot" style={{ background: catColor(c)[1] }} />{c}</Chip>)}
-      </div>
-      <div className="bk-groups">{groups.map((g) => { const col = catColor(g.cat); return (
-        <div key={g.cat} className="bk-grp" style={{ background: col[0] }}>
-          <div className="bk-gh" style={{ color: col[1] }}>{g.cat}<span>{g.items.length}</span></div>
-          <div className="bk-grid">{g.items.map((s) => { const n = svcs.filter((x) => x.serviceId === s.id).length; return (
-            <button key={s.id} type="button" className={`bk-svc ${n ? "on" : ""}`} style={n ? { boxShadow: `0 0 0 2px ${col[1]}` } : undefined} onClick={() => add(s)} data-testid="book-svc">
-              <b><span className="bk-code" style={{ background: col[0], color: col[1] }}>{s.code}</span>{s.name}</b>
-              <span>{t("min", { n: s.minutes })} · {formatCents(s.cents).replace(/\.00$/, "")}{s.priceFrom ? "+" : ""}{n > 1 ? ` · ×${n}` : ""}</span></button>); })}</div>
-        </div>); })}</div>
-      {!cx ? <button type="button" className="bk-cxbtn" onClick={() => setCx(true)} data-testid="cx-open">{t("b2_custom")}</button>
-        : <CustomService desk={desk} cats={cats} cat0={cat} onAdd={add} onClose={() => setCx(false)} onMenuChanged={onMenuChanged} />}
-      </section>
-
-      <section className="bk-sec" data-testid="sec-when">
-      <Pin label={t("b2_when")} value={`${day === dayIn(0) ? t("today") : day === dayIn(1) ? t("b2_tomorrow") : dayLbl(day)} · ${fmtMin(start)} → ${fmtMin(start + minutes)}`} />
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {[0, 1].map((n) => <Chip key={n} on={day === dayIn(n)} onClick={() => setDay(dayIn(n))}>{n === 0 ? t("today") : t("b2_tomorrow")}</Chip>)}
-        {[14, 21, 28, 42].map((n) => <Chip key={n} on={day === dayIn(n)} onClick={() => setDay(dayIn(n))}>{t("b2_inWk", { n: n / 7, date: dayLbl(dayIn(n)) })}</Chip>)}
-        <DatePicker label={t("date")} value={day} onChange={(v) => v && setDay(v)} data-testid="book-date" />
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <label className="bk-tbx"><span className="cap">{t("b2_start")}</span>
-          <input value={tText ?? fmtMin(start)} onChange={(e) => { setTText(e.target.value); setTErr(false); }} onBlur={commitTime}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitTime(); } }} aria-label={t("time")} data-testid="book-time" /></label>
-        <span aria-hidden>→</span>
-        <div className="bk-tbx"><span className="cap">{t("b2_end")}</span><b>{fmtMin(start + minutes)}</b><span className="cap">{t("min", { n: minutes })}</span></div>
-      </div>
-      {tErr && <div className="hint err">{t("b2_timeErr")}</div>}
-      <div style={{ display: "flex", gap: 6 }}>
-        <Chip onClick={() => { setStart(Math.max(8 * 60, start - 15)); setTText(null); }}>−15</Chip>
-        <Chip onClick={() => { setStart(Math.min(21 * 60, start + 15)); setTText(null); }}>+15</Chip>
-      </div>
-      </section>
-
-      <section className="bk-sec" data-testid="sec-who">
-      <Pin label={t("who")} value={staffId ? desk.staff.find((x) => x.id === staffId)?.name ?? t("anyone") : t("anyone")}>
-        {need.length > 0 && <span className="cap" data-testid="skill-need">{t("sk_need", { list: need.join(" · ") })}</span>}
-      </Pin>
-      {techs.length > 5 && <input className="inp" placeholder={t("b2_findTech")} aria-label={t("b2_findTech")} value={tq} onChange={(e) => setTq(e.target.value)} style={{ height: 36 }} />}
-      <div className="bk-techs">
-        <button type="button" className={`bk-tech ${!staffId ? "on" : ""}`} onClick={() => setStaffId(undefined)}><span className="av" style={{ width: 30, height: 30 }}>★</span><span style={{ flex: 1, minWidth: 0 }}><b>{t("anyone")}</b></span></button>
-        {who.map((s) => { const free = isFree(busyOf(s.id), start, start + minutes), till = busyTill(s.id); return (
-          <button key={s.id} type="button" className={`bk-tech ${staffId === s.id ? "on" : ""}`} onClick={() => setStaffId(s.id)} data-testid={`book-staff-${s.name}`}>
-            <span className="av" style={{ width: 30, height: 30, boxShadow: `0 0 0 2px #fff, 0 0 0 3.5px ${!s.clockedIn ? "#8E8E93" : free ? "#2F9E44" : "#E8590C"}` }}>{s.name[0]}</span>
-            <span style={{ flex: 1, minWidth: 0 }}><b>{s.name}</b> <GoodFit have={s.skills} need={need} /><span className="cap" style={{ display: "block" }}>{t("headSub", { t: s.turns, a: busyOf(s.id).length })}</span><SkillTags have={s.skills} need={need} /></span>
-            <span className="cap" style={{ fontWeight: 600, color: free ? "#1F7A33" : "#B5470A" }}>{free ? t("b2_free") : t("b2_busyTill", { time: fmtMin(till ?? start) })}</span>
-          </button>); })}
-      </div>
-      {staffId && !isFree(busyOf(staffId), start, start + minutes) && <div className="cap" style={{ color: "#B5470A" }}>⚠ {t("overlapWarn")}</div>}
-      </section>
-
-      <section className="bk-sec" data-testid="sec-repeat">
-      <Pin label={t("repeat")} value={rep ? `${t("everyWk", { n: rep.every })} · ${rep.times}×` : t("noRepeat")} />
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <Chip on={!rep} onClick={() => setRep(null)}>{t("noRepeat")}</Chip>
-        {[2, 3, 4, 6].map((w) => <Chip key={w} on={rep?.every === w} onClick={() => setRep({ every: w, times: rep?.times ?? 6 })}>{t("everyWk", { n: w })}</Chip>)}
-      </div>
-      {rep && <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><span className="cap">{t("times")}</span>
-        {[4, 6, 12].map((n) => <Chip key={n} on={rep.times === n} onClick={() => setRep({ ...rep, times: n })}>{n}×</Chip>)}</div>}
-      <textarea className="inp bk-note" placeholder={t("notePh")} aria-label={t("note")} value={note} onChange={(e) => setNote(e.target.value)} />
-      </section>
+    <Drawer title={t("newBooking")} onClose={onClose} footer={footer} className={wide ? "bk-wide" : "bk-narrow"}>
+      {wide ? <div className="bk-c">
+        <div className="bk-pane">{stepper}{clientStep}{svcStep}{whenStep}{techStep}{moreStep}</div>
+        <div className="bk-pane bk-ticket">{readBack}</div>
+      </div> : <>{stepper}{clientStep}{svcStep}{whenStep}{techStep}{moreStep}</>}
     </Drawer>
   );
 }
 
 export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; onClose: () => void; say: (s: string, undo?: () => void) => void }) {
   const t = useTranslations("calendar");
+  const tc = useTranslations("checkin");
   const router = useRouter();
+  // T5 (DESIGN.md): a booking or break is never cancelled by one stray tap: it sits apart from Confirm and asks first.
+  const [askCancel, setAskCancel] = useState(false);
   const contact = useContactSettings(desk.salonId, desk.mode === "demo");
   const { lang } = useLang();
   const st = statusOf(a);
@@ -231,20 +273,23 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   const checkIn = () => {
     const id = ticketFor(desk, a, a.staffId ?? null);
     putAppt({ ...a, status: "arrived", ticketId: id });
-    router.push(`/checkout/${id}`);
+    router.push(withFrom(`/checkout/${id}`));
   };
   const here = isHere(a);
   const canHere = (st === "booked" || st === "confirmed") && !here && a.source !== "kiosk" && a.source !== "walk_in";
-  const markHere = () => { const before = { ...a }; putAppt({ ...a, arrivedAt: new Date().toISOString() }); say(t("hereMsg", { name: a.client?.name || t("walkIn") }), () => putAppt(before)); onClose(); };
+  const markHere = () => { const before = { ...a }; putAppt({ ...a, arrivedAt: new Date().toISOString() }); const name = a.client?.name || t("walkIn");
+    say(staff ? tc("hereTold", { name, tech: staff.name }) : t("hereMsg", { name }), () => putAppt(before)); onClose(); };
   const hereMin = here ? Math.max(0, Math.round((Date.now() - new Date(a.arrivedAt!).getTime()) / 60_000)) : 0;
   const sm = minutesOf(a.start), em = minutesOf(a.end);
   if (isBlocked(a)) return (
-    <Drawer title={t("brk")} onClose={onClose} footer={<Button variant="ghost" block onClick={() => set("canceled", t("brkRemoved"))} data-testid="break-remove">{t("brkRemove")}</Button>}>
+    <Drawer title={t("brk")} onClose={onClose} footer={<Button className="ad-danger" onClick={() => setAskCancel(true)} data-testid="break-remove">{t("brkRemove")}</Button>}>
       <div className="group">
         <div className="row"><span className="grow cap">{t("when")}</span><b className="num">{fmtMin(sm)} – {fmtMin(em)}</b></div>
         <div className="row"><span className="grow cap">{t("with")}</span><b>{staff?.name ?? t("anyone")}</b></div>
       </div>
       <div className="cap">{t("brkWhy")}</div>
+      {askCancel && <Dialog title={t("brkAsk", { time: fmtMin(sm) })} onClose={() => setAskCancel(false)} testId="cancel-ask"
+        footer={<><Button onClick={() => setAskCancel(false)} data-testid="cancel-keep">{t("brkKeep")}</Button><Button variant="primary" className="ad-danger-yes" onClick={() => set("canceled", t("brkRemoved"))} data-testid="cancel-yes">{t("brkYes")}</Button></>} />}
     </Drawer>
   );
   const total = a.services.reduce((x, s) => x + s.cents, 0);
@@ -255,38 +300,48 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   const phone = a.client?.phone ?? "";
   const len = em - sm;
   const lenTxt = len >= 60 ? `${Math.floor(len / 60)}h${len % 60 ? ` ${t("min", { n: len % 60 })}` : ""}` : t("min", { n: len });
-  const STEPS = ["booked", "confirmed", "here", "chair", "paid"] as const;
-  const step = st === "done" ? 4 : st === "arrived" ? 3 : here ? 2 : st === "confirmed" ? 1 : st === "booked" ? 0 : -1;
+  // Ready to pay (Dec 14): the tech tapped Finish on their phone = its own step, and the main button becomes Charge $X.
+  const fin = finishedOf(a);
+  const due = dueOf(a);
+  const finTime = fin ? new Date(fin.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+  const STEPS = ["booked", "confirmed", "here", "chair", "ready", "paid"] as const;
+  const step = st === "done" ? 5 : fin ? 4 : st === "arrived" ? 3 : here ? 2 : st === "confirmed" ? 1 : st === "booked" ? 0 : -1;
   const pre = st === "booked" || st === "confirmed";
   return (
     <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={<div className="ad-acts">
       {(pre || st === "arrived") && <span className="eyebrow">{t("adNext")}</span>}
-      {(pre || st === "arrived") && <div className="ad-two">
+      {fin && a.ticketId && <div className="ad-two">
+        <button type="button" className="ad-big primary" onClick={() => router.push(`/checkout/${a.ticketId}?pay=1`)} data-testid="charge-btn">
+          <b className="num">{t("chargeAmt", { amt: formatCents(due) })}</b><span>{t("chargeHint", { name: fin.by || t("theTech"), time: finTime })}</span>
+        </button>
+      </div>}
+      {(pre || st === "arrived") && !fin && <div className="ad-two">
         {canHere && <button type="button" className="ad-big primary" onClick={markHere} data-testid="here-btn"><b>{t("hereBtn")}</b><span>{t("hereHint")}</span></button>}
         <button type="button" className={`ad-big${canHere ? "" : " primary"}`} onClick={checkIn} data-testid="check-in">
           <b>{st === "arrived" ? t("openTicket") : t("startService")}</b><span>{st === "arrived" ? t("openHint") : t("startHint")}</span>
         </button>
       </div>}
-      {st === "done" && a.ticketId && <Button block onClick={() => router.push(`/checkout/${a.ticketId}`)}>{t("openTicket")}</Button>}
+      {st === "done" && a.ticketId && <Button block onClick={() => router.push(withFrom(`/checkout/${a.ticketId}`))}>{t("openTicket")}</Button>}
       {pre && <div className="ad-row">
         {st === "booked" && <button type="button" className="ad-tile" onClick={() => set("confirmed", t("confirmedMsg"))} data-testid="confirm">
           <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "var(--jade)" }}><polyline points="20 6 9 17 4 12" /></svg>{t("confirm")}</button>}
         <button type="button" className="ad-tile" onClick={() => set("no_show", t("noShowMsg"))}>
           <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "var(--orange)" }}><circle cx="12" cy="12" r="9" /><line x1="6" y1="6" x2="18" y2="18" /></svg>{t("noShow")}</button>
-        <button type="button" className="ad-tile ad-cancel" onClick={() => set("canceled", t("canceledMsg"))} data-testid="cancel-appt">
-          <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "var(--red)" }}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>{t("cancel")}</button>
       </div>}
+      {pre && <div className="ad-cancel-row"><Button size="sm" className="ad-danger" onClick={() => setAskCancel(true)} data-testid="cancel-appt">{t("cancel")}</Button></div>}
       {(st === "canceled" || st === "no_show") && <Button block onClick={() => set("booked", t("restoredMsg"))}>{t("restore")}</Button>}
-      {st !== "done" && <span className="ad-note">{t("actsNote")}</span>}
+      {st !== "done" && !fin && <span className="ad-note">{t("actsNote")}</span>}
     </div>}>
       <div className="ad-hero">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <span className={`tag ${st === "confirmed" || st === "arrived" || here ? "jade" : st === "booked" ? "warn" : ""}`} data-testid="appt-status">{here ? t("hereTag", { min: hereMin }) : t(`st_${st}`)}</span>
-          <span className="cap">{t(`src_${a.source}`)}</span>
+          <span className={`tag ${fin ? "ad-ready" : st === "confirmed" || st === "arrived" || here ? "jade" : st === "booked" ? "warn" : ""}`} data-testid="appt-status">{fin ? t("st_ready") : here ? t("hereTag", { min: hereMin }) : t(`st_${st}`)}</span>
+          <span className="cap">{t(SOURCE_KIND_KEY[sourceKind(a.source)])}</span>
           {a.repeatRuleId && <span className="tag">{t("repeats")}</span>}
         </div>
         <div className="ad-time num">{fmtMin(sm)}</div>
         <div className="cap ad-sub">{t("adUntil", { date: new Date(a.start).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), len: lenTxt, end: fmtMin(em) })} · {staff?.name ?? t("anyone")}</div>
+        {here && <ToldLine a={a} live={desk.mode !== "demo"} salonId={desk.salonId} />}
+        {fin && <div className="ad-fin" data-testid="ready-line"><StatusIcon tone="good" /><span>{t("finLine", { name: fin.by || t("theTech"), time: finTime })}</span></div>}
         {step >= 0 && <ol className="ad-steps" aria-label={t(`st_${st}`)}>
           {STEPS.map((k, i) => <li key={k} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}><i />{t(`adStep_${k}`)}</li>)}
         </ol>}
@@ -295,7 +350,7 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
             ? <span className="num" data-testid="appt-phone">{fmtPhone(phone)} <span className="tag">{t("adOwnerOnly")}</span></span>
             : <span className="num cap" data-testid="appt-phone">{t("adPhone", { last4: last4(phone) })}</span>
             : <span className="cap">—</span>}
-          {a.client?.id && <a href={`/clients/${a.client.id}`} className="ad-link">{t("profile")} ›</a>}
+          {a.client?.id && <a href={`/clients/${a.client.id}`} className="btn sm">{t("profile")} ›</a>}
         </div>
         {phone && (canContact(contact, viewer, "call") || canContact(contact, viewer, "text")) && <div className="ad-reach">
           {/* Reach the client without seeing the number (only the owner sees it); every tap is logged. */}
@@ -321,6 +376,25 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
       {a.note && <div className="cap" style={{ background: "#F5F5F7", borderRadius: 8, padding: "6px 8px" }}>{a.note}</div>}
       <div className="cap">{t("dragHint")}</div>
       {a.client?.textsOk === false && <div className="cap">{t("noTexts")}</div>}
+      {askCancel && <Dialog title={t("cancelAsk", { name: a.client?.name || t("walkIn"), time: fmtMin(sm) })} onClose={() => setAskCancel(false)} testId="cancel-ask" help={t("actsNote")}
+        footer={<><Button onClick={() => setAskCancel(false)} data-testid="cancel-keep">{t("cancelKeep")}</Button><Button variant="primary" className="ad-danger-yes" onClick={() => set("canceled", t("canceledMsg"))} data-testid="cancel-yes">{t("cancelYes")}</Button></>} />}
     </Drawer>
+  );
+}
+
+/** Under a checked-in booking: did the tech get the alert, and did they tap Got it? (Check-in alerts, Dec 13.) */
+function ToldLine({ a, live, salonId }: { a: Appt; live: boolean; salonId: string }) {
+  const t = useTranslations("checkin");
+  const told = useTold(salonId, live)[a.id];
+  const mine = techTold(told, a.staffId);
+  const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const others = (told ?? []).filter((x) => x !== mine).map((x) => x.name);
+  return (
+    <div className="ci-told" data-testid="told-line">
+      {!a.staffId ? <span className="cap">{t("toldAnyone")}</span>
+        : !mine ? <span className="cap">{t("toldOff")}</span>
+        : <><StatusIcon tone={mine.seenAt ? "good" : "watch"} /><span>{mine.seenAt ? t("toldSeen", { name: mine.name, time: time(mine.seenAt) }) : t("toldWaiting", { name: mine.name, time: time(mine.at) })}</span></>}
+      {others.length > 0 && <span className="cap">{t("toldAlso", { names: others.join(", ") })}</span>}
+    </div>
   );
 }

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button, Chip, Drawer, Field, Toast } from "@/components/kit";
+import { Button, Chip, Drawer, Field, SettingSection, Toast, Empty } from "@/components/kit";
 import { DEVICE_HOME, forgetDevice, getDevice, makeSalonDevice, rpc, type DeviceKind } from "@/lib/auth";
 import DeviceMark from "@/components/DeviceMark";
 import { deviceState, devicesOn } from "@/lib/devices";
@@ -146,27 +146,24 @@ function Devices({ a }: { a: Access }) {
           </section>
         );
       })()}
-      <section className="card pad dv-card" data-testid="device-list">
-        <div className="dv-head">
-          <b>{t("title")}</b>
-          {list.length > 0 && <span className={`ad-pill ${devicesOn(list.map((d) => d.last_seen), now) === list.length ? "good" : "warn"}`} data-testid="devices-on">{t("count", { on: devicesOn(list.map((d) => d.last_seen), now), all: list.length })}</span>}
-        </div>
-        <div className="dv-grid">
-          {list.map((d) => {
-            const st = deviceState(d.last_seen, now);
-            return (
-              <button key={d.id} type="button" className={`dv-tile is-${st}`} data-testid={`device-${d.name}`} data-state={st} onClick={() => setEdit(d)}>
-                <span className="dv-state"><DeviceMark state={st} size={22} /><span className={`ad-pill ${st === "on" ? "good" : st === "off" ? "warn" : ""}`}>{t(st === "on" ? "on" : st === "off" ? "off" : "neverOn")}</span></span>
-                <b>{d.name} <span className="dev-code">#{deviceCode(d.id)}</span>{thisOne?.id === d.id ? ` · ${t("thisOne")}` : ""}</b>
-                <span className="cap">{t(`kind.${d.kind}`)}{d.set_up_by ? ` · ${t("by", { name: d.set_up_by })}` : ""}</span>
-                {st === "off" && d.last_seen && <span className="cap">{t("lastOn", { when: f.relativeTime(new Date(d.last_seen), new Date(now)) })}</span>}
-              </button>
-            );
-          })}
-        </div>
-        {!list.length && <span className="cap">{t("none")}</span>}
-        {list.length > 0 && <span className="cap">{t("onMeans")} {t("sync")}</span>}
-      </section>
+      {/* Settings rules R1/R6 (Dec 14): one plain row per device (mark + name, job, last on), no tile grid. */}
+      <SettingSection data-testid="device-list" title={<>{t("title")}{list.length > 0 && <span className="cap dv-count" data-testid="devices-on">{t("count", { on: devicesOn(list.map((d) => d.last_seen), now), all: list.length })}</span>}</>}>
+        {list.map((d) => {
+          const st = deviceState(d.last_seen, now);
+          return (
+            <button key={d.id} type="button" className={`srow dv-row is-${st}`} data-testid={`device-${d.name}`} data-state={st} onClick={() => setEdit(d)}>
+              <DeviceMark state={st} size={22} />
+              <span className="srow-t">
+                <span className="srow-l">{d.name} <span className="dev-code">#{deviceCode(d.id)}</span>{thisOne?.id === d.id ? ` · ${t("thisOne")}` : ""}</span>
+                <span className="srow-d">{t(`kind.${d.kind}`)}{d.set_up_by ? ` · ${t("by", { name: d.set_up_by })}` : ""}{st === "off" && d.last_seen ? ` · ${t("lastOn", { when: f.relativeTime(new Date(d.last_seen), new Date(now)) })}` : ""}</span>
+              </span>
+              <span className="srow-c"><span className="srow-v">{t(st === "on" ? "on" : st === "off" ? "off" : "neverOn")}</span><span className="srow-chev" aria-hidden>›</span></span>
+            </button>
+          );
+        })}
+        {!list.length && <Empty title={t("none")} testId="device-empty" action={<Button size="sm" onClick={() => setAdding(true)}>{t("add")}</Button>}>{t("noneHow")}</Empty>}
+      </SettingSection>
+      {list.length > 0 && <span className="cap">{t("onMeans")} {t("sync")}</span>}
 
       {!thisOne && (
         <section className="card pad" style={{ gap: 10 }}>
@@ -218,7 +215,7 @@ function DeviceDrawer({ a, d, isHere, onClose, onDone }: { a: Access; d: Dev; is
         <div className="cap" style={{ marginTop: 6 }}>{t(`jobNote.${kind}`)}</div></div>
       <div className="cap">{t("setUp", { by: d.set_up_by ?? "—" })}</div>
       {a.owner
-        ? <Button data-testid="device-out" style={{ color: "var(--orange-ink)" }} onClick={() => void out()}>{t("signOut")}</Button>
+        ? <Button data-testid="device-out" style={{ color: "var(--orange-text)" }} onClick={() => void out()}>{t("signOut")}</Button>
         : <div className="cap">{t("ownerOut")}</div>}
       {err && <p className="hint err">{err}</p>}
     </Drawer>

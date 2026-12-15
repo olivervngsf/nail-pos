@@ -1,6 +1,7 @@
 // Founder Admin: salon health + alerts, worked out from admin_health() facts (migration admin_health).
 // Health only: totals per salon. Never client or staff private data.
 
+import { setupLabel } from "@/lib/onboarding/data";
 export type SalonFacts = {
   salon_id: string; salon_name: string; state: string; created_at: string; setup_step: number; time_zone: string;
   owner_name: string | null; owner_phone: string | null; owner_joined: boolean; invited_at: string | null; invite_open: boolean;
@@ -122,7 +123,7 @@ export function alertsFor(s: SalonFacts, nowIso: string): Alert[] {
     out.push({ ...base, kind: "no_tickets", level: "warn", title: "No tickets in 7 days", why: "Live salon but nothing rung up. Back on the old system?", since: s.last_ticket_at });
   if (s.owner_joined && s.setup_step < SETUP_DONE) {
     const idle = days(s.last_activity_at ?? s.created_at, now);
-    if (idle >= 2) out.push({ ...base, kind: "setup_stuck", level: "warn", title: `Setup stuck on step ${s.setup_step + 1} of 10`, why: `No progress for ${plural(idle, "day")}. A quick call usually fixes it.`, since: s.last_activity_at });
+    if (idle >= 2) out.push({ ...base, kind: "setup_stuck", level: "warn", title: `Setup stuck on ${setupLabel(s.setup_step).toLowerCase()}`, why: `No progress for ${plural(idle, "day")}. A quick call usually fixes it.`, since: s.last_activity_at });
   }
   if (s.texting === "waiting" && days(s.texting_at ?? null, now) >= TEXTING_SLOW_DAYS)
     out.push({ ...base, kind: "texting_waiting", level: "warn", title: "Texting not approved yet", why: `10DLC day ${days(s.texting_at ?? null, now)}. Reminders go by email until it is approved.`, since: s.texting_at ?? null });

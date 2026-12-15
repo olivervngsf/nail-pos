@@ -55,3 +55,6 @@ export function freeStarts(busy: Span[], open: number, close: number, minutes: n
   for (let m = open; m + minutes <= close; m += SNAP) if (m >= notBefore && isFree(busy, m, m + minutes)) out.push(m);
   return out;
 }
+
+/** Minutes → {h, m} for the "{h}h {m} min" messages (design laws: "6h 7 min", never "367 min"). */
+export const hm = (min: number) => { const n = Math.max(0, Math.round(min)); return { h: Math.floor(n / 60), m: n % 60 }; };

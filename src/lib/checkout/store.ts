@@ -45,6 +45,12 @@ function persist() {
 
 export const getTicket = (id: string): Ticket | undefined => load()[id];
 
+/** Tell me when any ticket on this device changes (bookings show their ticket's services). */
+export function onTicketsChange(f: () => void): () => void {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+}
+
 /** Save a ticket change on this device and queue it for the server (edits wait 600 ms; payment goes now). */
 export function putTicket(t: Ticket, opts: { now?: boolean } = {}) {
   load()[t.id] = { ...t, seenLineIds: seenIds(t), synced: false };
@@ -66,6 +72,12 @@ function merge(t: Ticket, techRemoved: string[]) {
     if (m) c[t.id] = m;
     else if (!mine.number && t.number) c[t.id] = { ...mine, number: t.number };
   } else if (!mine.number && t.number) c[t.id] = { ...mine, number: t.number };
+  // Ready for bill is set by the tech's phone (tech_ready) and cleared by the desk (ticket_reopen_tech): server wins.
+  const now = c[t.id];
+  if (now && (now.readyAt ?? null) !== (t.readyAt ?? null)) c[t.id] = { ...now, readyAt: t.readyAt, readyBy: t.readyBy };
+  // Started on a tech's phone (tech_start): never changes, keep the server's name.
+  const now2 = c[t.id];
+  if (now2 && t.startedBy && now2.startedBy !== t.startedBy) c[t.id] = { ...now2, startedBy: t.startedBy };
 }
 
 export function useTicket(id: string) {
@@ -92,7 +104,7 @@ export function useTickets(salonId: string) {
 }
 
 type Row = {
-  id: string; number: number; status: "open" | "paid" | "refunded" | "voided"; created_at: string; note: string; opened_by: string | null;
+  id: string; number: number; status: "open" | "paid" | "refunded" | "voided"; created_at: string; note: string; opened_by: string | null; ready_at: string | null; ready_by: string | null; started_by: string | null;
   client: { id: string; phone: string | null; name: string; email: string | null } | null; client_name: string | null;
   ticket_lines: { id: string; kind: string; service_id: string | null; staff_id: string | null; name: string; minutes: number | null; amount_cents: number; price_from: boolean; reason: string | null; approval_id: string | null; removed_at: string | null; sort: number; gift_card_id: string | null;
     source: "desk" | "phone"; desk_seen_at: string | null; tech_removed_at: string | null; price_open: boolean; added_at: string | null }[];
@@ -104,7 +116,7 @@ export async function pullTickets(salonId: string, staffName: (id: string) => st
   const sb = getSupabase();
   if (!sb || !live) return;
   let q = sb.from("tickets")
-    .select("id,number,status,created_at,note,opened_by,client_name,client:clients(id,phone,name,email),ticket_lines(id,kind,service_id,staff_id,name,minutes,amount_cents,price_from,reason,approval_id,removed_at,sort,gift_card_id,source,desk_seen_at,tech_removed_at,price_open,added_at),payments(id,method,status,gift_card_id,given_cents,amount_cents,fee_cents,card_brand,card_last4,at,taken_by)")
+    .select("id,number,status,created_at,note,opened_by,client_name,ready_at,ready_by,started_by,client:clients(id,phone,name,email),ticket_lines(id,kind,service_id,staff_id,name,minutes,amount_cents,price_from,reason,approval_id,removed_at,sort,gift_card_id,source,desk_seen_at,tech_removed_at,price_open,added_at),payments(id,method,status,gift_card_id,given_cents,amount_cents,fee_cents,card_brand,card_last4,at,taken_by)")
     .eq("salon_id", salonId).neq("status", "voided");
   q = onlyId ? q.eq("id", onlyId) : q.gte("created_at", since);
   const { data, error } = await q.order("created_at", { ascending: false }).limit(200);
@@ -128,6 +140,7 @@ export async function pullTickets(salonId: string, staffName: (id: string) => st
     merge({
       id: r.id, salonId, number: r.number, status: r.status === "voided" ? "open" : r.status, createdAt: r.created_at, note: r.note,
       openedBy: r.opened_by ?? undefined,
+      readyAt: r.ready_at, readyBy: r.ready_by ? staffName(r.ready_by) : null, startedBy: r.started_by ? staffName(r.started_by) : null,
       client: r.client ? { id: r.client.id, phone: r.client.phone ?? "", name: r.client.name || r.client_name || "", ...(r.client.email ? { email: r.client.email } : {}) }
         : r.client_name ? { phone: "", name: r.client_name } : undefined,
       lines: lines.filter((l) => l.kind === "service").map((l) => ({
@@ -227,6 +240,12 @@ export async function saveNow(t: Ticket) {
   return r;
 }
 
+/** Front desk lets the tech add more to a ticket they sent for billing (ticket_reopen_tech, logged). Needs internet. */
+export async function reopenForTech(id: string) {
+  if (live) await rpc("ticket_reopen_tech", { p_ticket: id });
+  patchLocal(id, { readyAt: null, readyBy: null });
+}
+
 /** Server already has this change (gift card used, ticket paid by gift card): save it on the device only. */
 export function patchLocal(id: string, patch: Partial<Ticket>) {
   const t = getTicket(id);
@@ -235,3 +254,21 @@ export function patchLocal(id: string, patch: Partial<Ticket>) {
 
 /** Local-only change (no server send), e.g. which receipt was picked. */
 function putLocal(t: Ticket) { load()[t.id] = t; persist(); }
+
+/** Every ticket kept on this device (the Find anything box searches these, no internet needed). */
+export const allTickets = (): Ticket[] => Object.values(load());
+/** Open tickets on this device for the menu badge (Design laws: Zeigarnik). `salonId` undefined = all (test copy).
+ *  `ready` = how many a tech already finished ("Ready to pay"). */
+export function useOpenCount(salonId: string | undefined) {
+  const [n, setN] = useState({ open: 0, ready: 0 });
+  useEffect(() => {
+    const f = () => {
+      const open = Object.values(load()).filter((t) => t.status === "open" && (salonId === undefined || t.salonId === salonId) && (t.lines.length > 0 || !!t.client?.name || !!t.number));
+      setN((x) => (x.open === open.length && x.ready === open.filter((t) => t.readyAt).length ? x : { open: open.length, ready: open.filter((t) => t.readyAt).length }));
+    };
+    f();
+    listeners.add(f);
+    return () => void listeners.delete(f);
+  }, [salonId]);
+  return n;
+}

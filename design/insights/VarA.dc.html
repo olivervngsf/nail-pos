@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Numbers A Coach</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#16161A}a:hover{color:#5E5E66}
+</style>
+</helmet>
+<div class="ns">
+<div class="ns-app">
+  <nav class="rail" aria-label="Menu">
+    <div class="logo">LD</div>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Today</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Checkout</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7"/></svg>Clients</a>
+    <a class="on" href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Numbers</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Close day</a>
+    <div style="flex:1"></div>
+    <a href="#" aria-label="My profile"><span class="av">LN</span></a>
+  </nav>
+  <div class="ns-col">
+    <header class="ns-bar">
+      <span class="ns-tog" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></span>
+      <div class="t"><b>Numbers</b><span>November · vs October</span><span class="own">Owner only</span></div>
+      <div class="seg"><span>Week</span><span class="on">Month</span><span>Year</span></div>
+      <span class="pill ok"><span class="dot"></span>Saved</span>
+      <button class="btn primary" type="button">Share report</button>
+    </header>
+    <main class="ns-main">
+      <section class="card pad" style="padding:28px">
+        <span class="eyebrow">November so far · Lotus Demo Nails</span>
+        <p class="lead" style="margin-top:8px">$48,260 in sales, <span style="white-space:nowrap">▲ 8% vs October</span>. Your best month yet.</p>
+        <p class="p" style="margin-top:6px">Gel manicures and builder gel brought most of the growth. Tuesday and Wednesday afternoons are still quiet, and 41 regulars have not been back in 6+ weeks.</p>
+        <div class="mini">
+          <div><span class="cap2">Avg ticket</span><b>$62</b><span class="up">▲ $4</span></div>
+          <div><span class="cap2">Came back</span><b>64%</b><span class="dn">▼ 3 pts</span></div>
+          <div><span class="cap2">New clients</span><b>96</b><span class="up">▲ 14</span></div>
+          <div><span class="cap2">Sales / staff hour</span><b>$38</b><span class="up">▲ $2</span></div>
+          <div><span class="cap2">Walked out</span><b>9</b><span class="dn">▲ 3 · ~$540</span></div>
+        </div>
+      </section>
+
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <span class="h2">Ideas for this week</span><span class="cap2">Facts first. Nothing is sent until you tap.</span>
+      </div>
+      <div class="g g2e">
+        <sc-for list="{{ideas}}" as="it" hint-placeholder-count="4">
+          <article class="idea">
+            <div class="k"><span class="ic" aria-hidden="true">{{it.icon}}</span><span class="eyebrow">{{it.kind}}</span></div>
+            <div class="f">{{it.fact}}</div>
+            <p class="p">{{it.why}}</p>
+            <div class="acts"><button class="btn primary" type="button" style="height:36px;font-size:14px">{{it.btn}}</button><button class="btn" type="button">{{it.btn2}}</button></div>
+          </article>
+        </sc-for>
+      </div>
+
+      <div class="g g2">
+        <section class="card pad">
+          <div class="hd"><span class="h2">Top services</span><span class="cap2">by sales · sold</span></div>
+          <div class="ls">
+            <sc-for list="{{svcs}}" as="s" hint-placeholder-count="6">
+              <div class="li">
+                <span class="n">{{s.n}}</span>
+                <span class="svc"><b>{{s.name}}</b><span>{{s.sold}} sold · {{s.price}}</span></span>
+                <span class="r">{{s.sales}}<br><span class="{{s.cls}}">{{s.tr}}</span></span>
+                <span class="share"><i style="width:{{s.w}}"></i></span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <section class="card pad">
+            <div class="hd"><span class="h2">Where new clients came from</span></div>
+            <sc-for list="{{src}}" as="r" hint-placeholder-count="4">
+              <div class="hb"><span>{{r.name}}</span><span class="tr"><i style="width:{{r.w}}"></i></span><b>{{r.n}}</b></div>
+            </sc-for>
+          </section>
+          <section class="card pad">
+            <div class="hd"><span class="h2">Busy and quiet</span></div>
+            <div class="ls">
+              <div class="li"><span class="si bd">✕</span><span><b>Sat 11 AM–1 PM</b><br><span class="cap2">Full · 9 walked out this month</span></span><span></span></div>
+              <div class="li"><span class="si wt">!</span><span><b>Tue + Wed 1–4 PM</b><br><span class="cap2">Chairs 35% full</span></span><span></span></div>
+              <div class="li"><span class="si ok">✓</span><span><b>Fri 4–7 PM</b><br><span class="cap2">Best hours · $62 avg ticket</span></span><span></span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <p class="foot">Facts only — you decide. Updates every minute; offline shows the last saved time (10:59 AM). <span class="sample">Sample data</span></p>
+    </main>
+    <nav class="ns-tabs" aria-label="Menu">
+      <a href="#">Today</a><a href="#">Calendar</a><a href="#">Checkout</a><a class="on" href="#">Numbers</a><a href="#">More</a>
+    </nav>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      ideas: [
+        { icon: '↗', kind: 'Promote', fact: 'Builder gel ▲ 41% — your fastest riser', why: '58 sold at $68. Clients who get it spend $84 per visit, $22 more than average.', btn: 'Make promo text', btn2: 'Feature on booking page' },
+        { icon: '◷', kind: 'Fill quiet hours', fact: 'Tue + Wed 1–4 PM: chairs 35% full', why: 'About 24 empty chair hours a week. A small deal only in those hours fills them without cutting Saturday prices.', btn: 'Make a quiet-hour deal', btn2: 'See the heat map' },
+        { icon: '↺', kind: 'Bring back', fact: '41 regulars not back in 6+ weeks', why: 'They used to come every 3 weeks and spent about $3,900 a month together. 28 said yes to texts.', btn: 'Text 28 clients', btn2: 'See the list' },
+        { icon: '+', kind: 'Sell more', fact: 'French tip on 18% of gel manicures', why: 'Kim adds it on 34% of hers. If the team matched Kim: about +$240 a month.', btn: 'Show the team', btn2: 'Add-ons by tech' }
+      ],
+      svcs: [
+        { n: 1, name: 'Gel color manicure', sold: 212, price: '$45', sales: '$9,540', tr: '▲ 12%', cls: 'up', w: '100%' },
+        { n: 2, name: 'Deluxe spa pedicure', sold: 148, price: '$48', sales: '$7,104', tr: '▲ 4%', cls: 'up', w: '74%' },
+        { n: 3, name: 'Acrylic full set', sold: 104, price: '$48', sales: '$4,992', tr: '▼ 6%', cls: 'dn', w: '52%' },
+        { n: 4, name: 'Dipping powder', sold: 96, price: '$48', sales: '$4,608', tr: '▲ 18%', cls: 'up', w: '48%' },
+        { n: 5, name: 'Builder gel', sold: 58, price: '$68', sales: '$3,944', tr: '▲ 41%', cls: 'up', w: '41%' },
+        { n: 6, name: 'Pink and white', sold: 31, price: '$70', sales: '$2,170', tr: '▼ 15%', cls: 'dn', w: '23%' }
+      ],
+      src: [
+        { name: 'Walk-in', n: 41, w: '100%' },
+        { name: 'Booking page', n: 28, w: '68%' },
+        { name: 'Google', n: 15, w: '37%' },
+        { name: 'Friend sent them', n: 12, w: '29%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -14,9 +14,10 @@ test("team list: tiles filter, groups, status words, quick invite", async ({ pag
   await expect(page.locator(".tm-gh")).toHaveCount(3);
 });
 
-// Oliver (Nov 28): who-to-show is a dropdown on the right of the bar (not chips); on phones the tiles sit 3 in a row.
+// Oliver (Nov 28): who-to-show is a dropdown on the right of the bar. Dec 14 (Settings rule R6): no stat tiles, the
+// status filters are one line of small round chips.
 for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }], ["desktop", { width: 1280, height: 800 }]] as const) {
-  test(`team bar on ${name}: role dropdown right-aligned, filters the list; compact tiles`, async ({ page }, info) => {
+  test(`team bar on ${name}: role dropdown right-aligned, filters the list; status chips on one line`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "sizes set by hand below; run once");
     await page.setViewportSize(size);
     await page.goto("/settings/team");
@@ -32,10 +33,34 @@ for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", {
     await page.getByTestId("tile-invited").click();
     await expect(role).toHaveValue("invited");
     if (name === "phone") {
-      const tops = await page.locator(".tm-tiles .tm-tile:visible").evaluateAll((els) => els.slice(0, 3).map((e) => Math.round(e.getBoundingClientRect().top)));
-      expect(new Set(tops).size).toBe(1); // first 3 tiles share one row
+      const tops = await page.locator(".tm-need .chip:visible").evaluateAll((els) => els.slice(0, 2).map((e) => Math.round(e.getBoundingClientRect().top)));
+      expect(new Set(tops).size).toBe(1); // first 2 chips share one row
     }
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(wide).toBeLessThanOrEqual(0);
+  });
+}
+
+// Dec 12 (Oliver's screenshot): Add member opened under the Settings window's header + X, covering Mobile.
+// Drawers now sit on top of the window: every field can be tapped, Tab stays inside, Esc closes only the drawer.
+for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }], ["desktop", { width: 1280, height: 800 }]] as const) {
+  test(`add member drawer on ${name}: on top of Settings, focus kept inside, Esc closes only it`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "sizes set by hand below; run once");
+    await page.setViewportSize(size);
+    await page.goto("/settings/team");
+    await page.locator("button", { hasText: /Add member/ }).first().click();
+    const drawer = page.getByRole("dialog", { name: /Add member/ });
+    await expect(drawer).toBeVisible();
+    const onTop = await page.evaluate(() => ["#m-name", "#m-phone"].every((s) => {
+      const el = document.querySelector(s)!; const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+    }));
+    expect(onTop).toBe(true);
+    await page.locator("#m-phone").fill("4085551234");
+    for (let i = 0; i < 30; i++) await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest(".drawer, .dlg"))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
+    await expect(page).toHaveURL(/\/settings\/team/);
   });
 }

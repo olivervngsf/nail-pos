@@ -4,9 +4,11 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Appt } from "@/lib/booking/appts";
-import { fmtMin } from "@/lib/booking/grid";
+import { fmtMin, hm } from "@/lib/booking/grid";
 import { liveBoard, mmss, waitLabel, type BoardRow } from "@/lib/booking/board";
 import { onGrid, waitedMin, type TurnFact } from "@/lib/booking/turns";
+import StatusIcon from "@/components/StatusIcon";
+import { techTold, type Told } from "@/lib/checkinAlerts";
 
 const COLOR: Record<BoardRow["state"], string> = { busy: "#2A55B0", break: "#5E5E66", soon: "#C2410C", free: "#1F7A33", out: "#8E8E93" };
 
@@ -16,14 +18,16 @@ function useSecond() {
   return now;
 }
 
-export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, onOpen, onBook }: {
-  waiting: Appt[]; dayList: Appt[]; order: TurnFact[]; nextId: string | null;
+export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, onOpen, onBook, told = {} }: {
+  waiting: Appt[]; dayList: Appt[]; order: TurnFact[]; nextId: string | null; told?: Record<string, Told[]>;
   onSeat: (a: Appt) => void; onWalkIn: () => void; onOpen: (id: string) => void; onBook: (staffId: string) => void;
 }) {
   const t = useTranslations("calendar");
+  const tc = useTranslations("checkin");
   const nowMs = useSecond();
   const d = new Date(nowMs), nowSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
   const rows = liveBoard(order, dayList, nowSec);
+  // Live sessions (Dec 14, Oliver): a busy tech row gets the blue light trace (kit .trace-over), always on.
   const busy = rows.filter((r) => r.state === "busy").length, free = rows.filter((r) => r.state === "free").length;
   const sorted = [...waiting].sort((a, b) => (a.arrivedAt || a.start).localeCompare(b.arrivedAt || b.start));
   const waits = sorted.map((a) => waitedMin(a, nowMs));
@@ -52,11 +56,11 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
 
       <div className="eyebrow" style={{ padding: "8px 6px 2px" }}>{t("lbTechs")}</div>
       {rows.map((r) => {
-        const c = COLOR[r.state];
+        const c = r.state === "soon" && r.here ? "#2F9E44" : COLOR[r.state]; // checked in = green (colour rule, Dec 13)
         const line = r.state === "busy" ? `${r.appt?.client?.name || t("walkIn")} · ${r.appt?.services.map((s) => s.name).join(" + ") || ""}`
           : r.state === "break" ? t("lbOnBreak")
           : r.state === "soon" ? `${r.appt?.client?.name || t("walkIn")} · ${fmtMin(Math.floor((r.secs! + nowSec) / 60))}`
-          : r.state === "free" ? `${r.nextAt === null ? t("lbFreeDay") : t("lbFreeNext", { min: Math.round((r.nextAt - nowSec) / 60), time: fmtMin(Math.floor(r.nextAt / 60)) })} · ${t("turns", { n: r.turns })}`
+          : r.state === "free" ? `${r.nextAt === null ? t("lbFreeDay") : t("lbFreeNext", { ...hm((r.nextAt - nowSec) / 60), time: fmtMin(Math.floor(r.nextAt / 60)) })} · ${t("turns", { n: r.turns })}`
           : t("lbOff");
         const label = r.state === "busy" ? t("lbBusy") : r.state === "break" ? t("brk") : r.state === "soon" ? (r.here ? t("lbHere") : r.secs! < 0 ? t("lbLate") : t("lbNextUp"))
           : r.state === "free" ? t("lbFree") : t("lbNotIn");
@@ -66,11 +70,15 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
           <button key={r.id} type="button" className={`lb-row ${r.state}`} onClick={act} disabled={r.state === "out"} data-testid={`lb-${r.name}`}>
             <span className="av" style={{ width: 32, height: 32, fontSize: 13, boxShadow: `0 0 0 2px #fff, 0 0 0 3.5px ${c}` }}>{r.name[0]}</span>
             <span className="lb-mid">
-              <span className="lb-n">{r.name}<span className="lb-st" style={{ color: c }}>{label}</span>{nextId === r.id && <span className="tag jade cal-next">{t("next")}</span>}</span>
+              <span className="lb-n">{r.name}<span className="lb-st" style={{ color: c }}>{label}</span>{nextId === r.id && <span className="tag jade cal-next">{t("next")}</span>}
+                {r.state === "soon" && r.here && r.appt && (() => { const k = techTold(told[r.appt.id], r.appt.staffId); return k
+                  ? <span className="ci-mark" data-testid="lb-told" title={k.seenAt ? tc("lbSeen", { name: r.name }) : tc("lbSent", { name: r.name })}><StatusIcon tone={k.seenAt ? "good" : "watch"} size={14} label={k.seenAt ? tc("lbSeen", { name: r.name }) : tc("lbSent", { name: r.name })} /></span>
+                  : null; })()}</span>
               <span className="lb-s">{line}</span>
               {(r.state === "busy" || r.state === "break") && <span className="lb-bar"><i style={{ width: `${r.pct}%`, background: timerColor }} /></span>}
             </span>
             <span className="lb-timer" style={{ color: timerColor }}>{r.state === "free" ? t("lbBook") : r.secs !== null ? mmss(r.secs) : ""}</span>
+            {r.state === "busy" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
           </button>);
       })}
     </div>

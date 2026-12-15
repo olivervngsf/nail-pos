@@ -10,8 +10,13 @@ import { addToMenu, onMenu, readCustom } from "@/lib/booking/menu";
 
 type Svc = { id?: string; name: string; minutes: number; cents: number };
 
-export function CustomService({ desk, cats, cat0, onAdd, onClose, onMenuChanged }: {
-  desk: Desk; cats: string[]; cat0: string; onAdd: (s: Svc) => void; onClose: () => void; onMenuChanged?: () => void;
+/** What the box needs from the desk. A tech's phone passes the same shape with `menu={false}`. */
+export type CustomCtx = Pick<Desk, "mode" | "salonId" | "services"> & { me: Pick<Desk["me"], "role"> };
+
+export function CustomService({ desk, cats, cat0, onAdd, onClose, onMenuChanged, menu = true }: {
+  desk: CustomCtx; cats: string[]; cat0: string; onAdd: (s: Svc) => void; onClose: () => void; onMenuChanged?: () => void;
+  /** false = "this booking only", no Save to the menu (tech phone). */
+  menu?: boolean;
 }) {
   const t = useTranslations("calendar");
   const [f, setF] = useState({ name: "", price: "", min: "" });
@@ -69,17 +74,17 @@ export function CustomService({ desk, cats, cat0, onAdd, onClose, onMenuChanged 
         <input className="inp" inputMode="decimal" placeholder={t("b2_customPrice")} aria-label={t("b2_customPrice")} value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} style={{ height: 40 }} data-testid="cx-price" />
         <input className="inp" inputMode="numeric" placeholder={t("b2_customMin")} aria-label={t("b2_customMin")} value={f.min} onChange={(e) => setF({ ...f, min: e.target.value })} style={{ height: 40 }} />
       </div>
-      <label className="bk-save" data-testid="cx-save">
+      {menu && <label className="bk-save" data-testid="cx-save">
         <input type="checkbox" checked={save} onChange={(e) => { setSave(e.target.checked); setErr(""); }} />
         <span><b>{t("b2_saveMenu")}</b><span className="cap" style={{ display: "block" }}>{t("b2_saveMenuSub")}</span></span>
-      </label>
+      </label>}
       {save && <>
         <span className="cap">{t("b2_saveGroup")}</span>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{[...new Set([...cats, "Custom"])].map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{c}</Chip>)}</div>
       </>}
       {save && dup && <span className="hint err">{t("b2_saveDup")}</span>}
       {err && <span className="hint err" data-testid="cx-err">{err}</span>}
-      {!save && <span className="cap">{t("b2_customNote")}</span>}
+      {!save && <span className="cap">{t(menu ? "b2_customNote" : "b2_customNoteOnly")}</span>}
       <div style={{ display: "flex", gap: 8 }}>
         <Button onClick={onClose}>{t("b2_cancel")}</Button>
         <Button variant="primary" onClick={add} disabled={!s || busy || (save && dup)} data-testid="cx-add">{save ? t("b2_saveAdd") : t("b2_customAdd")}</Button>

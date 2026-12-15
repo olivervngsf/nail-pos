@@ -1,15 +1,18 @@
 "use client";
 // Front desk / owner home (desktop + iPad). Session 1: who's in, clock in/out by PIN, switch person,
 // make this a salon device, salon switcher for owners with several salons, sign out.
+import { setupLabel } from "@/lib/onboarding/data";
+import SetupChecklist from "@/components/SetupChecklist";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ROLE_LABEL, SMS_ON, forgetDevice, getDevice, isSignedIn, makeSalonDevice, myMemberships, pinMessage, rpc,
   type Device, type Membership, type PinResult, type Role,
 } from "@/lib/auth";
 import PaymentsCard from "@/components/PaymentsCard";
 import WalkInStrip from "./WalkInStrip";
+import TodayBoard, { TodayViews, savedTodayView } from "./TodayBoard";
 import { NeedsAttention, OwnerKpis } from "./TodayInsights";
 import { getActing, idleMs, setActing as shareActing, touchActing } from "@/lib/desk";
 import FacesLock from "@/components/FacesLock";
@@ -23,6 +26,11 @@ const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("en
 
 export default function TodayDesk() {
   const router = useRouter();
+  // List · Calendar · Board (design "Twenty CRM ideas" frame C): ?view=board, else the view this device used last.
+  const q = useSearchParams().get("view");
+  const [saved, setSaved] = useState<"list" | "board">("list");
+  useEffect(() => setSaved(savedTodayView()), []);
+  const view = q === "board" || q === "list" ? q : saved;
   const [ms, setMs] = useState<Membership[] | null>(null);
   const [salonId, setSalonId] = useState<string>("");
   const [staff, setStaff] = useState<Staff[]>([]);
@@ -81,7 +89,7 @@ export default function TodayDesk() {
   }, []);
   useEffect(() => { if (acting) touch(); return () => clearTimeout(idle.current); }, [acting, touch]);
 
-  if (!SMS_ON) return <Centered><h1 className="h2">Sign-in is off in this test copy</h1><p className="cap">Real accounts run on the live site with text codes.</p></Centered>;
+  if (!SMS_ON) return view === "board" ? <TodayBoard /> : <Centered><h1 className="h2">Sign-in is off in this test copy</h1><p className="cap">Real accounts run on the live site with text codes.</p><TodayViews value="list" /></Centered>;
   if (err) return <Centered><h1 className="h2">Something went wrong</h1><p className="hint err">{err}</p><Button onClick={() => location.reload()}>Try again</Button></Centered>;
   if (!ms) return <div className="app" aria-busy="true" />;
 
@@ -113,6 +121,8 @@ export default function TodayDesk() {
     );
   }
 
+  if (view === "board") return <div style={{ display: "contents" }} onPointerDown={acting ? touch : undefined}><TodayBoard /></div>;
+
   return (
     <div className="app" onPointerDown={acting ? touch : undefined}>
       <LeftMenu active="Today" salonInitials={me.salon_name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()} />
@@ -124,13 +134,15 @@ export default function TodayDesk() {
               {ms.map((m) => <option key={m.salon_id} value={m.salon_id}>{m.salon_name}</option>)}
             </select>
           )}
+          <TodayViews value="list" />
           <SyncPill />
           {isDevice && acting && <Button data-testid="switch-person" title="Lock · show faces" onClick={() => { setLastId(acting.membership_id); void lockDevice(device?.id, acting.membership_id); setActing(null); }}>
             <Avatar name={acting.name} />{acting.name} · {ROLE_LABEL[acting.role]}<span className="cap">· Lock</span></Button>}
         </TopBar>
         <OfflineBanner />
-        <main style={{ padding: 24, display: "flex", flexDirection: "column", gap: 20, maxWidth: 980, width: "100%" }}>
-          {salonId && canAdmin && <OwnerKpis salonId={salonId} />}
+        <main style={{ padding: 24, display: "flex", flexDirection: "column", gap: 20, width: "100%", boxSizing: "border-box" }}>
+          {salonId && canAdmin && me.setup_step >= 9 && <SetupChecklist salonId={salonId} hideWhenDone />}
+          {salonId && me.role === "owner" && <OwnerKpis salonId={salonId} />}
           {salonId && <WalkInStrip salonId={salonId} />}
           {salonId && <NeedsAttention salonId={salonId} staff={staff} />}
 
@@ -158,7 +170,7 @@ export default function TodayDesk() {
               <div className="group">
                 {me.role === "owner" && me.setup_step < 9 && (
                   <div className="row set">
-                    <span className="g"><b style={{ fontWeight: 600 }}>Finish salon setup</b><span className="cap">Step {me.setup_step + 1} of 10</span></span>
+                    <span className="g"><b style={{ fontWeight: 600 }}>Finish salon setup</b><span className="cap">{setupLabel(me.setup_step)}</span></span>
                     <Button size="sm" variant="primary" onClick={() => router.push("/setup")}>Continue</Button>
                   </div>
                 )}

@@ -10,9 +10,10 @@ import { useTranslations } from "next-intl";
 import { Banner, Button, Toast } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { rpc } from "@/lib/auth";
+import { DEMO_DESK } from "@/lib/desk";
 import {
-  LEVELS, OK_PERMS, SET_PERMS, applyLevel, cachedPerms, can, diffFromDefaults, levelOf, storePerms,
-  type EditRole, type Level, type Perm, type RolePerms,
+  LEVELS, OK_PERMS, SET_PERMS, TECH_BOOK, TECH_PERMS, applyLevel, cachedPerms, can, diffFromDefaults, levelOf, storePerms,
+  type EditRole, type Level, type Perm, type RolePerms, type TechPerm,
 } from "@/lib/roles";
 import SettingsShell, { SaveCheck, type Access } from "../SettingsShell";
 
@@ -34,6 +35,10 @@ const WORDS: Record<Perm, W> = {
   "set.clients": ["Clients + booking", "Booking page, reminders, texting, loyalty, gift cards", "Khách + đặt lịch", "Trang đặt lịch, nhắc lịch, tin nhắn, tích điểm, thẻ quà"],
   "set.money": ["Pay the team", "Payout sheet", "Trả lương", "Bảng lương"],
   "set.safety": ["Safety + records", "Activity log, support access", "An toàn + lịch sử", "Nhật ký hoạt động, quyền hỗ trợ"],
+  "tech.book": ["Book their own clients", "From My day on their phone, only their free times", "Tự đặt lịch cho khách", "Từ Lịch hôm nay trên điện thoại, chỉ giờ trống của mình"],
+  "tech.edit": ["Change their own bookings", "New time or service", "Sửa lịch của mình", "Đổi giờ hoặc dịch vụ"],
+  "tech.cancel": ["Cancel their own bookings", "Never once the ticket is paid", "Hủy lịch của mình", "Không bao giờ khi phiếu đã trả tiền"],
+  "tech.clients": ["See their clients", "Clients tab on their phone: only clients they did or booked, phone ••last 4", "Xem khách của mình", "Tab Khách trên điện thoại: chỉ khách mình làm hoặc đặt, số ••4 cuối"],
 };
 const LEVEL_WORDS: Record<EditRole, Partial<Record<Level, [string, string, string, string]>>> = {
   manager: {
@@ -63,6 +68,13 @@ function Form({ a }: { a: Access }) {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
   const load = (p: RolePerms) => { setSaved(p); setDraft(p); storePerms(a.salonId, p); };
+  // Techs for the per-tech switches (Dec 13). Test copy = the sample desk's techs (same ids the tech app uses).
+  const [techs, setTechs] = useState<{ id: string; name: string }[] | null>(null);
+  useEffect(() => {
+    if (a.demo) { setTechs(DEMO_DESK.staff.filter((x) => x.role === "tech").map((x) => ({ id: x.id, name: x.name }))); return; }
+    void rpc<{ id: string; name: string; role: string }[]>("team_list", { p_salon: a.salonId })
+      .then((l) => setTechs((l ?? []).filter((x) => x.role === "tech").map((x) => ({ id: x.id, name: x.name })))).catch(() => setTechs([]));
+  }, [a.demo, a.salonId]);
 
   useEffect(() => {
     if (a.demo) { load(cachedPerms(a.salonId)); return; }
@@ -70,10 +82,13 @@ function Form({ a }: { a: Access }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [a.demo, a.salonId]);
 
-  if (!a.owner) return <div className="card pad" data-testid="roles-owner-only">{T("Only the owner can change roles + permissions.", "Chỉ chủ tiệm mới đổi được quyền.")}</div>;
-  if (!saved) return <div className="card pad" aria-busy="true">{T("Loading…", "Đang tải…")}</div>;
+  if (!a.owner) return <div className="rem-lead" data-testid="roles-owner-only">{T("Only the owner can change roles + permissions.", "Chỉ chủ tiệm mới đổi được quyền.")}</div>;
+  if (!saved) return <div aria-busy="true">{T("Loading…", "Đang tải…")}</div>;
 
-  const flip = (role: EditRole, k: Perm) => setDraft((d) => ({ ...d, [role]: { ...(d[role] ?? {}), [k]: !can(d, role, k) } }));
+  const flip = (role: EditRole | "tech", k: Perm) => setDraft((d) => ({ ...d, [role]: { ...(d[role] ?? {}), [k]: !can(d, role, k) } }));
+  // One tech's own switch; tapping it back to the column's value drops it (diffFromDefaults).
+  const flipOwn = (id: string, k: TechPerm) => setDraft((d) => ({ ...d, techs: { ...(d.techs ?? {}), [id]: { ...(d.techs?.[id] ?? {}), [k]: !can(d, "tech", k, id) } } }));
+  const sameAsAll = (id: string) => setDraft((d) => { const rest = { ...(d.techs ?? {}) }; delete rest[id]; return { ...d, techs: rest }; });
   const clean = diffFromDefaults(draft);
   const changed = JSON.stringify(clean) !== JSON.stringify(diffFromDefaults(saved));
   const roleName = (r: EditRole) => (r === "manager" ? T("Manager", "Quản lý") : T("Front desk", "Lễ tân"));
@@ -94,6 +109,15 @@ function Form({ a }: { a: Access }) {
     return `${T("can", "được")} ${yes.join(", ")}.`;
   };
 
+  const ownTechs = Object.keys(clean.techs ?? {}).length;
+  const techShort = () => {
+    const yes = TECH_BOOK.filter((k) => can(draft, "tech", k)).map((k) => (vi ? WORDS[k][2] : WORDS[k][0]).toLowerCase());
+    const own = ownTechs ? ` ${T(ownTechs === 1 ? "1 tech has own rules." : `${ownTechs} techs have own rules.`, `${ownTechs} thợ có quyền riêng.`)}` : "";
+    if (!yes.length) return T("asks the desk for every booking.", "nhờ quầy cho mọi lịch hẹn.") + own;
+    return `${T("can", "được")} ${yes.join(", ")}.${own}`;
+  };
+  const SHORT: Record<TechPerm, [string, string]> = { "tech.book": ["Book", "Đặt"], "tech.edit": ["Change", "Sửa"], "tech.cancel": ["Cancel", "Hủy"], "tech.clients": ["Clients", "Khách"] };
+
   const cell = (r: EditRole, k: Perm) => {
     if (r === "front_desk" && k.startsWith("set.")) return <span className="rp-never" aria-label={T("Never", "Không bao giờ")}>—</span>;
     const on = can(draft, r, k);
@@ -104,17 +128,27 @@ function Form({ a }: { a: Access }) {
     );
   };
 
-  const section = (title: string, keys: readonly Perm[]) => (
+  const techCell = (k: Perm) => {
+    const on = can(draft, "tech", k);
+    const [en, , v] = WORDS[k];
+    return (
+      <button type="button" role="checkbox" aria-checked={on} aria-label={`${T("Tech", "Thợ")}: ${vi ? v : en}`} className={`rp-hit${on ? " is-on" : ""}`}
+        onClick={() => flip("tech", k)} data-testid={`perm-tech-${k}`}><span className="rp-box" aria-hidden><Check on={on} /></span></button>
+    );
+  };
+  const always = <span className="rp-always" role="img" aria-label={T("Always", "Luôn luôn")}><Check on /></span>;
+
+  const section = (title: string, keys: readonly Perm[], tech = false) => (
     <>
-      <div className="rp-sec" role="row"><span role="columnheader">{title}</span></div>
+      <div className={`rp-sec${tech ? " rp-sec-tech" : ""}`} role="row"><span role="columnheader">{title}</span>{tech && <span className="rp-sec-who" aria-hidden>{T("Tech", "Thợ")}</span>}</div>
       {keys.map((k) => {
         const [en, enSub, v, viSub] = WORDS[k];
         return (
           <div key={k} className="rp-row" role="row" data-testid={`perm-${k}`}>
             <span className="rp-what" role="rowheader"><b>{vi ? v : en}</b><span className="cap">{vi ? viSub : enSub}</span></span>
-            <span className="rp-c rp-fixed" role="cell"><span className="rp-always" role="img" aria-label={T("Always", "Luôn luôn")}><Check on /></span></span>
-            {ROLES.map((r) => <span key={r} className="rp-c" role="cell">{cell(r, k)}</span>)}
-            <span className="rp-c rp-fixed" role="cell"><span className="rp-never" aria-label={T("Never", "Không bao giờ")}>—</span></span>
+            <span className="rp-c rp-fixed" role="cell">{always}</span>
+            {ROLES.map((r) => <span key={r} className={`rp-c${tech ? " rp-fixed" : ""}`} role="cell">{tech ? always : cell(r, k)}</span>)}
+            <span className={`rp-c${tech ? " rp-tech" : " rp-fixed"}`} role="cell">{tech ? techCell(k) : <span className="rp-never" aria-label={T("Never", "Không bao giờ")}>—</span>}</span>
           </div>
         );
       })}
@@ -132,7 +166,7 @@ function Form({ a }: { a: Access }) {
         const cur = levelOf(draft, r);
         return (
           <div key={r} className="rp-levels" data-testid={`levels-${r}`}>
-            <div className="eyebrow">{roleName(r)}{!cur && <span className="rp-custom">{T("Custom", "Tùy chỉnh")}</span>}</div>
+            <h3 className="set-gh">{roleName(r)}{!cur && <span className="rp-custom">{T("Custom", "Tùy chỉnh")}</span>}</h3>
             <div className="rp-level-row" role="radiogroup" aria-label={roleName(r)}>
               {LEVELS[r].map((l) => {
                 const w = LEVEL_WORDS[r][l.key]!;
@@ -159,19 +193,49 @@ function Form({ a }: { a: Access }) {
         </div>
         {section(T("OK with their PIN", "Duyệt bằng PIN"), OK_PERMS)}
         {section(T("Open in Settings", "Mở trong Cài đặt"), SET_PERMS)}
+        {section(T("Own bookings on their phone", "Lịch của mình trên điện thoại"), TECH_BOOK, true)}
+        {section(T("Their phone", "Điện thoại của thợ"), ["tech.clients"], true)}
       </div>
+      {techs && techs.length > 0 && (
+        <section className="rp-own" data-testid="roles-techs" aria-label={T("Each tech", "Từng thợ")}>
+          <div className="rp-own-h"><h3 className="set-gh">{T("Each tech", "Từng thợ")}</h3>
+            <span className="cap">{T("Starts like the Tech column. Change a box to give one tech their own rule.", "Giống cột Thợ. Đổi một ô để thợ đó có quyền riêng.")}</span></div>
+          <div className="rp-own-list">
+            <div className="rp-own-row rp-own-head" aria-hidden><span />{TECH_PERMS.map((k) => <span key={k} className="rp-c">{vi ? SHORT[k][1] : SHORT[k][0]}</span>)}</div>
+            {techs.map((x) => {
+              const own = !!clean.techs?.[x.id];
+              return (
+                <div key={x.id} className="rp-own-row" data-testid={`tech-own-${x.id}`}>
+                  <span className="rp-own-who"><b>{x.name}</b>
+                    {own ? <button type="button" className="rp-own-reset" onClick={() => sameAsAll(x.id)} data-testid="tech-own-reset">{T("Own rules · Same as all", "Quyền riêng · Như mọi thợ")}</button>
+                      : <span className="cap">{T("Same as all techs", "Như mọi thợ")}</span>}</span>
+                  {TECH_PERMS.map((k) => {
+                    const on = can(draft, "tech", k, x.id);
+                    const [en, , v] = WORDS[k];
+                    return <span key={k} className="rp-c"><button type="button" role="checkbox" aria-checked={on} aria-label={`${x.name}: ${vi ? v : en}`}
+                      className={`rp-hit${on ? " is-on" : ""}`} onClick={() => flipOwn(x.id, k)} data-testid={`tech-own-${k}`}><span className="rp-box" aria-hidden><Check on={on} /></span></button></span>;
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <ul className="rem-notes">
         <li>{T("Grey tick = always (owner). Dash = never for that role. Techs see their own bookings, tickets and earnings only.",
           "Dấu xám = luôn được (chủ). Gạch = không bao giờ. Thợ chỉ thấy lịch, phiếu và tiền công của mình.")}</li>
+        <li>{T("Once a ticket is paid, a tech can't change or cancel it. Only you (or the desk) can change it or refund it.",
+          "Khi phiếu đã trả tiền, thợ không sửa hay hủy được. Chỉ bạn (hoặc quầy) mới sửa hoặc hoàn tiền.")}</li>
         <li>{T("Box off = someone who has it (you or a manager) types their PIN to OK it. Every OK is saved in the Activity log.",
           "Ô tắt = người có quyền (bạn hoặc quản lý) nhập PIN để duyệt. Mọi lần duyệt đều lưu trong Nhật ký hoạt động.")}</li>
       </ul>
 
       {/* In short (Nov 27): a calm card under the grid, not a floating bar; Save = ✓ in the header like every Settings page. */}
-      <section className="card rp-sum">
-        <span className="eyebrow">{T("In short", "Tóm lại")}</span>
+      <section className="rp-sum">
+        <h3 className="set-gh">{T("In short", "Tóm lại")}</h3>
         <span className="rp-short" data-testid="roles-short">
           {ROLES.map((r) => <span key={r}><b>{roleName(r)}</b> {short(r)}</span>)}
+          <span><b>{T("Tech", "Thợ")}</b> {techShort()}</span>
         </span>
         <Button variant="ghost" size="sm" disabled={busy || !Object.keys(clean).length} onClick={() => setDraft({})} data-testid="roles-reset">{T("Back to default", "Về mặc định")}</Button>
       </section>

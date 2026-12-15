@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Test version (NEXT_PUBLIC_SMS_LOGIN unset): any 6 digits sign in.
-test("owner goes from sign-up to a ready salon, and it survives a reload", async ({ page }) => {
+test("owner sets up a salon in 3 steps, and it survives a reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const foot = page.locator(".foot");
@@ -12,55 +12,64 @@ test("owner goes from sign-up to a ready salon, and it survives a reload", async
   await page.getByRole("button", { name: "Fill test code" }).click();
   await page.getByRole("button", { name: "Verify" }).click();
 
+  const next = page.getByTestId("setup-next");
+  // The main button says what's missing (never a grey button without a reason)
+  await expect(next).toHaveText("Add the salon name");
+  await expect(next).toBeDisabled();
   await page.fill("#salonName", "Mai Nails");
-  // No ZIP = no Continue (card readers + texting registration need the full address)
+  // No ZIP = can't go on (card readers + texting registration need the full address)
   await page.fill("#address", "1550 S Bascom Ave, Campbell");
-  await expect(foot.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await expect(next).toHaveText("Add street, city and ZIP");
   await page.fill("#address", "1550 S Bascom Ave, Campbell, CA 95008");
   await expect(page.getByTestId("setup-address-check")).toContainText("95008");
-  await foot.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator(".st")).toHaveCount(3); // Your salon · Menu · Team
+  await expect(page.locator(".mtop .cap")).toHaveText("Step 1 of 3");
+  await next.click(); // Next: menu
   await foot.getByRole("button", { name: "Use the template" }).click();
-  await expect(page.getByText("Check your services")).toBeVisible();
-  await foot.getByRole("button", { name: /Save \d+ services/ }).click();
+  await expect(page.getByText("Check your menu")).toBeVisible();
+  await expect(next).toHaveText(/Next: team · \d+ services/);
+  await next.click();
 
-  await page.getByRole("button", { name: "+ Add staff" }).click();
-  await page.fill("#nn", "Linh Tran");
-  await page.fill("#np", "4085550177");
-  await page.getByRole("button", { name: "Send invite" }).click();
-  await expect(page.getByText("Invite waiting")).toBeVisible();
-  // Edit the invite, then remove it and undo
-  await page.getByRole("button", { name: "Edit Linh Tran" }).click();
-  await page.fill("#nn", "Linh Tran Ngoc");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Linh Tran Ngoc", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Remove Linh Tran Ngoc" }).click();
-  await expect(page.getByText("Invite waiting")).toHaveCount(0);
+  // Team: name + mobile → Add → a chip
+  await expect(next).toHaveText("Finish · invite later");
+  await page.getByTestId("team-add").click();
+  await expect(page.getByText("Add their name")).toBeVisible();
+  await page.fill("#qn", "Linh Tran");
+  await page.fill("#qp", "4085550177");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("team-chip")).toHaveText(/Linh Tran · ••0177/);
+  await expect(next).toHaveText("Send 1 invite · Finish");
+  // Tap the chip: change role, then remove + undo
+  await page.getByTestId("team-chip").click();
+  const dlg = page.getByTestId("team-edit");
+  await dlg.getByRole("button", { name: "Front desk" }).click();
+  await dlg.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("team-chip")).toHaveText(/Front desk/);
+  await page.getByTestId("team-chip").click();
+  await page.getByTestId("team-edit").getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByTestId("team-chip")).toHaveCount(0);
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText("Invite waiting")).toBeVisible();
-  await foot.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByTestId("team-chip")).toHaveCount(1);
+  await next.click();
 
-  await page.getByRole("button", { name: "Connect with Stripe" }).click();
-  await page.getByRole("button", { name: "Agree and submit" }).click();
-  await foot.getByRole("button", { name: "Continue" }).click();
-  // Apple R6: Tap to Pay on iPhone is offered here (in a browser: where to turn it on later)
-  await expect(page.getByTestId("setup-tap-later")).toContainText("Tap to Pay on iPhone");
-  await page.fill("#pc", "tempo-quote-lima");
-  await page.getByRole("button", { name: "Connect reader" }).click();
-  await foot.getByRole("button", { name: "Continue" }).click();
-  await foot.getByRole("button", { name: "Skip for now" }).click(); // printer
-  await foot.getByRole("button", { name: "Continue" }).click(); // device
-  await foot.getByRole("button", { name: "Skip for now" }).click(); // clients
-  await page.getByRole("button", { name: "Charge $1.00 on the reader" }).click();
-  await expect(page.getByText("Paid $1.00")).toBeVisible();
-  await foot.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Mai Nails is ready" })).toBeVisible();
+  // Set up: the salon is open; the checklist shows 1 of 9 done, each row opens its real Settings page,
+  // and "Open Today" stays the only main button (no second dark "Next" here)
+  await expect(page.getByRole("heading", { name: "Mai Nails is set up" })).toBeVisible();
+  const list = page.getByTestId("setup-checklist");
+  await expect(list.getByTestId("checklist-count")).toHaveText("1 of 9 done");
+  await expect(list.getByTestId("check-salon")).toHaveAttribute("data-done", "1");
+  await expect(list.getByTestId("check-team")).toContainText("0 of 1 joined");
+  await expect(list.getByTestId("check-payments")).toHaveAttribute("href", "/settings/payments");
+  await expect(list.getByTestId("check-reader")).toHaveAttribute("href", "/settings/reader");
+  await expect(list.getByTestId("check-ticket")).toHaveAttribute("href", "/checkout?new=1");
+  await expect(list.getByTestId("checklist-next")).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Mai Nails is ready" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mai Nails is set up" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("salon info: closing before opening blocks Continue", async ({ page }) => {
+test("salon info: closing before opening says what to fix on the button", async ({ page }) => {
   await page.goto("/setup");
   await page.fill("#ph", "4085550110");
   await page.getByRole("button", { name: "Text me a code" }).click();
@@ -78,7 +87,8 @@ test("salon info: closing before opening blocks Continue", async ({ page }) => {
   await page.getByLabel("Mon opens").click();
   await page.getByRole("option", { name: "10:00 PM", exact: true }).click();
   await expect(page.getByText("Closes before it opens")).toBeVisible();
-  await expect(page.locator(".foot").getByRole("button", { name: "Continue" })).toBeDisabled();
+  await expect(page.getByTestId("setup-next")).toHaveText("Fix Mon hours");
+  await expect(page.getByTestId("setup-next")).toBeDisabled();
 });
 
 test("staff joins in Vietnamese, weak PIN refused, then clocks in", async ({ page }) => {
@@ -112,4 +122,34 @@ test("setup wizard has its layout (side steps on desktop, top bar on phone)", as
     await expect(page.locator(".mtop")).toHaveCSS("display", "flex");
   }
   await expect(page.locator(".foot")).toHaveCSS("position", "sticky");
+});
+
+test("owner can set up in Vietnamese", async ({ page }) => {
+  await page.goto("/setup");
+  await page.getByRole("button", { name: "Tiếng Việt" }).click();
+  await expect(page.getByLabel("Tên của bạn")).toBeVisible();
+  await page.fill("#ph", "4085550110");
+  await page.getByRole("button", { name: "Text me a code" }).click();
+  await page.getByRole("button", { name: "Fill test code" }).click();
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByTestId("setup-next")).toHaveText("Thêm tên tiệm");
+  await expect(page.locator(".mtop .cap")).toHaveText("Bước 1/3");
+  await expect(page.locator(".st.now")).toContainText("Tiệm của bạn");
+});
+
+test("menu check on a phone = one row per service, nothing scrolls sideways", async ({ page }, info) => {
+  test.skip(info.project.name === "desktop", "phone layout");
+  await page.goto("/setup");
+  await page.fill("#ph", "4085550110");
+  await page.getByRole("button", { name: "Text me a code" }).click();
+  await page.getByRole("button", { name: "Fill test code" }).click();
+  await page.getByRole("button", { name: "Verify" }).click();
+  await page.fill("#salonName", "Mai Nails");
+  await page.fill("#address", "1550 S Bascom Ave, Campbell, CA 95008");
+  await page.getByTestId("setup-next").click();
+  await page.getByRole("button", { name: "Use the template" }).click();
+  await expect(page.getByTestId("menu-rows")).toBeVisible();
+  await expect(page.locator(".svc-wide")).toBeHidden();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(wide).toBeLessThanOrEqual(1);
 });

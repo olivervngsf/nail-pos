@@ -366,7 +366,7 @@ function AddSalon({ live, onClose, onMade, copy, inviteText }: {
           <Field id="a-phone" label="Owner mobile" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: fmtPhone(e.target.value) })} />
           <Field id="a-email" label="Owner email (optional)" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
           {err && <div className="hint err" role="alert">{err}</div>}
-          <p className="cap">The owner signs in with this phone (or email) and the salon is theirs. They finish the 10 setup steps themselves.</p>
+          <p className="cap">The owner signs in with this phone (or email) and the salon is theirs. They finish 3 short setup steps themselves.</p>
         </div>
       )}
     </Drawer>

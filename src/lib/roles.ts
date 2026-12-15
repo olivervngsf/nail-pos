@@ -7,22 +7,40 @@ import { rpc, type Role } from "@/lib/auth";
 
 export const OK_PERMS = ["ok.discount", "ok.refund", "ok.close", "ok.client", "ok.menu"] as const;
 export const SET_PERMS = ["set.salon", "set.team", "set.pay", "set.clients", "set.money", "set.safety"] as const;
-export type Perm = (typeof OK_PERMS)[number] | (typeof SET_PERMS)[number];
+/** What a tech may do with their OWN bookings on their phone (Oliver, Dec 12). All on unless the owner turns one off.
+ *  The database checks the same switches (staff_book, staff_appt_change, staff_appt_cancel). A paid ticket is always locked. */
+export const TECH_PERMS = ["tech.book", "tech.edit", "tech.cancel", "tech.clients"] as const;
+/** The three booking switches (Roles → "Own bookings on their phone"). `tech.clients` = Clients tab, OFF by default (Oliver, Dec 15). */
+export const TECH_BOOK = ["tech.book", "tech.edit", "tech.cancel"] as const;
+export type TechPerm = (typeof TECH_PERMS)[number];
+export type Perm = (typeof OK_PERMS)[number] | (typeof SET_PERMS)[number] | TechPerm;
 export type EditRole = "manager" | "front_desk";
-export type RolePerms = Partial<Record<EditRole, Partial<Record<Perm, boolean>>>>;
+export type PermRole = EditRole | "tech";
+/** Per-tech switches (Oliver, Dec 13): `techs[membershipId]` = only what differs from the "all techs" column. */
+export type TechOwn = Record<string, Partial<Record<TechPerm, boolean>>>;
+export type RolePerms = Partial<Record<PermRole, Partial<Record<Perm, boolean>>>> & { techs?: TechOwn };
 export type OkPurpose = "discount" | "refund" | "close" | "client" | "menu";
 
 /** What a role may do before the owner changes anything (= how the app worked before this page). */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- same shape as the database's _role_perm_default(role, perm)
 export function permDefault(role: Role, perm: Perm): boolean {
+  if (perm === "tech.clients") return false; // Clients tab hidden for techs until the owner turns it on
+  if (perm.startsWith("tech.")) return true;
   if (role === "owner") return true;
   if (role === "manager") return true;
   return false; // front desk + tech: no OKs, no Settings
 }
 
-/** May this role do it in this salon? Front desk never opens Settings; techs never OK anything. */
-export function can(perms: RolePerms | null | undefined, role: Role, perm: Perm): boolean {
+/** May this role do it in this salon? Front desk never opens Settings; techs never OK anything.
+ *  Tech powers: pass the tech's membership id to use their own switches first (same rule as the database's _tech_may). */
+export function can(perms: RolePerms | null | undefined, role: Role, perm: Perm, who?: string): boolean {
   if (role === "owner") return true;
+  if (perm.startsWith("tech.")) {
+    if (role !== "tech") return role === "manager" || role === "front_desk"; // the desk is never limited by tech switches
+    const own = who ? perms?.techs?.[who]?.[perm as TechPerm] : undefined;
+    if (typeof own === "boolean") return own;
+    const v = perms?.tech?.[perm];
+    return typeof v === "boolean" ? v : permDefault(role, perm);
+  }
   if (role !== "manager" && role !== "front_desk") return false;
   if (role === "front_desk" && perm.startsWith("set.")) return false;
   const v = perms?.[role]?.[perm];
@@ -42,6 +60,17 @@ export function diffFromDefaults(p: RolePerms): RolePerms {
     }
     if (Object.keys(one).length) out[r] = one;
   }
+  const tech: Partial<Record<Perm, boolean>> = {};
+  for (const k of TECH_PERMS) { const v = p.tech?.[k]; if (typeof v === "boolean" && v !== permDefault("tech", k)) tech[k] = v; }
+  if (Object.keys(tech).length) out.tech = tech;
+  // Each tech: only switches that differ from the "all techs" column (so changing the column later still reaches them).
+  const techs: TechOwn = {};
+  for (const [id, own] of Object.entries(p.techs ?? {})) {
+    const one: Partial<Record<TechPerm, boolean>> = {};
+    for (const k of TECH_PERMS) { const v = own?.[k]; if (typeof v === "boolean" && v !== can(out, "tech", k)) one[k] = v; }
+    if (Object.keys(one).length) techs[id] = one;
+  }
+  if (Object.keys(techs).length) out.techs = techs;
   return out;
 }
 

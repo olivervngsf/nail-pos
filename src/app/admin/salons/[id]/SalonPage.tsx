@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
-import { fmtPhone } from "@/lib/onboarding/data";
+import { fmtPhone, setupLabel } from "@/lib/onboarding/data";
 import { MOOD, TEXTING, USE, alertsFor, daysSinceCheckin, isLive, pilotDay, pilotDaysLeft, planOf, PLAN_CENTS, stripeState, usageOf, type SalonFacts, type Texting } from "@/lib/admin/health";
 import { COLUMN_LABEL, TONE_LABEL, ago, healthRow, type Column, type Tone } from "@/lib/admin/signals";
 import { GROUPS, TEXT_KIND, dayIn, describe, lastDays, sampleSalon, sampleSignals, stripeEvent, whoLabel, type Group, type SalonDetail, type Signals } from "@/lib/admin/salon";
@@ -98,7 +98,7 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
           <div><span className="cap">Plan</span><b><StatusIcon tone={row.cells.bills.tone} size={14} />{row.cells.bills.word}</b><span className="cap">{row.cells.bills.tip}</span></div>
           <div><span className="cap">Last talk</span><b><StatusIcon tone={row.cells.talks.tone} size={14} />{s.checkin_at ? `${daysSinceCheckin(s, o.now)} days ago` : "Never"}</b><span className="cap">{s.checkin_by ?? "—"}{mood ? ` · ${mood}` : ""}</span></div>
           <div><span className="cap">This week</span><b>{USE[usageOf(s)]}</b><span className="cap">vs their usual week</span></div>
-          <div><span className="cap">Setup</span><b>{isLive(s) ? "10 of 10" : `${Math.min(s.setup_step + 1, 10)} of 10`}</b><span className="cap">{s.owner_joined ? "Owner joined" : "Owner not joined"}</span></div>
+          <div><span className="cap">Setup</span><b>{isLive(s) ? "Done" : setupLabel(s.setup_step)}</b><span className="cap">{s.owner_joined ? "Owner joined" : "Owner not joined"}</span></div>
           <div><span className="cap">Texting</span><b><StatusIcon tone={row.cells.texting.tone} size={14} />{TEXTING[texting][0]}</b><span className="cap">{row.cells.texting.tip}</span></div>
           <div><span className="cap">Support access</span><b>Off</b><span className="cap">Owner turns it on</span></div>
         </div>
@@ -329,9 +329,9 @@ function Totals({ s, d }: { s: SalonFacts; d: SalonDetail | null }) {
   return (
     <div className="card pad" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div className="ad-tiles" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
-        <div><div className="eyebrow">Today</div><div className="money" data-testid="salon-today">{$0(s.cents_today)}</div><div className="cap">{s.tickets_today} tickets</div></div>
-        <div><div className="eyebrow">Last 7 days</div><div className="money">{d ? $0(wk("cents")) : "…"}</div><div className="cap">{d ? `${wk("tickets")} tickets` : ""}</div></div>
-        <div><div className="eyebrow">Avg ticket (7 days)</div><div className="money">{d && wk("tickets") ? $0(wk("cents") / wk("tickets")) : "–"}</div><div className="cap">card + cash, with tips</div></div>
+        <div><div className="eyebrow">Today</div><div className="money" data-count="hero" data-testid="salon-today">{$0(s.cents_today)}</div><div className="cap">{s.tickets_today} tickets</div></div>
+        <div><div className="eyebrow">Last 7 days</div><div className="money" data-count>{d ? $0(wk("cents")) : "…"}</div><div className="cap">{d ? `${wk("tickets")} tickets` : ""}</div></div>
+        <div><div className="eyebrow">Avg ticket (7 days)</div><div className="money" data-count>{d && wk("tickets") ? $0(wk("cents") / wk("tickets")) : "–"}</div><div className="cap">card + cash, with tips</div></div>
       </div>
       {d && <div className="ad-bars" role="img" aria-label="Sales per day, last 8 days">
         {days.map((x, i) => (

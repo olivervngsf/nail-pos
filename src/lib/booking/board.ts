@@ -27,14 +27,15 @@ export function liveBoard(staff: { id: string; name: string; clockedIn: boolean;
     const mine = live.filter((a) => a.staffId === s.id).sort((a, b) => a.start.localeCompare(b.start));
     const base = { id: s.id, name: s.name, turns: s.turns, appt: null, secs: null, pct: 0, nextAt: null, here: false };
     if (!s.clockedIn) return { ...base, state: "out" };
-    // In the chair until the booked end; after that it's "ready for bill" on the grid and the tech counts as free (same as turns).
-    const cur = mine.find((a) => secOf(a.start) <= nowSec && secOf(a.end) > nowSec && (a.status === "arrived" || isBlocked(a)));
+    // In the chair until the booked end (or until the tech tapped Finish = ready to pay, Dec 14); after that it's "ready for bill" on the grid and the tech counts as free (same as turns).
+    const cur = mine.find((a) => secOf(a.start) <= nowSec && secOf(a.end) > nowSec && (a.status === "arrived" || isBlocked(a)) && !a.readyAt);
     if (cur) {
       const st = secOf(cur.start), en = secOf(cur.end);
       return { ...base, state: isBlocked(cur) ? "break" : "busy", appt: cur, secs: en - nowSec, pct: Math.min(100, Math.max(0, Math.round(((nowSec - st) / Math.max(1, en - st)) * 100))) };
     }
     const next = mine.find((a) => !isBlocked(a) && a.status !== "arrived" && secOf(a.end) > nowSec);
-    if (next && secOf(next.start) - nowSec <= SOON) return { ...base, state: "soon", appt: next, secs: secOf(next.start) - nowSec, here: isHere(next) };
+    // A client who already checked in makes the tech "Checked in" right away, even when the booking is later (Dec 13).
+    if (next && (secOf(next.start) - nowSec <= SOON || isHere(next))) return { ...base, state: "soon", appt: next, secs: secOf(next.start) - nowSec, here: isHere(next) };
     return { ...base, state: "free", nextAt: next ? secOf(next.start) : null };
   });
   const rank: Record<BoardState, number> = { busy: 0, break: 1, soon: 2, free: 3, out: 4 };

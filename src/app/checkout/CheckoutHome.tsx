@@ -1,6 +1,8 @@
 "use client";
 // Checkout home: open tickets (this desk + others), paid today, New ticket. Two layouts (List / Cards, HomeViews.tsx);
 // the owner picks one for the salon in Settings → Payments.
+import { keepFrom } from "@/lib/flowBack";
+import { useLivePull } from "@/lib/live";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -9,6 +11,7 @@ import { getActing, useDesk } from "@/lib/desk";
 import { NEW_FOR } from "@/lib/clients";
 import { pullTickets, putTicket, useTickets } from "@/lib/checkout/store";
 import { type Ticket } from "@/lib/checkout/ticket";
+import { shareGo } from "@/lib/sharedNav";
 import { useHomeLayout } from "@/lib/checkout/homeLayout";
 import HomeView, { ScanBox } from "./HomeViews";
 import { formatCents } from "@/lib/money";
@@ -53,26 +56,24 @@ export default function CheckoutHome() {
   const wide = useWide();
   const snug = useSnug();
 
-  useEffect(() => {
-    if (!desk || desk.mode !== "live") return;
+  useEffect(() => { if (desk?.mode === "live") keepTapWarm(desk.salonId); }, [desk]); // iPhone app: Tap to Pay ready before the first tap
+  useLivePull(desk?.salonId, desk?.mode === "live", () => {
+    if (!desk) return;
     const name = (id: string) => desk.staff.find((s) => s.id === id)?.name ?? "";
-    const pull = () => void pullTickets(desk.salonId, name, startOfDay()).catch(() => { /* offline: device copy */ });
-    pull();
-    keepTapWarm(desk.salonId); // iPhone app: Tap to Pay ready before the first tap (no-op elsewhere)
-    const iv = setInterval(pull, 30_000);
-    return () => clearInterval(iv);
-  }, [desk]);
+    void pullTickets(desk.salonId, name, startOfDay()).catch(() => { /* offline: device copy */ });
+  }, ["tickets", "ticket_lines", "payments"]);
 
   // "New ticket" from a client's profile: /checkout?new=1 with the client waiting in this tab.
   useEffect(() => {
-    if (!desk || !new URLSearchParams(location.search).has("new")) return;
+    const qs = new URLSearchParams(location.search);
+    if (!desk || !qs.has("new")) return;
     let client: Ticket["client"];
     try { client = JSON.parse(sessionStorage.getItem(NEW_FOR) ?? "null") ?? undefined; sessionStorage.removeItem(NEW_FOR); } catch { /* none */ }
     const acting = getActing();
     const id = crypto.randomUUID();
     putTicket({ id, salonId: desk.salonId, status: "open", createdAt: new Date().toISOString(), lines: [], tips: {}, note: "", client,
       openedBy: acting?.membership_id ?? desk.me.membership_id, deviceId: desk.device?.id });
-    router.replace(`/checkout/${id}`);
+    router.replace(keepFrom(`/checkout/${id}`, qs)); // back to the client's page after paying (F3)
   }, [desk, router]);
 
   // Scan a ticket slip (NetumScan types the QR link + Enter), or type a ticket number.
@@ -135,7 +136,7 @@ export default function CheckoutHome() {
         <OfflineBanner />
         <main className="co-home ck-home" data-layout={layout}>
           <HomeView inBar={wide} layout={layout} open={open} paid={paid} scan={scan} setScan={setScan} onScan={() => void openScanned(scan)} scanMsg={scanMsg} demo={desk.mode === "demo"}
-            onNew={newTicket} go={(x, pay) => router.push(`/checkout/${x.id}${pay ? "?pay=1" : ""}`)} />
+            onNew={newTicket} go={(x, pay) => shareGo(document.querySelector<HTMLElement>(`[data-share="ticket-${x.id}"]`), () => router.push(`/checkout/${x.id}${pay ? "?pay=1" : ""}`))} />
         </main>
       </div>
       <TapIntro desk={desk} />

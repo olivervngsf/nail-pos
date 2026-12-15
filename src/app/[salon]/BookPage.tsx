@@ -2,11 +2,11 @@
 // Public booking page (polishosapp.com/<salon>). Booking board BookWeb W1–W8: door (me / group), services, nail tech,
 // time (only times where every service fits), details (phone first, welcome back, texts consent, note), done.
 // No account, no app. Where the client came from (?src=google|website|instagram|qr|text) stays on the booking.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Amenities } from "@/components/Amenities";
 import { useTranslations } from "next-intl";
-import { Button, Chip } from "@/components/kit";
+import { Button, Chip, Swap } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { e164 } from "@/lib/auth";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
@@ -16,6 +16,7 @@ import { bookingIcs } from "@/lib/booking/ics";
 
 type View = "door" | "services" | "staff" | "time" | "details" | "done";
 const ORDER: View[] = ["services", "staff", "time", "details"];
+const rankOf = (v: View) => (v === "door" ? -1 : ORDER.indexOf(v));
 const PH = ["#C9A79A", "#B07C8E", "#8C9C88", "#D7B88F", "#6E7A8C"];
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
@@ -40,7 +41,7 @@ export function Header({ page, home }: { page: Page; home?: (() => void) | null 
   const [viewing, setViewing] = useState<number | null>(null);
   const map = page.salon.address ? `https://maps.google.com/?q=${encodeURIComponent(`${page.salon.name}, ${page.salon.address}`)}` : null;
   return (
-    <header className="bw-hdr">
+    <header className="bw-hdr lux warm">
       {home === null ? <div className="bw-logo">{initials(page.salon.name)}</div>
         : home ? <button type="button" className="bw-logo bw-home" aria-label={t("home", { salon: page.salon.name })} data-testid="bw-home" onClick={home}>{initials(page.salon.name)}</button>
         : <a className="bw-logo bw-home" aria-label={t("home", { salon: page.salon.name })} data-testid="bw-home" href={`/${page.salon.slug}`}>{initials(page.salon.name)}</a>}
@@ -103,6 +104,46 @@ function PhotoViewer({ photos, start, onClose }: { photos: Page["photos"]; start
   );
 }
 
+/** Open days in one row with ‹ › to page back and forward (a mouse can't swipe, and the row is wider than the card).
+ *  Shows the month of the days in view; the picked day scrolls into view. */
+function DayStrip({ days, day, onPick }: { days: string[]; day: string; onPick: (d: string) => void }) {
+  const t = useTranslations("book");
+  const ref = useRef<HTMLDivElement>(null);
+  const [ends, setEnds] = useState({ start: true, end: false, month: "" });
+  const check = useCallback(() => {
+    const el = ref.current; if (!el) return;
+    const kids = Array.from(el.children) as HTMLElement[];
+    const first = kids.find((k) => k.offsetLeft + k.offsetWidth > el.scrollLeft + 4);
+    const d = first?.dataset.day ?? days[0];
+    setEnds({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
+      month: d ? fromDayKey(d).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "" });
+  }, [days]);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    el.querySelector<HTMLElement>(".bw-day.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    check();
+    const ro = new ResizeObserver(check); ro.observe(el);
+    return () => ro.disconnect();
+  }, [check, day]);
+  const page = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: "smooth" });
+  return (
+    <div className="bw-dstrip">
+      <div className="bw-dhead">
+        <span className="cap" data-testid="days-month">{ends.month}</span>
+        <span className="bw-dnavs">
+          <button type="button" className="bw-dnav" aria-label={t("daysBack")} data-testid="days-back" disabled={ends.start} onClick={() => page(-1)}>‹</button>
+          <button type="button" className="bw-dnav" aria-label={t("daysNext")} data-testid="days-next" disabled={ends.end} onClick={() => page(1)}>›</button>
+        </span>
+      </div>
+      <div className="bw-days" ref={ref} onScroll={check}>{days.map((d) => {
+        const dt = fromDayKey(d);
+        return <button key={d} type="button" data-day={d} className={`bw-day${d === day ? " on" : ""}`} aria-pressed={d === day} onClick={() => onPick(d)}>
+          <span className="cap">{d === dayKey(new Date()) ? t("today") : dt.toLocaleDateString("en-US", { weekday: "short" })}</span><b>{dt.getDate()}</b></button>;
+      })}</div>
+    </div>
+  );
+}
+
 function Flow({ page }: { page: Page }) {
   const t = useTranslations("book");
   const sp = useSearchParams();
@@ -154,6 +195,25 @@ function Flow({ page }: { page: Page }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, day, key, page]);
 
+  // No times on the picked day: look ahead (up to 14 open days) for the next day that has one, offer it in one tap.
+  const [nextOpen, setNextOpen] = useState<{ day: string; start: number } | null>(null);
+  useEffect(() => {
+    setNextOpen(null);
+    if (view !== "time" || !slots || slots.length > 0) return;
+    let off = false;
+    void (async () => {
+      const ahead = days.filter((d) => d > day).slice(0, 14);
+      const req = guests.map((x) => ({ staffId: x.staffId, minutes: minsOf(x) }));
+      for (const d of ahead) {
+        const s = await loadSlots(page, d, req).catch(() => null);
+        if (off || s === null) return;
+        if (s.length) { setNextOpen({ day: d, start: s[0] }); return; }
+      }
+    })();
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slots, view, day]);
+
   // Returning client: first name once the phone is complete.
   useEffect(() => {
     if (!phoneOk(phone)) { setBack(null); return; }
@@ -166,9 +226,15 @@ function Flow({ page }: { page: Page }) {
   const hasPhone = phone.trim() !== "", hasEmail = email.trim() !== "";
   const contactOk = (hasPhone || hasEmail) && (!hasPhone || phoneOk(phone)) && (!hasEmail || emailOk(email));
   const idx = ORDER.indexOf(view);
-  const canNext = view === "services" ? guests.every((x) => x.serviceIds.length > 0) : view === "time" ? slot !== null : view === "details" ? contactOk && name.trim() !== "" : true;
+  // First guest with nothing picked yet: Continue names them and jumps there, never a silent grey button.
+  const missing = guests.findIndex((x) => x.serviceIds.length === 0);
+  const pickFor = (i: number) => (i === 0 && !group ? t("pickOne") : t("pickFor", { name: guestLabel(i) }));
+  const detailsWhy = view !== "details" ? "" : !hasPhone && !hasEmail ? t("needContact") : hasPhone && !phoneOk(phone) ? t("needPhone")
+    : hasEmail && !emailOk(email) ? t("needEmail") : name.trim() === "" ? t("needName") : "";
+  const canNext = view === "services" ? missing < 0 : view === "time" ? slot !== null : view === "details" ? contactOk && name.trim() !== "" : true;
   const next = async () => {
     setMsg("");
+    if (view === "services" && missing >= 0) { setGi(missing); setQ(""); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (view !== "details") { setView(ORDER[idx + 1]); return; }
     if (slot === null) return;
     setBusy(true);
@@ -180,12 +246,41 @@ function Flow({ page }: { page: Page }) {
       }
       else {
         setMsg(t(r.reason === "taken" ? "taken" : r.reason === "too_many" ? "tooMany" : "bad"));
-        if (r.reason === "taken") { setSlot(null); setView("time"); }
+        if (r.reason === "taken") { setSlot(null); goBackTo("time"); }
       }
     } catch { setMsg(t("offline")); }
     setBusy(false);
   };
+  // Going back (Dec 12, Oliver: "is there a way to go to the previous step"): every step forward is a browser history
+  // entry, so the browser / phone Back button goes one step back; the step names on top and the Back button walk
+  // back the same history, so the two never disagree. The booked screen never goes back into the form.
+  const fromPop = useRef(false);
+  const viewRef = useRef(view);
+  useEffect(() => {
+    const prev = viewRef.current; viewRef.current = view;
+    if (fromPop.current) { fromPop.current = false; return; }
+    if (view === "done") window.history.replaceState({ bw: "done" }, "");
+    else if (rankOf(view) > rankOf(prev) && prev !== "done") window.history.pushState({ bw: view }, "");
+  }, [view]);
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      if (viewRef.current === "done") { restartRef.current(); return; }
+      const v = (e.state?.bw as View | undefined) ?? "door";
+      fromPop.current = true; setMsg(""); setView(v);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const goBackTo = (v: View) => {
+    const d = rankOf(v) - rankOf(view);
+    if (d >= 0) return;
+    setMsg("");
+    if ((window.history.state as { bw?: View } | null)?.bw === view) window.history.go(d);
+    else setView(v);
+  };
+  const restartRef = useRef(() => {});
   const restart = () => { setGuests([{ serviceIds: [] }]); setGi(0); setSlot(null); setNote(""); setDone(null); setMsg(""); setView("door"); window.scrollTo(0, 0); };
+  restartRef.current = restart;
 
   if (view === "door") return (
     <div className="bw">
@@ -280,21 +375,28 @@ function Flow({ page }: { page: Page }) {
       <div className="bw-body">
         <section className="bw-main">
           <div className="bw-steps">{ORDER.map((v, i) => (
-            <span key={v} className={i === idx ? "on" : i < idx ? "done" : ""}><b>{i < idx ? "✓" : i + 1}</b>{t(`step${v[0].toUpperCase()}${v.slice(1)}` as "stepServices")}</span>))}</div>
+            i < idx
+              ? <button key={v} type="button" className="done" data-testid={`step-${v}`} onClick={() => goBackTo(v)}><b>✓</b>{t(`step${v[0].toUpperCase()}${v.slice(1)}` as "stepServices")}</button>
+              : <span key={v} className={i === idx ? "on" : ""} aria-current={i === idx ? "step" : undefined}><b>{i + 1}</b>{t(`step${v[0].toUpperCase()}${v.slice(1)}` as "stepServices")}</span>))}</div>
 
           {group && view === "services" && (
             <div className="bw-row">
               <span className="cap">{t("guests")}</span>
-              {guests.map((_, i) => <button key={i} type="button" className={`bw-guest${i === gi ? " on" : ""}`} onClick={() => setGi(i)}>{guestLabel(i)}</button>)}
-              {guests.length < max && <button type="button" className="bw-guest" data-testid="add-guest" onClick={() => { setGuests((a) => [...a, { serviceIds: [] }]); setGi(guests.length); }}>{t("addGuest")}</button>}
-              {gi > 0 && guests.length > 2 && <button type="button" className="bw-guest" onClick={() => { setGuests((a) => a.filter((_, i) => i !== gi)); setGi(0); }}>{t("removeGuest")}</button>}
+              {guests.map((x, i) => <button key={i} type="button" className={`bw-guest${i === gi ? " on" : ""}`} data-testid="guest-tab" onClick={() => { setGi(i); setQ(""); }}>{guestLabel(i)}{x.serviceIds.length === 0 && i !== gi ? <span className="bw-dot" aria-label={t("noService")} /> : null}</button>)}
+              {guests.length < max && <button type="button" className="bw-guest" data-testid="add-guest" onClick={() => { setGuests((a) => [...a, { serviceIds: [] }]); setGi(guests.length); setQ(""); }}>{t("addGuest")}</button>}
+              {gi > 0 && guests.length > 2 && <button type="button" className="bw-guest" onClick={() => { setGuests((a) => a.filter((_, i) => i !== gi)); setGi(0); setQ(""); }}>{t("removeName", { name: guestLabel(gi) })}</button>}
             </div>
           )}
 
+          <Swap k={view}>
           {view === "services" && (
             <div className="bw-stack in">
-              {group && gi > 0 && <input className="inp" aria-label={t("name")} placeholder={t("guestN", { n: gi + 1 })} value={g.name ?? ""} onChange={(e) => setG({ name: e.target.value })} />}
-              <input className="inp" type="search" placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
+              {group && gi > 0 && g.serviceIds.length === 0 && guests[0].serviceIds.length > 0 && (
+                <button type="button" className="bw-same" data-testid="same-as-me" onClick={() => setG({ serviceIds: [...guests[0].serviceIds] })}>
+                  {t("sameAsMe", { list: guests[0].serviceIds.map((id) => svc[id]?.name).filter(Boolean).join(", ") })}</button>
+              )}
+              {group && gi > 0 && <input className="inp" name="guest-name" autoComplete="off" data-testid="guest-name" aria-label={t("guestName")} placeholder={t("guestNamePh", { n: gi + 1 })} value={g.name ?? ""} onChange={(e) => setG({ name: e.target.value })} />}
+              <input className="inp" type="search" name="service-search" autoComplete="off" data-testid="svc-search" placeholder={t("search")} aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} />
               <div className="bw-chips">
                 <Chip on={!cat} onClick={() => setCat("")}>{t("all")}</Chip>
                 {cats.map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{c}</Chip>)}
@@ -322,12 +424,18 @@ function Flow({ page }: { page: Page }) {
                 <div key={i} className="bw-stack">
                   {group && <b>{guestLabel(i)}</b>}
                   <div className="bw-chips">
-                    {[{ id: null as string | null, name: t("anyone") }, ...page.staff].map((s) => (
-                      <button key={s.id ?? "any"} type="button" className={`bw-stf${(x.staffId ?? null) === s.id ? " on" : ""}`} data-testid="staff"
-                        onClick={() => setGuests((all) => all.map((y, j) => (j === i ? { ...y, staffId: s.id } : y)))}>
-                        <span className="av lg">{s.id ? initials(s.name) : "★"}</span><b>{s.name}</b>{!s.id && <span className="cap">{t("anyoneSub")}</span>}
-                      </button>
-                    ))}
+                    {[{ id: null as string | null, name: t("anyone") }, ...page.staff].map((s) => {
+                      // One tech per guest: a tech another guest picked can't be picked twice (each starts together).
+                      const by = s.id ? guests.findIndex((y, j) => j !== i && y.staffId === s.id) : -1;
+                      return (
+                        <button key={s.id ?? "any"} type="button" className={`bw-stf${(x.staffId ?? null) === s.id ? " on" : ""}`} data-testid="staff"
+                          disabled={by >= 0} aria-pressed={(x.staffId ?? null) === s.id}
+                          onClick={() => setGuests((all) => all.map((y, j) => (j === i ? { ...y, staffId: s.id } : y)))}>
+                          <span className="av lg">{s.id ? initials(s.name) : "★"}</span><b>{s.name}</b>
+                          {!s.id ? <span className="cap">{t("anyoneSub")}</span> : by >= 0 ? <span className="cap" data-testid="staff-taken">{t("withGuest", { name: guestLabel(by) })}</span> : null}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -338,12 +446,14 @@ function Flow({ page }: { page: Page }) {
             <div className="bw-stack in">
               <div className="bw-row"><h2 className="h2 bw-grow">{t("pickTime")}</h2>
                 {slots && slots.length > 0 && <span className="tag jade">{t("nextFree", { when: `${day === dayKey(new Date()) ? t("today") : fromDayKey(day).toLocaleDateString("en-US", { weekday: "short" })} ${fmtMin(slots[0])}` })}</span>}</div>
-              <div className="bw-days">{days.map((d) => {
-                const dt = fromDayKey(d);
-                return <button key={d} type="button" className={`bw-day${d === day ? " on" : ""}`} onClick={() => { setDay(d); setSlot(null); }}>
-                  <span className="cap">{d === dayKey(new Date()) ? t("today") : dt.toLocaleDateString("en-US", { weekday: "short" })}</span><b>{dt.getDate()}</b></button>;
-              })}</div>
-              {slots === null ? <p className="cap" aria-busy="true">…</p> : slots.length === 0 ? <p className="cap" data-testid="no-times">{t("noTimes")}</p> : dayParts.map(([k, a, b]) => {
+              <DayStrip days={days} day={day} onPick={(d) => { setDay(d); setSlot(null); }} />
+              {slots === null ? <p className="cap" aria-busy="true">…</p> : slots.length === 0 ? (
+                <div className="bw-none" data-testid="no-times">
+                  <p className="cap">{t("noTimes")}</p>
+                  {nextOpen && <Button data-testid="next-open" onClick={() => { setDay(nextOpen.day); setSlot(null); }}>
+                    {t("nextOpen", { when: `${fromDayKey(nextOpen.day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${fmtMin(nextOpen.start)}` })}</Button>}
+                </div>
+              ) : dayParts.map(([k, a, b]) => {
                 const part = slots.filter((m) => m >= a && m < b);
                 return part.length ? <div key={k} className="bw-stack"><div className="eyebrow">{t(k)}</div>
                   <div className="bw-slots">{part.map((m) => <button key={m} type="button" className={`bw-slot${slot === m ? " on" : ""}`} data-testid="slot" onClick={() => setSlot(m)}>{fmtMin(m)}</button>)}</div></div> : null;
@@ -374,23 +484,51 @@ function Flow({ page }: { page: Page }) {
               </div>
             </div>
           )}
+          </Swap>
           {msg && <p className="hint err" role="alert">{msg}</p>}
         </section>
 
         <aside className="bw-cart">
           <div className="h2 bw-more">{t("visit")}</div>
-          {items.length === 0 ? <p className="cap bw-more">{t("nothing")}</p> : guests.map((x, i) => x.serviceIds.length ? (
-            <div key={i} className="bw-stack bw-more">
-              {group && <span className="eyebrow">{guestLabel(i)}</span>}
-              {x.serviceIds.map((id) => svc[id] && <div key={id} className="bw-line"><span className="bw-grow">{svc[id].name}<span className="cap">{dur(svc[id].minutes)}</span></span><span className="num">{svc[id].from ? "from " : ""}{formatCents(svc[id].cents)}</span></div>)}
-            </div>) : null)}
-          {view !== "services" && slot !== null && <div className="bw-line"><span className="cap">{fromDayKey(day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span><b>{fmtMin(slot)}</b></div>}
-          <div className="bw-line bw-more"><span className="cap">{t("totalTime")}</span><b>{dur(longest)}</b></div>
-          <div className="bw-line bw-total"><span>{t("total")}<span className="cap bw-phone-only"> · {dur(longest)}</span></span><b className="num" data-testid="total">{hasFrom ? "from " : ""}{formatCents(total)}</b></div>
+          {view !== "services" && slot !== null && (
+            <div className="bw-cwhen bw-more" data-testid="cart-when">
+              <b>{fmtMin(slot)}</b>
+              <span className="cap">{fromDayKey(day).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })} · {dur(longest)}</span>
+            </div>
+          )}
+          {items.length === 0 ? <p className="cap bw-more">{t("nothing")}</p> : (
+            <div className="bw-cguests bw-more">
+              {guests.map((x, i) => {
+                if (!x.serviceIds.length && !group) return null;
+                const tech = x.staffId ? page.staff.find((s) => s.id === x.staffId)?.name : null;
+                const sub = x.serviceIds.reduce((a, id) => a + (svc[id]?.cents ?? 0), 0);
+                return (
+                  <div key={i} className="bw-cguest" data-testid="cart-guest">
+                    {group && (
+                      <div className="bw-chead">
+                        <b>{guestLabel(i)}</b>
+                        {x.serviceIds.length > 0 && <span className="num">{formatCents(sub)}</span>}
+                      </div>
+                    )}
+                    {group && tech && view !== "services" && <span className="cap">{t("withTech", { name: tech.split(" ")[0] })}</span>}
+                    {x.serviceIds.length === 0 && <button type="button" className="bw-link cap" onClick={() => { setGi(i); setQ(""); if (view !== "services") goBackTo("services"); }}>{t("noService")}</button>}
+                    {x.serviceIds.map((id) => svc[id] && (
+                      <div key={id} className="bw-cline">
+                        <span className="bw-grow">{svc[id].name}<span className="cap">{dur(svc[id].minutes)}</span></span>
+                        {(!group || x.serviceIds.length > 1 || svc[id].from) && <span className="num">{svc[id].from ? "from " : ""}{formatCents(svc[id].cents)}</span>}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <div className="bw-line bw-total"><span>{t("total")}<span className="cap bw-tt"> · {dur(longest)}</span></span><b className="num" data-testid="total">{hasFrom ? "from " : ""}{formatCents(total)}</b></div>
           <p className="cap bw-more">{t("tipNote")}</p>
-          <Button variant="primary" block disabled={!canNext || busy} data-testid="next" onClick={next}>
-            {view === "details" ? (group ? t("bookGroup", { n: guests.length }) : t("bookBtn")) : t("continue")}</Button>
-          <Button variant="ghost" block onClick={() => setView(idx > 0 ? ORDER[idx - 1] : "door")}>{t("back")}</Button>
+          {detailsWhy && <p className="cap bw-why" data-testid="next-why">{detailsWhy}</p>}
+          <Button variant="primary" block disabled={(!canNext && !(view === "services" && items.length > 0)) || busy} data-testid="next" onClick={next}>
+            {view === "details" ? (group ? t("bookGroup", { n: guests.length }) : t("bookBtn")) : (view === "services" && missing >= 0 && items.length > 0 ? pickFor(missing) : t("continue"))}</Button>
+          <Button variant="ghost" block data-testid="flow-back" onClick={() => goBackTo(idx > 0 ? ORDER[idx - 1] : "door")}>{t("back")}</Button>
         </aside>
       </div>
     </div>

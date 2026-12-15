@@ -2,6 +2,7 @@
 // Client profile, version D (design "Clients · 4 variations", Nov 17): header (masked phone, Show for owner/manager,
 // Edit on hover), 3 next-step cards, care note (whole salon) + private note (owner/manager), last visits, nail photos.
 // Desk: right side of /clients. Phone: /clients/[id] (D3) with a fixed bottom bar.
+import { withFrom } from "@/lib/flowBack";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ export function ClientProfile({ who, p, reload, say, onEdit, onHistory, phoneBar
   const bookHref = `/calendar?view=day&d=${dayKey(due && due.inDays > 0 ? due.on : new Date())}`;
   const newTicket = () => {
     try { sessionStorage.setItem(NEW_FOR, JSON.stringify({ id: p.id, phone: p.phone ?? "", name: p.name })); } catch { /* private mode */ }
-    router.push("/checkout?new=1");
+    router.push(withFrom("/checkout?new=1"));
   };
   const toggleShow = async () => {
     if (!showPh) { try { await phoneViewed(who, p); } catch (e) { return say((e as Error).message); } }
@@ -69,9 +70,9 @@ export function ClientProfile({ who, p, reload, say, onEdit, onHistory, phoneBar
           <div className="cap num cl2-sub">
             {p.number ? <span className="cl2-no" data-testid="client-number">{t("clientNo", { n: p.number })}</span> : null}
             <span data-testid="client-phone">{showPh ? phone(p.phone) : p.phone ? t("phoneMasked", { last4: last4(p.phone) }) : ""}</span>
-            {p.can_edit && p.phone && <button type="button" className="cl2-lock" onClick={() => void toggleShow()} title={t("lockShow")} data-testid="phone-show">
+            {p.can_edit && p.phone && <Button size="sm" className="act-sm" onClick={() => void toggleShow()} title={t("lockShow")} data-testid="phone-show">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>
-              {showPh ? t("hide") : t("show")}</button>}
+              {showPh ? t("hide") : t("show")}</Button>}
             <span><span className="cl2-sep">· </span>{t("since", { date: String(new Date(p.since).getFullYear()) })}<ConsentNote who={who} p={p} /></span>
           </div>
         </div>
@@ -150,7 +151,7 @@ export function ClientProfile({ who, p, reload, say, onEdit, onHistory, phoneBar
 }
 
 /** Care note (any staff) or private note (owner / manager). One text box, one job. */
-function NoteDrawer({ kind, who, p, onClose, onSaved }: { kind: "care" | "private"; who: Who; p: Profile; onClose: () => void; onSaved: () => void }) {
+export function NoteDrawer({ kind, who, p, onClose, onSaved }: { kind: "care" | "private"; who: Who; p: Profile; onClose: () => void; onSaved: () => void }) {
   const t = useTranslations("clients");
   const [v, setV] = useState(kind === "care" ? p.care : (p.private_note?.body ?? ""));
   const [busy, setBusy] = useState(false);
@@ -173,15 +174,16 @@ function NoteDrawer({ kind, who, p, onClose, onSaved }: { kind: "care" | "privat
 
 /** Texts: the latest recorded answer (proof of consent) for the desk: "texts ✓ Nov 24, booking page", "said STOP",
  *  or a yes on file with no record ("ask again": texts won't send until it is recorded). Words they saw on hover. */
-function ConsentNote({ who, p }: { who: Who; p: Profile }) {
+export function ConsentNote({ who, p, bare }: { who: Who; p: Profile; bare?: boolean }) {
+  const sep = bare ? "" : " · ";
   const t = useTranslations("clients");
   const date = useDate();
   const [list, setList] = useState<Consent[] | null>(null);
   useEffect(() => { let on = true; void clientConsent(who, p.id).then((l) => { if (on) setList(l); }); return () => { on = false; }; }, [who, p.id, p.texts_ok]);
-  if (!list) return p.texts_ok ? <> · {t("textsYes")}</> : null;
+  if (!list) return p.texts_ok ? <>{sep}{t("textsYes")}</> : null;
   const last = list[0];
-  if (!last) return p.texts_ok ? <> · <span style={{ color: "#B5470A" }} data-testid="consent-note">{t("consentNoRecord")}</span></> : null;
-  const where = last.source.startsWith("booking_page") ? t("consentPage") : last.source === "desk" ? t("consentDesk", { by: last.by ?? "" }) : last.source === "text_reply" ? t("consentText") : t("consentOther");
+  if (!last) return p.texts_ok ? <>{sep}<span style={{ color: "#B5470A" }} data-testid="consent-note">{t("consentNoRecord")}</span></> : null;
+  const where = last.source.startsWith("booking_page") ? t("consentPage") : last.source === "desk" ? (last.by ? t("consentDesk", { by: last.by }) : t("consentDeskAnon")) : last.source === "text_reply" ? t("consentText") : t("consentOther");
   const tip = [last.words ? `"${last.words}"` : "", t("consentRows", { n: list.length })].filter(Boolean).join(" · ");
-  return <> · <span data-testid="consent-note" title={tip}>{last.said === "yes" ? t("consentYes", { date: date(last.at), where }) : t("consentStop", { date: date(last.at), where })}</span></>;
+  return <>{sep}<span data-testid="consent-note" title={tip}>{last.said === "yes" ? t("consentYes", { date: date(last.at), where }) : t("consentStop", { date: date(last.at), where })}</span></>;
 }

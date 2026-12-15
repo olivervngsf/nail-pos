@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buckets, cameBack, kpis, more, periods, series, soFar, staffCsv, staffHours, staffTable, trend, type Facts } from "./kpis";
+import { buckets, cameBack, kpis, MAX_RANGE_DAYS, more, periods, rangeFor, rangeLabel, series, soFar, staffCsv, staffHours, staffTable, stepView, trend, type Facts } from "./kpis";
 
 // A fixed little salon week: Mon Nov 16 2026 … (local time).
 const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).toISOString();
@@ -91,5 +91,37 @@ describe("kpis from fixed rows", () => {
     expect(trend(110, 100)).toMatchObject({ dir: "up", good: true, pct: 10 });
     expect(trend(8, 12, "down")).toMatchObject({ dir: "down", good: true, delta: -4 });
     expect(trend(null, 5).dir).toBe("same");
+  });
+});
+
+describe("any day or range (Dec 2)", () => {
+  const now = new Date(2026, 11, 2, 12); // Wed Dec 2 2026, noon
+  it("a past month compares with the month before it and is not 'current'", () => {
+    const r = rangeFor({ per: "month", at: new Date(2026, 9, 15) }, now);
+    expect(r.cur).toEqual({ from: new Date(2026, 9, 1), to: new Date(2026, 10, 1) });
+    expect(r.cmp).toEqual({ from: new Date(2026, 8, 1), to: new Date(2026, 9, 1) });
+    expect(r.current).toBe(false);
+    expect(rangeFor({ per: "month", at: now }, now).current).toBe(true);
+  });
+  it("custom range = whole days, compared with the same number of days before; shape follows length", () => {
+    const r = rangeFor({ per: "custom", from: new Date(2026, 10, 20), to: new Date(2026, 10, 10) }, now); // picked backwards
+    expect(r.days).toBe(11);
+    expect(r.cur).toEqual({ from: new Date(2026, 10, 10), to: new Date(2026, 10, 21) });
+    expect(r.cmp).toEqual({ from: new Date(2026, 9, 30), to: new Date(2026, 10, 10) });
+    expect(r.shape).toBe("week");
+    expect(rangeFor({ per: "custom", from: new Date(2026, 8, 1), to: new Date(2026, 10, 30) }, now).shape).toBe("month");
+    expect(rangeFor({ per: "custom", from: new Date(2024, 0, 1), to: new Date(2026, 10, 30) }, now).days).toBe(MAX_RANGE_DAYS);
+  });
+  it("‹ › step back and forward, past today too", () => {
+    expect(stepView({ per: "day", at: now }, 1)).toEqual({ per: "day", at: new Date(2026, 11, 3, 12) });
+    expect(stepView({ per: "month", at: now }, -1)).toEqual({ per: "month", at: new Date(2026, 10, 1) });
+    const c = stepView({ per: "custom", from: new Date(2026, 10, 1), to: new Date(2026, 10, 7) }, -1);
+    expect(c).toEqual({ per: "custom", from: new Date(2026, 9, 25), to: new Date(2026, 9, 31) });
+  });
+  it("labels", () => {
+    const v = { per: "week" as const, at: new Date(2026, 10, 25) };
+    expect(rangeLabel(v, rangeFor(v, now).cur, "en-US")).toBe("Nov 23 – 29");
+    const m = { per: "month" as const, at: new Date(2026, 9, 3) };
+    expect(rangeLabel(m, rangeFor(m, now).cur, "en-US")).toBe("October 2026");
   });
 });

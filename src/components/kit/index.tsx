@@ -1,15 +1,22 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import RailAccount from "@/components/RailAccount";
 import { useTranslations } from "next-intl";
 import { getMenuHidden, onMenuHidden, setMenuHidden } from "@/lib/menuFold";
 import { retryParked, subscribe, syncNow, type SyncState } from "@/lib/offline/outbox";
 import { CreditRing } from "@/components/CreditRing";
+import ReadyAlerts from "@/components/ReadyAlerts";
 import { hide, isHidden, unhide, type Keep } from "@/lib/banners";
 import { collapseOut } from "@/lib/motion";
+import { useMe } from "@/lib/me";
+import { openFind, useFindOn } from "@/lib/find";
+import { SMS_ON } from "@/lib/auth";
+import { useOpenCount } from "@/lib/checkout/store";
+import { IconSwap } from "./IconSwap";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -117,6 +124,31 @@ export function Row({ size, title, sub, right, className, ...p }: Omit<React.HTM
     </div>
   );
 }
+/* ---------- settings rows (Dec 13, "Settings like Claude": DESIGN.md R1–R5) ---------- */
+/** One settings section: a plain heading (no card, no ALL CAPS) + optional grey lead line + its rows. */
+export function SettingSection({ title, lead, children, className, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title"> & { title?: ReactNode; lead?: ReactNode }) {
+  return (
+    <section className={cx("sset", className)} {...p}>
+      {title && <h2 className="sset-h">{title}</h2>}
+      {lead && <p className="sset-lead">{lead}</p>}
+      <div className="sset-rows">{children}</div>
+    </section>
+  );
+}
+/** One setting: label + one grey line on the left, ONE control on the right (Switch, small Button, `.sel`, value).
+ *  `href` = the whole row opens a sub-page (value + ›). `stack` = control goes under the text (long chip lists). */
+export function SettingRow({ label, desc, control, value, href, stack, wrap, off, className, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title"> & {
+  label: ReactNode; desc?: ReactNode; control?: ReactNode; value?: ReactNode; href?: string; stack?: boolean; wrap?: boolean; off?: boolean;
+}) {
+  const cls = cx("srow", stack && "stack", wrap && "wrap", off && "off", className);
+  const body = (
+    <>
+      <span className="srow-t"><span className="srow-l">{label}</span>{desc && <span className="srow-d">{desc}</span>}</span>
+      {(control || value || href) && <span className="srow-c">{value != null && <span className="srow-v">{value}</span>}{control}{href && <span className="srow-chev" aria-hidden>›</span>}</span>}
+    </>
+  );
+  return href ? <Link href={href} className={cls} {...(p as React.HTMLAttributes<HTMLAnchorElement>)}>{body}</Link> : <div className={cls} {...(p as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>;
+}
 export const Tag = ({ tone, children }: { tone?: "jade"; children: ReactNode }) => <span className={cx("tag", tone)}>{children}</span>;
 export const Avatar = ({ name, large, src, className }: { name: string; large?: boolean; src?: string; className?: string }) => (
   <span className={cx("av", large && "lg", src && "has-photo", className)} aria-hidden>
@@ -125,7 +157,7 @@ export const Avatar = ({ name, large, src, className }: { name: string; large?: 
   </span>
 );
 export const StatusPill = ({ tone, children }: { tone?: "ok" | "warn"; children: ReactNode }) => (
-  <span className={cx("pill", tone)}>{tone === "warn" ? <span aria-hidden>▲</span> : <span className="dot" aria-hidden />}{children}</span>
+  <span className={cx("pill", tone)}>{tone === "warn" ? <span aria-hidden>▲</span> : <span className="pill-ic" aria-hidden>✓</span>}{children}</span>
 );
 export function StatTile({ label, value, trend, on, onClick }: { label: string; value: ReactNode; trend?: { text: string; up: boolean }; on?: boolean; onClick?: () => void }) {
   return (
@@ -172,33 +204,106 @@ export const Skeleton = ({ lines = 3, label = "Loading" }: { lines?: number; lab
     {Array.from({ length: lines }, (_, i) => <span key={i} className="skel" style={{ height: 14, width: `${[72, 56, 64, 48][i % 4]}%` }} />)}
   </div>
 );
-export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => <div className="empty"><div className="h2">{title}</div>{children}</div>;
+/* Empty state (DESIGN.md T19): what it is + why + ONE button to fix it. Skip the button only for good news ("Nothing needs you"). */
+export const Empty = ({ title, children, action, testId }: { title: string; children?: ReactNode; action?: ReactNode; testId?: string }) =>
+  <div className="empty" data-testid={testId}><div className="h2">{title}</div>{children && <p className="empty-t">{children}</p>}{action && <div className="empty-a">{action}</div>}</div>;
 
 /* ---------- overlays ---------- */
-export function Drawer({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+/* Overlay layer (Dec 12): drawers + sheets render into <body>, never inside the screen that opened them.
+   Inside the Settings window they used to sit in its stacking layer, so the window's header + X painted over the
+   drawer and covered its first fields. One overlay on top: own scrim, focus kept inside, Esc closes only the top one. */
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const overlays: HTMLElement[] = []; // open drawers/sheets, newest last
+function useOverlay(box: RefObject<HTMLElement | null>, onClose?: () => void) {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setHost(document.body), []);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
-  return (
+    const el = box.current;
+    if (!host || !el) return;
+    overlays.push(el);
+    const before = document.activeElement as HTMLElement | null;
+    // Mouse screens: first field first (Add member → Name). Touch: the dialog itself, so no keyboard pops up.
+    const fine = window.matchMedia?.("(pointer: fine)").matches;
+    const first = (fine && el.querySelector<HTMLElement>(".drawer-b input:not([disabled]), .drawer-b select, .drawer-b textarea, .dlg-b input:not([disabled]), .dlg-b select, .dlg-b textarea")) || el;
+    if (!el.contains(document.activeElement)) first.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (overlays[overlays.length - 1] !== el) return; // only the top layer answers
+      if (e.key === "Escape" && closeRef.current) { e.stopPropagation(); closeRef.current(); return; }
+      if (e.key !== "Tab") return;
+      const f = Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => n.offsetParent !== null || n === document.activeElement);
+      if (!f.length) { e.preventDefault(); el.focus(); return; }
+      const a = f[0], z = f[f.length - 1];
+      if (!el.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+      else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", key);
+      const i = overlays.indexOf(el); if (i >= 0) overlays.splice(i, 1);
+      if (before && before.isConnected && !overlays.length) before.focus({ preventScroll: true });
+    };
+  }, [host, box]);
+  return host;
+}
+/** True inside the Settings window: there every panel opens as a box IN the window, never a side panel (Oliver, Dec 13). */
+export const InWindow = createContext(false);
+/** `eyebrow` = small grey caps label above the title, says what kind of thing this is ("Client"). */
+export function Drawer({ title, eyebrow, onClose, footer, children, className }: { title: string; eyebrow?: string; onClose: () => void; footer?: ReactNode; children: ReactNode; className?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const host = useOverlay(box, onClose);
+  const boxed = useContext(InWindow);
+  const ui = boxed ? (
     <>
-      <button className="scrim" aria-label="Close" onClick={onClose} />
-      <div className="drawer" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="drawer-h"><span style={{ flex: 1 }}>{title}</span><Button variant="ghost" size="sm" aria-label="Close" onClick={onClose}>✕</Button></div>
+      <button className="dlg-scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div ref={box} className={`dlg dlg-panel${className ? ` ${className}` : ""}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+        <div className="dlg-h"><h2 className="dlg-t">{eyebrow && <span className="eyebrow dh-eb" data-testid="drawer-eyebrow">{eyebrow}</span>}{title}</h2><button type="button" className="dlg-x" aria-label="Close" onClick={onClose}><XIcon /></button></div>
+        <div className="dlg-b">{children}</div>
+        {footer && <div className="dlg-f">{footer}</div>}
+      </div>
+    </>
+  ) : (
+    <>
+      <button className="scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div ref={box} className={`drawer${className ? ` ${className}` : ""}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+        <div className={`drawer-h${eyebrow ? " has-eb" : ""}`}><span className="dh-t">{eyebrow && <span className="eyebrow dh-eb" data-testid="drawer-eyebrow">{eyebrow}</span>}{title}</span><Button variant="ghost" size="sm" aria-label="Close" onClick={onClose}>✕</Button></div>
         <div className="drawer-b">{children}</div>
         {footer && <div className="drawer-f">{footer}</div>}
       </div>
     </>
   );
+  return host ? createPortal(ui, host) : null;
 }
-export function Sheet({ onClose, children, label }: { onClose: () => void; children: ReactNode; label: string }) {
-  return (
+/** Small centred box for ONE focused job (1–3 fields, one full-width button, one help line). Title + X, Esc, focus kept
+ *  inside. Phones: sits at the bottom. Use instead of a side Drawer inside Settings (DESIGN.md R5). */
+export function Dialog({ title, onClose, help, footer, children, testId }: { title: string; onClose: () => void; help?: ReactNode; footer?: ReactNode; children?: ReactNode; testId?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const host = useOverlay(box, onClose);
+  const ui = (
     <>
-      <button className="scrim" aria-label="Close" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={label}>{children}</div>
+      <button className="dlg-scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div ref={box} className="dlg" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} data-testid={testId}>
+        <div className="dlg-h"><h2 className="dlg-t">{title}</h2><button type="button" className="dlg-x" aria-label="Close" onClick={onClose}><XIcon /></button></div>
+        {children && <div className="dlg-b">{children}</div>}
+        {footer && <div className="dlg-f">{footer}</div>}
+        {help && <p className="dlg-help">{help}</p>}
+      </div>
     </>
   );
+  return host ? createPortal(ui, host) : null;
+}
+export function Sheet({ onClose, children, label }: { onClose: () => void; children: ReactNode; label: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const host = useOverlay(box, onClose);
+  const ui = (
+    <>
+      <button className="scrim" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div ref={box} className="sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>
+    </>
+  );
+  return host ? createPortal(ui, host) : null;
 }
 /* ---------- banners + toasts (board "Notifications & Banners", Nov 25) ---------- */
 // 4 tones, each with an icon + a bold first word (never colour alone). Every one has an X.
@@ -264,6 +369,17 @@ export function MenuToggle() {
  *  left = page name + one short fact (never the salon name) · middle = `find` (search / scan, only where people look
  *  things up) · right = `children` (Saved pill, small extras) then `action` = the ONE dark main button, far right.
  *  `back` = "‹ Back" built in, so no screen hand-makes it. */
+/** Search button in the top bar on desk screens = opens Find anything (Ctrl/⌘ K). */
+function FindButton() {
+  const on = useFindOn();
+  const t = useTranslations("find");
+  if (!on) return null;
+  return (
+    <button type="button" className="btn ghost sm bar-findbtn" aria-label={t("btn")} title={t("btn")} onClick={openFind} data-testid="find-open">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+    </button>
+  );
+}
 export function TopBar({ title, fact, back, find, action, children }: {
   title: ReactNode; fact?: ReactNode; back?: { href: string; label: ReactNode }; find?: ReactNode; action?: ReactNode; children?: ReactNode;
 }) {
@@ -273,6 +389,7 @@ export function TopBar({ title, fact, back, find, action, children }: {
       {back && <Link className="btn ghost sm bar-back" href={back.href} data-testid="bar-back">‹ {back.label}</Link>}
       <span className="title" data-testid="bar-title">{title}{fact != null && fact !== "" && <span className="bar-fact"> · {fact}</span>}</span>
       {find && <div className="bar-find">{find}</div>}
+      <FindButton />
       {children}
       {action}
     </header>
@@ -290,19 +407,28 @@ const MENU = [
   { name: "Calendar", href: "/calendar", icon: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></> },
   { name: "Checkout", href: "/checkout", icon: <><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></> },
   { name: "Clients", href: "/clients", icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7" /></> },
+  { name: "Numbers", href: "/numbers", icon: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" /> },
   { name: "Close day", href: "/close-day", icon: <><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z" /><path d="M9 8h6M9 12h6" /></> },
 ] as const;
 export type MenuItem = (typeof MENU)[number]["name"] | "Me" | "More";
 const MORE_HREF = "/me/more"; // a plain link like the other menu items (full page load keeps each screen light)
 /** Desktop left menu (design/kit/rail.py). Same on every desk screen; only the active item changes. Bottom: profile pop-up. */
 export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuItem; salonInitials?: string; me?: string }) {
+  // Numbers (Owner Insights) is the owner's own tab: the owner's own login (on a salon device signed in with it: only while the
+  // owner is the one unlocked by PIN). The database checks the same (numbers_facts = is_owner), so a QR device never shows it.
+  const who = useMe();
+  const owner = who.me?.role === "owner" && (!who.isDevice || who.acting?.role === "owner");
+  // Open tickets waiting to be charged: a count on Checkout (orange when a tech already finished one).
+  const open = useOpenCount(SMS_ON ? who.me?.salonId ?? "" : undefined);
   return (
     <nav className="rail" aria-label="Menu">
       <div className="logo">{salonInitials}</div>
-      {MENU.map((m) => (
-        <a key={m.name} href={m.href} className={cx(m.name === active && "on", m.name === "Close day" && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
+      {MENU.filter((m) => m.name !== "Numbers" || owner || active === "Numbers").map((m) => (
+        <a key={m.name} href={m.href} className={cx(m.name === active && "on", (m.name === "Close day" || m.name === "Numbers") && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{m.icon}</svg>
           {m.name}
+          {m.name === "Checkout" && open.open > 0 && <span className={cx("rail-badge", open.ready > 0 && "ready")} data-testid="open-badge"
+            aria-label={`${open.open} open`}>{open.open > 9 ? "9+" : open.open}</span>}
         </a>
       ))}
       {/* phones: Close day + the profile live under More (a list page), so the bar holds 5 big targets */}
@@ -313,6 +439,8 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
       <div style={{ flex: 1 }} />
       <CreditRing />
       <RailAccount initial={me} />
+      {/* A tech tapped Finish on their phone → "Kim finished · Charge $85" on every desk screen (not on a tech's own login). */}
+      {(who.isDevice || who.me?.role !== "tech") && <ReadyAlerts salonId={SMS_ON ? who.me?.salonId : undefined} />}
     </nav>
   );
 }
@@ -349,12 +477,19 @@ export function SyncPill() {
     if (wasBusy.current && !busy && s.online && !s.parked) { setJustSaved(true); const h = setTimeout(() => setJustSaved(false), 1800); wasBusy.current = busy; return () => clearTimeout(h); }
     wasBusy.current = busy;
   }, [busy, s.online, s.parked]);
+  // A setting saved straight to the server (Settings, save on change) ticks the same pill: one "Saved" place, not two.
+  useEffect(() => {
+    let h: ReturnType<typeof setTimeout> | undefined;
+    const on = () => { setJustSaved(true); clearTimeout(h); h = setTimeout(() => setJustSaved(false), 1800); };
+    window.addEventListener("nailpos:saved", on);
+    return () => { window.removeEventListener("nailpos:saved", on); clearTimeout(h); };
+  }, []);
   if (!s.online) return <button type="button" className="pill warn" style={{ cursor: folded ? "pointer" : "default", font: "inherit", fontSize: 12, color: "var(--ink)" }} data-testid="sync-pill" data-state="offline" {...open}><span aria-hidden>▲</span>{s.pending ? t("waiting", { count: s.pending }) : t("offline")}</button>;
   // Something the server kept refusing: kept on this device, but someone needs to look (hover shows why).
   // Tap to send them again (e.g. after signing in, or once the server is fixed).
   if (s.parked) return <button type="button" className="pill warn" style={{ cursor: "pointer", font: "inherit", fontSize: 12, color: "var(--ink)" }} data-testid="sync-pill" data-state="stuck" title={s.lastError} onClick={() => void retryParked().then(syncNow)}><span aria-hidden>!</span>{t("stuck", { count: s.parked })}</button>;
-  if (s.syncing || s.pending) return <span className="pill" data-testid="sync-pill" data-state="syncing"><span className="dot pulse" aria-hidden />{t("syncing")}</span>;
-  return <span className="pill ok" data-testid="sync-pill" data-state="online" title={t("saved")}>{justSaved ? <DrawCheck size={12} className="pill-ck" /> : <span className="dot" aria-hidden />}<span className="pill-t">{t("saved")}</span></span>;
+  if (s.syncing || s.pending) return <span className="pill" data-testid="sync-pill" data-state="syncing"><span className="spin-sm" aria-hidden />{t("syncing")}</span>;
+  return <span className="pill ok" data-testid="sync-pill" data-state="online" title={t("saved")}><IconSwap k={justSaved ? "ck" : "dot"}>{justSaved ? <DrawCheck size={12} className="pill-ck" /> : <span className="pill-ic" aria-hidden>✓</span>}</IconSwap><span className="pill-t">{t("saved")}</span></span>;
 }
 
 /** Strip under the top bar while offline, or when something didn't save. X folds it into the sync pill. */
@@ -373,3 +508,5 @@ export function OfflineBanner() {
 }
 export { DateField, DatePicker, DateRangePicker, MonthPicker, type RangePreset } from "./DatePicker";
 export { TimePicker, timeList, fmt12 } from "./TimePicker";
+export { IconSwap } from "./IconSwap";
+export { Swap } from "./Swap";

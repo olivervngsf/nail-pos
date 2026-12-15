@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Numbers states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#16161A}a:hover{color:#5E5E66}
+</style>
+</helmet>
+<div class="ns" style="width:1280px;height:900px;padding:40px 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+  <section class="card pad" style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">1 · Own tab, owner only</span>
+    <div style="display:flex;gap:24px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <nav class="rail" aria-label="Owner menu" style="border-radius:14px;border:1px solid #E8E8EE">
+          <a href="#">Today</a><a href="#">Calendar</a><a href="#">Checkout</a><a href="#">Clients</a><a class="on" href="#">Numbers</a><a href="#">Close day</a>
+        </nav>
+        <span class="tag">Owner</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <nav class="rail" aria-label="Manager menu" style="border-radius:14px;border:1px solid #E8E8EE">
+          <a href="#">Today</a><a href="#">Calendar</a><a href="#">Checkout</a><a href="#">Clients</a><a href="#">Close day</a>
+        </nav>
+        <span class="tag">Manager · desk</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <p class="p">Numbers gets its own place in the left menu, right after Clients. Only the owner sees it.</p>
+        <p class="p">Phone bar for the owner: Today · Calendar · Checkout · <b style="color:#16161A">Numbers</b> · More (Clients moves into More).</p>
+        <p class="p">Today keeps its small KPI cards; tapping one opens Numbers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card pad" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center">
+    <span class="eyebrow" style="align-self:flex-start">2 · Someone else opens the link</span>
+    <span class="si bd" style="width:44px;height:44px;font-size:20px">✕</span>
+    <div class="h2">Numbers are for the owner</div>
+    <p class="p" style="max-width:360px">Ask Lan (owner) if you need a number. Your own pay is in My earnings.</p>
+    <div style="display:flex;gap:8px"><a class="btn" href="#">My earnings</a><a class="btn primary" href="#">Back to Today</a></div>
+  </section>
+
+  <section class="card pad" style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">3 · Offline</span>
+    <div class="banner warn" role="status"><span class="bn-ic" aria-hidden="true">!</span><span class="bn-t"><b>Offline.</b> Showing numbers saved at 10:59 AM. They update when you're back online.</span></div>
+    <div class="g g3" style="opacity:.72">
+      <div class="stat"><span class="cap2">Sales</span><span class="v">$48,260</span><span class="cap2">at 10:59 AM</span></div>
+      <div class="stat"><span class="cap2">Avg ticket</span><span class="v">$62</span><span class="cap2">at 10:59 AM</span></div>
+      <div class="stat"><span class="cap2">New clients</span><span class="v">96</span><span class="cap2">at 10:59 AM</span></div>
+    </div>
+    <p class="p">Buttons that send (promo text, deal) wait in the outbox and say "Will send when online".</p>
+  </section>
+
+  <section class="card pad" style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">4 · Too early to compare</span>
+    <div class="banner info" role="status"><span class="bn-ic" aria-hidden="true">i</span><span class="bn-t"><b>3 days of data.</b> Compare and ideas start after 7 days. Counts show now.</span></div>
+    <div class="g g3">
+      <div class="stat"><span class="cap2">Sales</span><span class="v">$1,840</span><span class="cap2">Too early to compare</span></div>
+      <div class="stat"><span class="cap2">Tickets</span><span class="v">31</span><span class="cap2">Too early to compare</span></div>
+      <div class="stat"><span class="cap2">Top service</span><span class="v" style="font-size:18px">Gel manicure</span><span class="cap2">9 sold</span></div>
+    </div>
+    <p class="p">Never "▼ 100% vs before" on a near-empty day (fixes today's bug in the screenshot).</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

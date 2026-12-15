@@ -99,11 +99,11 @@ function Log({ a }: { a: Access }) {
         <Button size="sm" onClick={exportCsv} disabled={!shown.length} data-testid="act-csv">{t("csv")}</Button>
       </div>
 
-      <div className="act-tiles">
-        <div className="act-tile"><span className="eyebrow">{t("tile.events")}</span><b>{rows ? rows.length : "–"}</b><span className="cap">{t("tile.people", { n: people.length })}</span></div>
-        <div className="act-tile"><span className="eyebrow">{t("tile.wrongPin")}</span><b className={pinWrong ? "warn" : ""}>{rows ? pinWrong : "–"}</b><span className="cap">{t("tile.wrongPinSub")}</span></div>
-        <div className="act-tile"><span className="eyebrow">{t("tile.money")}</span><b>{rows ? counts.money : "–"}</b><span className="cap">{t("tile.moneySub")}</span></div>
-        <div className="act-tile"><span className="eyebrow">{t("tile.look")}</span><b className={looks ? "warn" : ""}>{rows ? looks : "–"}</b><span className="cap">{t("tile.lookSub")}</span></div>
+      <div className="set-facts" data-testid="facts">
+        <span className="chip" title={t("tile.people", { n: people.length })}><b>{rows ? rows.length : "–"}</b> {t("tile.events")}</span>
+        <span className="chip" title={t("tile.wrongPinSub")}><b className={pinWrong ? "warn" : ""}>{rows ? pinWrong : "–"}</b> {t("tile.wrongPin")}</span>
+        <span className="chip" title={t("tile.moneySub")}><b>{rows ? counts.money : "–"}</b> {t("tile.money")}</span>
+        <span className="chip" title={t("tile.lookSub")}><b className={looks ? "warn" : ""}>{rows ? looks : "–"}</b> {t("tile.look")}</span>
       </div>
 
       <div className="set-chips act-kinds act-noprint" role="group" aria-label={t("kinds")}>

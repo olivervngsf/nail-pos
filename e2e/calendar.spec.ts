@@ -40,6 +40,7 @@ test("calendar: break blocks time on a tech, not counted as a booking", async ({
   await expect(all).toHaveText(before!);                                           // a break is not a booking
   await brk.click();
   await page.getByTestId("break-remove").click();
+  await page.getByTestId("cancel-yes").click();                                     // T5: remove asks first
   await expect(brk).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -100,11 +101,11 @@ test("calendar: book, move with undo, check in, week + month", async ({ page }) 
   await page.getByTestId("confirm").click();
   await expect(vy).toContainText("Confirmed");
   if (!phone) {
-    // Right-click → menu → client is here (green "Here"), then 15 min later + Undo
+    // Right-click → menu → client is here (green "Checked in"), then 15 min later + Undo
     await vy.click({ button: "right" });
     await expect(page.getByTestId("cal-menu")).toBeVisible();
     await page.getByRole("menuitem", { name: "Client is here" }).click();
-    await expect(vy).toContainText("Here");
+    await expect(vy).toContainText("Checked in");
     await vy.click({ button: "right" });
     await page.getByRole("menuitem", { name: "15 min later" }).click();
     await expect(vy).toContainText("pedicure · 3:15");
@@ -113,7 +114,7 @@ test("calendar: book, move with undo, check in, week + month", async ({ page }) 
   } else {
     await vy.click();
     await page.getByTestId("here-btn").click();
-    await expect(vy).toContainText("Here");
+    await expect(vy).toContainText("Checked in");
   }
   await vy.click();
   await page.getByTestId("check-in").click();
@@ -167,4 +168,29 @@ test("calendar: search finds clients by phone / #number / name, Tab switches, En
   await box.press("Enter");
   await expect(page).toHaveURL(/\/clients\/c1/);
   expect(errors).toEqual([]);
+});
+
+test("calendar: hide board gives tech columns room; hover shows the whole booking (day + week)", async ({ page }) => {
+  test.skip(test.info().project.name === "phone", "board + hover are for mouse screens");
+  await page.goto("/calendar?view=day");
+  await expect(page.getByTestId("live-board")).toBeVisible();
+  await page.getByTestId("board-toggle").click();
+  await expect(page.getByTestId("live-board")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId("live-board")).toHaveCount(0);           // kept on this device
+  await page.getByTestId("cal-block").filter({ hasText: "Lan" }).first().hover();
+  await expect(page.getByTestId("cal-peek")).toContainText("Lan Tran");
+  await expect(page.getByTestId("cal-peek")).toContainText("Gel color manicure");
+  await page.mouse.move(5, 5);
+  await expect(page.getByTestId("cal-peek")).toHaveCount(0);
+  await page.getByTestId("board-toggle").click();
+  await expect(page.getByTestId("live-board")).toBeVisible();
+  const narrowBtn = page.getByTestId("col-width").getByRole("button", { name: "4 techs on screen" });
+  await narrowBtn.click();
+  await expect(narrowBtn).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(narrowBtn).toHaveAttribute("aria-pressed", "true");        // kept on this device
+  await page.goto("/calendar?view=week");
+  await page.getByTestId("week-block").first().hover();
+  await expect(page.getByTestId("cal-peek")).toBeVisible();
 });
