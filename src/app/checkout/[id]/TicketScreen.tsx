@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Banner, Button, Chip, DrawCheck, Drawer, Field, LeftMenu, ListCard, ListGroup, ListRow, OfflineBanner, PinKeypad, Sheet, SyncPill, Tag, Toast, TopBar } from "@/components/kit";
+import { Avatar, Banner, Button, Chip, DrawCheck, Drawer, Field, LeftMenu, ListCard, ListGroup, ListRow, OfflineBanner, PinKeypad, Sheet, SyncPill, Tag, Toast, TopBar, Page } from "@/components/kit";
 import { backOf, keepFrom, type Back } from "@/lib/flowBack";
 import { ROLE_LABEL, e164, pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { formatCents, parseDollars, percentOf } from "@/lib/money";
@@ -157,7 +157,7 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
   };
 
   return (
-    <main className="ck-main" data-share-to={`ticket-${ticket.id}`}>
+    <Page width="full" className="ck-main" data-share-to={`ticket-${ticket.id}`}>
       <section className="ck-left">
         {ticket.status === "open" && ticket.readyAt && <ReadyNote ticket={ticket} />}
         <div className="h1">{t("services")}</div>
@@ -233,7 +233,7 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
       {sheet?.kind === "discount" && <DiscountDrawer desk={desk} subtotal={sum.subtotal} current={ticket.discount} onClose={() => setSheet(null)}
         onApply={(d) => { save({ discount: d }); setSheet(null); }} />}
       {sheet?.kind === "gift" && <GiftSellDrawer desk={desk} ticket={ticket} onClose={() => setSheet(null)} onAdd={(g) => { save({ gifts: [...(ticket.gifts ?? []), g] }); setSheet(null); }} />}
-    </main>
+    </Page>
   );
 }
 
@@ -541,7 +541,7 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
   const usual = usualPay(counts, shown);
   const tapFee = tap?.ios && warm.state !== "off" ? `${t("readerFee")} · ${warm.state === "ready" ? t("tapReady") : warm.state === "warming" ? t("tapWarming") : ""}`.replace(/ · $/, "") : t("readerFee");
   return (
-    <main data-share-to={`ticket-${ticket.id}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "24px 16px" }}>
+    <Page width="full" data-share-to={`ticket-${ticket.id}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "24px 16px" }}>
       <div style={{ textAlign: "center" }}>
         <div className="cap">{t("ticket", { n: ticketLabel(ticket) })}{ticket.client?.name ? ` · ${ticket.client.name}` : ""}</div>
         <div className="money" style={{ fontSize: 56, lineHeight: "64px" }} data-testid="pay-amount">{$(sum.toPay)}</div>
@@ -569,7 +569,7 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
       </div>
       <div className="cap">{t("splitNote")}</div>
       {gift && <GiftUseDrawer desk={desk} ticket={ticket} say={say} onClose={() => setGift(false)} />}
-    </main>
+    </Page>
   );
 }
 
@@ -631,7 +631,7 @@ function CardWait({ desk, ticket, method, onBack }: { desk: Desk; ticket: Ticket
   };
 
   return (
-    <main style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, padding: "24px 16px", textAlign: "center" }}>
+    <Page width="full" style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, padding: "24px 16px", textAlign: "center" }}>
       <div className="cap">{t("ticket", { n: ticketLabel(ticket) })}{ticket.client?.name ? ` · ${ticket.client.name}` : ""}</div>
       <div className="money" style={{ fontSize: 56, lineHeight: "64px" }}>{$(sum.toPay)}</div>
       {err ? <>
@@ -662,7 +662,7 @@ function CardWait({ desk, ticket, method, onBack }: { desk: Desk; ticket: Ticket
         <div className="cap" style={{ display: "flex", alignItems: "center", gap: 8 }}><span className="spin-sm" aria-hidden />{t("waitingPay")}</div>
       </>}
       {pr && <Button variant="ghost" onClick={() => void cancel()}>{t("cancelPay")}</Button>}
-    </main>
+    </Page>
   );
 }
 
@@ -686,7 +686,7 @@ function Cash({ desk, ticket, save, onPart }: { desk: Desk; ticket: Ticket; save
   };
 
   return (
-    <main className="ck-main ck-cash" data-share-to={`ticket-${ticket.id}`}>
+    <Page width="full" className="ck-main ck-cash" data-share-to={`ticket-${ticket.id}`}>
       <section className="card ck-left" style={{ padding: "24px 28px", gap: 18 }}>
         {/* Occam: "Due" only when something changes it (gift, cash part, tip); else Total says it once. */}
         {(sum.giftPaid > 0 || sum.cashPaid > 0 || sum.tip > 0) && <div className="line"><span style={{ fontSize: 17 }}>{t("due")}</span><span className="num" style={{ fontSize: 20, fontWeight: 600 }}>{$(sum.due + sum.gift)}</span></div>}
@@ -741,7 +741,7 @@ function Cash({ desk, ticket, save, onPart }: { desk: Desk; ticket: Ticket; save
         </>}
         <Button variant="primary" block className="ck-pin" data-testid="cash-received" disabled={short} onClick={received}>{t("cashReceived")}</Button>
       </section>
-    </main>
+    </Page>
   );
 }
 
@@ -768,7 +768,7 @@ function Done({ desk, ticket, say, back, backWord, fromQs }: { desk: Desk; ticke
   };
 
   return (
-    <main className="ck-main" data-share-to={`ticket-${ticket.id}`}>
+    <Page width="full" className="ck-main" data-share-to={`ticket-${ticket.id}`}>
       <section className="card ck-left lux" style={{ padding: "24px 28px", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div className={`okmark pop${ticket.status === "refunded" ? "" : " glow"}`} aria-hidden style={ticket.status === "refunded" ? { background: "var(--orange)" } : undefined}>{ticket.status === "refunded" ? "↩" : <DrawCheck size={30} />}</div>
@@ -829,7 +829,7 @@ function Done({ desk, ticket, say, back, backWord, fromQs }: { desk: Desk; ticke
       </section>
       <PrintReceipt desk={desk} ticket={ticket} />
       {refunding && <RefundDrawer desk={desk} ticket={ticket} amount={charged + sum.cashPaid} card={isCard} onClose={() => setRefunding(false)} say={say} />}
-    </main>
+    </Page>
   );
 }
 

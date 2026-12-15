@@ -70,7 +70,7 @@ export default function CloseDay() {
   const admins = (desk?.staff ?? []).filter((s) => canOk(perms, s.role, "close"));
   const ownLoginAdmin = !!desk && !desk.device && canOk(perms, desk.me.role, "close");
 
-  if (err) return <main className="pad"><p className="hint err">{err}</p></main>;
+  if (err) return <Page width="full" className="pad"><p className="hint err">{err}</p></Page>;
   if (!desk) return <div className="app" aria-busy="true" />;
   const demo = desk.mode === "demo";
   const dayLabel = f.dateTime(new Date(`${day}T12:00:00`), { weekday: "short", month: "short", day: "numeric" });

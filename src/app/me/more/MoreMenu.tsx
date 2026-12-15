@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Avatar, LeftMenu, ListGroup, Segmented, SyncPill, TopBar } from "@/components/kit";
+import { Avatar, LeftMenu, ListGroup, Segmented, SyncPill, TopBar, Page } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { lockDevice } from "@/components/RailAccount";
 import { SMS_ON, amPlatformAdmin, signOut } from "@/lib/auth";
@@ -34,7 +34,7 @@ export default function MoreMenu() {
       <LeftMenu active="More" salonInitials={initials(me?.salonName ?? "")} me={name[0]} />
       <div className="col">
         <TopBar title={t("title")}><SyncPill /></TopBar>
-        <main className="mm" data-testid="more-menu">
+        <Page width="contained" className="mm" data-testid="more-menu">
           <ListGroup>
             <Link className="opt mm-me" href="/me" data-testid="go-me">
               <Avatar name={name || "?"} large />
@@ -67,7 +67,7 @@ export default function MoreMenu() {
           {isDevice
             ? <button type="button" className="btn primary block" data-testid="more-lock" onClick={() => void lock()}>{ta("lock")}</button>
             : <button type="button" className="btn block mm-out" data-testid="more-sign-out" onClick={async () => { await signOut(); router.replace("/login"); }}>{ta("signOut")}</button>}
-        </main>
+        </Page>
       </div>
     </div>
   );

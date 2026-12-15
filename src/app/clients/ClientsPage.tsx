@@ -118,7 +118,7 @@ export default function ClientsPage() {
     return m;
   }, [all]);
 
-  if (err) return <main style={{ padding: 24 }}><p className="hint err">{err === "offline" ? t("needNet") : err}</p></main>;
+  if (err) return <Page width="full" style={{ padding: 24 }}><p className="hint err">{err === "offline" ? t("needNet") : err}</p></Page>;
   if (!who) return <div className="app" aria-busy="true" />;
   const desk = isDesk(who.role);
   const at = sel ? rows.findIndex((r) => r.id === sel) : -1;

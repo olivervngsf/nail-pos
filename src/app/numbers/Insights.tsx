@@ -79,7 +79,7 @@ export default function Insights({ desk }: { desk: Desk }) {
           <SyncPill />
         </TopBar>
         <OfflineBanner />
-        {!owner && !who.me ? <main className="oi" aria-busy="true" /> : !owner ? <Lock /> : <Page width="contained" as="div" className="oi-page">
+        {!owner && !who.me ? <Page width="contained" className="oi" aria-busy="true" /> : !owner ? <Lock /> : <Page width="contained" as="div" className="oi-page">
           <div className="oi-tabs" role="tablist" aria-label={t("sections")}>
             {TABS.map((k) => <Chip key={k} role="tab" aria-selected={tab === k} on={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}>{t(`tab_${k}`)}</Chip>)}
           </div>
@@ -112,12 +112,12 @@ export default function Insights({ desk }: { desk: Desk }) {
 function Lock() {
   const t = useTranslations("insights");
   return (
-    <main className="oi-lock" data-testid="oi-lock">
+    <Page width="contained" className="oi-lock" data-testid="oi-lock">
       <StatusIcon tone="bad" size={44} />
       <div className="h2">{t("lockTitle")}</div>
       <p className="cap" style={{ maxWidth: 360 }}>{t("lockText")}</p>
       <div style={{ display: "flex", gap: 8 }}><Link className="btn" href="/earnings">{t("myEarnings")}</Link><Link className="btn primary" href="/today">{t("backToday")}</Link></div>
-    </main>
+    </Page>
   );
 }
 

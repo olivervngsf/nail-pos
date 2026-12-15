@@ -202,7 +202,7 @@ Two page widths, nothing else. Every desk/owner page wraps the area under its `T
 | --- | --- |
 | L1 · Two widths | `full` = work surfaces where width shows more work: Calendar (day/week/month), Today Board, Close day, Clients list (table + side panel), Founder Admin Salons. `contained` = pages people read down: Today list, Checkout home, Numbers, Payout sheet, Gift cards, Client page, My earnings, Founder Admin home/system/salon/support. Content max `--page-max` 1200px, `width: 100%`, centered. |
 | L2 · Top bar stays full | The `TopBar` always spans the whole width (title left, main button far right). Only the content under it is centered. |
-| L3 · Pick one, never hand-make | A new page picks `full` or `contained` with `<Page>`; no hand-typed `max-width` on a page box. Small things keep their own width inside (a 520px PIN slip). Side padding = `--page-pad` (24px, 16px on phones). Settings (own window), the ticket/pay steps and the tech phone keep their own sizes. Guard: `e2e/page-width.spec.ts`. |
+| L3 · Pick one, never hand-make | A new page picks `full` or `contained` with `<Page>`; no hand-typed `max-width` on a page box. Small things keep their own width inside (a 520px PIN slip). Side padding = `--page-pad` (24px, 16px on phones). Every screen with the left menu uses `<Page>`, error and lock states too; the ticket/pay steps use `full` (they lay out their own columns). Only Settings + Profile (own window), the tech phone and full-screen sign-in gates keep their own sizes. Guards: `e2e/page-width.spec.ts` (widths at 1920) + `npm run design:check` (no bare `<main>` on a desk screen). |
 
 ## Elevation & Depth
 

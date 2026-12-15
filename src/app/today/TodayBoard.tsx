@@ -55,7 +55,7 @@ function useWide(px: number) {
 
 export default function TodayBoard() {
   const { desk, err } = useDesk();
-  if (err) return <main style={{ padding: 24 }}><p className="hint err">{err}</p></main>;
+  if (err) return <Page width="full" style={{ padding: 24 }}><p className="hint err">{err}</p></Page>;
   if (!desk) return <div className="app" aria-busy="true" />;
   return <Board desk={desk} />;
 }

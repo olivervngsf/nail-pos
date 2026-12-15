@@ -69,7 +69,7 @@ export default function Payouts() {
     rpc<TipMonthRow[]>("tip_report", { p_salon: desk.salonId, p_month: tipMonth }).then((r) => setTipRows(r.map(nums))).catch(() => setTipRows([]));
   }, [desk, tipMonth]);
 
-  if (err) return <main className="pad"><p className="hint err">{err}</p></main>;
+  if (err) return <Page width="contained" className="pad"><p className="hint err">{err}</p></Page>;
   if (!desk) return <div className="app" aria-busy="true" />;
   const demo = desk.mode === "demo";
   const admin = demo || desk.me.role === "owner" || desk.me.role === "manager";
@@ -151,7 +151,7 @@ export default function Payouts() {
         <TopBar back={{ href: "/close-day", label: t("back") }} title={t("title")}><SyncPill /></TopBar>
         <OfflineBanner />
         {demo && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        {!admin ? <main style={{ padding: "20px 24px" }}><p className="hint err">{t("ownerOnly")}</p></main> : (
+        {!admin ? <Page width="contained" style={{ padding: "20px var(--page-pad)" }}><p className="hint err">{t("ownerOnly")}</p></Page> : (
           <Page width="contained" style={{ flex: 1, overflow: "auto", padding: "18px var(--page-pad)", display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <Segmented label={t("range")} value={range} onChange={pick}
