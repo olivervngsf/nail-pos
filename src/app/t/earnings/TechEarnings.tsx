@@ -2,11 +2,10 @@
 // Tech app · My earnings (Dec 14, tech phone 5/5): my own money only (`my_earnings`) for ANY dates: ‹ › steps back and
 // forward, the picker takes any range + quick picks (Oliver's date rule). Plain dates ("Mon, Dec 14"), never ISO.
 // Tickets grouped by day. Print is a quiet button at the bottom (the slip is for reading; paper is the rare case).
-import SlideLink from "../SlideLink";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button, DateRangePicker, Empty, Toast, type RangePreset } from "@/components/kit";
+import { Button, DateRangePicker, Empty, ListCard, ListRow, Toast, type RangePreset } from "@/components/kit";
 import { EarningsSlip, useEarningsPrint } from "@/app/earnings/Earnings";
 import { PrinterSetup, usePrinter } from "@/components/PrinterSetup";
 import { formatCents } from "@/lib/money";
@@ -54,22 +53,18 @@ export default function TechEarnings() {
             {groups.map((g) => (
               <div key={g.day} className="te-day" data-testid="earn-day">
                 {many && <div className="te-dh">{day(g.day)}</div>}
-                <div className="group">
+                <ListCard>
                   {g.lines.map((l) => {
-                    const body = <>
-                      <span className="te-when"><b>#{l.number}</b><span className="cap">{timeOf(l.at)}</span></span>
-                      <span className="te-svc">{l.services}{l.tip_card_cents + l.tip_cash_cents ? <span className="cap te-tip"> · {t("tipAmount", { amount: $(l.tip_card_cents + l.tip_cash_cents) })}</span> : null}</span>
-                      <b className="num">{$(l.services_cents)}</b>
-                    </>;
+                    const tip = l.tip_card_cents + l.tip_cash_cents;
                     // Tap = the paid ticket, look only (Oliver, Dec 15). Rows without an id (older server) stay plain.
-                    return l.id ? (
-                      <SlideLink key={`${l.number}-${l.at}`} className="te-row te-link" href={`/t/ticket/${l.id}?from=earn`} data-testid="earn-ticket"
-                        onClick={() => { if (l.id!.startsWith("demo-paid-")) try { sessionStorage.setItem(`nailpos.demoPaid.${l.id}`, JSON.stringify(l)); } catch { /* storage blocked */ } }}>
-                        {body}<span className="te-go" aria-hidden>›</span>
-                      </SlideLink>
-                    ) : <div key={`${l.number}-${l.at}`} className="te-row">{body}</div>;
+                    return <ListRow key={`${l.number}-${l.at}`} data-testid={l.id ? "earn-ticket" : undefined}
+                      title={l.services}
+                      meta={<><span className="te-n">#{l.number}</span> · {timeOf(l.at)}{tip ? <span className="te-tip"> · {t("tipAmount", { amount: $(tip) })}</span> : null}</>}
+                      value={$(l.services_cents)}
+                      href={l.id ? `/t/ticket/${l.id}?from=earn` : undefined} slide
+                      onClick={l.id ? () => { if (l.id!.startsWith("demo-paid-")) try { sessionStorage.setItem(`nailpos.demoPaid.${l.id}`, JSON.stringify(l)); } catch { /* storage blocked */ } } : undefined} />;
                   })}
-                </div>
+                </ListCard>
               </div>
             ))}
           </section>}

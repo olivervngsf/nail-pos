@@ -1760,6 +1760,8 @@
     "total": "Total",
     "checkPct": "Check %",
     "checkPctFor": "Check % for {name}",
+    "tipLine": "Tip {tip}",
+    "checkShort": "Check {pct}%",
     "byCheck": "By check",
     "inCash": "In cash",
     "allStaff": "All staff",

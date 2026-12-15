@@ -1,7 +1,7 @@
 "use client";
 // Tech app · Home (Tech App board T1): hello + clock in/out, today so far (own money only), who is in my chair now,
 // my next client, quick tiles. Bookings and money are this tech's own only.
-import SlideLink from "./SlideLink";
+import SlideLink from "@/components/SlideLink";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { rpc } from "@/lib/auth";

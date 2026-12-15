@@ -3,7 +3,7 @@
 // one tech (same blocks + colours, free slots with + Book, a quiet now line) and Week (clients + $ booked per day, how full).
 // It is also where booking starts: + Book in the bar or on a free slot (the Book tab is gone). Tap a client → details (time, services, price, status, care note flag,
 // client profile). Own bookings only, no client phone numbers.
-import SlideLink from "../SlideLink";
+import SlideLink from "@/components/SlideLink";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";

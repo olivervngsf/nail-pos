@@ -49,7 +49,7 @@ test("earnings ticket opens read-only and comes back to Earnings", async ({ page
   await expect(row).toBeVisible();
   const tip = row.locator(".te-tip");
   if (await tip.count()) expect(await tip.evaluate((e) => getComputedStyle(e).whiteSpace)).toBe("nowrap");
-  const num = (await row.locator(".te-when b").textContent())!.replace("#", "");
+  const num = (await row.locator(".te-n").textContent())!.replace("#", "");
   await row.click();
   await expect(page).toHaveURL(/\/t\/ticket\/.+from=earn/);
   await expect(page.getByTestId("slip-closed")).toBeVisible();
