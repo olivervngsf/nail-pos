@@ -1,6 +1,8 @@
 "use client";
 // Front desk / owner home (desktop + iPad). Session 1: who's in, clock in/out by PIN, switch person,
 // make this a salon device, salon switcher for owners with several salons, sign out.
+import { setupLabel } from "@/lib/onboarding/data";
+import SetupChecklist from "@/components/SetupChecklist";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -139,6 +141,7 @@ export default function TodayDesk() {
         </TopBar>
         <OfflineBanner />
         <main style={{ padding: 24, display: "flex", flexDirection: "column", gap: 20, width: "100%", boxSizing: "border-box" }}>
+          {salonId && canAdmin && me.setup_step >= 9 && <SetupChecklist salonId={salonId} hideWhenDone />}
           {salonId && me.role === "owner" && <OwnerKpis salonId={salonId} />}
           {salonId && <WalkInStrip salonId={salonId} />}
           {salonId && <NeedsAttention salonId={salonId} staff={staff} />}
@@ -167,7 +170,7 @@ export default function TodayDesk() {
               <div className="group">
                 {me.role === "owner" && me.setup_step < 9 && (
                   <div className="row set">
-                    <span className="g"><b style={{ fontWeight: 600 }}>Finish salon setup</b><span className="cap">Step {me.setup_step + 1} of 10</span></span>
+                    <span className="g"><b style={{ fontWeight: 600 }}>Finish salon setup</b><span className="cap">{setupLabel(me.setup_step)}</span></span>
                     <Button size="sm" variant="primary" onClick={() => router.push("/setup")}>Continue</Button>
                   </div>
                 )}
