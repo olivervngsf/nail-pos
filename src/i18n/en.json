@@ -1291,6 +1291,8 @@
     "nServices": "{n, plural, one {# service} other {# services}}",
     "backHome": "‹ Home",
     "doneHome": "Back to Home",
+    "backCal": "‹ Calendar",
+    "doneCal": "Back to Calendar",
     "rebook": "Rebook {name} in 3 weeks",
     "saving": "Saving… the desk sees it when it's sent",
     "deskHas": "✓ Desk has it",

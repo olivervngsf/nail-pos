@@ -347,6 +347,14 @@ Sweep done (Dec 14, PR #307):
 - T10: already used on ~20 rows (kit `.line`, totals, booking ticket, client facts); new label + number rows must follow it.
 - Left for their own threads: tech phone "same service twice?" says "No" (tech phone redo owns it).
 
+## Role + flow rules (Dec 15, Oliver: from the tech phone)
+
+- **F1 My job first**: each role's screen puts what THAT role does next on top. Something that is now another role's job (a finished ticket waiting for the desk to charge) moves below, as one quiet row: no fill, no trace, a small status tag, tap = details. Example: tech Home = next client on top, "Finished · the front desk charges $X" row under it.
+- **F2 One dark button = my next step**: the main (dark) button is the step this person takes next. When their part is done, the dark button moves to their next job (the next client's Start), never stays on work that waits on someone else.
+- **F3 Back goes where I came from**: a page opened from Home goes back to Home; from Calendar back to Calendar (same day). The back button says where ("‹ Calendar", "‹ Home"), and so does the button after a finished step ("Back to Calendar"). Pass the origin in the link (`?from=cal&d=<day>`), never guess it.
+- **F4 One status everywhere**: a booking's status comes from one rule and reads the same on every surface (calendar block, hover card, details drawer, Today/Live board, tech phone). A finished ticket is "Ready to pay" everywhere, never "In chair" on one of them. Desk: `finishedOf` / `statusOf`; tech: `techKind`.
+- **F5 Never a blank name**: a person with no (or an empty) name shows a word ("Walk-in"), never an empty gap. Use `name?.trim() || t("walkIn")`, never `??` alone.
+
 ## Do's and Don'ts
 
 - Do use kit classes / components. Don't hand-make a menu, bar, button, chip, banner or `<select>`.

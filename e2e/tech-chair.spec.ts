@@ -80,3 +80,14 @@ test("Finished ticket is secondary on Home: next client first, quiet row below (
   const next = page.getByTestId("next-client");
   if (await next.count()) expect((await next.boundingBox())!.y).toBeLessThan((await row.boundingBox())!.y);
 });
+
+test("ticket Back goes where the tech came from: Calendar or Home (Oliver, Dec 15)", async ({ page }) => {
+  await page.goto("/t/ticket/demo-ticket?from=cal");
+  await expect(page.getByTestId("tk-back")).toHaveText("‹ Calendar");
+  await page.getByTestId("tk-back").click();
+  await expect(page).toHaveURL(/\/t\/schedule/);
+  await page.goto("/t/ticket/demo-ticket");
+  await expect(page.getByTestId("tk-back")).toHaveText("‹ Home");
+  await page.getByTestId("tk-back").click();
+  await expect(page).toHaveURL(/\/t$/);
+});

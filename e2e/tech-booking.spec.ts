@@ -112,6 +112,6 @@ test("tech adds an upsell to the client in their chair, no slip needed", async (
   await expect(page.getByTestId("in-chair-add")).toHaveAttribute("href", "/t/ticket/tk-rosa");
   await page.goto("/t/schedule");
   await page.getByRole("button", { name: /Rosa Diaz/ }).click();
-  await expect(page.getByTestId("sched-add")).toHaveAttribute("href", "/t/ticket/tk-rosa");
+  await expect(page.getByTestId("sched-add")).toHaveAttribute("href", /^\/t\/ticket\/tk-rosa\?from=cal&d=\d{4}-\d\d-\d\d$/);
   await expect(page.getByTestId("sched-change")).toHaveCount(0);
 });

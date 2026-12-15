@@ -351,8 +351,8 @@ function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () =
   const why = upsell || (lock === "started" && canStart(a)) ? "" : lock === "started" && a.ticketReady ? t("sentToDesk") : lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
   const footer = (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
-      {upsell && <Link className="btn primary block" href={`/t/ticket/${upsell}`} data-testid="sched-add">{t("addService")}</Link>}
-      {me && canStart(a) && <StartButton me={me} a={a} testId="sched-start" />}
+      {upsell && <Link className="btn primary block" href={`/t/ticket/${upsell}?from=cal&d=${isoDay(new Date(a.start))}`} data-testid="sched-add">{t("addService")}</Link>}
+      {me && canStart(a) && <StartButton me={me} a={a} testId="sched-start" from={`from=cal&d=${isoDay(new Date(a.start))}`} />}
       {!lock && mayEdit && <Link className={`btn block ${me && canStart(a) ? "" : "primary"}`} href={`/t/book?open=${a.id}`} data-testid="sched-change">{tb("change")}</Link>}
       {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}
       <Button block onClick={onClose}>{t("close")}</Button>
