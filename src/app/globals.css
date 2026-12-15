@@ -3330,8 +3330,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .setup-done-in { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
 .setup-done-in .okmark { margin-bottom: 8px; }
 .setup-done-in .lead { max-width: 480px; margin: 0; }
-.setup-later { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 24px; text-align: left; }
-.setup-later .row { text-decoration: none; color: inherit; }
 /* Design tips sweep (Dec 14, DESIGN.md T5): Cancel booking / Remove break sit apart from Confirm, red words, ask first. */
 .ad-cancel-row { display: flex; justify-content: flex-start; padding-top: 4px; }
 .btn.ad-danger { color: var(--red-text); }
@@ -3386,3 +3384,18 @@ a.tc-free:hover { background: var(--fill); }
 .te-when { display: flex; flex-direction: column; min-width: 64px; }
 .te-svc { flex: 1; min-width: 0; }
 .te-print { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; }
+
+/* ---------- Setup checklist (onboarding part 3): Today + the "set up" screen ---------- */
+.sc { width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.setup-done-in .sc { margin-top: 24px; }
+.sc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sc-head .h2 { margin: 0; }
+.sc-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.sc-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--jade); transition: width var(--t-slow) var(--ease); }
+.sc-next { align-self: flex-start; }
+.sc-row { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.sc-row .g { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sc-row .g b { font-weight: 500; }
+.sc-row.is-done .g b { color: var(--ink-soft); }
+@media (max-width: 599px) { .sc-next { align-self: stretch; text-align: center; justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .sc-bar > span { transition: none; } }

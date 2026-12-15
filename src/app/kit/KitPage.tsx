@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import SetupChecklist from "@/components/SetupChecklist";
 import { useTranslations } from "next-intl";
 import { enqueue } from "@/lib/offline/outbox";
 import { formatCents } from "@/lib/money";
@@ -140,6 +141,9 @@ export default function KitPage() {
                 <SettingRow label="Team" desc="11 people · 5 haven't joined" href="/kit" />
               </SettingSection>
             </div>
+          </Sec>
+          <Sec title="Setup checklist (Today, after the 3-step setup)">
+            <div style={{ maxWidth: 640 }} data-testid="kit-checklist"><SetupChecklist /></div>
           </Sec>
           <Sec title="Phone bar + tabs">
             <div className="phone" style={{ minHeight: 0, maxWidth: 390, margin: 0, border: "1px solid var(--line)", borderRadius: 18, overflow: "hidden" }}>

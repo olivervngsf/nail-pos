@@ -52,10 +52,17 @@ test("owner sets up a salon in 3 steps, and it survives a reload", async ({ page
   await expect(page.getByTestId("team-chip")).toHaveCount(1);
   await next.click();
 
-  // Set up: the salon is open; payments, reader, printer … each open their Settings page
+  // Set up: the salon is open; the checklist shows 1 of 9 done, each row opens its real Settings page,
+  // and "Open Today" stays the only main button (no second dark "Next" here)
   await expect(page.getByRole("heading", { name: "Mai Nails is set up" })).toBeVisible();
-  await expect(page.getByTestId("setup-later-payments")).toHaveAttribute("href", "/settings/payments");
-  await expect(page.getByTestId("setup-later-reader")).toHaveAttribute("href", "/settings/reader");
+  const list = page.getByTestId("setup-checklist");
+  await expect(list.getByTestId("checklist-count")).toHaveText("1 of 9 done");
+  await expect(list.getByTestId("check-salon")).toHaveAttribute("data-done", "1");
+  await expect(list.getByTestId("check-team")).toContainText("0 of 1 joined");
+  await expect(list.getByTestId("check-payments")).toHaveAttribute("href", "/settings/payments");
+  await expect(list.getByTestId("check-reader")).toHaveAttribute("href", "/settings/reader");
+  await expect(list.getByTestId("check-ticket")).toHaveAttribute("href", "/checkout?new=1");
+  await expect(list.getByTestId("checklist-next")).toHaveCount(0);
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Mai Nails is set up" })).toBeVisible();
