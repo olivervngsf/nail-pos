@@ -4,7 +4,7 @@
 :root{
   --ink:#16161A; --ink-soft:#5E5E66; --muted:#6E6E76; --line:#E8E8EE;
   /* GUIdance fix (Dec 1): --muted was #8E8E96 = 3.25:1, under WCAG 4.5:1 for text. --line-strong = edges of fields, chips, switches (3:1, WCAG 1.4.11);
-     --line stays for dividers. *-ink = orange/green when used as WORDS (bright --orange/--jade = icons + fills only). */
+     --line stays for dividers. Coloured words use --orange-text / --jade-text (bright --orange/--jade = icons + fills only). */
   --line-strong:#86868E;
   --paper:#FFFFFF; --surface:#F6F6F8; --fill:#F0F0F4;
   --jade:#2F9E44; --jade-soft:#EAF5EC; --orange:#E8590C; --orange-soft:#FDEEE6; --red:#E03131;
