@@ -12,7 +12,8 @@ import { formatCents } from "@/lib/money";
 import { isoDay } from "@/lib/closeday";
 import { TechShell, useTechMe } from "./tech";
 import { fmtMins, minsSince, minsUntil } from "@/lib/booking/techday";
-import { canStart, svcCents, svcNames, timeOf, useMyAppts, useMyEarnings, useNow } from "./data";
+import { SAY_KEY, canStart, svcCents, svcNames, timeOf, useMyAppts, useMyEarnings, useNow } from "./data";
+import { Details } from "./schedule/TechSchedule";
 import { StartButton } from "./StartButton";
 
 type Staff = { membership_id: string; clocked_in: boolean; last_clock: string | null };
@@ -27,6 +28,12 @@ export default function TechHome() {
   const [why, setWhy] = useState("");
   const { lang } = useLang();
   const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
+  const [openId, setOpenId] = useState<string | null>(null);
+  // Back from Change / Cancel opened on Home: show the result line here too.
+  useEffect(() => {
+    try { const v = sessionStorage.getItem(SAY_KEY); if (v) { sessionStorage.removeItem(SAY_KEY); say((JSON.parse(v) as { text: string }).text); } } catch { /* private mode */ }
+     
+  }, []);
 
   const loadClock = useCallback(async () => {
     if (!me) return;
@@ -42,6 +49,7 @@ export default function TechHome() {
   const todayEarn = useMyEarnings(me, todayRange);
   const now = useNow();
   const inChair = useMemo(() => day.find((a) => a.status === "arrived" && a.ticketStatus !== "paid"), [day]);
+  const openAppt = openId ? day.find((a) => a.id === openId) ?? null : null;
   const next = useMemo(() => day.find((a) => (a.status === "booked" || a.status === "confirmed") && new Date(a.end).getTime() > now), [day, now]);
 
   const doClock = async () => {
@@ -88,12 +96,13 @@ export default function TechHome() {
 
         {next ? (
           <div className="card" style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
-            <Link href={`/t/schedule?open=${next.id}`} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }} data-testid="next-client">
+            {/* Tap = details right here on Home (Oliver, Dec 15: don't jump to Calendar). */}
+            <button type="button" onClick={() => setOpenId(next.id)} style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "left", background: "none", border: 0, padding: 0, font: "inherit", color: "inherit", cursor: "pointer", width: "100%" }} data-testid="next-client" data-nopress>
               <span style={{ flex: 1 }}><b>{t("nextAt", { time: timeOf(next.start), name: next.client?.name?.trim() || t("walkIn") })}</b>
                 <span className="cap" style={{ display: "block", color: next.status === "confirmed" ? undefined : "var(--orange-text)" }}>{svcNames(next)} · {next.status === "confirmed" ? t("confirmed") : t("notConfirmed")}</span></span>
               {next.arrivedAt ? <span className="tag jade" data-testid="next-checked-in">{t("checkedInAgo", { time: fmtMins(minsSince(next.arrivedAt, now), t("minUnit")) })}</span> : <NextIn start={next.start} now={now} />}
               <span className="cap">›</span>
-            </Link>
+            </button>
             {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} quiet={!!inChair && !inChair.ticketReady} />}
           </div>
         ) : <div className="cap">{t("noNext")}</div>}
@@ -108,6 +117,7 @@ export default function TechHome() {
 
         {/* Calendar, Clients and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
       </>}
+      {openAppt && <Details a={openAppt} me={me} from="home" onClose={() => setOpenId(null)} />}
       {toast && <Toast>{toast}</Toast>}
     </TechShell>
   );

@@ -1527,7 +1527,8 @@
     "paidTag": "Đã trả",
     "hereTag": "Đã đến",
     "gone": "Lịch hẹn này đã bị xóa. Kéo xuống để tải lại.",
-    "backCal": "Về lịch của tôi"
+    "backCal": "Về lịch của tôi",
+    "backHome": "Về trang chính"
   },
   "bookSettings": {
     "title": "Trang đặt lịch",

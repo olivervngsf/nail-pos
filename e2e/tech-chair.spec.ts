@@ -91,3 +91,16 @@ test("ticket Back goes where the tech came from: Calendar or Home (Oliver, Dec 1
   await page.getByTestId("tk-back").click();
   await expect(page).toHaveURL(/\/t$/);
 });
+
+test("tapping the next client on Home opens its details right there, no jump to Calendar (Oliver, Dec 15)", async ({ page }) => {
+  await page.clock.setFixedTime((() => { const d = new Date(); d.setHours(9, 0, 0, 0); return d; })());
+  await page.goto("/t");
+  await page.getByTestId("next-client").click();
+  await expect(page.getByTestId("appt-detail")).toBeVisible();
+  await expect(page).toHaveURL(/\/t$/);
+  const change = page.getByTestId("sched-change");
+  if (await change.count()) await expect(change).toHaveAttribute("href", /from=home/);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("appt-detail")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/t$/);
+});
