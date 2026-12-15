@@ -83,3 +83,13 @@ test("every banner and toast closes with its X; offline folds into the pill and 
   await expect(off).toBeVisible();
   await context.setOffline(false);
 });
+
+test("menu icons: one item looks picked, its icon turns filled", async ({ page }) => {
+  await page.goto("/kit");
+  const rail = page.getByTestId("kit-rail");
+  await rail.getByText("Clients").click();
+  await expect(rail.locator("a.on")).toHaveCount(1);
+  await expect(rail.locator("a.on")).toHaveText("Clients");
+  await expect(rail.locator("a.on .ni-f")).toHaveCSS("opacity", "1");
+  await expect(rail.locator("a:not(.on)").first().locator(".ni-f")).toHaveCSS("opacity", "0");
+});

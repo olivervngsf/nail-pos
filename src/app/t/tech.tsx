@@ -10,7 +10,7 @@ import { useTranslations } from "next-intl";
 import { SMS_ON, isSignedIn, myMemberships, myPhoneLast4, signOut, type Membership } from "@/lib/auth";
 import { IC, LangRow, PmRow, SizeRow, SUPPORT_MAIL, useMyTime } from "@/components/ProfileMenu";
 import { useLang } from "@/components/AppProviders";
-import { PhoneBar, SyncPill } from "@/components/kit";
+import { NavIcon, PhoneBar, SyncPill } from "@/components/kit";
 import { DEMO_DESK } from "@/lib/desk";
 import { setLive } from "@/lib/checkout/store";
 import TechNews from "./TechNews";
@@ -49,11 +49,11 @@ export function useTechMe() {
 }
 
 const TABS = [
-  { href: "/t", key: "home", icon: "M3 11l9-7 9 7v9H3z" },
-  { href: "/t/schedule", key: "schedule", icon: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" },
-  { href: "/t/clients", key: "clients", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5M16 3.5a4 4 0 010 7.5M18 15.5c2 .6 3.4 2.4 4 5.5" },
-  { href: "/t/earnings", key: "earnings", icon: "M4 4h16v16l-3-2-2 2-2-2-2 2-2-2-3 2zM8 9h8M8 13h8" },
-  { href: "/t/me", key: "me", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6" },
+  { href: "/t", key: "home", icon: "today" },
+  { href: "/t/schedule", key: "schedule", icon: "calendar" },
+  { href: "/t/clients", key: "clients", icon: "clients" },
+  { href: "/t/earnings", key: "earnings", icon: "closeday" },
+  { href: "/t/me", key: "me", icon: "me" },
 ] as const;
 
 /** Clients tab on a tech's phone: OFF until the owner turns it on in Settings → Roles (Oliver, Dec 15).
@@ -75,7 +75,7 @@ export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" |
         const on = x.href === "/t" ? path === "/t" : path.startsWith(x.href) || (x.key === "schedule" && path.startsWith("/t/book"));
         return (
           <Link key={x.key} href={x.href} className={`ptab${on ? " on" : ""}`} aria-current={on ? "page" : undefined} data-testid={`tab-${x.key}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.icon} /></svg>
+            <NavIcon name={x.icon} />
             {t(`tab_${x.key}`)}
           </Link>
         );

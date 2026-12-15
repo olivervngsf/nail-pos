@@ -17,6 +17,8 @@ import { openFind, useFindOn } from "@/lib/find";
 import { SMS_ON } from "@/lib/auth";
 import { useOpenCount } from "@/lib/checkout/store";
 import { IconSwap } from "./IconSwap";
+import { NavIcon, type NavIconName } from "./NavIcon";
+export { NavIcon, type NavIconName } from "./NavIcon";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -398,17 +400,17 @@ export function TopBar({ title, fact, back, find, action, children }: {
 export function PhoneBar({ title, left, right }: { title: ReactNode; left?: ReactNode; right?: ReactNode }) {
   return <header className="pbar"><span style={{ minWidth: 70 }}>{left}</span><span>{title}</span><span style={{ minWidth: 70, textAlign: "right" }}>{right}</span></header>;
 }
-export function PhoneTabs<T extends string>({ tabs, value, onChange }: { tabs: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
-  return <nav className="ptabs">{tabs.map((t) => <button key={t.value} type="button" className={t.value === value ? "on" : ""} aria-current={t.value === value ? "page" : undefined} onClick={() => onChange(t.value)}>{t.label}</button>)}</nav>;
+export function PhoneTabs<T extends string>({ tabs, value, onChange }: { tabs: { value: T; label: string; icon?: NavIconName }[]; value: T; onChange: (v: T) => void }) {
+  return <nav className="ptabs">{tabs.map((t) => <button key={t.value} type="button" className={t.value === value ? "on" : ""} aria-current={t.value === value ? "page" : undefined} onClick={() => onChange(t.value)}>{t.icon && <NavIcon name={t.icon} />}{t.label}</button>)}</nav>;
 }
 
 const MENU = [
-  { name: "Today", href: "/today", icon: <path d="M3 11l9-7 9 7v9H3z" /> },
-  { name: "Calendar", href: "/calendar", icon: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></> },
-  { name: "Checkout", href: "/checkout", icon: <><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></> },
-  { name: "Clients", href: "/clients", icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7" /></> },
-  { name: "Numbers", href: "/numbers", icon: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" /> },
-  { name: "Close day", href: "/close-day", icon: <><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z" /><path d="M9 8h6M9 12h6" /></> },
+  { name: "Today", href: "/today", icon: "today" },
+  { name: "Calendar", href: "/calendar", icon: "calendar" },
+  { name: "Checkout", href: "/checkout", icon: "checkout" },
+  { name: "Clients", href: "/clients", icon: "clients" },
+  { name: "Numbers", href: "/numbers", icon: "numbers" },
+  { name: "Close day", href: "/close-day", icon: "closeday" },
 ] as const;
 export type MenuItem = (typeof MENU)[number]["name"] | "Me" | "More";
 const MORE_HREF = "/me/more"; // a plain link like the other menu items (full page load keeps each screen light)
@@ -420,20 +422,29 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
   const owner = who.me?.role === "owner" && (!who.isDevice || who.acting?.role === "owner");
   // Open tickets waiting to be charged: a count on Checkout (orange when a tech already finished one).
   const open = useOpenCount(SMS_ON ? who.me?.salonId ?? "" : undefined);
+  // "You are here" moves the moment you tap (filled icon + pill), not when the next page has loaded.
+  const [going, setGoing] = useState<MenuItem | null>(null);
+  const here = going ?? active;
+  const tap = (name: MenuItem) => (e: React.MouseEvent) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setGoing(name); };
+  useEffect(() => {
+    const back = () => setGoing(null); // page kept by the browser (back button): show where we really are
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, []);
   return (
     <nav className="rail" aria-label="Menu">
       <div className="logo">{salonInitials}</div>
       {MENU.filter((m) => m.name !== "Numbers" || owner || active === "Numbers").map((m) => (
-        <a key={m.name} href={m.href} className={cx(m.name === active && "on", (m.name === "Close day" || m.name === "Numbers") && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{m.icon}</svg>
+        <a key={m.name} href={m.href} onClick={tap(m.name)} className={cx(m.name === here && "on", (m.name === "Close day" || m.name === "Numbers") && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
+          <NavIcon name={m.icon} />
           {m.name}
           {m.name === "Checkout" && open.open > 0 && <span className={cx("rail-badge", open.ready > 0 && "ready")} data-testid="open-badge"
             aria-label={`${open.open} open`}>{open.open > 9 ? "9+" : open.open}</span>}
         </a>
       ))}
       {/* phones: Close day + the profile live under More (a list page), so the bar holds 5 big targets */}
-      <a href={MORE_HREF} className={cx("rail-more", active === "More" && "on")} aria-current={active === "More" ? "page" : undefined} data-testid="menu-more">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>
+      <a href={MORE_HREF} onClick={tap("More")} className={cx("rail-more", here === "More" && "on")} aria-current={active === "More" ? "page" : undefined} data-testid="menu-more">
+        <NavIcon name="more" />
         More
       </a>
       <div style={{ flex: 1 }} />
