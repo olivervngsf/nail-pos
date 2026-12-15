@@ -5,6 +5,7 @@
 // Dec 12 (Oliver): tap one of my bookings → change time / service or cancel it (staff_appt_change / staff_appt_cancel).
 // The owner turns each power on/off in Settings → Roles (tech.book / tech.edit / tech.cancel); a paid ticket is always
 // locked for the tech ("Paid. Ask the owner to change it."). The database checks all of it; the screen only explains.
+import { markMine } from "@/app/t/TechNews";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -134,6 +135,7 @@ function Book({ me }: { me: Me }) {
     const same = a.services.length === 1 ? a.services[0].serviceId === svc.id || a.services[0].name === svc.name : svc.id === "keep";
     try {
       if (me.live) {
+        markMine(a.id);
         const r = await rpc<{ ok: boolean; reason?: string }>("staff_appt_change", { p: { id: a.id, day, start: slot, ...(same ? {} : { serviceIds: [svc.id] }) } });
         if (!r.ok) { setMsg(reasonMsg(r.reason)); if (r.reason === "taken") { setSlot(null); setStep("time"); } setBusy(false); return; }
         await pullAppts(me.salonId, from, to).catch(() => {});
@@ -151,6 +153,7 @@ function Book({ me }: { me: Me }) {
     setBusy(true); setMsg("");
     try {
       if (me.live) {
+        markMine(a.id);
         const r = await rpc<{ ok: boolean; reason?: string }>("staff_appt_cancel", { p_id: a.id });
         if (!r.ok) { setMsg(reasonMsg(r.reason)); setAsking(false); setBusy(false); return; }
         await pullAppts(me.salonId, from, to).catch(() => {});
@@ -180,6 +183,7 @@ function Book({ me }: { me: Me }) {
     const id = crypto.randomUUID();
     try {
       if (me.live) {
+        markMine(id);
         const r = await rpc<{ ok: boolean; reason?: string }>("staff_book", { p: { id, salonId: me.salonId, phone: client.phone, name: client.name, serviceIds: [svc.id], day, start: slot } });
         if (!r.ok) { setMsg(reasonMsg(r.reason)); if (r.reason !== "off") { setSlot(null); setStep("time"); } setBusy(false); return; }
         await pullAppts(me.salonId, from, to).catch(() => {});

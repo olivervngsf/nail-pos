@@ -3248,6 +3248,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cal-outcol { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 7%, transparent) 0 6px, transparent 6px 12px); }
 
 
+/* Tech phone news (Dec 14): new / moved / cancelled booking toast, above the bottom tabs, clear of the safe area. */
+.tk-news{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;display:flex;justify-content:center;pointer-events:none}
+.tk-news .toast{position:relative;left:auto;bottom:auto;transform:none;min-width:0;width:min(560px,calc(100% - 32px));pointer-events:auto}
 /* Tech phone · In chair card (Dec 14, tech phone plan PR 1): the desk's look for a live session (motion = meaning).
    Blue fill = time used vs the usual time (--used), blue light trace while in the chair, orange trace over time,
    still amber once Finished. Kit .trace-over is the last child. One dark button: Finish. */
