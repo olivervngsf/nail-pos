@@ -59,7 +59,7 @@ export default function GiftCards() {
   const shown = useMemo(() => (rows ?? []).filter((r) => (filter === "all" || r.status === filter || (filter === "locked" && r.status === "replaced"))
     && (!q || r.last4.toLowerCase().includes(q.toLowerCase()) || (r.sent_to ?? "").replace(/\D/g, "").includes(q.replace(/\D/g, "") || "~") || (r.buyer ?? "").toLowerCase().includes(q.toLowerCase()))), [rows, filter, q]);
 
-  if (err) return <main className="pad"><p className="hint err">{err}</p></main>;
+  if (err) return <Page width="contained" className="pad"><p className="hint err">{err}</p></Page>;
   if (!desk) return <div className="app" aria-busy="true" />;
 
   const csv = (list: string[]) => {
@@ -77,7 +77,7 @@ export default function GiftCards() {
         </TopBar>
         <OfflineBanner />
         {demo && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        {!admin ? <main style={{ padding: "20px 24px" }}><p className="hint err">{t("ownerOnly")}</p></main> : (
+        {!admin ? <Page width="contained" style={{ padding: "20px var(--page-pad)" }}><p className="hint err">{t("ownerOnly")}</p></Page> : (
         <Page width="contained" style={{ padding: "20px var(--page-pad)", display: "flex", flexDirection: "column", gap: 16 }}>
           {loadErr && <div className="hint err">{loadErr}</div>}
           {sum && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>

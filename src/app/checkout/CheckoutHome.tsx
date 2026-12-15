@@ -109,7 +109,7 @@ export default function CheckoutHome() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (err) return <main style={{ padding: 24 }}><p className="hint err">{err}</p></main>;
+  if (err) return <Page width="contained" style={{ padding: 24 }}><p className="hint err">{err}</p></Page>;
   if (!desk) return <div className="app" aria-busy="true" />;
 
   const today = startOfDay();

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, LeftMenu, Segmented, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Button, LeftMenu, Segmented, OfflineBanner, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { NEW_FOR, dueBack, everyWeeks, getProfile, isDesk, last4, listClients, useWho, type ClientFilter, type ClientList, type ClientRow, type Profile } from "@/lib/clients";
 import { dayKey } from "@/lib/booking/grid";
 import { $, EditDrawer, TagChip, canEditClient, initials, useDate } from "../clients/ClientParts";
@@ -65,7 +65,7 @@ export default function ClientsTable() {
     return n;
   }, [list]);
 
-  if (err) return <main style={{ padding: 24 }}><p className="hint err">{err === "offline" ? t("needNet") : err}</p></main>;
+  if (err) return <Page width="full" style={{ padding: 24 }}><p className="hint err">{err === "offline" ? t("needNet") : err}</p></Page>;
   if (!who) return <div className="app" aria-busy="true" />;
   const desk = isDesk(who.role);
 

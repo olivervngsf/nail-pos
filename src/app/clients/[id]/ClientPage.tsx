@@ -38,7 +38,7 @@ export default function ClientPage({ id }: { id: string }) {
   }, [who, id, tc]);
   useEffect(() => { void load(); }, [load]);
 
-  if (err) return <main style={{ padding: 24 }}><p className="hint err">{err === "offline" ? tc("needNet") : err}</p></main>;
+  if (err) return <Page width="contained" style={{ padding: 24 }}><p className="hint err">{err === "offline" ? tc("needNet") : err}</p></Page>;
   if (!who) return <div className="app" aria-busy="true" />;
   const desk = isDesk(who.role);
   const newTicket = () => { if (p) newTicketFor(p); router.push(withFrom("/checkout?new=1")); };

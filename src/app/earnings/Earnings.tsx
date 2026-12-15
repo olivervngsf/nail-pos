@@ -65,7 +65,7 @@ export default function Earnings() {
   const printer = usePrinter();
   const f = useFormatter();
 
-  if (err) return <main className="pad"><p className="hint err">{err}</p></main>;
+  if (err) return <Page width="contained" className="pad"><p className="hint err">{err}</p></Page>;
   if (!desk) return <div className="app" aria-busy="true" />;
   const demo = desk.mode === "demo";
   const today = isoDay(), from = period === "today" ? today : weekStart(today);

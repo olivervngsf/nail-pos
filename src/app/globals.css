@@ -1731,7 +1731,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 
 /* ===== Phone menu = Today · Calendar · Checkout · Clients · More (Nov 20, board row 2) ===== */
 .rail > a.rail-more { display: none; }
-.mm { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 560px; box-sizing: border-box; }
+.mm { padding: 20px var(--page-pad); display: flex; flex-direction: column; gap: 12px; }
 .mm a.opt { text-decoration: none; }
 .mm .opt .grow { flex: 1; min-width: 0; }
 .mm .mm-me { min-height: 72px; }

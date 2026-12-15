@@ -36,6 +36,21 @@ for (const m of readFileSync("src/app/globals.css", "utf8").matchAll(/([^{}]+)\{
   if (!/spin|skel|shimmer|aria-busy|sk-/.test(m[1] + m[0])) bad.push(`globals.css: endless animation on "${m[1].trim().slice(0, 60)}" (DESIGN.md Polish P3).`);
 }
 
+// 5. Page widths (DESIGN.md Layout L1-L3): every screen with the left menu puts its content in kit <Page width>,
+//    never a bare <main>. Exceptions: the Settings window + /me (own window size), the /kit sample page and full-screen sign-in gates (100dvh).
+const PAGE_EXEMPT = /src\/app\/(settings|me|kit)\//;
+for (const f of walk("src/app")) {
+  if (PAGE_EXEMPT.test(f) && !f.includes("/me/more/")) continue;
+  const src = readFileSync(f, "utf8");
+  if (!/\b(LeftMenu|AdminShell)\b/.test(src)) continue;
+  for (const m of src.matchAll(/<main\b[^>]*>/g)) {
+    // a <main> nested inside a <Page as="div"> is fine: only flag files with no <Page at all, or a main that sits at a screen root
+    const before = src.slice(0, m.index);
+    const open = (before.match(/<Page\b/g) || []).length - (before.match(/<\/Page>/g) || []).length;
+    if (open <= 0 && !/100dvh/.test(m[0])) bad.push(`${f}: bare <main> on a desk screen: use kit <Page width="full" | "contained"> (DESIGN.md Layout L1-L3).`);
+  }
+}
+
 if (bad.length) {
   console.error("Design check failed:\n- " + bad.join("\n- "));
   process.exit(1);
