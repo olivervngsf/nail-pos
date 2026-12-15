@@ -12,7 +12,7 @@ import { useLang } from "@/components/AppProviders";
 import { rpc } from "@/lib/auth";
 import { DEMO_DESK } from "@/lib/desk";
 import {
-  LEVELS, OK_PERMS, SET_PERMS, TECH_PERMS, applyLevel, cachedPerms, can, diffFromDefaults, levelOf, storePerms,
+  LEVELS, OK_PERMS, SET_PERMS, TECH_BOOK, TECH_PERMS, applyLevel, cachedPerms, can, diffFromDefaults, levelOf, storePerms,
   type EditRole, type Level, type Perm, type RolePerms, type TechPerm,
 } from "@/lib/roles";
 import SettingsShell, { SaveCheck, type Access } from "../SettingsShell";
@@ -38,6 +38,7 @@ const WORDS: Record<Perm, W> = {
   "tech.book": ["Book their own clients", "From My day on their phone, only their free times", "Tự đặt lịch cho khách", "Từ Lịch hôm nay trên điện thoại, chỉ giờ trống của mình"],
   "tech.edit": ["Change their own bookings", "New time or service", "Sửa lịch của mình", "Đổi giờ hoặc dịch vụ"],
   "tech.cancel": ["Cancel their own bookings", "Never once the ticket is paid", "Hủy lịch của mình", "Không bao giờ khi phiếu đã trả tiền"],
+  "tech.clients": ["See their clients", "Clients tab on their phone: only clients they did or booked, phone ••last 4", "Xem khách của mình", "Tab Khách trên điện thoại: chỉ khách mình làm hoặc đặt, số ••4 cuối"],
 };
 const LEVEL_WORDS: Record<EditRole, Partial<Record<Level, [string, string, string, string]>>> = {
   manager: {
@@ -110,12 +111,12 @@ function Form({ a }: { a: Access }) {
 
   const ownTechs = Object.keys(clean.techs ?? {}).length;
   const techShort = () => {
-    const yes = TECH_PERMS.filter((k) => can(draft, "tech", k)).map((k) => (vi ? WORDS[k][2] : WORDS[k][0]).toLowerCase());
+    const yes = TECH_BOOK.filter((k) => can(draft, "tech", k)).map((k) => (vi ? WORDS[k][2] : WORDS[k][0]).toLowerCase());
     const own = ownTechs ? ` ${T(ownTechs === 1 ? "1 tech has own rules." : `${ownTechs} techs have own rules.`, `${ownTechs} thợ có quyền riêng.`)}` : "";
     if (!yes.length) return T("asks the desk for every booking.", "nhờ quầy cho mọi lịch hẹn.") + own;
     return `${T("can", "được")} ${yes.join(", ")}.${own}`;
   };
-  const SHORT: Record<TechPerm, [string, string]> = { "tech.book": ["Book", "Đặt"], "tech.edit": ["Change", "Sửa"], "tech.cancel": ["Cancel", "Hủy"] };
+  const SHORT: Record<TechPerm, [string, string]> = { "tech.book": ["Book", "Đặt"], "tech.edit": ["Change", "Sửa"], "tech.cancel": ["Cancel", "Hủy"], "tech.clients": ["Clients", "Khách"] };
 
   const cell = (r: EditRole, k: Perm) => {
     if (r === "front_desk" && k.startsWith("set.")) return <span className="rp-never" aria-label={T("Never", "Không bao giờ")}>—</span>;
@@ -192,7 +193,8 @@ function Form({ a }: { a: Access }) {
         </div>
         {section(T("OK with their PIN", "Duyệt bằng PIN"), OK_PERMS)}
         {section(T("Open in Settings", "Mở trong Cài đặt"), SET_PERMS)}
-        {section(T("Own bookings on their phone", "Lịch của mình trên điện thoại"), TECH_PERMS, true)}
+        {section(T("Own bookings on their phone", "Lịch của mình trên điện thoại"), TECH_BOOK, true)}
+        {section(T("Their phone", "Điện thoại của thợ"), ["tech.clients"], true)}
       </div>
       {techs && techs.length > 0 && (
         <section className="rp-own" data-testid="roles-techs" aria-label={T("Each tech", "Từng thợ")}>

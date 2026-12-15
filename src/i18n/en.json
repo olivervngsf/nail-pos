@@ -1313,7 +1313,9 @@
     "moreTime": "15 minutes more",
     "timeFloor": "Can't end before now.",
     "timeMax": "A visit can be up to 8 hours.",
-    "customHint": "Type a name with 2 or more letters."
+    "customHint": "Type a name with 2 or more letters.",
+    "backEarn": "‹ Earnings",
+    "doneEarn": "Back to Earnings"
   },
   "book": {
     "photos": "Salon photos",
@@ -4076,7 +4078,10 @@
     "rebookWhy": "Same services, same day of the week and time, after their usual gap. You can change it on the next step.",
     "seeBooking": "See booking · {when}",
     "book": "Book this client",
-    "bookOff": "The owner turned off booking on your phone."
+    "bookOff": "The owner turned off booking on your phone.",
+    "offTitle": "Clients are off for techs",
+    "offText": "The owner can turn on your Clients list in Settings → Roles.",
+    "offHome": "Back to Home"
   },
   "techBook": {
     "findClient": "Find my client: name, last 4 or #number",

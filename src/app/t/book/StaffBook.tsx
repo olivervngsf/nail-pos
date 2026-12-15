@@ -355,7 +355,7 @@ function Book({ me }: { me: Me }) {
           <Button variant="primary" block data-testid="sb-finish" onClick={finish}>{fromHome ? t("backHome") : t("backCal")}</Button>
         </div>}
       </div>
-      <TechTabs />
+      <TechTabs me={me} />
     </div>
   );
 }

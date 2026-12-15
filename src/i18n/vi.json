@@ -1313,7 +1313,9 @@
     "moreTime": "Thêm 15 phút",
     "timeFloor": "Không thể xong trước bây giờ.",
     "timeMax": "Mỗi lượt tối đa 8 tiếng.",
-    "customHint": "Gõ tên có 2 chữ trở lên."
+    "customHint": "Gõ tên có 2 chữ trở lên.",
+    "backEarn": "‹ Thu nhập",
+    "doneEarn": "Về Thu nhập"
   },
   "book": {
     "photos": "Ảnh tiệm",
@@ -4076,7 +4078,10 @@
     "rebookWhy": "Cùng dịch vụ, cùng thứ và giờ, sau khoảng cách thường lệ. Bạn có thể đổi ở bước sau.",
     "seeBooking": "Xem lịch hẹn · {when}",
     "book": "Đặt hẹn cho khách này",
-    "bookOff": "Chủ tiệm đã tắt đặt hẹn trên điện thoại của bạn."
+    "bookOff": "Chủ tiệm đã tắt đặt hẹn trên điện thoại của bạn.",
+    "offTitle": "Tab Khách đang tắt cho thợ",
+    "offText": "Chủ tiệm có thể bật danh sách khách của bạn trong Cài đặt → Vai trò.",
+    "offHome": "Về Trang chủ"
   },
   "techBook": {
     "findClient": "Tìm khách của tôi: tên, 4 số cuối hoặc #số",

@@ -34,7 +34,7 @@ export type PayoutRow = {
   /** Each paid ticket this person worked on in the period (services + tips), oldest first. */
   lines?: PayLine[];
 };
-export type PayLine = { number: number; at: string; services: string; services_cents: number; tip_card_cents: number; tip_cash_cents: number };
+export type PayLine = { id?: string; number: number; at: string; services: string; services_cents: number; tip_card_cents: number; tip_cash_cents: number };
 
 /** Numbers from the server arrive as strings for bigint columns; make them numbers. */
 export function nums<T extends object>(o: T): T {

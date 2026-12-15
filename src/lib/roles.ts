@@ -9,7 +9,9 @@ export const OK_PERMS = ["ok.discount", "ok.refund", "ok.close", "ok.client", "o
 export const SET_PERMS = ["set.salon", "set.team", "set.pay", "set.clients", "set.money", "set.safety"] as const;
 /** What a tech may do with their OWN bookings on their phone (Oliver, Dec 12). All on unless the owner turns one off.
  *  The database checks the same switches (staff_book, staff_appt_change, staff_appt_cancel). A paid ticket is always locked. */
-export const TECH_PERMS = ["tech.book", "tech.edit", "tech.cancel"] as const;
+export const TECH_PERMS = ["tech.book", "tech.edit", "tech.cancel", "tech.clients"] as const;
+/** The three booking switches (Roles → "Own bookings on their phone"). `tech.clients` = Clients tab, OFF by default (Oliver, Dec 15). */
+export const TECH_BOOK = ["tech.book", "tech.edit", "tech.cancel"] as const;
 export type TechPerm = (typeof TECH_PERMS)[number];
 export type Perm = (typeof OK_PERMS)[number] | (typeof SET_PERMS)[number] | TechPerm;
 export type EditRole = "manager" | "front_desk";
@@ -21,6 +23,7 @@ export type OkPurpose = "discount" | "refund" | "close" | "client" | "menu";
 
 /** What a role may do before the owner changes anything (= how the app worked before this page). */
 export function permDefault(role: Role, perm: Perm): boolean {
+  if (perm === "tech.clients") return false; // Clients tab hidden for techs until the owner turns it on
   if (perm.startsWith("tech.")) return true;
   if (role === "owner") return true;
   if (role === "manager") return true;
