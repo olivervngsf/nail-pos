@@ -3000,7 +3000,19 @@
     "freeSlot": "Free {from} – {to}",
     "sFinished": "Finished · ready to pay",
     "sOver": "{time} over",
-    "sMessaged": "Messaged, no reply"
+    "sMessaged": "Messaged, no reply",
+    "range_today": "Today",
+    "range_yesterday": "Yesterday",
+    "range_week": "This week",
+    "range_last": "Last week",
+    "range_month": "This month",
+    "range_lastMonth": "Last month",
+    "rangePrev": "Earlier dates",
+    "rangeNext": "Later dates",
+    "openCalendar": "Open my calendar",
+    "backToday": "Back to today",
+    "noEarningsWhy": "No paid tickets with your name on {dates}.",
+    "ticketsN": "{n, plural, one {# ticket} other {# tickets}}"
   },
   "go": {
     "title": "Set up this device",

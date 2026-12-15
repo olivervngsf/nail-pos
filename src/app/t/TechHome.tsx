@@ -38,7 +38,8 @@ export default function TechHome() {
 
   const today = isoDay();
   const day = useMyAppts(me, today, 1);
-  const todayEarn = useMyEarnings(me, "today");
+  const todayRange = useMemo(() => ({ from: today, to: today }), [today]);
+  const todayEarn = useMyEarnings(me, todayRange);
   const now = useNow();
   const inChair = useMemo(() => day.find((a) => a.status === "arrived" && a.ticketStatus !== "paid"), [day]);
   const next = useMemo(() => day.find((a) => (a.status === "booked" || a.status === "confirmed") && new Date(a.end).getTime() > now), [day, now]);
