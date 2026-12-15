@@ -1,20 +1,21 @@
 "use client";
-// Tech app · My schedule (Tech App board T2–T4): Day (my clients in time order, who is in my chair, free gaps) and Week
-// (clients + $ booked per day, how full). Tap a client → details (time, services, price, status, care note flag,
+// Tech app · My calendar (tech phone PR 3, Dec 14; was My schedule, Tech App board T2–T4): Day = the desk calendar for
+// one tech (same blocks + colours, free slots with + Book, a quiet now line) and Week (clients + $ booked per day, how full).
+// It is also where booking starts: + Book in the bar or on a free slot (the Book tab is gone). Tap a client → details (time, services, price, status, care note flag,
 // client profile). Own bookings only, no client phone numbers.
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { sourceKind } from "@/lib/booking/sourceTag";
-import { Button, Drawer, Segmented } from "@/components/kit";
+import { Button, Drawer, Segmented, Toast } from "@/components/kit";
 import { formatCents } from "@/lib/money";
-import { addDays, dayKey } from "@/lib/booking/grid";
+import { addDays, dayKey, lanes, minutesOf } from "@/lib/booking/grid";
 import { weekStart, isoDay } from "@/lib/closeday";
 import type { Appt } from "@/lib/booking/appts";
 import { TechShell, useTechMe } from "../tech";
-import { dayRows, fmtMins, lockOf, minsSince } from "@/lib/booking/techday";
-import { canStart, svcCents, svcNames, timeOf, useMyAppts, useNow } from "../data";
+import { KIND_CLASS, fmtMins, freeSlots, gridHours, lockOf, minsSince, techKind } from "@/lib/booking/techday";
+import { SAY_KEY, canStart, svcCents, svcNames, timeOf, undoTechBooking, useMyAppts, useNow } from "../data";
 import { StartButton } from "../StartButton";
 import { can, useRolePerms } from "@/lib/roles";
 import type { TechMe } from "../tech";
@@ -28,25 +29,40 @@ export default function TechSchedule() {
   const { me, err } = useTechMe();
   const params = useSearchParams();
   const [view, setView] = useState<"day" | "week">("day");
-  const [day, setDay] = useState(isoDay());
+  const [day, setDay] = useState(params.get("d") || isoDay());
   const [openId, setOpenId] = useState<string | null>(params.get("open"));
   const wk = weekStart(day);
   const list = useMyAppts(me, view === "day" ? day : wk, view === "day" ? 1 : 7);
   const open = list.find((a) => a.id === openId) ?? null;
+  const perms = useRolePerms(me?.live ? me.salonId : "demo", !me?.live);
+  const mayBook = !!me && can(perms, me.role, "tech.book", me.id);
+  // A booking made / changed / canceled on the Book steps comes back here with one line (and Undo for a new one).
+  const [say, setSay] = useState<{ text: string; undo?: string } | null>(null);
+  useEffect(() => {
+    try { const v = sessionStorage.getItem(SAY_KEY); if (v) { sessionStorage.removeItem(SAY_KEY); setSay(JSON.parse(v)); } } catch { /* private mode */ }
+  }, []);
+  useEffect(() => { if (!say) return; const h = setTimeout(() => setSay(null), say.undo ? 8000 : 4000); return () => clearTimeout(h); }, [say]);
+  const undoBook = async (id: string) => {
+    setSay(null);
+    try { await undoTechBooking(me, id); setSay({ text: tb("undone") }); } catch { setSay({ text: tb("offline") }); }
+  };
+  const tb = useTranslations("staffBook");
 
   return (
-    <TechShell title={t("tab_schedule")} me={me} err={err}>
+    <TechShell title={t("tab_schedule")} me={me} err={err}
+      action={mayBook ? <Link className="btn sm" href={`/t/book?d=${day}`} data-testid="cal-book">{t("bookPlus")}</Link> : null}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Segmented label={t("view")} value={view} onChange={setView} options={[{ value: "day", label: t("day") }, { value: "week", label: t("week") }]} />
         <span style={{ flex: 1 }} />
-        <Button size="sm" variant="ghost" aria-label={t("before")} onClick={() => setDay(shift(day, view === "day" ? -1 : -7))}>‹</Button>
-        <Button size="sm" variant="ghost" onClick={() => setDay(isoDay())}>{t("today")}</Button>
-        <Button size="sm" variant="ghost" aria-label={t("after")} onClick={() => setDay(shift(day, view === "day" ? 1 : 7))}>›</Button>
+        <Button size="sm" className="tc-arrow" aria-label={t("before")} onClick={() => setDay(shift(day, view === "day" ? -1 : -7))}>‹</Button>
+        <Button size="sm" onClick={() => setDay(isoDay())}>{t("today")}</Button>
+        <Button size="sm" className="tc-arrow" aria-label={t("after")} onClick={() => setDay(shift(day, view === "day" ? 1 : 7))}>›</Button>
       </div>
       {view === "day"
-        ? <Swipe onPrev={() => setDay(shift(day, -1))} onNext={() => setDay(shift(day, 1))}><Day day={day} list={list} onOpen={setOpenId} /></Swipe>
+        ? <Swipe onPrev={() => setDay(shift(day, -1))} onNext={() => setDay(shift(day, 1))}><Day day={day} list={list} onOpen={setOpenId} mayBook={mayBook} /></Swipe>
         : <Week start={wk} list={list} onPick={(d) => { setDay(d); setView("day"); }} />}
       {open && <Details a={open} me={me} onClose={() => setOpenId(null)} />}
+      {say && <Toast action={say.undo ? { label: tb("undo"), onClick: () => void undoBook(say.undo!) } : undefined}>{say.text}</Toast>}
     </TechShell>
   );
 }
@@ -55,7 +71,7 @@ export default function TechSchedule() {
 function Swipe({ onPrev, onNext, children }: { onPrev: () => void; onNext: () => void; children: React.ReactNode }) {
   const from = useRef<{ x: number; y: number } | null>(null);
   return (
-    <div data-testid="day-swipe" style={{ display: "flex", flexDirection: "column", gap: 14, touchAction: "pan-y" }}
+    <div data-testid="day-swipe" style={{ display: "flex", flexDirection: "column", gap: 12, touchAction: "pan-y" }}
       onTouchStart={(e) => { const p = e.touches[0]; from.current = { x: p.clientX, y: p.clientY }; }}
       onTouchEnd={(e) => {
         const f = from.current; from.current = null;
@@ -68,40 +84,71 @@ function Swipe({ onPrev, onNext, children }: { onPrev: () => void; onNext: () =>
   );
 }
 
-function Day({ day, list, onOpen }: { day: string; list: Appt[]; onOpen: (id: string) => void }) {
+/** One px per minute × this: an hour is 64px, a 15-min booking still reads. */
+const PXM = 64 / 60;
+const hourLabel = (h: number) => new Date(2000, 0, 1, h).toLocaleTimeString("en-US", { hour: "numeric" });
+const clock = (msv: number) => timeOf(new Date(msv).toISOString());
+
+/** My calendar (tech phone PR 3, board 8A): the desk calendar, one column, only my bookings. Same blocks + colours as
+ *  the salon iPad (blue = in the chair with its light, orange light = over time, amber = finished, red stripes = not
+ *  confirmed), free time as a dashed slot with + Book, a quiet now line (red is for problems). */
+function Day({ day, list, onOpen, mayBook }: { day: string; list: Appt[]; onOpen: (id: string) => void; mayBook: boolean }) {
   const t = useTranslations("tech");
   const now = useNow();
   const isToday = day === isoDay();
-  const booked = list.reduce((x, a) => x + svcCents(a), 0);
-  // My clients in time order, free gaps of 30+ minutes (walk-ins may come, or book one), and a now line on today.
-  const rows = dayRows(list, isToday ? now : undefined);
+  const past = day < isoDay();
+  const clients = list.filter((x) => x.status !== "blocked");
+  const booked = clients.reduce((x, a) => x + svcCents(a), 0);
+  const [h0, h1] = gridHours(list, isToday ? now : undefined);
+  const free = past ? [] : freeSlots(list.filter((a) => a.status !== "canceled"), day, { now: isToday ? now : undefined, openHr: h0, closeHr: h1 });
+  const base = new Date(`${day}T00:00:00`).getTime();
+  const y = (msv: number) => ((msv - base) / 60000 - h0 * 60) * PXM;
+  // Two of my bookings at the same time (the desk double-booked me): side by side, like the desk calendar.
+  const ln = lanes(list.map((a) => ({ id: a.id, start: minutesOf(a.start), end: minutesOf(a.end) })));
+  const nowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (isToday) nowRef.current?.scrollIntoView({ block: "nearest" }); }, [isToday, day]);
   return <>
-    <b data-testid="day-title">{isToday ? `${t("today")} · ` : ""}{dayLabel(day, { weekday: "short", month: "short", day: "numeric" })} · {t("clientsN", { n: list.filter((x) => x.status !== "blocked").length })}{booked ? ` · ${$(booked)}` : ""}</b>
-    {list.length === 0 ? <p className="cap">{t("noClients")}</p> : (
-      <div className="card" style={{ padding: 0, overflow: "hidden" }} data-testid="my-day">
-        {rows.map((r, i) => r.kind === "now"
-          ? <div key="now" className="t-now" data-testid="now-line" role="separator" aria-label={t("nowLine", { time: timeOf(new Date(now).toISOString()) })}><span>{timeOf(new Date(now).toISOString())}</span><i /></div>
-          : r.kind === "gap"
-          ? <Link key={`g${i}`} href="/t/book" className="t-row t-gap" data-testid="free-gap"><span className="when cap">{timeOf(r.from)}</span><span className="cap" style={{ flex: 1 }}>{t("freeGap", { from: timeOf(r.from), to: timeOf(r.to) })}</span><b className="cap" style={{ color: "var(--ink)" }}>{t("bookPlus")}</b></Link>
-          : <ApptRow key={r.a.id} a={r.a} now={now} onOpen={onOpen} />)}
-      </div>
-    )}
-    <span className="cap">{t("swipeHint")}</span>
+    <b className="tc-title" data-testid="day-title">{isToday ? `${t("today")} · ` : ""}{dayLabel(day, { weekday: "short", month: "short", day: "numeric" })} · {t("clientsN", { n: clients.length })}{booked ? ` · ${$(booked).replace(/\.00$/, "")}` : ""}{free.length ? ` · ${t("freeN", { n: free.length })}` : ""}</b>
+    {clients.length === 0 && <p className="cap">{t("noClients")}</p>}
+    <div className="tc-grid" data-testid="my-day" style={{ height: (h1 - h0) * 60 * PXM }}>
+      {Array.from({ length: h1 - h0 }, (_, i) => <div key={i} className="tc-hr" style={{ top: i * 60 * PXM }}><span>{hourLabel(h0 + i)}</span></div>)}
+      {free.map((f) => {
+        const m = Math.round((f.from - base) / 60000);
+        const body = <><span className="cap">{t("freeSlot", { from: clock(f.from), to: clock(f.to) })}</span>{mayBook && <span className="btn sm">{t("bookPlus")}</span>}</>;
+        const style = { top: y(f.from) + 2, height: Math.max(28, y(f.to) - y(f.from) - 4) };
+        return mayBook
+          ? <Link key={f.from} href={`/t/book?d=${day}&m=${m}`} className="tc-free" style={style} data-testid="free-gap">{body}</Link>
+          : <div key={f.from} className="tc-free" style={style} data-testid="free-gap">{body}</div>;
+      })}
+      {list.map((a) => <Block key={a.id} a={a} now={isToday ? now : undefined} top={y(new Date(a.start).getTime())} bottom={y(new Date(a.end).getTime())} lane={ln[a.id]} onOpen={onOpen} />)}
+      {isToday && now >= base + h0 * 3600000 && now <= base + h1 * 3600000 && (
+        <div ref={nowRef} className="tc-now" style={{ top: y(now) }} data-testid="now-line" role="separator" aria-label={t("nowLine", { time: clock(now) })}><span>{clock(now)}</span><i /></div>
+      )}
+    </div>
   </>;
 }
 
-function ApptRow({ a, now, onOpen }: { a: Appt; now: number; onOpen: (id: string) => void }) {
+function Block({ a, now, top, bottom, lane, onOpen }: { a: Appt; now?: number; top: number; bottom: number; lane?: { lane: number; lanes: number }; onOpen: (id: string) => void }) {
+  const L = lane ?? { lane: 0, lanes: 1 };
+  const side = L.lanes > 1 ? { left: `calc(52px + (100% - 56px + 4px) * ${L.lane / L.lanes})`, right: "auto", width: `calc((100% - 56px - ${4 * (L.lanes - 1)}px) / ${L.lanes})` } : {};
   const t = useTranslations("tech");
-  const paid = a.ticketStatus === "paid" || a.status === "done";
-  const chair = !paid && a.status === "arrived";
-  const unconf = a.status === "booked";
+  const k = techKind(a, now);
+  const h = Math.max(24, bottom - top - 4);
+  const mins = (new Date(a.end).getTime() - new Date(a.start).getTime()) / 60000;
+  const inFor = now !== undefined && (k === "chair" || k === "late") ? minsSince(a.arrivedAt ?? a.start, now) : 0;
+  const status = k === "blocked" ? `${timeOf(a.start)} – ${timeOf(a.end)}` : k === "paid" ? t("sPaid") : k === "fin" ? t("sFinished")
+    : k === "late" ? t("sOver", { time: fmtMins(inFor - mins, t("minUnit")) })
+    : k === "chair" ? t("chairFor", { time: fmtMins(inFor, t("minUnit")) })
+    : k === "here" ? t("sCheckedIn") : k === "conf" ? t("confirmed") : k === "msg" ? t("sMessaged") : t("notConfirmed");
   return (
-    <button type="button" className={`t-row${paid ? " paid" : chair ? " chair" : unconf ? " unconf" : ""}`} onClick={() => onOpen(a.id)} data-testid="my-appt">
-      <span className="when"><b>{timeOf(a.start)}</b></span>
-      <span style={{ flex: 1, minWidth: 0 }}><b>{a.status === "blocked" ? t("brk") : a.client?.name || t("walkIn")}</b>
-        <span className="cap" style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {chair ? t("chairFor", { time: fmtMins(minsSince(a.arrivedAt ?? a.start, now), t("minUnit")) }) + " · " : ""}{svcNames(a)}</span></span>
-      <Status a={a} />
+    <button type="button" className={`cb ${KIND_CLASS[k]}${h < 36 ? " xs" : h < 50 ? " mid" : ""}`} data-testid="my-appt" data-kind={k}
+      style={{ top: top + 2, height: h, ...side, ...(k === "chair" ? { "--used": `${Math.min(100, Math.round((inFor / Math.max(1, mins)) * 100))}%` } as React.CSSProperties : {}) }}
+      onClick={() => onOpen(a.id)} aria-label={`${timeOf(a.start)} ${a.status === "blocked" ? t("brk") : a.client?.name || t("walkIn")} · ${status}`}>
+      <b>{a.status === "blocked" ? t("brk") : <>{a.client?.care ? "▲ " : ""}{a.client?.name || t("walkIn")}</>}</b>
+      {k !== "blocked" && <span className="m">{timeOf(a.start)} · {svcNames(a)}</span>}
+      <span className="s">{status}</span>
+      {k === "chair" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
+      {k === "late" && <span className="trace-over late" aria-hidden data-testid="trace-over" />}
     </button>
   );
 }

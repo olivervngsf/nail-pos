@@ -1298,7 +1298,7 @@
     "dupAsk": "{name} is already on. Add a 2nd?",
     "dupSub": "It shows as ×2 on the ticket, with its time added.",
     "dupYes": "Add a 2nd",
-    "dupNo": "No",
+    "dupNo": "Keep one",
     "endsAt": "Ends ~{time}",
     "nextAt": "Next: {name} at {time}",
     "runsInto": "Runs {n} min into {name} at {time}. Tell the front desk.",
@@ -1521,7 +1521,8 @@
     "bookOff": "The owner turned off booking from your phone. Ask the front desk.",
     "paidTag": "Paid",
     "hereTag": "Here",
-    "gone": "This booking was removed. Pull down to refresh."
+    "gone": "This booking was removed. Pull down to refresh.",
+    "backCal": "Back to my calendar"
   },
   "bookSettings": {
     "title": "Booking page",
@@ -2904,7 +2905,7 @@
   "tech": {
     "menu": "Tech menu",
     "tab_home": "Home",
-    "tab_schedule": "My schedule",
+    "tab_schedule": "Calendar",
     "tab_book": "Book",
     "tab_earnings": "Earnings",
     "tab_me": "Me",
@@ -2941,7 +2942,6 @@
     "today": "Today",
     "clientsN": "{n, plural, one {# client} other {# clients}}",
     "noClients": "No clients booked. Walk-ins may come.",
-    "freeGap": "Free {from} – {to} · book a client",
     "sPaid": "Paid",
     "sChair": "In chair",
     "clientsBooked": "{n, plural, one {# client} other {# clients}} · {amount}",
@@ -2970,7 +2970,6 @@
     "nowLine": "Now, {time}",
     "bookPlus": "+ Book",
     "chairFor": "In chair {time}",
-    "swipeHint": "Swipe left or right for another day.",
     "totalBeforeTip": "Total before tip",
     "repeats": "Every {n, plural, one {week} other {# weeks}}",
     "bookedOnline": "Booked online",
@@ -2983,13 +2982,23 @@
     "myAlerts": "My alerts",
     "sCheckedIn": "Checked in",
     "checkedInAgo": "Checked in · {time}",
+    "newsNew": "New booking: {client} · {time}",
+    "newsMoved": "{client} moved to {time}",
+    "newsCancelled": "{client} at {time} was cancelled",
+    "newsMore": "+{n} more changes",
+    "newsOpen": "Open",
     "chairTag": "In chair · {mins}",
     "overTag": "{time} over",
     "readyTag": "Ready to pay",
     "chairSub": "{what} · usual {usual}",
     "addOne": "+ Add service",
     "finish": "Finish",
-    "finishAmt": "Finish · {amount}"
+    "finishAmt": "Finish · {amount}",
+    "freeN": "{n, plural, one {# free slot} other {# free slots}}",
+    "freeSlot": "Free {from} – {to}",
+    "sFinished": "Finished · ready to pay",
+    "sOver": "{time} over",
+    "sMessaged": "Messaged, no reply"
   },
   "go": {
     "title": "Set up this device",

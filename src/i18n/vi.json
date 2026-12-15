@@ -1298,7 +1298,7 @@
     "dupAsk": "{name} đã có rồi. Thêm cái thứ 2?",
     "dupSub": "Sẽ hiện ×2 trên phiếu, cộng thêm thời gian.",
     "dupYes": "Thêm cái thứ 2",
-    "dupNo": "Không",
+    "dupNo": "Giữ một",
     "endsAt": "Xong khoảng {time}",
     "nextAt": "Kế tiếp: {name} lúc {time}",
     "runsInto": "Lố {n} phút vào {name} lúc {time}. Báo quầy.",
@@ -1521,7 +1521,8 @@
     "bookOff": "Chủ tiệm đã tắt đặt lịch từ điện thoại. Nhờ quầy.",
     "paidTag": "Đã trả",
     "hereTag": "Đã đến",
-    "gone": "Lịch hẹn này đã bị xóa. Kéo xuống để tải lại."
+    "gone": "Lịch hẹn này đã bị xóa. Kéo xuống để tải lại.",
+    "backCal": "Về lịch của tôi"
   },
   "bookSettings": {
     "title": "Trang đặt lịch",
@@ -2904,7 +2905,7 @@
   "tech": {
     "menu": "Menu thợ",
     "tab_home": "Trang chủ",
-    "tab_schedule": "Lịch của tôi",
+    "tab_schedule": "Lịch",
     "tab_book": "Đặt lịch",
     "tab_earnings": "Thu nhập",
     "tab_me": "Tôi",
@@ -2941,7 +2942,6 @@
     "today": "Hôm nay",
     "clientsN": "{n} khách",
     "noClients": "Chưa có khách hẹn. Có thể có khách vãng lai.",
-    "freeGap": "Trống {from} – {to} · đặt lịch",
     "sPaid": "Đã trả",
     "sChair": "Đang làm",
     "clientsBooked": "{n} khách · {amount}",
@@ -2970,7 +2970,6 @@
     "nowLine": "Bây giờ, {time}",
     "bookPlus": "+ Đặt",
     "chairFor": "Đang làm {time}",
-    "swipeHint": "Vuốt trái hoặc phải để xem ngày khác.",
     "totalBeforeTip": "Tổng trước tip",
     "repeats": "Mỗi {n, plural, other {# tuần}}",
     "bookedOnline": "Đặt online",
@@ -2983,13 +2982,23 @@
     "myAlerts": "Thông báo của tôi",
     "sCheckedIn": "Đã check-in",
     "checkedInAgo": "Đã check-in · {time}",
+    "newsNew": "Lịch mới: {client} · {time}",
+    "newsMoved": "{client} đổi sang {time}",
+    "newsCancelled": "{client} lúc {time} đã huỷ",
+    "newsMore": "+{n} thay đổi khác",
+    "newsOpen": "Mở",
     "chairTag": "Đang làm · {mins}",
     "overTag": "Quá {time}",
     "readyTag": "Chờ tính tiền",
     "chairSub": "{what} · thường {usual}",
     "addOne": "+ Thêm dịch vụ",
     "finish": "Xong",
-    "finishAmt": "Xong · {amount}"
+    "finishAmt": "Xong · {amount}",
+    "freeN": "{n} giờ trống",
+    "freeSlot": "Trống {from} – {to}",
+    "sFinished": "Xong · chờ tính tiền",
+    "sOver": "Quá {time}",
+    "sMessaged": "Đã nhắn, chưa trả lời"
   },
   "go": {
     "title": "Cài thiết bị này",

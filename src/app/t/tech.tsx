@@ -1,6 +1,6 @@
 "use client";
-// Tech app (M13): who I am on this phone + the shell every tab shares (top bar, bottom tabs Home · Schedule · Book ·
-// Earnings · Me). A tech only ever sees their own clients and money: bookings come from `my_appts`, money from `my_earnings`.
+// Tech app (M13): who I am on this phone + the shell every tab shares (top bar, bottom tabs Home · Calendar ·
+// Earnings · Me; Book lives in the calendar since PR 3). A tech only ever sees their own clients and money: bookings come from `my_appts`, money from `my_earnings`.
 import { useSyncWeekStart } from "@/lib/useWeekStart";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -13,6 +13,7 @@ import { useLang } from "@/components/AppProviders";
 import { PhoneBar, SyncPill } from "@/components/kit";
 import { DEMO_DESK } from "@/lib/desk";
 import { setLive } from "@/lib/checkout/store";
+import TechNews from "./TechNews";
 
 export type TechMe = { salonId: string; salonName: string; id: string; name: string; role: Membership["role"]; live: boolean };
 
@@ -49,7 +50,6 @@ export function useTechMe() {
 const TABS = [
   { href: "/t", key: "home", icon: "M3 11l9-7 9 7v9H3z" },
   { href: "/t/schedule", key: "schedule", icon: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" },
-  { href: "/t/book", key: "book", icon: "M12 5v14M5 12h14" },
   { href: "/t/earnings", key: "earnings", icon: "M4 4h16v16l-3-2-2 2-2-2-2 2-2-2-3 2zM8 9h8M8 13h8" },
   { href: "/t/me", key: "me", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6" },
 ] as const;
@@ -61,7 +61,8 @@ export function TechTabs() {
   return (
     <nav className="ptabs" aria-label={t("menu")}>
       {TABS.map((x) => {
-        const on = x.href === "/t" ? path === "/t" : path.startsWith(x.href);
+        // Booking steps belong to the calendar (the Book tab is gone, PR 3).
+        const on = x.href === "/t" ? path === "/t" : path.startsWith(x.href) || (x.key === "schedule" && path.startsWith("/t/book"));
         return (
           <Link key={x.key} href={x.href} className={`ptab${on ? " on" : ""}`} aria-current={on ? "page" : undefined} data-testid={`tab-${x.key}`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.icon} /></svg>
@@ -74,13 +75,14 @@ export function TechTabs() {
 }
 
 /** One tab's page: top bar, body, tabs. */
-export function TechShell({ title, me, err, children }: { title: string; me: TechMe | null; err?: string; children: ReactNode }) {
+export function TechShell({ title, me, err, action, children }: { title: string; me: TechMe | null; err?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <div className="phone tk-phone">
-      <PhoneBar title={title} left={me ? <TechSheet me={me} /> : null} right={<SyncPill />} />
+      <PhoneBar title={title} left={me ? <TechSheet me={me} /> : null} right={<span className="tk-bar-r"><SyncPill />{action}</span>} />
       {err ? <div className="pbody"><p className="hint err">{err}</p></div>
         : !me ? <div className="pbody" aria-busy="true" />
         : <div className="pbody in">{!me.live && <TestNote />}{children}</div>}
+      {me && <TechNews me={me} />}
       <TechTabs />
     </div>
   );
