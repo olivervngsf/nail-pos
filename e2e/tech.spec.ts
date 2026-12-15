@@ -39,6 +39,6 @@ test("tech app: home, my schedule (day, week, details), earnings, me (language) 
 
   await page.getByTestId("tab-schedule").click();
   await page.getByTestId("cal-book").click();
-  await expect(page).toHaveURL(/\/t\/book/);
+  await expect(page.getByTestId("bk-stepper")).toBeVisible();
   await expect(page.getByTestId("tab-schedule")).toHaveAttribute("aria-current", "page");
 });

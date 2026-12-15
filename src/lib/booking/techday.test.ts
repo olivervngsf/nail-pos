@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayRows, fmtMins, minsSince, minsUntil } from "./techday";
+import { dayRows, fmtMins, minsSince, minsUntil, canDrag, floorMin, dropAt, stretchTo } from "./techday";
 import type { Appt } from "./appts";
 
 const appt = (id: string, start: string, end: string): Appt => ({
@@ -69,5 +69,38 @@ describe("my calendar (tech phone PR 3)", () => {
     const f = freeSlots(list, "2026-11-24", { now: t("09:05"), closeHr: 13 });
     expect(f.map((x) => [new Date(x.from).getHours() * 60 + new Date(x.from).getMinutes(), new Date(x.to).getHours() * 60 + new Date(x.to).getMinutes()]))
       .toEqual([[9 * 60 + 15, 600], [720, 780]]);
+  });
+});
+
+describe("tech calendar drag (PR 6)", () => {
+  const day = "2026-12-14";
+  const at = (h: number, m = 0) => new Date(`${day}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`).getTime();
+  const iso = (h: number, m = 0) => new Date(at(h, m)).toISOString();
+  const a = { status: "booked" as const, ticketStatus: null, ticketId: null, arrivedAt: null, start: iso(15) };
+  it("only my own upcoming, unstarted bookings move", () => {
+    expect(canDrag(a, at(13), true)).toBe(true);
+    expect(canDrag(a, at(13), false)).toBe(false);
+    expect(canDrag({ ...a, start: iso(12) }, at(13), true)).toBe(false);
+    expect(canDrag({ ...a, arrivedAt: iso(14) }, at(13), true)).toBe(false);
+    expect(canDrag({ ...a, ticketId: "t1" }, at(13), true)).toBe(false);
+    expect(canDrag({ ...a, status: "blocked" as never }, at(13), true)).toBe(false);
+  });
+  it("floor = now rounded up on today, none on a past day", () => {
+    expect(floorMin(day, at(13, 7))).toBe(13 * 60 + 15);
+    expect(floorMin(day, at(12, 0) - 86400000)).toBe(0);
+    expect(floorMin(day, at(12, 0) + 86400000)).toBeNull();
+  });
+  it("drop snaps to 15, never before the floor, and says what it runs into", () => {
+    const b = { id: "b", start: 900, end: 945 }, vy = { id: "v", start: 840, end: 880 };
+    expect(dropAt(b, 37, [vy], 0)).toEqual({ start: 930, end: 975, hits: null });
+    expect(dropAt(b, -60, [vy], 0).hits?.id).toBe("v");
+    expect(dropAt(b, -600, [], 795).start).toBe(795);
+  });
+  it("stretch keeps 15 min at least and stops at 8h", () => {
+    const b = { id: "b", start: 900, end: 945 };
+    expect(stretchTo(b, -60, [], 0).end).toBe(915);
+    expect(stretchTo(b, 22, [{ id: "n", start: 960, end: 1000 }], 0)).toEqual({ end: 960, hits: null });
+    expect(stretchTo(b, 30, [{ id: "n", start: 960, end: 1000 }], 0).hits?.id).toBe("n");
+    expect(stretchTo(b, 9999, [], 0).end).toBe(900 + 480);
   });
 });

@@ -93,3 +93,43 @@ export function freeSlots(list: Pick<Appt, "start" | "end" | "status">[], day: s
   if (end - cur >= gapMin * 60000) out.push({ from: cur, to: end });
   return out;
 }
+
+/* ---------- Tech calendar like the desk (PR 6, Dec 14, Oliver: "click, drag and drop to book … same as owner's") ---------- */
+
+/** One of my bookings the tech may drag (move / stretch) on the phone: not paid or started, booked or confirmed,
+ *  not checked in, still to come. The database re-checks all of it (staff_appt_change / tech_set_end). */
+export function canDrag(a: Pick<Appt, "status" | "ticketStatus" | "ticketId" | "arrivedAt" | "start">, now: number, mayEdit: boolean): boolean {
+  if (!mayEdit || lockOf(a)) return false;
+  if (a.ticketId || a.arrivedAt) return false;
+  if (a.status !== "booked" && a.status !== "confirmed") return false;
+  return ms(a.start) >= now;
+}
+
+export const snap15 = (m: number) => Math.round(m / 15) * 15;
+
+/** The earliest start a new / moved booking may take on `day` (minutes of the day): now rounded up to 15 on today,
+ *  nothing on a past day (null), else midnight. */
+export function floorMin(day: string, now: number): number | null {
+  const base = new Date(`${day}T00:00:00`).getTime();
+  if (base + 86400000 <= now) return null;
+  if (base > now) return 0;
+  return Math.ceil((now - base) / 60000 / 15) * 15;
+}
+
+type Span = { id: string; start: number; end: number };
+/** Where a booking lands after a drag of `dy` minutes (15-min snap, not before `floor`, stays inside the day) and the
+ *  booking it would run into (my own other bookings / breaks), if any. */
+export function dropAt(b: Span, dy: number, others: Span[], floor: number, dayEnd = 24 * 60): { start: number; end: number; hits: Span | null } {
+  const dur = b.end - b.start;
+  const start = Math.min(dayEnd - dur, Math.max(floor, snap15(b.start + dy)));
+  const end = start + dur;
+  const hits = others.find((o) => o.id !== b.id && o.start < end && start < o.end) ?? null;
+  return { start, end, hits };
+}
+
+/** New end after dragging the bottom edge `dy` minutes: at least 15 min long, never before `floor`, at most 8h. */
+export function stretchTo(b: Span, dy: number, others: Span[], floor: number): { end: number; hits: Span | null } {
+  const end = Math.min(b.start + 8 * 60, Math.max(b.start + 15, floor, snap15(b.end + dy)));
+  const hits = others.find((o) => o.id !== b.id && o.start < end && b.start < o.end) ?? null;
+  return { end, hits };
+}

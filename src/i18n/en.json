@@ -875,6 +875,7 @@
     "b2_customPrice": "Price $",
     "b2_customMin": "Minutes (30)",
     "b2_customNote": "Only on this booking. Tick “Save to the menu” to keep it for next time.",
+    "b2_customNoteOnly": "Only on this booking. The owner or a manager can add it to the menu.",
     "b2_cancel": "Cancel",
     "b2_customAdd": "Add",
     "b2_when": "When",
@@ -1219,7 +1220,8 @@
     "cancelYes": "Yes, cancel",
     "brkAsk": "Remove the {time} break?",
     "brkKeep": "Keep it",
-    "brkYes": "Yes, remove"
+    "brkYes": "Yes, remove",
+    "bk_noneShort": "No service matches."
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
@@ -4070,5 +4072,35 @@
     "seeBooking": "See booking · {when}",
     "book": "Book this client",
     "bookOff": "The owner turned off booking on your phone."
+  },
+  "techBook": {
+    "findClient": "Find my client: name, last 4 or #number",
+    "onlyMine": "Only clients you did or booked show here.",
+    "newClient": "+ New client",
+    "pickMine": "Pick one of my clients",
+    "noMatch": "No client of yours matches “{q}”.",
+    "noClients": "No clients yet. Add a new client.",
+    "offlineList": "No internet: showing the last list saved on this phone.",
+    "late": "{n} days late",
+    "dueSoon": "Due soon",
+    "needClient": "Pick a client to book",
+    "past": "That time has passed. Pick a time from now on.",
+    "runsInto": "Runs into {name} at {time}",
+    "bookAt": "Book {name} · {time}",
+    "you": "You ({name})",
+    "yourClient": "Your client",
+    "newShort": "New client",
+    "brk": "Break",
+    "why_taken": "That time just got taken. Pick another time.",
+    "why_off": "The owner turned off booking from your phone.",
+    "why_client": "Only your own clients. Add them as a new client.",
+    "why_custom": "That custom service needs a name (2+ letters), up to 8h and $1,000.",
+    "offline": "No internet. Booking needs internet to check the time.",
+    "booked": "Booked {name} · {when}",
+    "moved": "Moved {name} to {time}",
+    "stretched": "{name} now ends {time}",
+    "tapHint": "Tap empty time to book. Hold a booking, then drag it to move.",
+    "notMovable": "This one can't move from your phone. Ask the front desk.",
+    "undo": "Undo"
   }
 }

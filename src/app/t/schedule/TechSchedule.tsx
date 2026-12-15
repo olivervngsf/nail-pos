@@ -4,17 +4,22 @@
 // It is also where booking starts: + Book in the bar or on a free slot (the Book tab is gone). Tap a client → details (time, services, price, status, care note flag,
 // client profile). Own bookings only, no client phone numbers.
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { sourceKind } from "@/lib/booking/sourceTag";
 import { Button, Drawer, Segmented, Toast } from "@/components/kit";
 import { formatCents } from "@/lib/money";
-import { addDays, dayKey, lanes, minutesOf } from "@/lib/booking/grid";
+import { addDays, at, dayKey, fmtMin, lanes, minutesOf } from "@/lib/booking/grid";
 import { weekStart, isoDay } from "@/lib/closeday";
 import type { Appt } from "@/lib/booking/appts";
 import { TechShell, useTechMe } from "../tech";
-import { KIND_CLASS, fmtMins, freeSlots, gridHours, lockOf, minsSince, techKind } from "@/lib/booking/techday";
+import { KIND_CLASS, canDrag, dropAt, floorMin, fmtMins, freeSlots, gridHours, lockOf, minsSince, snap15, stretchTo, techKind } from "@/lib/booking/techday";
+import { bookPowers, type BookPowers } from "@/lib/booking/bookPowers";
+import { putAppt, pullAppts } from "@/lib/booking/appts";
+import { rpc } from "@/lib/auth";
+import { markMine } from "../TechNews";
+import { TechBookPanel, type TechDraft } from "./TechBookPanel";
 import { SAY_KEY, canStart, svcCents, svcNames, timeOf, undoTechBooking, useMyAppts, useNow } from "../data";
 import { StartButton } from "../StartButton";
 import { can, useRolePerms } from "@/lib/roles";
@@ -35,22 +40,60 @@ export default function TechSchedule() {
   const list = useMyAppts(me, view === "day" ? day : wk, view === "day" ? 1 : 7);
   const open = list.find((a) => a.id === openId) ?? null;
   const perms = useRolePerms(me?.live ? me.salonId : "demo", !me?.live);
-  const mayBook = !!me && can(perms, me.role, "tech.book", me.id);
-  // A booking made / changed / canceled on the Book steps comes back here with one line (and Undo for a new one).
-  const [say, setSay] = useState<{ text: string; undo?: string } | null>(null);
-  useEffect(() => {
-    try { const v = sessionStorage.getItem(SAY_KEY); if (v) { sessionStorage.removeItem(SAY_KEY); setSay(JSON.parse(v)); } } catch { /* private mode */ }
-  }, []);
-  useEffect(() => { if (!say) return; const h = setTimeout(() => setSay(null), say.undo ? 8000 : 4000); return () => clearTimeout(h); }, [say]);
+  // What a tech may do on the shared booking panel + calendar (one table for every role: bookPowers).
+  const powers = bookPowers(me?.role ?? "tech", perms, me?.id);
+  const mayBook = !!me && powers.book;
+  // One line at the bottom after a booking / move / stretch (Undo for 8 s). Also handed back from the Book steps.
+  const [say, setSay] = useState<{ text: string; undo?: () => void } | null>(null);
+  const tb = useTranslations("staffBook");
+  const tk = useTranslations("techBook");
   const undoBook = async (id: string) => {
     setSay(null);
     try { await undoTechBooking(me, id); setSay({ text: tb("undone") }); } catch { setSay({ text: tb("offline") }); }
   };
-  const tb = useTranslations("staffBook");
+  useEffect(() => {
+    try {
+      const v = sessionStorage.getItem(SAY_KEY);
+      if (v) { sessionStorage.removeItem(SAY_KEY); const x = JSON.parse(v) as { text: string; undo?: string }; setSay({ text: x.text, undo: x.undo ? () => void undoBook(x.undo!) : undefined }); }
+    } catch { /* private mode */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (!say) return; const h = setTimeout(() => setSay(null), say.undo ? 8000 : 4000); return () => clearTimeout(h); }, [say]);
+  // New booking: the shared panel opens right here at the time tapped / dragged (+ Book = the next free time).
+  const [draft, setDraft] = useState<TechDraft | null>(null);
+  const first = (a: Appt) => (a.client?.name || t("walkIn")).split(" ")[0];
+  const refresh = () => { if (me?.live) void pullAppts(me.salonId, at(day, 0), at(shift(day, 1), 0)).catch(() => {}); };
+  const reason = (r?: string) => tb(r === "paid" ? "lockPaid" : r === "started" ? "lockStarted" : r === "off" ? "lockOff" : r === "gone" ? "gone" : "taken");
+  // Move my own booking to a new start (same length): staff_appt_change re-checks the time under a lock.
+  const moveTo = async (a: Appt, start: number, undo = true): Promise<void> => {
+    const old = minutesOf(a.start), len = minutesOf(a.end) - old;
+    try {
+      if (me?.live) {
+        markMine(a.id);
+        const r = await rpc<{ ok: boolean; reason?: string }>("staff_appt_change", { p: { id: a.id, day, start } });
+        if (!r.ok) { setSay({ text: reason(r.reason) }); return; }
+        refresh();
+      } else putAppt({ ...a, start: at(day, start), end: at(day, start + len) });
+      setSay({ text: tk("moved", { name: first(a), time: fmtMin(start) }), undo: undo ? () => { setSay(null); void moveTo({ ...a, start: at(day, start), end: at(day, start + len) }, old, false); } : undefined });
+    } catch { setSay({ text: tk("offline") }); }
+  };
+  // Stretch my own booking's end (tech_set_end: never before now, at most 8h).
+  const stretch = async (a: Appt, end: number, undo = true): Promise<void> => {
+    const old = minutesOf(a.end);
+    try {
+      if (me?.live) {
+        markMine(a.id);
+        await rpc("tech_set_end", { p_appt: a.id, p_end: at(day, end) });
+        refresh();
+      } else putAppt({ ...a, end: at(day, end) });
+      setSay({ text: tk("stretched", { name: first(a), time: fmtMin(end) }), undo: undo ? () => { setSay(null); void stretch({ ...a, end: at(day, end) }, old, false); } : undefined });
+    } catch (e) { setSay({ text: (e as Error).message || tk("offline") }); }
+  };
+  const nextFree = () => { const f = floorMin(day, Date.now()); return Math.max(f ?? 9 * 60, 9 * 60); };
 
   return (
     <TechShell title={t("tab_schedule")} me={me} err={err}
-      action={mayBook ? <Link className="btn sm" href={`/t/book?d=${day}`} data-testid="cal-book">{t("bookPlus")}</Link> : null}>
+      action={mayBook ? <button type="button" className="btn sm" onClick={() => setDraft({ day: day < isoDay() ? isoDay() : day, start: nextFree() })} data-testid="cal-book">{t("bookPlus")}</button> : null}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Segmented label={t("view")} value={view} onChange={setView} options={[{ value: "day", label: t("day") }, { value: "week", label: t("week") }]} />
         <span style={{ flex: 1 }} />
@@ -59,10 +102,13 @@ export default function TechSchedule() {
         <Button size="sm" className="tc-arrow" aria-label={t("after")} onClick={() => setDay(shift(day, view === "day" ? 1 : 7))}>›</Button>
       </div>
       {view === "day"
-        ? <Swipe onPrev={() => setDay(shift(day, -1))} onNext={() => setDay(shift(day, 1))}><Day day={day} list={list} onOpen={setOpenId} mayBook={mayBook} /></Swipe>
+        ? <Swipe onPrev={() => setDay(shift(day, -1))} onNext={() => setDay(shift(day, 1))}><Day day={day} list={list} onOpen={setOpenId} powers={powers}
+            onNew={(m) => setDraft({ day, start: m })} onMove={(a, s) => void moveTo(a, s)} onStretch={(a, e) => void stretch(a, e)} say={(text) => setSay({ text })} /></Swipe>
         : <Week start={wk} list={list} onPick={(d) => { setDay(d); setView("day"); }} />}
       {open && <Details a={open} me={me} onClose={() => setOpenId(null)} />}
-      {say && <Toast action={say.undo ? { label: tb("undo"), onClick: () => void undoBook(say.undo!) } : undefined}>{say.text}</Toast>}
+      {draft && me && <TechBookPanel me={me} draft={draft} onClose={() => setDraft(null)}
+        onBooked={(id, name, when) => { setDraft(null); setDay(draft.day); setSay({ text: tk("booked", { name, when }), undo: () => void undoBook(id) }); }} />}
+      {say && <Toast action={say.undo ? { label: tb("undo"), onClick: say.undo } : undefined}>{say.text}</Toast>}
     </TechShell>
   );
 }
@@ -88,12 +134,23 @@ function Swipe({ onPrev, onNext, children }: { onPrev: () => void; onNext: () =>
 const PXM = 64 / 60;
 const hourLabel = (h: number) => new Date(2000, 0, 1, h).toLocaleTimeString("en-US", { hour: "numeric" });
 const clock = (msv: number) => timeOf(new Date(msv).toISOString());
+const DEAD = ["canceled", "no_show", "walked_out"];
 
-/** My calendar (tech phone PR 3, board 8A): the desk calendar, one column, only my bookings. Same blocks + colours as
- *  the salon iPad (blue = in the chair with its light, orange light = over time, amber = finished, red stripes = not
- *  confirmed), free time as a dashed slot with + Book, a quiet now line (red is for problems). */
-function Day({ day, list, onOpen, mayBook }: { day: string; list: Appt[]; onOpen: (id: string) => void; mayBook: boolean }) {
+type Drag =
+  | { kind: "new"; a: number; b: number }
+  | { kind: "move"; id: string; y0: number; start: number; end: number; dy: number; moved: boolean }
+  | { kind: "stretch"; id: string; y0: number; start: number; end: number; dy: number };
+
+/** My calendar (tech phone PR 3 + 6, board 8A): the desk calendar, one column, only my bookings, and it works like the
+ *  desk's (PR 6, Dec 14, Oliver): tap empty time = New booking at that time (the shared booking panel); mouse: press and
+ *  drag down to pick the length; touch: hold ~0.45 s, then drag. My own upcoming bookings (Roles: Change own) move by
+ *  hold + drag and stretch by their bottom grip; each change says what happened with Undo. Scrolling never books or moves.
+ *  Same blocks + colours as the salon iPad (blue = in the chair with its light, orange light = over time, amber =
+ *  finished, red stripes = not confirmed), free time as a dashed slot with + Book, a quiet now line. */
+function Day({ day, list, onOpen, powers, onNew, onMove, onStretch, say }: { day: string; list: Appt[]; onOpen: (id: string) => void; powers: BookPowers;
+  onNew: (m: number) => void; onMove: (a: Appt, start: number) => void; onStretch: (a: Appt, end: number) => void; say: (s: string) => void }) {
   const t = useTranslations("tech");
+  const tb = useTranslations("techBook");
   const now = useNow();
   const isToday = day === isoDay();
   const past = day < isoDay();
@@ -107,20 +164,112 @@ function Day({ day, list, onOpen, mayBook }: { day: string; list: Appt[]; onOpen
   const ln = lanes(list.map((a) => ({ id: a.id, start: minutesOf(a.start), end: minutesOf(a.end) })));
   const nowRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (isToday) nowRef.current?.scrollIntoView({ block: "nearest" }); }, [isToday, day]);
+
+  // ── tap / drag, like the desk calendar ──
+  const grid = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const floor = floorMin(day, now);
+  const minAt = (clientY: number) => { const r = grid.current!.getBoundingClientRect(); return h0 * 60 + (clientY - r.top) / PXM; };
+  const hold = useRef<{ timer?: ReturnType<typeof setTimeout>; x: number; y: number; fired: boolean; tap?: () => void; pid: number } | null>(null);
+  const stopScroll = useCallback((ev: TouchEvent) => { if (ev.cancelable) ev.preventDefault(); }, []);
+  const holdStart = (e: React.PointerEvent, fire: () => void, tap?: () => void) => {
+    const h: NonNullable<typeof hold.current> = { x: e.clientX, y: e.clientY, fired: false, tap, pid: e.pointerId };
+    h.timer = setTimeout(() => {
+      h.fired = true;
+      navigator.vibrate?.(15);
+      try { grid.current?.setPointerCapture(h.pid); } catch { /* pointer already gone */ }
+      document.addEventListener("touchmove", stopScroll, { passive: false });
+      fire();
+    }, 450);
+    hold.current = h;
+  };
+  const holdEnd = () => { const h = hold.current; hold.current = null; if (h?.timer) clearTimeout(h.timer); document.removeEventListener("touchmove", stopScroll); return h; };
+  useEffect(() => () => document.removeEventListener("touchmove", stopScroll), [stopScroll]);
+  const newAt = (m: number) => {
+    if (!powers.book) return;
+    if (floor === null || m < floor) { say(tb("past")); return; }
+    onNew(m);
+  };
+  const onGridDown = (e: React.PointerEvent) => {
+    if (e.button === 2 || !powers.book) return;
+    if ((e.target as HTMLElement).closest(".cb, .tc-book")) return;
+    const m = snap15(minAt(e.clientY) - 7);
+    if (e.pointerType === "touch") { holdStart(e, () => setDrag({ kind: "new", a: m, b: m + 45 }), () => newAt(m)); return; }
+    grid.current!.setPointerCapture(e.pointerId);
+    setDrag({ kind: "new", a: m, b: m + 15 });
+  };
+  const onBlockDown = (e: React.PointerEvent, a: Appt) => {
+    if (e.button === 2) return;
+    e.stopPropagation();
+    const movable = powers.move !== "none" && canDrag(a, now, true);
+    if (!movable) { if (e.pointerType === "touch") holdStart(e, () => say(tb("notMovable")), () => onOpen(a.id)); else onOpen(a.id); return; }
+    const s = minutesOf(a.start), en = minutesOf(a.end);
+    const d0: Drag = (e.target as HTMLElement).classList.contains("cb-rs")
+      ? { kind: "stretch", id: a.id, y0: e.clientY, start: s, end: en, dy: 0 }
+      : { kind: "move", id: a.id, y0: e.clientY, start: s, end: en, dy: 0, moved: false };
+    if (e.pointerType === "touch") { holdStart(e, () => setDrag(d0), () => onOpen(a.id)); return; }
+    grid.current!.setPointerCapture(e.pointerId);
+    setDrag(d0);
+  };
+  const onMoveP = (e: React.PointerEvent) => {
+    const h = hold.current;
+    if (h && !h.fired) { if (Math.abs(e.clientX - h.x) + Math.abs(e.clientY - h.y) > 10) holdEnd(); return; }
+    if (!drag) return;
+    if (drag.kind === "new") setDrag({ ...drag, b: Math.max(drag.a + 15, snap15(minAt(e.clientY))) });
+    else if (drag.kind === "move") setDrag({ ...drag, dy: (e.clientY - drag.y0) / PXM, moved: drag.moved || Math.abs(e.clientY - drag.y0) > 4 });
+    else setDrag({ ...drag, dy: (e.clientY - drag.y0) / PXM });
+  };
+  const spans = (skip: string) => list.filter((x) => x.id !== skip && !DEAD.includes(x.status)).map((x) => ({ id: x.id, start: minutesOf(x.start), end: minutesOf(x.end) }));
+  const nameOf = (id?: string) => { const x = list.find((z) => z.id === id); return x?.status === "blocked" ? tb("brk") : x?.client?.name || t("walkIn"); };
+  const onUp = () => {
+    const h = holdEnd();
+    if (h && !h.fired) { setDrag(null); h.tap?.(); return; }
+    const d = drag;
+    setDrag(null);
+    if (!d) return;
+    if (d.kind === "new") { newAt(d.a); return; }
+    const a = list.find((x) => x.id === d.id);
+    if (!a) return;
+    if (d.kind === "move") {
+      if (!d.moved) { onOpen(a.id); return; }
+      const r = dropAt({ id: a.id, start: d.start, end: d.end }, d.dy, spans(a.id), floor ?? 0);
+      if (r.start === d.start) return;
+      if (r.hits) { say(tb("runsInto", { name: nameOf(r.hits.id), time: fmtMin(r.hits.start) })); return; }
+      onMove(a, r.start);
+    } else {
+      const r = stretchTo({ id: a.id, start: d.start, end: d.end }, d.dy, spans(a.id), floor ?? 0);
+      if (r.end === d.end) return;
+      if (r.hits) { say(tb("runsInto", { name: nameOf(r.hits.id), time: fmtMin(r.hits.start) })); return; }
+      onStretch(a, r.end);
+    }
+  };
+  const live = (a: Appt): { top: number; bottom: number } => {
+    const top = y(new Date(a.start).getTime()), bottom = y(new Date(a.end).getTime());
+    if (!drag || drag.kind === "new" || drag.id !== a.id) return { top, bottom };
+    if (drag.kind === "move") { const r = dropAt({ id: a.id, start: drag.start, end: drag.end }, drag.dy, [], floor ?? 0); return { top: (r.start - h0 * 60) * PXM, bottom: (r.end - h0 * 60) * PXM }; }
+    const r = stretchTo({ id: a.id, start: drag.start, end: drag.end }, drag.dy, [], floor ?? 0);
+    return { top, bottom: (r.end - h0 * 60) * PXM };
+  };
+
   return <>
     <b className="tc-title" data-testid="day-title">{isToday ? `${t("today")} · ` : ""}{dayLabel(day, { weekday: "short", month: "short", day: "numeric" })} · {t("clientsN", { n: clients.length })}{booked ? ` · ${$(booked).replace(/\.00$/, "")}` : ""}{free.length ? ` · ${t("freeN", { n: free.length })}` : ""}</b>
     {clients.length === 0 && <p className="cap">{t("noClients")}</p>}
-    <div className="tc-grid" data-testid="my-day" style={{ height: (h1 - h0) * 60 * PXM }}>
+    {powers.book && !past && <p className="cap tc-hint" data-testid="tc-hint">{tb("tapHint")}</p>}
+    <div ref={grid} className={`tc-grid${powers.book && !past ? " can-book" : ""}`} data-testid="my-day" style={{ height: (h1 - h0) * 60 * PXM }}
+      onPointerDown={onGridDown} onPointerMove={onMoveP} onPointerUp={onUp}
+      onPointerCancel={() => { if (hold.current?.fired) return; holdEnd(); setDrag(null); }}>
       {Array.from({ length: h1 - h0 }, (_, i) => <div key={i} className="tc-hr" style={{ top: i * 60 * PXM }}><span>{hourLabel(h0 + i)}</span></div>)}
       {free.map((f) => {
         const m = Math.round((f.from - base) / 60000);
-        const body = <><span className="cap">{t("freeSlot", { from: clock(f.from), to: clock(f.to) })}</span>{mayBook && <span className="btn sm">{t("bookPlus")}</span>}</>;
-        const style = { top: y(f.from) + 2, height: Math.max(28, y(f.to) - y(f.from) - 4) };
-        return mayBook
-          ? <Link key={f.from} href={`/t/book?d=${day}&m=${m}`} className="tc-free" style={style} data-testid="free-gap">{body}</Link>
-          : <div key={f.from} className="tc-free" style={style} data-testid="free-gap">{body}</div>;
+        return <div key={f.from} className="tc-free" style={{ top: y(f.from) + 2, height: Math.max(28, y(f.to) - y(f.from) - 4) }} data-testid="free-gap">
+          <span className="cap">{t("freeSlot", { from: clock(f.from), to: clock(f.to) })}</span>
+          {powers.book && <button type="button" className="btn sm tc-book" onClick={() => newAt(m)} data-testid="free-book">{t("bookPlus")}</button>}
+        </div>;
       })}
-      {list.map((a) => <Block key={a.id} a={a} now={isToday ? now : undefined} top={y(new Date(a.start).getTime())} bottom={y(new Date(a.end).getTime())} lane={ln[a.id]} onOpen={onOpen} />)}
+      {list.map((a) => { const p = live(a); return <Block key={a.id} a={a} now={isToday ? now : undefined} top={p.top} bottom={p.bottom} lane={ln[a.id]}
+        dragging={!!drag && drag.kind !== "new" && drag.id === a.id} movable={powers.move !== "none" && canDrag(a, now, true)}
+        onOpen={onOpen} onDown={(e) => onBlockDown(e, a)} />; })}
+      {drag?.kind === "new" && <div className="cb ghost" data-testid="tc-ghost" style={{ top: (drag.a - h0 * 60) * PXM + 2, height: Math.max(24, (drag.b - drag.a) * PXM - 4) }}><b>{fmtMin(drag.a)} – {fmtMin(drag.b)}</b></div>}
       {isToday && now >= base + h0 * 3600000 && now <= base + h1 * 3600000 && (
         <div ref={nowRef} className="tc-now" style={{ top: y(now) }} data-testid="now-line" role="separator" aria-label={t("nowLine", { time: clock(now) })}><span>{clock(now)}</span><i /></div>
       )}
@@ -128,7 +277,8 @@ function Day({ day, list, onOpen, mayBook }: { day: string; list: Appt[]; onOpen
   </>;
 }
 
-function Block({ a, now, top, bottom, lane, onOpen }: { a: Appt; now?: number; top: number; bottom: number; lane?: { lane: number; lanes: number }; onOpen: (id: string) => void }) {
+function Block({ a, now, top, bottom, lane, onOpen, onDown, dragging, movable }: { a: Appt; now?: number; top: number; bottom: number; lane?: { lane: number; lanes: number }; onOpen: (id: string) => void;
+  onDown: (e: React.PointerEvent) => void; dragging: boolean; movable: boolean }) {
   const L = lane ?? { lane: 0, lanes: 1 };
   const side = L.lanes > 1 ? { left: `calc(52px + (100% - 56px + 4px) * ${L.lane / L.lanes})`, right: "auto", width: `calc((100% - 56px - ${4 * (L.lanes - 1)}px) / ${L.lanes})` } : {};
   const t = useTranslations("tech");
@@ -141,15 +291,17 @@ function Block({ a, now, top, bottom, lane, onOpen }: { a: Appt; now?: number; t
     : k === "chair" ? t("chairFor", { time: fmtMins(inFor, t("minUnit")) })
     : k === "here" ? t("sCheckedIn") : k === "conf" ? t("confirmed") : k === "msg" ? t("sMessaged") : t("notConfirmed");
   return (
-    <button type="button" className={`cb ${KIND_CLASS[k]}${h < 36 ? " xs" : h < 50 ? " mid" : ""}`} data-testid="my-appt" data-kind={k}
+    <div role="button" tabIndex={0} className={`cb ${KIND_CLASS[k]}${h < 36 ? " xs" : h < 50 ? " mid" : ""}${dragging ? " drag" : ""}${movable ? " can-move" : ""}`} data-testid="my-appt" data-kind={k} data-name={a.client?.name ?? ""}
       style={{ top: top + 2, height: h, ...side, ...(k === "chair" ? { "--used": `${Math.min(100, Math.round((inFor / Math.max(1, mins)) * 100))}%` } as React.CSSProperties : {}) }}
-      onClick={() => onOpen(a.id)} aria-label={`${timeOf(a.start)} ${a.status === "blocked" ? t("brk") : a.client?.name || t("walkIn")} · ${status}`}>
+      onPointerDown={onDown} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(a.id); } }}
+      aria-label={`${timeOf(a.start)} ${a.status === "blocked" ? t("brk") : a.client?.name || t("walkIn")} · ${status}`}>
       <b>{a.status === "blocked" ? t("brk") : <>{a.client?.care ? "▲ " : ""}{a.client?.name || t("walkIn")}</>}</b>
       {k !== "blocked" && <span className="m">{timeOf(a.start)} · {svcNames(a)}</span>}
       <span className="s">{status}</span>
+      {movable && <span className="cb-rs" aria-hidden data-testid="tc-grip" />}
       {k === "chair" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
       {k === "late" && <span className="trace-over late" aria-hidden data-testid="trace-over" />}
-    </button>
+    </div>
   );
 }
 
