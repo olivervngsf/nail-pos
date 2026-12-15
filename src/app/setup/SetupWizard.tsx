@@ -16,7 +16,7 @@ import { applyPrefill, type InviteFacts } from "@/lib/onboarding/prefill";
 import { dropQueued } from "@/lib/offline/outbox";
 import { queueSave, withIds } from "./sync";
 import { importMenu, shrinkPhoto } from "./menuImport";
-import { Dialog, Segmented, SyncPill, TimePicker } from "@/components/kit";
+import { DataTable, Dialog, Segmented, SyncPill, TimePicker, type DtCol } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { useStored } from "@/lib/useStored";
 import { addressOk, parseAddress } from "@/lib/stripe/address";
@@ -383,22 +383,17 @@ const Services: StepView = ({ s, set, say, next, t }) => {
       <div className="cap" style={{ marginTop: -8 }}>{t("menu.checkHelp")}</div>
       {/* Computers + tablets: one table. Phones: one row per service (no table cut off at the side). */}
       <div className="group svc-wide" style={{ overflow: "auto", maxHeight: "55dvh" }}>
-        <table className="svc">
-          <thead><tr><th style={{ width: 36 }} /><th className="cat" style={{ width: 140 }}>{t("menu.cat")}</th><th>{t("menu.service")}</th><th className="r" style={{ width: 80 }}>{t("menu.min")}</th><th className="r" style={{ width: 124 }}>{t("menu.price")}</th><th style={{ width: 40 }} /></tr></thead>
-          <tbody>
-            {s.menu.map((m, i) => (
-              <tr key={m.id ?? i} style={{ opacity: m.on ? 1 : 0.4 }}>
-                <td><input type="checkbox" checked={m.on} aria-label={t("menu.keep", { name: m.name })} onChange={(e) => upd(i, { on: e.target.checked })} style={{ width: 20, height: 20 }} /></td>
-                <td className="cat"><input className="ed" value={m.cat} aria-label={t("menu.cat")} onChange={(e) => upd(i, { cat: e.target.value })} /></td>
-                <td><input className="ed" style={{ fontWeight: 500 }} value={m.name} aria-label={t("menu.service")} onChange={(e) => upd(i, { name: e.target.value })} /></td>
-                <td className="r"><input className={`ed r ${m.flag ? "flag" : ""}`} inputMode="numeric" value={m.minutes} aria-label={t("menu.min")}
-                  onChange={(e) => upd(i, { minutes: Number(e.target.value.replace(/\D/g, "")) || 0, flag: false })} /></td>
-                <td className="r"><span style={{ display: "flex", alignItems: "center", gap: 4 }}><PriceInput cents={m.priceCents} label={t("menu.price")} onChange={(c) => upd(i, { priceCents: c })} />{plus(m, i)}</span></td>
-                <td><button type="button" className="btn sm act-ic" aria-label={t("menu.remove", { name: m.name })} onClick={() => remove(i)}>✕</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable<Service> className="dt-flat dt-sm svc-dt" rows={s.menu} rowKey={(m) => m.id ?? `i${s.menu.indexOf(m)}`}
+          rowAttrs={(m) => ({ className: m.on ? undefined : "svc-off" })}
+          cols={(() => { const at = (m: Service) => s.menu.indexOf(m); return [
+            { key: "on", type: "text", cls: "svc-c-on", cell: (m) => <input type="checkbox" checked={m.on} aria-label={t("menu.keep", { name: m.name })} onChange={(e) => upd(at(m), { on: e.target.checked })} style={{ width: 20, height: 20 }} /> },
+            { key: "cat", head: t("menu.cat"), type: "text", cls: "cat svc-c-cat", cell: (m) => <input className="ed" value={m.cat} aria-label={t("menu.cat")} onChange={(e) => upd(at(m), { cat: e.target.value })} /> },
+            { key: "name", head: t("menu.service"), type: "text", cls: "svc-c-name", cell: (m) => <input className="ed" style={{ fontWeight: 500 }} value={m.name} aria-label={t("menu.service")} onChange={(e) => upd(at(m), { name: e.target.value })} /> },
+            { key: "min", head: t("menu.min"), cls: "svc-c-min", cell: (m) => <input className={`ed r ${m.flag ? "flag" : ""}`} inputMode="numeric" value={m.minutes} aria-label={t("menu.min")}
+              onChange={(e) => upd(at(m), { minutes: Number(e.target.value.replace(/\D/g, "")) || 0, flag: false })} /> },
+            { key: "price", head: t("menu.price"), cls: "svc-c-price", cell: (m) => <span style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 4 }}><PriceInput cents={m.priceCents} label={t("menu.price")} onChange={(c) => upd(at(m), { priceCents: c })} />{plus(m, at(m))}</span> },
+            { key: "x", type: "action", cell: (m) => <button type="button" className="btn sm act-ic" aria-label={t("menu.remove", { name: m.name })} onClick={() => remove(at(m))}>✕</button> },
+          ] as DtCol<Service>[]; })()} />
       </div>
       <div className="group svc-narrow" data-testid="menu-rows">
         {s.menu.map((m, i) => (

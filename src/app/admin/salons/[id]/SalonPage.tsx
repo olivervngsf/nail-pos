@@ -11,7 +11,7 @@ import { fmtPhone, setupLabel } from "@/lib/onboarding/data";
 import { MOOD, TEXTING, USE, alertsFor, daysSinceCheckin, isLive, pilotDay, pilotDaysLeft, planOf, PLAN_CENTS, stripeState, usageOf, type SalonFacts, type Texting } from "@/lib/admin/health";
 import { COLUMN_LABEL, TONE_LABEL, ago, healthRow, type Column, type Tone } from "@/lib/admin/signals";
 import { GROUPS, TEXT_KIND, dayIn, describe, lastDays, sampleSalon, sampleSignals, stripeEvent, whoLabel, type Group, type SalonDetail, type Signals } from "@/lib/admin/salon";
-import { Button, Chip, Skeleton } from "@/components/kit";
+import { Button, Chip, DataTable, Skeleton } from "@/components/kit";
 import DeviceMark from "@/components/DeviceMark";
 import StatusIcon from "@/components/StatusIcon";
 import { deviceState } from "@/lib/devices";
@@ -148,10 +148,12 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
               <Stat label="Card payments today" value={String(s.cards_today ?? 0)} />
               <Stat label="Matched to tickets · 7 days" value={sig.d ? `${sig.d.stripe_week.matched} of ${sig.d.stripe_week.pay}` : "…"} />
             </div>
-            <table className="sp-list"><thead><tr><th>When</th><th>Stripe message</th><th className="r">Ticket</th></tr></thead><tbody>
-              {(sig.d?.stripe ?? []).map((e, i) => <tr key={i}><td>{ago(e.at, now)}</td><td>{stripeEvent(e.type)}</td><td className="r">{e.ticket ? `#${e.ticket}` : "—"}</td></tr>)}
-              {sig.d && !sig.d.stripe.length && <tr><td colSpan={3} className="cap">No Stripe messages yet.</td></tr>}
-            </tbody></table>
+            <DataTable<NonNullable<typeof sig.d>["stripe"][number]> className="dt-flat dt-sm sp-dt" rows={sig.d ? sig.d.stripe : null} rowKey={(e) => `${e.at}-${e.type}-${e.ticket ?? ""}`}
+              loading={<Skeleton lines={2} />} empty="No Stripe messages yet." cols={[
+                { key: "when", head: "When", type: "text", cell: (e) => ago(e.at, now) },
+                { key: "msg", head: "Stripe message", type: "text", cell: (e) => stripeEvent(e.type) },
+                { key: "t", head: "Ticket", cell: (e) => e.ticket ? `#${e.ticket}` : "—", zero: (e) => !e.ticket },
+              ]} />
           </section>
           <section className="group" style={{ padding: 0 }}>
             <div className="row s"><b style={{ fontWeight: 600 }}>Account</b></div>
@@ -268,13 +270,14 @@ function Speed({ sig, s, tone, word }: { sig: Signals | null; s: SalonFacts; ton
         <Stat label="Slow loads (over 3s)" value={String(s.speed_slow ?? 0)} sub={s.speed_loads ? `of ${s.speed_loads}` : ""} />
         <Stat label="Errors" value={String(s.speed_errors ?? 0)} />
       </div>
-      <table className="sp-list"><thead><tr><th>Day</th><th className="r">Loads</th><th className="r">Average</th><th className="r">Slow</th><th className="r">Errors</th></tr></thead><tbody>
-        {days.map((v) => (
-          <tr key={v.day}><td>{new Date(v.day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</td><td className="r">{v.loads}</td>
-            <td className="r">{v.avg_ms ? `${(v.avg_ms / 1000).toFixed(1)}s` : "—"}</td><td className="r">{v.slow}</td><td className="r">{v.errors}{v.last_error ? <span className="cap" style={{ display: "block" }}>{v.last_error}</span> : null}</td></tr>
-        ))}
-        {sig && !days.length && <tr><td colSpan={5} className="cap">No speed data yet. Salon devices send it every few minutes while on.</td></tr>}
-      </tbody></table>
+      <DataTable<(typeof days)[number]> className="dt-flat dt-sm sp-dt" rows={sig ? days : null} rowKey={(v) => v.day}
+        loading={<Skeleton lines={2} />} empty="No speed data yet. Salon devices send it every few minutes while on." cols={[
+          { key: "day", head: "Day", type: "text", cell: (v) => new Date(v.day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) },
+          { key: "loads", head: "Loads", cell: (v) => v.loads },
+          { key: "avg", head: "Average", cell: (v) => v.avg_ms ? `${(v.avg_ms / 1000).toFixed(1)}s` : "—", zero: (v) => !v.avg_ms },
+          { key: "slow", head: "Slow", cell: (v) => v.slow, zero: (v) => !v.slow },
+          { key: "err", head: "Errors", cls: "sp-err", cell: (v) => <>{v.errors}{v.last_error ? <span className="cap" style={{ display: "block" }}>{v.last_error}</span> : null}</>, zero: (v) => !v.errors },
+        ]} />
       <p className="cap" style={{ margin: 0 }}>Slow on one salon only = their Wi‑Fi or tablet. Slow everywhere = us: check Admin → System.</p>
     </section>
   );
@@ -304,10 +307,12 @@ function TextingTab({ s, sig, admin, tone, word }: { s: SalonFacts; sig: Signals
           <div className="sp-bars" role="img" aria-label="Texts per day, last 30 days">{daily.map((x) => <i key={x.day} className={x.promo ? "is-promo" : ""} style={{ height: `${Math.max(3, (x.n / max) * 100)}%` }} title={`${x.day}: ${x.n}`} />)}</div>
           <div className="cap">Blue = service texts (reminders, confirms) · purple = a promo day</div>
         </>}
-        <table className="sp-list"><thead><tr><th>Kind</th><th className="r">Sent</th><th className="r">Failed</th></tr></thead><tbody>
-          {(sig?.texts ?? []).map((x) => <tr key={x.kind}><td>{TEXT_KIND[x.kind] ?? x.kind}</td><td className="r">{x.sent}</td><td className="r">{x.failed}</td></tr>)}
-          {sig && !sig.texts.length && <tr><td colSpan={3} className="cap">No texts in 30 days.</td></tr>}
-        </tbody></table>
+        <DataTable<NonNullable<typeof sig>["texts"][number]> className="dt-flat dt-sm sp-dt" rows={sig ? sig.texts : null} rowKey={(x) => x.kind}
+          loading={<Skeleton lines={2} />} empty="No texts in 30 days." cols={[
+            { key: "kind", head: "Kind", type: "text", cell: (x) => TEXT_KIND[x.kind] ?? x.kind },
+            { key: "sent", head: "Sent", cell: (x) => x.sent },
+            { key: "failed", head: "Failed", cell: (x) => x.failed, zero: (x) => !x.failed },
+          ]} />
       </section>
       <section className="group" style={{ padding: 0 }} data-testid="h-texting">
         <div className="row s"><b style={{ fontWeight: 600 }}>Carrier paperwork (10DLC)</b></div>

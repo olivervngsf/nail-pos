@@ -1,7 +1,7 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
-import { createContext, Fragment, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type KeyboardEvent as RKeyboardEvent, type MouseEvent as RMouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import RailAccount from "@/components/RailAccount";
@@ -223,12 +223,14 @@ export const ProgressBar = ({ value, thickness, ink, label }: { value: number; t
  *  Tap a row = details under it. Totals row at the bottom. Phones (<600px) with `phone` = one ListRow per row.
  *  Old use `<DataTable head rows>` (plain table) still works. */
 export type DtType = "text" | "person" | "money" | "key" | "edit" | "action";
-export type DtCol<R> = { key: string; head?: ReactNode; type?: DtType; cell: (r: R) => ReactNode; zero?: (r: R) => boolean; total?: ReactNode; totalAttrs?: Record<string, string | boolean> };
+export type DtCol<R> = { key: string; head?: ReactNode; type?: DtType; cell: (r: R) => ReactNode; zero?: (r: R) => boolean; total?: ReactNode; totalAttrs?: Record<string, string | boolean>; cls?: string };
 type DtAttrs = Record<string, string | boolean | undefined>;
 type DtProps<R> = {
   cols: DtCol<R>[]; rows: R[] | null; rowKey: (r: R) => string;
   rowAttrs?: (r: R) => DtAttrs; toggleAttrs?: (r: R) => DtAttrs;
   open?: string | null; onToggle?: (key: string) => void; detail?: (r: R) => ReactNode;
+  /** Pick a row (opens a side panel): grey + ink bar on the left, Enter / ↑ ↓ on the keyboard, a mouse click never shows the focus ring. */
+  selected?: string | null; onRow?: (r: R) => void;
   phone?: (r: R) => { lead?: ReactNode; title: ReactNode; meta?: ReactNode; value?: ReactNode; valueSub?: ReactNode };
   totalLabel?: ReactNode; loading?: ReactNode; empty?: ReactNode; className?: string; testId?: string;
 };
@@ -258,7 +260,7 @@ export function DataTable<R>(props: { head: string[]; rows: ReactNode[][] } | Dt
       <tbody>{props.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
     </table>
   );
-  const { cols, rows, rowKey, rowAttrs, toggleAttrs, open, onToggle, detail, phone, totalLabel, loading, empty, className, testId } = props;
+  const { cols, rows, rowKey, rowAttrs, toggleAttrs, open, onToggle, detail, selected, onRow, phone, totalLabel, loading, empty, className, testId } = props;
   const toggle = (r: R) => onToggle?.(rowKey(r));
   if (narrow && phone) return (
     <div className={cx("dt-phone", className)} data-testid={testId}>
@@ -281,16 +283,25 @@ export function DataTable<R>(props: { head: string[]; rows: ReactNode[][] } | Dt
     <div className={cx("dt-wrap", className)}>
       <div className="dt-scroll" ref={scroll}>
         <table className="dt" data-testid={testId}>
-          <thead><tr>{cols.map((c) => <th key={c.key} scope="col" className={dtCls(c.type)}>{c.head}</th>)}</tr></thead>
+          <thead><tr>{cols.map((c) => <th key={c.key} scope="col" className={cx(dtCls(c.type), c.cls)}>{c.head}</th>)}</tr></thead>
           <tbody>
             {rows === null ? <tr><td colSpan={span} className="l cap">{loading}</td></tr> : rows.length === 0 ? <tr><td colSpan={span} className="l cap">{empty}</td></tr> : rows.map((r) => {
               const k = rowKey(r), isOpen = open === k;
               return (
                 <Fragment key={k}>
-                  <tr className={cx(detail && "tap", isOpen && "open")} {...rowAttrs?.(r)}
-                    onClick={detail ? (e) => { if (!(e.target as HTMLElement).closest("input,button,a,select,label")) toggle(r); } : undefined}>
+                  <tr className={cx((detail || onRow) && "tap", isOpen && "open", onRow && selected === k && "on")} {...rowAttrs?.(r)}
+                    {...(onRow ? {
+                      tabIndex: 0, "aria-current": selected === k ? "true" as const : undefined,
+                      onMouseDown: (e: RMouseEvent) => { if (!(e.target as HTMLElement).closest("input,button,a,select,textarea,label")) e.preventDefault(); },
+                      onKeyDown: (e: RKeyboardEvent<HTMLTableRowElement>) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onRow(r); }
+                        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ((e.key === "ArrowDown" ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling) as HTMLElement | null)?.focus(); }
+                      },
+                    } : {})}
+                    onClick={detail || onRow ? (e) => { if (!(e.target as HTMLElement).closest("input,button,a,select,textarea,label")) { if (onRow) onRow(r); else toggle(r); } } : undefined}>
                     {cols.map((c) => (
-                      <td key={c.key} className={cx(dtCls(c.type), c.zero?.(r) && "zero")}>
+                      <td key={c.key} className={cx(dtCls(c.type), c.zero?.(r) && "zero", c.cls)}>
                         {c.type === "person" && detail
                           ? <button type="button" className="dt-open" aria-expanded={isOpen} onClick={() => toggle(r)} {...toggleAttrs?.(r)}>{c.cell(r)}</button>
                           : c.cell(r)}
@@ -560,7 +571,7 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
   // "You are here" moves the moment you tap (filled icon + pill), not when the next page has loaded.
   const [going, setGoing] = useState<MenuItem | null>(null);
   const here = going ?? active;
-  const tap = (name: MenuItem) => (e: React.MouseEvent) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setGoing(name); };
+  const tap = (name: MenuItem) => (e: RMouseEvent) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setGoing(name); };
   useEffect(() => {
     const back = () => setGoing(null); // page kept by the browser (back button): show where we really are
     window.addEventListener("pageshow", back);

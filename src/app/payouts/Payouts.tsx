@@ -5,11 +5,11 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, DataTable, DateRangePicker, DtPerson, LeftMenu, ListCard, ListRow, useNarrow, MonthPicker, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Avatar, Button, DataTable, DateRangePicker, DtPerson, LeftMenu, useNarrow, MonthPicker, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import { useDesk } from "@/lib/desk";
-import { addDays, demoPayout, demoTipMonth, isoDay, lastMonth, nums, payoutCsv, tipSignState, weekStart, type PayoutRow, type TipMonthRow } from "@/lib/closeday";
+import { addDays, demoPayout, demoTipMonth, isoDay, lastMonth, nums, payoutCsv, tipSignState, weekStart, type PayLine, type PayoutRow, type TipMonthRow } from "@/lib/closeday";
 import { worked } from "@/lib/print/earnings";
 import { useEarningsPrint } from "@/app/earnings/Earnings";
 import { PrinterSetup, usePrinter } from "@/components/PrinterSetup";
@@ -121,20 +121,18 @@ export default function Payouts() {
           {printBtn(r)}
         </div>}
         <div className="po-facts">{facts.map(([k, v]) => <div key={k}><span className="cap">{k}</span><b>{v}</b></div>)}</div>
-        {lines.length === 0 ? <p className="cap">{t("noTickets")}</p> : narrow ? (
-          <ListCard>{lines.map((l) => (
-            <ListRow key={l.number} data-testid={`po-line-${r.name}`} title={l.services} meta={`#${l.number} · ${when(l.at)}`} value={$(l.services_cents)}
-              valueSub={l.tip_card_cents || l.tip_cash_cents ? t("tipLine", { tip: $(l.tip_card_cents + l.tip_cash_cents) }) : undefined} />))}</ListCard>
-        ) : (
-          <table className="po-tix">
-            <thead><tr><th>{t("colTicket")}</th><th style={{ textAlign: "left" }}>{t("colServices")}</th><th>{t("colAmount")}</th><th>{t("colCardTip")}</th><th>{t("colCashTip")}</th></tr></thead>
-            <tbody>{lines.map((l) => (
-              <tr key={l.number} data-testid={`po-line-${r.name}`}>
-                <td>#{l.number}<span className="cap" style={{ display: "block" }}>{when(l.at)}</span></td>
-                <td style={{ textAlign: "left" }}>{l.services}</td><td>{$(l.services_cents)}</td>
-                <td>{l.tip_card_cents ? $(l.tip_card_cents) : "—"}</td><td>{l.tip_cash_cents ? $(l.tip_cash_cents) : "—"}</td>
-              </tr>))}</tbody>
-          </table>
+        {lines.length === 0 ? <p className="cap">{t("noTickets")}</p> : (
+          <DataTable<PayLine> className="dt-flat dt-sm po-tix" rows={lines} rowKey={(l) => String(l.number)}
+            rowAttrs={() => ({ "data-testid": `po-line-${r.name}` })}
+            phone={(l) => ({ title: l.services, meta: `#${l.number} · ${when(l.at)}`, value: $(l.services_cents),
+              valueSub: l.tip_card_cents || l.tip_cash_cents ? t("tipLine", { tip: $(l.tip_card_cents + l.tip_cash_cents) }) : undefined })}
+            cols={[
+              { key: "n", head: t("colTicket"), type: "text", cell: (l) => <>#{l.number}<span className="cap" style={{ display: "block" }}>{when(l.at)}</span></> },
+              { key: "svc", head: t("colServices"), type: "text", cls: "po-tsvc", cell: (l) => l.services },
+              { key: "amt", head: t("colAmount"), type: "money", cell: (l) => $(l.services_cents) },
+              { key: "card", head: t("colCardTip"), type: "money", zero: (l) => !l.tip_card_cents, cell: (l) => l.tip_card_cents ? $(l.tip_card_cents) : "—" },
+              { key: "cash", head: t("colCashTip"), type: "money", zero: (l) => !l.tip_cash_cents, cell: (l) => l.tip_cash_cents ? $(l.tip_cash_cents) : "—" },
+            ]} />
         )}
       </div>
     );

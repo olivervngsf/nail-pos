@@ -314,6 +314,12 @@ select.inp:hover,.sel:hover{border-color:var(--ink-soft)}
 .dt-chev{color:var(--ink-soft);font-size:18px;line-height:1}
 .dt-pdetail{background:var(--surface);padding:12px 16px 16px}
 @media (pointer:coarse){.dt td.act > *{opacity:1}}
+.dt tbody tr.on td{background:var(--fill)}
+.dt tbody tr.on > td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
+.dt tbody tr[tabindex]{caret-color:transparent}
+.dt tbody tr[tabindex]:focus-visible{outline:2px solid var(--jade);outline-offset:-2px}
+.dt-sm .dt td{height:44px}
+.dt-sm .dt th{height:36px}
 /* Mini bar chart: this period (ink) vs last (grey) */
 .minibars{display:flex;align-items:flex-end;gap:10px;height:190px}
 .minibars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
