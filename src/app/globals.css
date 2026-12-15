@@ -2614,7 +2614,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { .set-win .set-win-b > .col, .set-win .set-win-b > .set-list { animation: none; } }
 
 /* ---------- Owner Insights = Numbers v2 (Dec 1; board https://claude.ai/artifact/4A74YqKvHnaeR8HWsPqZy1, A + B + C + D) ---------- */
-.oi { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 40px; width: 100%; max-width: 1680px; box-sizing: border-box; }
+.oi { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 40px; width: 100%; box-sizing: border-box; }
 .oi-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 24px 0; scrollbar-width: none; }
 .oi-tabs::-webkit-scrollbar { display: none; }
 /* Numbers: any day / range, back and forward (Oliver, Dec 2) */
@@ -2767,7 +2767,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Full width (Dec 1, Oliver: "no empty white on a big screen"): desk + admin pages fill the
    whole width beside the left menu; never cap a page's main column with max-width.
    Narrow on purpose: Settings window pages, forms, sheets, pop-ups, client-facing pages. */
-.app .oi { max-width: none; }
 
 /* ===== Client side panel + timeline (design "Twenty CRM ideas" B + B2, Dec 3) ===== */
 .cl3-main .cl-list { width: auto; flex: 1; border-right: 0; }
@@ -3431,3 +3430,6 @@ a.tc-free:hover { background: var(--fill); }
   .ck-next.ck-pin { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; margin-top: 40px; background: var(--paper); box-shadow: 0 0 0 16px var(--paper), 0 48px 0 16px var(--paper), 0 -17px 0 0 var(--line); }
   .ck-next.ck-pin > .btn { height: 56px !important; }
 }
+
+/* Page widths (Dec 15, DESIGN.md L1): test-copy notes above a centered page line up with it. */
+.col:has(> .page-contained) > .demo { margin-left: max(var(--page-pad), calc((100% - var(--page-max)) / 2)) !important; margin-right: max(var(--page-pad), calc((100% - var(--page-max)) / 2)) !important; }

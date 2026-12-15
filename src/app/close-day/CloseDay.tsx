@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, Drawer, Field, LeftMenu, ListGroup, OfflineBanner, PinKeypad, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Avatar, Button, Drawer, Field, LeftMenu, ListGroup, OfflineBanner, PinKeypad, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { formatCents, parseDollars } from "@/lib/money";
@@ -131,8 +131,8 @@ export default function CloseDay() {
         <OfflineBanner />
         {demo && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
         {loadErr && <p className="hint err" style={{ margin: "12px 24px 0" }}>{loadErr} <Button size="sm" onClick={() => void load()}>{t("retry")}</Button></p>}
-        {!sum ? <main className="cd-main" aria-busy="true" /> : (
-          <main className="cd-main">
+        {!sum ? <Page width="full" className="cd-main" aria-busy="true" /> : (
+          <Page width="full" className="cd-main">
             <aside className="cd-steps">
               {stepNames.map((label, i) => (
                 <button key={label} type="button" className={`stp${i === idx ? " on" : i < idx ? " done" : ""}`} disabled={i > idx || !!closed} onClick={() => setStep(STEPS[i])}>
@@ -293,7 +293,7 @@ export default function CloseDay() {
               <div className="line" style={{ fontWeight: 600 }}><span>{t("toBankShort")}</span><span data-count>{$(sum.paid.card_cents - sum.paid.fee_cents - sum.refunds.card_cents)}</span></div>
               <div className="cap" data-testid="cd-unmatched">{sum.unmatched_cents === 0 ? t("allMatch") : t("unmatched")}</div>
             </aside>
-          </main>
+          </Page>
         )}
       </div>
 

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { SOURCE_KIND_KEY, bySourceKind, sourceKind } from "@/lib/booking/sourceTag";
-import { Chip, DateRangePicker, Drawer, LeftMenu, OfflineBanner, Segmented, SyncPill, TopBar, Button } from "@/components/kit";
+import { Chip, DateRangePicker, Drawer, LeftMenu, OfflineBanner, Segmented, SyncPill, TopBar, Button, Page } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
 import type { Desk } from "@/lib/desk";
 import { useMe } from "@/lib/me";
@@ -79,7 +79,7 @@ export default function Insights({ desk }: { desk: Desk }) {
           <SyncPill />
         </TopBar>
         <OfflineBanner />
-        {!owner && !who.me ? <main className="oi" aria-busy="true" /> : !owner ? <Lock /> : <>
+        {!owner && !who.me ? <main className="oi" aria-busy="true" /> : !owner ? <Lock /> : <Page width="contained" as="div" className="oi-page">
           <div className="oi-tabs" role="tablist" aria-label={t("sections")}>
             {TABS.map((k) => <Chip key={k} role="tab" aria-selected={tab === k} on={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}>{t(`tab_${k}`)}</Chip>)}
           </div>
@@ -103,7 +103,7 @@ export default function Insights({ desk }: { desk: Desk }) {
               <p className="cap">{tn("factsOnly", { time: savedAt ? new Date(savedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "—" })}</p>
             </main>)}
           {facts && drill && <DrillDrawer f={facts} cur={cur} cmp={cmp} per={per} drill={drill} close={() => setDrill(null)} />}
-        </>}
+        </Page>}
       </div>
     </div>
   );

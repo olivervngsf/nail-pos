@@ -18,7 +18,7 @@ import { getActing, idleMs, setActing as shareActing, touchActing } from "@/lib/
 import FacesLock from "@/components/FacesLock";
 import { lockDevice } from "@/components/RailAccount";
 import { cachedRules, pinLenFor, rememberPinLens, saveRules, type PinRules } from "@/lib/pin";
-import { Avatar, Button, Drawer, LeftMenu, ListGroup, OfflineBanner, PinKeypad, Row, SyncPill, Tag, Toast, TopBar } from "@/components/kit";
+import { Avatar, Button, Drawer, LeftMenu, ListGroup, OfflineBanner, PinKeypad, Row, SyncPill, Tag, Toast, TopBar, Page } from "@/components/kit";
 
 type Staff = { membership_id: string; display_name: string; role: Role; joined: boolean; has_pin: boolean; locked: boolean; clocked_in: boolean; last_clock: string | null; pin_len: number | null };
 type Acting = { membership_id: string; name: string; role: Role; at: number };
@@ -140,7 +140,7 @@ export default function TodayDesk() {
             <Avatar name={acting.name} />{acting.name} · {ROLE_LABEL[acting.role]}<span className="cap">· Lock</span></Button>}
         </TopBar>
         <OfflineBanner />
-        <main style={{ padding: 24, display: "flex", flexDirection: "column", gap: 20, width: "100%", boxSizing: "border-box" }}>
+        <Page width="contained" style={{ padding: "24px var(--page-pad)", display: "flex", flexDirection: "column", gap: 20 }}>
           {salonId && canAdmin && me.setup_step >= 9 && <SetupChecklist salonId={salonId} hideWhenDone />}
           {salonId && me.role === "owner" && <OwnerKpis salonId={salonId} />}
           {salonId && <WalkInStrip salonId={salonId} />}
@@ -207,7 +207,7 @@ export default function TodayDesk() {
             <b>Payout sheet</b><span className="cap">Each tech&apos;s pay + tips for the day or week, check vs cash, print, payroll export.</span></Link>}
           {isDevice && <Link className="tile" href="/earnings" data-testid="earnings-link" style={{ textDecoration: "none" }}>
             <b>Print my earnings</b><span className="cap">Staff tap their name + PIN to see and print only their own earnings.</span></Link>}
-        </main>
+        </Page>
       </div>
 
       {pinFor && (

@@ -194,6 +194,16 @@ numbers. Hours have no space: "24h", "3h 20 min left".
 - Phones < 600px: left menu becomes a bottom tab bar. Wide tables become one card per row.
 - Top bar rule: `TopBar` title + one short fact, built-in Back, ONE dark action far right.
 
+### Layout rules (Dec 15, Oliver: "one is full width, one with max-width")
+
+Two page widths, nothing else. Every desk/owner page wraps the area under its `TopBar` in kit `<Page width>`.
+
+| Rule | What it means |
+| --- | --- |
+| L1 · Two widths | `full` = work surfaces where width shows more work: Calendar (day/week/month), Today Board, Close day, Clients list (table + side panel), Founder Admin Salons. `contained` = pages people read down: Today list, Checkout home, Numbers, Payout sheet, Gift cards, Client page, My earnings, Founder Admin home/system/salon/support. Content max `--page-max` 1200px, `width: 100%`, centered. |
+| L2 · Top bar stays full | The `TopBar` always spans the whole width (title left, main button far right). Only the content under it is centered. |
+| L3 · Pick one, never hand-make | A new page picks `full` or `contained` with `<Page>`; no hand-typed `max-width` on a page box. Small things keep their own width inside (a 520px PIN slip). Side padding = `--page-pad` (24px, 16px on phones). Settings (own window), the ticket/pay steps and the tech phone keep their own sizes. Guard: `e2e/page-width.spec.ts`. |
+
 ## Elevation & Depth
 
 Three shadows only: `--shadow-sm` (buttons), `--shadow` (cards), `--shadow-lg` (drawers, windows).

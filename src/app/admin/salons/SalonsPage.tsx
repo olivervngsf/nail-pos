@@ -78,7 +78,7 @@ export default function SalonsPage() {
   const closeAdd = () => { setAdding(false); if (q.get("add")) router.replace("/admin/salons"); };
 
   return (
-    <AdminShell tab="salons" admin={admin} title="Salons" actions={<Button variant="primary" onClick={() => setAdding(true)} data-testid="add-salon-open">+ Add salon by invite</Button>}>
+    <AdminShell tab="salons" width="full" admin={admin} title="Salons" actions={<Button variant="primary" onClick={() => setAdding(true)} data-testid="add-salon-open">+ Add salon by invite</Button>}>
       {o && <>
         <section className="hl-cards" aria-label="Checks at a glance">
           {COLUMNS.map((c) => {

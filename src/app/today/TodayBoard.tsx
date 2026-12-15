@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { sourceKind } from "@/lib/booking/sourceTag";
-import { Button, Chip, DatePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Button, Chip, DatePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { addDaysIso } from "@/components/kit/DatePicker";
 import { useDesk, type Desk } from "@/lib/desk";
 import { formatCents } from "@/lib/money";
@@ -252,7 +252,7 @@ function Board({ desk }: { desk: Desk }) {
           })}
         </nav>
         <div className="tb-phonesum cap"><span>{t(`s_${phoneStage}`)} · {$0(colCents(forStaff(board[phoneStage], tech)))}</span></div>
-        <main className="tb-cols" data-testid="today-board">{STAGES.map(column)}</main>
+        <Page width="full" className="tb-cols" data-testid="today-board">{STAGES.map(column)}</Page>
       </div>
       {seat && <SeatDrawer desk={desk} a={seat} order={turnOrder(staff, appts, Math.floor(nowSec / 60))} onClose={() => setSeat(null)}
         say={(s, undo) => say(s, undo)} />}

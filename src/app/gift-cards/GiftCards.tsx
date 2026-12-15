@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
-import { Button, Chip, Drawer, Empty, Field, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Button, Chip, Drawer, Empty, Field, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { rpc } from "@/lib/auth";
 import { formatCents, parseDollars } from "@/lib/money";
 import { fmtPhone } from "@/lib/onboarding/data";
@@ -78,7 +78,7 @@ export default function GiftCards() {
         <OfflineBanner />
         {demo && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
         {!admin ? <main style={{ padding: "20px 24px" }}><p className="hint err">{t("ownerOnly")}</p></main> : (
-        <main style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 16, width: "100%", boxSizing: "border-box" }}>
+        <Page width="contained" style={{ padding: "20px var(--page-pad)", display: "flex", flexDirection: "column", gap: 16 }}>
           {loadErr && <div className="hint err">{loadErr}</div>}
           {sum && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
             <div className="card pad"><div className="cap">{t("owed")}</div><div className="money" data-testid="gift-owed">{$(Number(sum.owed_cents))}</div><div className="cap">{t("onActive", { n: sum.active })}</div></div>
@@ -114,7 +114,7 @@ export default function GiftCards() {
             </table>
           </div>
           <div className="cap">{t("hidden")}</div>
-        </main>)}
+        </Page>)}
       </div>
       {open && <CardDrawer row={open} demo={demo} onClose={() => setOpen(null)} onChanged={(msg, newCodes) => { setOpen(null); say(msg); if (newCodes) setCodes(newCodes); void load(); }} />}
       {make && desk && <MakeDrawer salonId={desk.salonId} onClose={() => setMake(false)} onMade={(list) => { setMake(false); setCodes({ title: t("madeTitle", { n: list.length }), list }); void load(); }} />}
