@@ -55,9 +55,8 @@ typography:
     fontWeight: 400
   eyebrow:
     fontFamily: Inter
-    fontSize: 11px
-    fontWeight: 600
-    letterSpacing: 0.06em
+    fontSize: 12px
+    fontWeight: 500
 rounded:
   sm: 9px       # --r-sm: buttons, menu items
   md: 12px      # --r-md: groups, toast
@@ -340,12 +339,13 @@ From a designer's 20 quick tips. Kept only what fits a POS staff use all day; ea
 | T19 | Add a CTA to empty states | Every empty state = what it is + why + ONE button to fix it ("No gift cards yet" → Sell a gift card). Kit `.empty` + `.btn`. Not for "nothing needs you" states (that's good news). | New |
 | T20 | Bigger landing page CTAs | Marketing pages only (a future site). The app keeps P4: one 44 / 48px main button. Booking page Book button stays 48px. | Skipped (app) |
 
-Where the app breaks these today (Dec 14 scan; fix list in the Hub Todo):
-- T8: kit `.eyebrow` + 10 globals.css classes still use ALL CAPS (`.cd-table th`, `.po-tix th`, `.rp-sec`, `.set-sec-h`, `.set-lgroup-h`, `.me-h`, `.fa-h`, `.ps-eyebrow`, `.cal-menuh`, `.lb-st`).
-- T5: booking details drawer puts Cancel booking in the same tile row as Confirm / No-show, one tap, no ask.
-- T14: Today license alert said "OK" (now "Got it", this PR); tech "same service twice" ask says "No" (tech phone thread owns that screen).
-- T19: empty lists with no button inside, e.g. the Gift cards table ("No cards here yet."); full sweep = next step.
+Sweep done (Dec 14, PR #307):
+- T5: booking details drawer: Cancel booking is its own red button under Confirm / No-show and asks "Cancel Trang's 2:30 booking?" (Keep it / Yes, cancel); Remove break asks too. Right-click menu keeps Cancel last, in red, with Undo.
+- T8: kit `.eyebrow` + every app label class = sentence case, 12px, 500, no caps tracking. Calendar "NEXT / FREE / BUSY" tags → "Next up / Free / Busy". Kept on purpose: the calendar corner source tags (WEB · PHONE · WALK-IN, Oliver Dec 13) and the printed slip's TICKET.
+- T14: Today license alert "OK" → "Got it".
+- T19: kit `Empty` takes `action`; Gift cards (none / no match), Settings → Devices, Pay rules now have their one button. Checkout, Clients, Photos, Card reader already had the button on the page.
 - T10: already used on ~20 rows (kit `.line`, totals, booking ticket, client facts); new label + number rows must follow it.
+- Left for their own threads: tech phone "same service twice?" says "No" (tech phone redo owns it).
 
 ## Do's and Don'ts
 
