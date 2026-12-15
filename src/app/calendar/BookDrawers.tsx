@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
-import { Button, Chip, Dialog, Drawer } from "@/components/kit";
+import { Button, Chip, Dialog, Drawer, ListCard, ListRow } from "@/components/kit";
 import { e164, rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import { totals } from "@/lib/checkout/ticket";
@@ -366,11 +366,10 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
       </div>
       {a.client?.care && <div className="card cl-care"><b>▲ {t("care")}</b></div>}
       {a.services.length > 0 && <>
-        <div className="eyebrow">{t("adServices", { n: a.services.length })}</div>
-        <div className="group">
-          {a.services.map((s, i) => <div key={i} className="row ad-svc"><span className="grow"><b>{s.name}</b><span className="cap">{t("min", { n: s.minutes })}</span></span><b className="num">{formatCents(s.cents)}</b></div>)}
-          <div className="row ad-total"><b className="grow">{t("totalPreTip")}</b><b className="num" data-testid="appt-total">{formatCents(total)}</b></div>
-        </div>
+        <ListCard title={t("adServices", { n: a.services.length })}>
+          {a.services.map((s, i) => <ListRow key={i} className="ad-svc" title={s.name} meta={t("min", { n: s.minutes })} value={formatCents(s.cents)} />)}
+          <ListRow kind="total" className="ad-total" title={t("totalPreTip")} value={<span data-testid="appt-total">{formatCents(total)}</span>} />
+        </ListCard>
       </>}
       <ClientFacts desk={desk} client={a.client} line />
       {a.note && <div className="cap" style={{ background: "#F5F5F7", borderRadius: 8, padding: "6px 8px" }}>{a.note}</div>}
