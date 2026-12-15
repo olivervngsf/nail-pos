@@ -1,7 +1,7 @@
 "use client";
 // Tech app · Home (Tech App board T1): hello + clock in/out, today so far (own money only), who is in my chair now,
 // my next client, quick tiles. Bookings and money are this tech's own only.
-import Link from "next/link";
+import SlideLink from "@/components/SlideLink";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { rpc } from "@/lib/auth";
@@ -141,7 +141,7 @@ function SentToDesk({ name, cents, ticketId }: { name: string; cents: number; ti
     {ticketId && <span className="cap">›</span>}
   </>;
   return ticketId
-    ? <Link href={`/t/ticket/${ticketId}`} className="t-sent" data-testid="in-chair" data-state="ready">{body}</Link>
+    ? <SlideLink href={`/t/ticket/${ticketId}`} className="t-sent" data-testid="in-chair" data-state="ready">{body}</SlideLink>
     : <div className="t-sent" data-testid="in-chair" data-state="ready">{body}</div>;
 }
 
@@ -167,8 +167,8 @@ function InChair({ name, what, start, planned, ticketId, ready, cents, children 
       {/* Finished = ready for receipt: locked for the tech, so no buttons. */}
       {ticketId && (ready ? <span className="cap" data-testid="in-chair-ready">{cents > 0 ? t("chairWaiting", { amount: $(cents) }) : t("sentToDesk")}</span>
         : <div className="t-chair-acts">
-            <Link href={`/t/ticket/${ticketId}`} className="btn sm" data-testid="in-chair-add">{t("addOne")}</Link>
-            <Link href={`/t/ticket/${ticketId}?finish=1`} className="btn primary" data-testid="in-chair-finish">{cents > 0 ? t("finishAmt", { amount: $(cents) }) : t("finish")}</Link>
+            <SlideLink href={`/t/ticket/${ticketId}`} className="btn sm" data-testid="in-chair-add">{t("addOne")}</SlideLink>
+            <SlideLink href={`/t/ticket/${ticketId}?finish=1`} className="btn primary" data-testid="in-chair-finish">{cents > 0 ? t("finishAmt", { amount: $(cents) }) : t("finish")}</SlideLink>
           </div>)}
       {children}
       {!ready && <span className={`trace-over${over > 0 ? " late" : ""}`} aria-hidden data-testid={over > 0 ? "trace-over" : "trace-chair"} />}

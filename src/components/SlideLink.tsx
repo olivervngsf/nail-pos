@@ -1,0 +1,16 @@
+"use client";
+// A link that opens a detail page with the iPhone-style slide (src/lib/slideNav.ts). Cmd/Ctrl-click still opens a tab.
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { ComponentProps, MouseEvent } from "react";
+import { slideGo } from "@/lib/slideNav";
+
+export default function SlideLink({ href, onClick, ...rest }: ComponentProps<typeof Link> & { href: string }) {
+  const router = useRouter();
+  return <Link href={href} {...rest} onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(e);
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    slideGo("in", () => router.push(href));
+  }} />;
+}

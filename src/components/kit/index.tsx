@@ -10,6 +10,7 @@ import { getMenuHidden, onMenuHidden, setMenuHidden } from "@/lib/menuFold";
 import { retryParked, subscribe, syncNow, type SyncState } from "@/lib/offline/outbox";
 import { CreditRing } from "@/components/CreditRing";
 import ReadyAlerts from "@/components/ReadyAlerts";
+import SlideLink from "@/components/SlideLink";
 import { hide, isHidden, unhide, type Keep } from "@/lib/banners";
 import { collapseOut } from "@/lib/motion";
 import { useMe } from "@/lib/me";
@@ -141,9 +142,10 @@ export function ListCard({ look = "inset", title, className, children, ...p }: O
     </section>
   );
 }
-export function ListRow({ lead, title, meta, value, valueSub, trail, kind, tone, href, onClick, className, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title" | "onClick"> & {
+export function ListRow({ lead, title, meta, value, valueSub, trail, kind, tone, href, slide, onClick, className, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title" | "onClick"> & {
   lead?: ReactNode; title: ReactNode; meta?: ReactNode; value?: ReactNode; valueSub?: ReactNode; trail?: ReactNode;
   kind?: "total" | "hero" | "minus"; tone?: "wait" | "ok" | "bad"; href?: string; onClick?: () => void;
+  /** `slide` = the page opens with the iPhone-style slide in (src/lib/slideNav.ts). */ slide?: boolean;
 }) {
   const body = (
     <>
@@ -161,6 +163,7 @@ export function ListRow({ lead, title, meta, value, valueSub, trail, kind, tone,
     </>
   );
   const cls = cx("lr", kind, lead ? "has-lead" : null, (href || onClick) && "tap", className);
+  if (href && slide) return <SlideLink href={href} className={cls} onClick={onClick} {...(p as React.HTMLAttributes<HTMLAnchorElement>)}>{body}</SlideLink>;
   if (href) return <Link href={href} className={cls} onClick={onClick} {...(p as React.HTMLAttributes<HTMLAnchorElement>)}>{body}</Link>;
   if (onClick) return <button type="button" className={cls} onClick={onClick} {...(p as React.HTMLAttributes<HTMLButtonElement>)}>{body}</button>;
   return <div className={cls} {...(p as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>;
