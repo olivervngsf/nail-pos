@@ -6,7 +6,7 @@
 // `?c=<id>`, ‹ › walks the shown order); "Open full page ↗" = /clients/<id>.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Chip, DataTable, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar, type DtCol } from "@/components/kit";
+import { Button, Chip, DataTable, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar, Page, type DtCol } from "@/components/kit";
 import { DateRangePicker, addDaysIso } from "@/components/kit/DatePicker";
 import { getProfile, isDesk, last4, listClients, setCare, useWho, type ClientList, type ClientRow, type Profile } from "@/lib/clients";
 import { COLS, SORTS, SPENT_STEPS, VIEWS, daysAgo, narrow, readCols, readSort, serverFilter, sortRows, statusOf, summary, techsOf, type Col, type Narrow, type Sort, type View } from "@/lib/clientsView";
@@ -184,7 +184,7 @@ export default function ClientsPage() {
         </TopBar>
         <OfflineBanner />
         {who.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        <main className="cl4-main">
+        <Page width="full" className="cl4-main">
           {!wide && <input ref={search} className="inp cl4-psearch" type="search" aria-label={t("search")} placeholder={t("search")} value={q} onChange={(e) => setQ(e.target.value)} data-testid="client-search" />}
           {desk && (wide
             ? <nav className="cl4-views" aria-label={t("views")}>
@@ -270,7 +270,7 @@ export default function ClientsPage() {
               {list && !rows.length && <div className="cl4-empty cap">{q ? t("noneFound") : t("none")}</div>}
             </div>
           )}
-        </main>
+        </Page>
       </div>
       {sel && p && p.id === sel && <ClientPanel key={p.id} who={who} p={p} onClose={close} reload={() => { void openOne(p.id); void load(); }} say={say}
         onPrev={at > 0 ? () => setSel(rows[at - 1].id) : undefined} onNext={at >= 0 && at < rows.length - 1 ? () => setSel(rows[at + 1].id) : undefined} />}

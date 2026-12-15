@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, DataTable, DateRangePicker, DtPerson, LeftMenu, useNarrow, MonthPicker, OfflineBanner, Segmented, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Avatar, Button, DataTable, DateRangePicker, DtPerson, LeftMenu, useNarrow, MonthPicker, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import { useDesk } from "@/lib/desk";
@@ -152,7 +152,7 @@ export default function Payouts() {
         <OfflineBanner />
         {demo && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
         {!admin ? <main style={{ padding: "20px 24px" }}><p className="hint err">{t("ownerOnly")}</p></main> : (
-          <main style={{ flex: 1, overflow: "auto", padding: "18px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
+          <Page width="contained" style={{ flex: 1, overflow: "auto", padding: "18px var(--page-pad)", display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <Segmented label={t("range")} value={range} onChange={pick}
                 options={[{ value: "today", label: t("today") }, { value: "week", label: t("thisWeek") }, { value: "last", label: t("lastWeek") }]} />
@@ -201,7 +201,7 @@ export default function Payouts() {
                 ]} />
               <div className="cap">{t("tipReportCap")}</div>
             </section>
-          </main>
+          </Page>
         )}
       </div>
 

@@ -6,7 +6,7 @@ import { useLivePull } from "@/lib/live";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, LeftMenu, OfflineBanner, SyncPill, TopBar } from "@/components/kit";
+import { Button, LeftMenu, OfflineBanner, SyncPill, TopBar, Page } from "@/components/kit";
 import { getActing, useDesk } from "@/lib/desk";
 import { NEW_FOR } from "@/lib/clients";
 import { pullTickets, putTicket, useTickets } from "@/lib/checkout/store";
@@ -134,10 +134,10 @@ export default function CheckoutHome() {
           <SyncPill />
         </TopBar>
         <OfflineBanner />
-        <main className="co-home ck-home" data-layout={layout}>
+        <Page width="contained" className="co-home ck-home" data-layout={layout}>
           <HomeView inBar={wide} layout={layout} open={open} paid={paid} scan={scan} setScan={setScan} onScan={() => void openScanned(scan)} scanMsg={scanMsg} demo={desk.mode === "demo"}
             onNew={newTicket} go={(x, pay) => shareGo(document.querySelector<HTMLElement>(`[data-share="ticket-${x.id}"]`), () => router.push(`/checkout/${x.id}${pay ? "?pay=1" : ""}`))} />
-        </main>
+        </Page>
       </div>
       <TapIntro desk={desk} />
     </div>
