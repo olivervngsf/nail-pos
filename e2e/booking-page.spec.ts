@@ -56,7 +56,6 @@ test("booking page → calendar, no double booking, kiosk, staff phone, settings
 
   // Tech books a regular into her own free time, then undoes it.
   await page.goto("/t/book");
-  await page.getByTestId("sb-start").click();
   await page.getByTestId("sb-regular").first().click();
   await page.getByTestId("sb-svc").first().click();
   await page.getByTestId("sb-next").click();
@@ -65,7 +64,8 @@ test("booking page → calendar, no double booking, kiosk, staff phone, settings
   await page.getByTestId("sb-next").click();
   await page.getByTestId("sb-book").click();
   await expect(page.getByTestId("sb-done")).toBeVisible();
-  await page.getByRole("button", { name: "Back to my day" }).click();
+  await page.getByTestId("sb-finish").click();
+  await expect(page).toHaveURL(/\/t\/schedule/);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText("Booking undone")).toBeVisible();
 

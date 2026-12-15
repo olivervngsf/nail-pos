@@ -44,3 +44,30 @@ describe("lockOf (what a tech may still change)", () => {
     expect(lockOf({ status: "confirmed" })).toBe(null);
   });
 });
+
+import { freeSlots, gridHours, techKind } from "./techday";
+describe("my calendar (tech phone PR 3)", () => {
+  const base = { status: "booked" as const, end: "2026-11-24T10:00:00" };
+  it("block kind matches the desk", () => {
+    expect(techKind(base)).toBe("unconf");
+    expect(techKind({ ...base, messagedAt: "x" })).toBe("msg");
+    expect(techKind({ ...base, status: "confirmed" })).toBe("conf");
+    expect(techKind({ ...base, arrivedAt: "x" })).toBe("here");
+    expect(techKind({ ...base, status: "arrived" }, t("09:30"))).toBe("chair");
+    expect(techKind({ ...base, status: "arrived" }, t("10:05"))).toBe("late");
+    expect(techKind({ ...base, status: "arrived", readyAt: "x" }, t("10:05"))).toBe("fin");
+    expect(techKind({ ...base, status: "done" })).toBe("paid");
+    expect(techKind({ ...base, status: "blocked" })).toBe("blocked");
+  });
+  it("grid hours stretch to bookings and now", () => {
+    expect(gridHours([])).toEqual([9, 19]);
+    expect(gridHours([appt("a", "08:15", "09:00"), appt("b", "18:30", "20:10")])).toEqual([8, 21]);
+    expect(gridHours([], t("21:30"))).toEqual([9, 22]);
+  });
+  it("free slots: from now, between bookings, after the last", () => {
+    const list = [appt("a", "10:00", "11:00"), appt("b", "11:15", "12:00")];
+    const f = freeSlots(list, "2026-11-24", { now: t("09:05"), closeHr: 13 });
+    expect(f.map((x) => [new Date(x.from).getHours() * 60 + new Date(x.from).getMinutes(), new Date(x.to).getHours() * 60 + new Date(x.to).getMinutes()]))
+      .toEqual([[9 * 60 + 15, 600], [720, 780]]);
+  });
+});
