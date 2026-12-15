@@ -81,7 +81,8 @@ export default function TechHome() {
 
         {why && <div className="note" data-testid="clock-why">{why}</div>}
 
-        {inChair && <InChair name={inChair.client?.name?.trim() || t("walkIn")} what={svcNames(inChair)} start={inChair.arrivedAt ?? inChair.start} planned={(new Date(inChair.end).getTime() - new Date(inChair.start).getTime()) / 60000} ticketId={inChair.ticketId} ready={!!inChair.ticketReady} cents={svcCents(inChair)}>
+        {/* Working on someone = top. Finished = the desk's job now (Oliver, Dec 15): a quiet line UNDER the next client. */}
+        {inChair && !inChair.ticketReady && <InChair name={inChair.client?.name?.trim() || t("walkIn")} what={svcNames(inChair)} start={inChair.arrivedAt ?? inChair.start} planned={(new Date(inChair.end).getTime() - new Date(inChair.start).getTime()) / 60000} ticketId={inChair.ticketId} cents={svcCents(inChair)}>
           {canStart(inChair) && <StartButton me={me} a={inChair} testId="in-chair-start" onError={say} />}
         </InChair>}
 
@@ -93,9 +94,11 @@ export default function TechHome() {
               {next.arrivedAt ? <span className="tag jade" data-testid="next-checked-in">{t("checkedInAgo", { time: fmtMins(minsSince(next.arrivedAt, now), t("minUnit")) })}</span> : <NextIn start={next.start} now={now} />}
               <span className="cap">›</span>
             </Link>
-            {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} quiet={!!inChair} />}
+            {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} quiet={!!inChair && !inChair.ticketReady} />}
           </div>
         ) : <div className="cap">{t("noNext")}</div>}
+
+        {inChair?.ticketReady && <SentToDesk name={inChair.client?.name?.trim() || t("walkIn")} cents={svcCents(inChair)} ticketId={inChair.ticketId} />}
 
         <Card pad>
           <div className="cap">{t("todaySoFar")}</div>
@@ -115,6 +118,21 @@ function NextIn({ start, now }: { start: string; now: number }) {
   const t = useTranslations("tech");
   const m = minsUntil(start, now);
   return <span className="tag" data-testid="next-in" style={m <= 10 ? { background: "var(--orange-soft)", color: "var(--orange-text)" } : undefined}>{m <= 0 ? t("nowShort") : t("inMins", { time: fmtMins(m, t("minUnit")) })}</span>;
+}
+
+/** Finished, waiting for the desk to charge: secondary on the tech's Home (paying = the desk's job). One quiet row, no fill,
+ *  no trace; tap = the read-only ticket. */
+function SentToDesk({ name, cents, ticketId }: { name: string; cents: number; ticketId?: string | null }) {
+  const t = useTranslations("tech");
+  const body = <>
+    <span style={{ flex: 1, minWidth: 0 }}><b>{name}</b>
+      <span className="cap" style={{ display: "block" }} data-testid="in-chair-ready">{cents > 0 ? t("sentRow", { amount: $(cents) }) : t("sentToDesk")}</span></span>
+    <span className="t-sent-tag">{t("readyTag")}</span>
+    {ticketId && <span className="cap">›</span>}
+  </>;
+  return ticketId
+    ? <Link href={`/t/ticket/${ticketId}`} className="t-sent" data-testid="in-chair" data-state="ready">{body}</Link>
+    : <div className="t-sent" data-testid="in-chair" data-state="ready">{body}</div>;
 }
 
 /** Who is in my chair, in the desk's colours (motion = meaning, Dec 14): calm blue that fills with time used + the blue

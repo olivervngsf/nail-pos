@@ -2977,6 +2977,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cal-peek-st.confirmed, .cal-peek-st.done { color: var(--jade-text); }
 .cal-peek-st.booked { color: var(--orange-text); }
 .cal-peek-st.arrived { color: var(--ink); }
+.cal-peek-st.ready { color: var(--orange-text); }
 .cal-peek-st.canceled, .cal-peek-st.no_show, .cal-peek-st.walked_out { color: var(--red-text); }
 .cal-peek-tot { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .cal-peek { animation: none; } }
@@ -3409,3 +3410,8 @@ a.tc-free:hover { background: var(--fill); }
 .sc-row.is-done .g b { color: var(--ink-soft); }
 @media (max-width: 599px) { .sc-next { align-self: stretch; text-align: center; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .sc-bar > span { transition: none; } }
+
+/* Tech Home · finished ticket = secondary (Oliver, Dec 15): below the next client, quiet row, no fill or trace. */
+.t-sent{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--r-lg);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:inherit}
+.t-sent>span>b{font-weight:500}
+.t-sent-tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--ready-fill);color:var(--ready-text)}

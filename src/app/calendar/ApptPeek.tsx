@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { formatCents } from "@/lib/money";
 import { isBlocked, type Appt } from "@/lib/booking/appts";
 import { fmtMin, minutesOf } from "@/lib/booking/grid";
-import { statusOf } from "./BookDrawers";
+import { finishedOf, statusOf } from "./BookDrawers";
 
 const W = 260;
 
@@ -36,7 +36,8 @@ export function useApptPeek(staffName: (id?: string | null) => string, off = fal
 function PeekCard({ a, r, staff }: { a: Appt; r: DOMRect; staff: string }) {
   const t = useTranslations("calendar");
   if (typeof document === "undefined") return null;
-  const st = statusOf(a);
+  // The tech tapped Finish = "Ready to pay", never still "In chair" (Oliver, Dec 15). Same rule as the drawer.
+  const st = finishedOf(a) ? "ready" : statusOf(a);
   const s = minutesOf(a.start), e = minutesOf(a.end);
   const total = a.services.reduce((x, y) => x + y.cents, 0);
   const tg = sourceTag(a.source), src = [tg === "phone" ? "" : tg, t(SOURCE_TAG_KEY[tg])];
