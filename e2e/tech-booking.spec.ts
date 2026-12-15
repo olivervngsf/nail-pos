@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cancelFromCalendar } from "./tech-helpers";
+import { cancelFromCalendar, pinDay } from "./tech-helpers";
 
 // Tech changes + cancels own bookings on their phone (Dec 12). Test copy = Kim's sample day, saved on the device.
 // The database enforces the same rules (supabase/tests/tech_booking_powers.sql); here we check what the tech sees.
@@ -16,6 +16,8 @@ async function openFirst(page: Page) {
   await page.getByTestId("sched-change").click();
   await expect(page.getByTestId("sb-detail")).toBeVisible();
 }
+
+test.beforeEach(async ({ page }) => pinDay(page));
 
 test("tech changes the time of their own booking", async ({ page }) => {
   await openFirst(page);

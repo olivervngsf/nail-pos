@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cancelFromCalendar } from "./tech-helpers";
+import { cancelFromCalendar, pinDay } from "./tech-helpers";
 
 // Tech phone plan PR 1 (Dec 14, Oliver): the In chair card uses the desk's live look (blue fill + light trace,
 // orange over time), two buttons with two jobs (small + Add service, dark Finish · $X), no tiles repeating the tabs.
 // Ticket page: Finish sits in a sticky bar with the total; tapping it asks once in a small box; no eyebrows.
+
+test.beforeEach(async ({ page }) => pinDay(page));
 
 async function seat(page: Page, minsAgo: number) {
   // save Kim's sample day on the device (any tech change does), then seat Rosa Diaz in Kim's chair

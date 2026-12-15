@@ -1287,7 +1287,7 @@
     "dupAsk": "{name} đã có rồi. Thêm cái thứ 2?",
     "dupSub": "Sẽ hiện ×2 trên phiếu, cộng thêm thời gian.",
     "dupYes": "Thêm cái thứ 2",
-    "dupNo": "Không",
+    "dupNo": "Giữ một",
     "endsAt": "Xong khoảng {time}",
     "nextAt": "Kế tiếp: {name} lúc {time}",
     "runsInto": "Lố {n} phút vào {name} lúc {time}. Báo quầy.",

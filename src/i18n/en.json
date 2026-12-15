@@ -1287,7 +1287,7 @@
     "dupAsk": "{name} is already on. Add a 2nd?",
     "dupSub": "It shows as ×2 on the ticket, with its time added.",
     "dupYes": "Add a 2nd",
-    "dupNo": "No",
+    "dupNo": "Keep one",
     "endsAt": "Ends ~{time}",
     "nextAt": "Next: {name} at {time}",
     "runsInto": "Runs {n} min into {name} at {time}. Tell the front desk.",

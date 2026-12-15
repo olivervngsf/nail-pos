@@ -9,3 +9,10 @@ export async function cancelFromCalendar(page: Page, name: RegExp) {
   await expect(page).toHaveURL(/\/t\/schedule/);
   await expect(page.getByText(/^Canceled /)).toBeVisible();
 }
+
+/** Kim's sample day is built around "today". Pin the page clock to 3 PM so a test never runs across midnight
+ *  (main went red at 00:00 UTC on Dec 15: "5 h ago" landed on yesterday and the next client grew a 2nd dark Start). */
+export async function pinDay(page: Page, hour = 15) {
+  const at = new Date(); at.setHours(hour, 0, 0, 0);
+  await page.clock.setFixedTime(at);
+}

@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { cancelFromCalendar } from "./tech-helpers";
+import { cancelFromCalendar, pinDay } from "./tech-helpers";
 
 // Tech phone plan PR 3 (Dec 14, Oliver): My calendar = the desk calendar for one tech. Same block looks as the salon
 // iPad, free time as a dashed slot with + Book (that time is picked on the Book steps), quiet now line, no Book tab.
+
+test.beforeEach(async ({ page }) => pinDay(page));
 
 test("my calendar: desk block looks, in chair light, + Book in the bar", async ({ page }) => {
   await cancelFromCalendar(page, /Mai Pham/);

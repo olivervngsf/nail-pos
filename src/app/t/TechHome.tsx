@@ -92,7 +92,7 @@ export default function TechHome() {
               {next.arrivedAt ? <span className="tag jade" data-testid="next-checked-in">{t("checkedInAgo", { time: fmtMins(minsSince(next.arrivedAt, now), t("minUnit")) })}</span> : <NextIn start={next.start} now={now} />}
               <span className="cap">›</span>
             </Link>
-            {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} />}
+            {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} quiet={!!inChair} />}
           </div>
         ) : <div className="cap">{t("noNext")}</div>}
 
