@@ -25,21 +25,17 @@ test("my calendar: desk block looks, in chair light, + Book in the bar", async (
   await expect(page.locator('.pbar [data-testid="sync-pill"][data-state="online"]')).toBeHidden();
 });
 
-test("tap a free slot → book that time", async ({ page }) => {
+test("tap a free slot → the shared booking panel opens at that time", async ({ page }) => {
   await page.goto("/t/schedule");
   await page.getByRole("button", { name: "After", exact: true }).click(); // tomorrow: a whole free day
   const free = page.getByTestId("free-gap").first();
   await expect(free).toContainText("+ Book");
-  await free.click();
-  await expect(page).toHaveURL(/\/t\/book\?d=\d{4}-\d{2}-\d{2}&m=540/);
-  await page.getByTestId("sb-regular").first().click();
-  await page.getByTestId("sb-svc").first().click();
-  await page.getByTestId("sb-next").click();
-  await expect(page.locator(".bw-slot.on")).toHaveText("9:00 AM");
-  await page.getByTestId("sb-next").click();
-  await page.getByTestId("sb-book").click();
-  await page.getByTestId("sb-finish").click();
-  await expect(page).toHaveURL(/\/t\/schedule\?d=/);
+  await free.getByTestId("free-book").click();
+  await expect(page.getByTestId("bk-stepper")).toBeVisible();
+  await expect(page.getByTestId("book-time")).toHaveValue("9:00 AM");
+  await page.getByTestId("tb-client").first().click();
+  await expect(page.getByTestId("book-save")).toContainText(/^Book .+ · 9:00 AM$/);
+  await page.getByTestId("book-save").click();
   await expect(page.getByText(/^Booked /)).toBeVisible();
   await expect(page.getByTestId("my-appt")).toHaveCount(1);
 });
