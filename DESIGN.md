@@ -210,7 +210,7 @@ Settings = a centred window with a dim over the whole app (z 40/41).
 Kit tokens only, never a raw time or curve. Enter = `--ease`; leave = `--ease-exit`, quicker.
 `fast` press/hover/colour · `mid` pop-ups/toggles · `slow` drawers/sheets/pages. Never over 400ms.
 Closing fades out via `startLeaveWatch` (`src/lib/motion.ts`); new overlay class → add to `LEAVERS`.
-Menu "you are here" (Dec 15): kit `NavIcon` = outline at rest, FILLED for the page you are on (desk left menu, phone bottom bar, tech tabs, one set). The fill grows in from `--nav-pop` while the outline fades (`mid`), the moment you tap. Hover = darker words only, never a fill, so only one item ever looks picked. Active label weight 500.
+Menu "you are here" (Dec 15): kit `NavIcon` = outline at rest, FILLED for the page you are on (desk left menu, phone bottom bar, tech tabs, one set). The fill grows in from `--nav-pop` while the outline fades (`mid`), the moment you tap. Hover = darker words only, never a fill, so only one item ever looks picked. Active label weight 500. Live sample: Design System artifact → LeftMenu + PhoneTabs cards (not in the app).
 Reduced motion = instant.
 JS animation (Motion library, `motion`): only via `src/lib/motionTokens.ts` (`mt.*`, `fx.*`, same tokens) and `m.*` elements; CSS stays the default.
 

@@ -7,7 +7,7 @@ import { formatCents } from "@/lib/money";
 import { useLang } from "@/components/AppProviders";
 import {
   Avatar, Banner, Button, Card, Chip, DataTable, Dialog, Drawer, Empty, Field, LeftMenu, ListGroup, MessageBubble, MiniBars,
-  NavIcon, OfflineBanner, PhoneBar, PhoneTabs, PinKeypad, ProgressBar, Row, Segmented, SettingRow, SettingSection, Sheet, StatTile, StatusPill, Stepper,
+  OfflineBanner, PhoneBar, PhoneTabs, PinKeypad, ProgressBar, Row, Segmented, SettingRow, SettingSection, Sheet, StatTile, StatusPill, Stepper,
   Switch, SyncPill, Tag, Toast, TopBar,
 } from "@/components/kit";
 
@@ -32,7 +32,6 @@ export default function KitPage() {
   const [sw2, setSw2] = useState(false);
   const [toast, setToast] = useState(false);
   const [tab, setTab] = useState<"home" | "schedule" | "earnings" | "me">("home");
-  const [railPick, setRailPick] = useState<string>("Checkout");
   const [stat, setStat] = useState(0);
   const [applied, setApplied] = useState(0);
 
@@ -150,28 +149,7 @@ export default function KitPage() {
             <div className="phone" style={{ minHeight: 0, maxWidth: 390, margin: 0, border: "1px solid var(--line)", borderRadius: 18, overflow: "hidden" }}>
               <PhoneBar title="Home" />
               <div className="pbody"><span className="cap">Tab: {tab}</span></div>
-              <PhoneTabs value={tab} onChange={setTab} tabs={[{ value: "home", label: "Home", icon: "today" }, { value: "schedule", label: "Calendar", icon: "calendar" }, { value: "earnings", label: "Earnings", icon: "closeday" }, { value: "me", label: "Me", icon: "me" }]} />
-            </div>
-          </Sec>
-          <Sec title="Menu icons · you are here (tap one)">
-            <p className="cap" style={{ maxWidth: 560 }}>Outline at rest. The page you are on gets a white pill and a FILLED icon that grows in (220ms); the old one goes back to outline. Hover only darkens the words, never a fill, so only one item ever looks picked. Reduced motion = instant.</p>
-            <div style={{ display: "flex", gap: 32, alignItems: "flex-start", flexWrap: "wrap" }}>
-              <nav className="rail" aria-label="Sample menu" data-testid="kit-rail" style={{ borderRadius: 16, border: "1px solid var(--line)" }}>
-                {(["Today", "Calendar", "Checkout", "Clients", "Numbers", "Close day"] as const).map((n) => (
-                  <a key={n} href="#" className={railPick === n ? "on" : undefined} aria-current={railPick === n ? "page" : undefined}
-                    onClick={(e) => { e.preventDefault(); setRailPick(n); }}>
-                    <NavIcon name={({ Today: "today", Calendar: "calendar", Checkout: "checkout", Clients: "clients", Numbers: "numbers", "Close day": "closeday" } as const)[n]} />{n}
-                  </a>
-                ))}
-              </nav>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 64px)", gap: 12 }} data-testid="kit-navicons">
-                {(["today", "calendar", "checkout", "clients", "numbers", "closeday", "me", "more"] as const).map((n) => (
-                  <div key={n} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                    <span style={{ display: "flex", gap: 8 }}><span><NavIcon name={n} /></span><span className="on" style={{ color: "var(--ink)" }}><NavIcon name={n} /></span></span>
-                    <span className="cap">{n}</span>
-                  </div>
-                ))}
-              </div>
+              <PhoneTabs value={tab} onChange={setTab} tabs={[{ value: "home", label: "Home" }, { value: "schedule", label: "Schedule" }, { value: "earnings", label: "Earnings" }, { value: "me", label: "Me" }]} />
             </div>
           </Sec>
         </main>
