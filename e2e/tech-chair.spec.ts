@@ -61,3 +61,22 @@ test("Finish from Home opens the ticket on the finish question", async ({ page }
   await page.goto("/t/ticket/demo-ticket?finish=1");
   await expect(page.getByTestId("send-ask")).toBeVisible();
 });
+
+test("Finished ticket is secondary on Home: next client first, quiet row below (Oliver, Dec 15)", async ({ page }) => {
+  await seat(page, 30);
+  await expect(page.getByTestId("in-chair")).toHaveAttribute("data-state", "chair");
+  // As if the tech tapped Finish: the booking's ticket is ready to pay.
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem("nailpos.appts.v1") || "{}");
+    c["demo-appt-6"] = { ...c["demo-appt-6"], ticketReady: true, readyAt: new Date().toISOString() };
+    localStorage.setItem("nailpos.appts.v1", JSON.stringify(c));
+  });
+  await page.reload();
+  const row = page.getByTestId("in-chair");
+  await expect(row).toHaveAttribute("data-state", "ready");
+  await expect(row).toContainText("Rosa Diaz");
+  await expect(row.getByTestId("in-chair-ready")).toContainText(/front desk charges \$\d/);
+  await expect(row.getByTestId("in-chair-finish")).toHaveCount(0);
+  const next = page.getByTestId("next-client");
+  if (await next.count()) expect((await next.boundingBox())!.y).toBeLessThan((await row.boundingBox())!.y);
+});
