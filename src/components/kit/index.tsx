@@ -204,7 +204,9 @@ export const Skeleton = ({ lines = 3, label = "Loading" }: { lines?: number; lab
     {Array.from({ length: lines }, (_, i) => <span key={i} className="skel" style={{ height: 14, width: `${[72, 56, 64, 48][i % 4]}%` }} />)}
   </div>
 );
-export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => <div className="empty"><div className="h2">{title}</div>{children}</div>;
+/* Empty state (DESIGN.md T19): what it is + why + ONE button to fix it. Skip the button only for good news ("Nothing needs you"). */
+export const Empty = ({ title, children, action, testId }: { title: string; children?: ReactNode; action?: ReactNode; testId?: string }) =>
+  <div className="empty" data-testid={testId}><div className="h2">{title}</div>{children && <p className="empty-t">{children}</p>}{action && <div className="empty-a">{action}</div>}</div>;
 
 /* ---------- overlays ---------- */
 /* Overlay layer (Dec 12): drawers + sheets render into <body>, never inside the screen that opened them.

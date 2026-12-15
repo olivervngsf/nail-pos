@@ -20,6 +20,8 @@ export default function KitPage() {
   const { lang, setLang } = useLang();
   const [seg, setSeg] = useState<"day" | "week" | "month">("day");
   const [chip, setChip] = useState("Gel");
+  const [sold, setSold] = useState(0);
+  const [ask, setAsk] = useState(false);
   const [sw, setSw] = useState(true);
   const [tip, setTip] = useState(1500);
   const [pinMsg, setPinMsg] = useState("");
@@ -109,8 +111,16 @@ export default function KitPage() {
             <div className="grid3">
               <Card pad><PinKeypad error={pinMsg} onDone={(p) => setPinMsg(p === "1234" ? "Too easy to guess" : `PIN ${p} OK`)} /></Card>
               <Card pad><MessageBubble>Mai Nails: Hi Lan! Your gel mani with Kim is tomorrow at 2:00 PM. Reply C to confirm.</MessageBubble></Card>
-              <Card><Empty title="Nothing needs you right now"><span className="cap">Done items slide away.</span></Empty></Card>
+              <Card><Empty title="Nothing needs you right now">Done items slide away.</Empty></Card>
             </div>
+            {/* Practical rules T19 + T5 (DESIGN.md, Dec 14): try them. */}
+            <div className="grid3">
+              <Card><Empty title="No gift cards yet" action={<Button size="sm" onClick={() => setSold((n) => n + 1)}>Start a ticket to sell one</Button>}>Sell one on any ticket: + Gift card.{sold ? ` (tapped ${sold}×)` : ""}</Empty></Card>
+              <Card pad><div className="cap">Danger sits apart and asks first (T5)</div><div style={{ display: "flex", gap: 8, marginTop: 8 }}><Button size="sm">Confirm</Button><Button size="sm">No-show</Button></div>
+                <div className="ad-cancel-row" style={{ marginTop: 12 }}><Button size="sm" className="ad-danger" onClick={() => setAsk(true)} data-testid="kit-cancel">Cancel booking</Button></div></Card>
+              <Card pad><div className="cap">Sentence case labels (T8)</div><div className="eyebrow" style={{ marginTop: 8 }}>Sales today</div><b className="num" style={{ fontSize: 22 }}>$1,284</b></Card>
+            </div>
+            {ask && <Dialog title="Cancel Trang's 2:30 booking?" onClose={() => setAsk(false)} help="Changes the calendar only." footer={<><Button onClick={() => setAsk(false)}>Keep it</Button><Button variant="primary" className="ad-danger-yes" onClick={() => setAsk(false)}>Yes, cancel</Button></>} />}
             <Banner tone="info" title="Lan is signed in on this iPad.">You are acting as Mai.</Banner>
             <Banner tone="ok" title="Back online.">3 changes sent.</Banner>
             <Banner tone="warn" title="PolishOS payment is late." action={<Button size="sm">Update card</Button>}>Update the card on file.</Banner>

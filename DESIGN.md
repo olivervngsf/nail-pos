@@ -55,9 +55,8 @@ typography:
     fontWeight: 400
   eyebrow:
     fontFamily: Inter
-    fontSize: 11px
-    fontWeight: 600
-    letterSpacing: 0.06em
+    fontSize: 12px
+    fontWeight: 500
 rounded:
   sm: 9px       # --r-sm: buttons, menu items
   md: 12px      # --r-md: groups, toast
@@ -182,8 +181,9 @@ button per screen, colour only for meaning. Fast, consistent, reliable on strong
 
 ## Typography
 
-Inter only. Weight rule: **semibold 600 = default emphasis** (titles, names, buttons, `<b>`).
-**Bold 700 only on purpose**: big money, KPI numbers, totals, codes. Money is always tabular
+Inter only. Weight rule: **body text = regular 400**; emphasis inside text = **500** (Oliver, Dec 14:
+not everything bold); **semibold 600** = titles, names, buttons. **Bold 700 only on purpose**: big money,
+KPI numbers, totals, codes. Headings sit tight (1.1–1.3 line height), body 1.5 (see T6, P5). Money is always tabular
 numbers. Hours have no space: "24h", "3h 20 min left".
 
 ## Layout
@@ -311,6 +311,42 @@ From a designer's 9 tips, adapted for a POS staff use all day. Check every new o
 
 Guard: `npm run design:check` fails if a screen uses the `pulse` class, a pulsing `dot`, or a raw `infinite` animation outside spinners + skeletons.
 
+## Practical rules (Dec 14, Oliver: "20 practical design tips", adapted)
+
+From a designer's 20 quick tips. Kept only what fits a POS staff use all day; each says where it lives.
+**Summary:** 8 already true (kit / tokens / P-rules), 10 new rules (T1, T3, T5, T8, T10, T11, T14, T15, T18, T19), 2 skipped (dark mode, landing CTAs).
+
+| # | Tip | Rule in PolishOS | Status |
+|---|---|---|---|
+| T1 | Left-align long text | Center only 1–2 short lines (success title, empty state, booked screen hero). Help text, notes, paragraphs, drawer bodies = left. | New |
+| T2 | Text fills half the button | Kit sizes keep it: 36px button / 14px text, 44px main / 15px. Never shrink text in a big button or grow it in a small one; use the kit size. | Covered (kit) |
+| T3 | Keep body text regular | Body 400, emphasis 500, titles + buttons 600, 700 only for big money / KPIs / codes (see Typography). No whole paragraphs in 600. | New |
+| T4 | Tint your greys blue | Kit greys are already cool (`--ink-soft` #5E5E66, `--muted` #8E8E96, `--line`, `--surface`, `--fill`). Never a plain #888 / #ccc / #eee: use the tokens (`design:check` counts hex). | Covered (kit) |
+| T5 | Keep Delete far from Save | Remove / Archive / Cancel booking / Void sit far LEFT (or on their own row), Save / main action far RIGHT, with space between. Every one asks first ("Yes, remove") or gives Undo. Pattern: Service menu drawer. | New |
+| T6 | Tight headline line height | `.h1` 26/32, `.h2` 18/24 = 1.2–1.3. Big money 34/40. Body 1.5 (P5). | Covered (kit) |
+| T7 | Layer your shadows | `--shadow-sm` / `--shadow` / `--shadow-lg` are each a hairline + near + far layer. Never hand-make a one-layer shadow. | Covered (kit) |
+| T8 | Sentence case | Every heading, button, chip, table head and menu group = Sentence case ("Payout sheet", not "PAYOUT SHEET" or "Payout Sheet"). No `text-transform: uppercase` on new work; brand names keep their caps (Tap to Pay, Stripe). | New (old ALL CAPS labels to convert) |
+| T9 | Tint text on colour | Words on a coloured block use that hue's dark shade (`--jade-text`, `--orange-text`, `--red-text`), never grey; white only on dark fills (ink, primary). | Covered (tokens) |
+| T10 | Align on the baseline | A label beside a bigger number (KPI tile, total row, money + "left to pay") = `align-items: baseline`, not center. | New |
+| T11 | Labels, not placeholders | Every field has a visible label (kit `Field label`). Placeholder = a format example only ("you@example.com", "(408) 555-0100"), never the only name of the field. | New (app mostly follows it) |
+| T12 | One hue per colour | One jade / orange / red family (±10°); use the `-text` tokens, never a hand-typed near-copy (Dec 13 polish). | Covered |
+| T13 | More padding on the sides | Buttons + chips: side padding ≥ text size (kit: 14px text / 14px sides, main 15 / 20). Text never touches a card edge on phones (16px min). | Covered (kit) |
+| T14 | Say what buttons do | Verb + thing: "Save check-in", "Charge $45", "Add a 2nd", "Text the invite". Never OK / Submit / Yes / No / Proceed. "Done" only to close a mode (move bar, picker). A dismiss = "Got it". | New |
+| T15 | More space above headings | A heading belongs to what follows: space above ≥ 2× space below (e.g. 32 above, 8–12 below). Settings sections already do this (R2). | New |
+| T16 | Mute colours in dark mode | No dark mode yet. If it ever comes: lower saturation, never pure white text. | Skipped (no dark mode) |
+| T17 | Right-align numbers | Money, counts, hours in columns = right-aligned + tabular (`.num`). Kit `.dtable` does it for every column but the first; a table that forces left must still put `.r` on its money columns. | Covered (kit) |
+| T18 | Gap = small text's height | Space between a label and its value, or an icon and its word, ≈ the small text's height (6–8px). A bigger gap means a new group (law 2). | New |
+| T19 | Add a CTA to empty states | Every empty state = what it is + why + ONE button to fix it ("No gift cards yet" → Sell a gift card). Kit `.empty` + `.btn`. Not for "nothing needs you" states (that's good news). | New |
+| T20 | Bigger landing page CTAs | Marketing pages only (a future site). The app keeps P4: one 44 / 48px main button. Booking page Book button stays 48px. | Skipped (app) |
+
+Sweep done (Dec 14, PR #307):
+- T5: booking details drawer: Cancel booking is its own red button under Confirm / No-show and asks "Cancel Trang's 2:30 booking?" (Keep it / Yes, cancel); Remove break asks too. Right-click menu keeps Cancel last, in red, with Undo.
+- T8: kit `.eyebrow` + every app label class = sentence case, 12px, 500, no caps tracking. Calendar "NEXT / FREE / BUSY" tags → "Next up / Free / Busy". Kept on purpose: the calendar corner source tags (WEB · PHONE · WALK-IN, Oliver Dec 13) and the printed slip's TICKET.
+- T14: Today license alert "OK" → "Got it".
+- T19: kit `Empty` takes `action`; Gift cards (none / no match), Settings → Devices, Pay rules now have their one button. Checkout, Clients, Photos, Card reader already had the button on the page.
+- T10: already used on ~20 rows (kit `.line`, totals, booking ticket, client facts); new label + number rows must follow it.
+- Left for their own threads: tech phone "same service twice?" says "No" (tech phone redo owns it).
+
 ## Do's and Don'ts
 
 - Do use kit classes / components. Don't hand-make a menu, bar, button, chip, banner or `<select>`.
@@ -320,4 +356,4 @@ Guard: `npm run design:check` fails if a screen uses the `pulse` class, a pulsin
 - Do design + check phone, tablet AND desktop for every change.
 - Do let every date filter pick any date or custom range, back and forward.
 - Do check new or changed screens against the 20 UX laws above.
-- Do check new or changed screens against the Polish rules (P1–P7) above.
+- Do check new or changed screens against the Polish rules (P1–P7) and Practical rules (T1–T20) above.

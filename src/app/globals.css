@@ -306,7 +306,7 @@ button:disabled { cursor: not-allowed; }
 .cal-keysw i.here, .cal-kr i.here { background: var(--paper); border: 2px solid var(--jade); }
 .cal-mscrim { position: fixed; inset: 0; z-index: 44; border: 0; background: transparent; cursor: default; }
 .cal-menu { position: fixed; z-index: 45; width: 240px; padding: 6px; display: flex; flex-direction: column; box-shadow: 0 18px 50px rgba(28,28,30,.22), 0 0 0 1px rgba(0,0,0,.04); transform-origin: var(--origin, top left); }
-.cal-menuh { font-size: 11px; font-weight: 600; color: var(--muted); padding: 6px 10px 4px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-menuh { font-size: 12px; font-weight: 500; color: var(--muted); padding: 6px 10px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-mi { height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13.5px; color: var(--ink); text-align: left; cursor: pointer; }
 .cal-mi:hover, .cal-mi:focus-visible { background: var(--fill); outline: none; }
 .cal-mi.danger { color: var(--red); }
@@ -889,7 +889,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 .lb-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .lb-n { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
 .lb-s { font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-.lb-st { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.lb-st { font-size: 11px; font-weight: 600; }
 .lb-timer { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lb-bar { display: block; height: 4px; border-radius: 3px; background: rgba(22,22,26,.08); overflow: hidden; margin-top: 3px; }
 .lb-bar i { display: block; height: 100%; border-radius: inherit; }
@@ -968,7 +968,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 .cd-warn { background: var(--orange-soft); }
 .warn-tag { background: var(--orange-soft); color: var(--orange-text); }
 .cd-table { border-collapse: collapse; width: 100%; }
-.cd-table th { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); text-align: right; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cd-table th { font-size: 12px; font-weight: 500; color: var(--ink-soft); text-align: right; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .cd-table th:first-child, .cd-table td:first-child { text-align: left; }
 .cd-table td { font-size: 15px; padding: 11px 0; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
 .cd-table input { width: 56px; height: 30px; border-radius: 8px; border: 1px solid var(--line); text-align: center; font: inherit; }
@@ -1076,7 +1076,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 .po-tix td .cap{display:block;margin-top:2px}
 .po-tix tbody tr:last-child td{border-bottom:0}
 .po-tix th:first-child,.po-tix td:first-child{text-align:left;padding-left:0}
-.po-tix th{font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.po-tix th{font-weight:600;color:var(--ink-soft);font-size:11px}
 @media print{.po-more{display:none}}
 
 /* iPad held upright (600–899 px): keep the left menu; only phones hide it. */
@@ -1169,7 +1169,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 .set-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 /* Team drawer: fields grouped in quiet cards (Who · Job · Pay · More). */
 .set-sec { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: var(--paper); }
-.set-sec-h { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+.set-sec-h { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
 /* Headings sit OUTSIDE their box, like iPhone Settings (Oliver, Nov 28): the heading names the box, the gap between boxes
    separates the groups, and the box padding stays tight so fields get the width. "More (optional)" keeps its heading inside
    because the heading is the button that opens it. */
@@ -1962,11 +1962,11 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 /* Header row stays on screen while the list scrolls (Oliver, Nov 26: "I can't see owner, manager… when I scroll"). */
 .rp-head{position:sticky;top:0;z-index:2;border-radius:15px 15px 0 0}
 .rp-head,.rp-row{display:grid;grid-template-columns:minmax(0,1fr) 84px 104px 104px 84px;align-items:center;padding:0 16px}
-.rp-head{min-height:44px;background:var(--surface);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.rp-head{min-height:44px;background:var(--surface);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink-soft)}
 .rp-row{min-height:52px;border-bottom:1px solid var(--line)}
 .rp-row:last-child{border-bottom:0}
 /* Section break (Oliver, Nov 27): a clear grey band between "OK with PIN" and "Open in Settings", never just a label in the list. */
-.rp-sec{padding:12px 16px 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);background:var(--surface);border-bottom:1px solid var(--line)}
+.rp-sec{padding:12px 16px 8px;font-size:12px;font-weight: 500;color:var(--ink-soft);background:var(--surface);border-bottom:1px solid var(--line)}
 .rp-row + .rp-sec{padding-top:32px}
 .rp-what{display:flex;flex-direction:column;min-width:0;padding:6px 0}
 .rp-what b{font-weight:500;font-size:15px}
@@ -2226,7 +2226,6 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 .ad-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .ad-tile { min-height: 56px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
 .ad-tile svg { width: 20px; height: 20px; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.ad-tile.ad-cancel { color: var(--red); }
 .ad-big:hover, .ad-tile:hover { filter: brightness(0.97); }
 .ad-note { font-size: 12px; color: var(--ink-soft); text-align: center; }
 .ck-byphone { margin-left: 6px; height: 20px; font-size: 11px; padding: 0 8px; vertical-align: middle; }
@@ -2311,7 +2310,7 @@ body:has(.faces .scrim) .clock-qr { display: none; }
   .set-acct-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .set-acct-t b { font-size: 18px; font-weight: 600; }
   .set-acct-t span { font-size: 14px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .set-lgroup-h { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 0 16px 6px; }
+  .set-lgroup-h { font-size: 12px; font-weight: 500; color: var(--muted); padding: 0 16px 6px; }
   .set-lcard { display: flex; flex-direction: column; border-radius: 16px; background: var(--paper); overflow: hidden; border: 0; }
   .set-lrow { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 0 0 16px; color: var(--ink); text-decoration: none; font-size: 16px; }
   .set-lrow .set-ico { width: 22px; height: 22px; flex: none; color: var(--ink-soft); }
@@ -2349,7 +2348,7 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 .me-link:hover { background: transparent; }
 .me-card .me-link:active { background: var(--fill); }
 .me-choice .me-k { color: var(--ink); width: auto; }
-.me-h { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 0 16px 6px; }
+.me-h { font-size: 12px; font-weight: 500; color: var(--muted); padding: 0 16px 6px; }
 .me-hint { margin: 8px 4px 0; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
 .me-danger { min-height: 54px; align-items: center; justify-content: center; font: inherit; font-size: 16px; font-weight: 500; color: var(--red); cursor: pointer; }
 .me-pin { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
@@ -2545,7 +2544,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ps-link { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-soft); cursor: pointer; }
 .ps-link:hover { color: var(--ink); text-decoration: underline; }
 @media (pointer: coarse) { .ps-link { min-height: 44px; font-size: 15px; } }
-.ps-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px 2px; }
+.ps-eyebrow { font-size: 12px; font-weight: 500; color: var(--muted); margin: 0 0 4px 2px; }
 .ps-paper .ps-big { font-size: 1.25em; white-space: normal; text-align: center; }
 .ps-opts .row { padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }
 /* Booking pages: salon logo + name = back to the salon's home (door). Looks the same as before, just tappable. */
@@ -3037,7 +3036,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .fa-in:focus-within { box-shadow: inset 0 -2px 0 var(--ink); } /* polish: the find box keeps a visible ring */
 .fa-esc { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
 .fa-list { flex: 1; min-height: 0; overflow: auto; padding: 6px 8px 8px; }
-.fa-h { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); padding: 12px 12px 4px; }
+.fa-h { font-size: 12px; font-weight: 500; color: var(--ink-soft); padding: 12px 12px 4px; }
 .fa-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 15px; color: var(--ink); text-align: left; cursor: pointer; }
 .fa-r.on { background: var(--fill); }
 .fa-r b { font-weight: 700; }
@@ -3303,6 +3302,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tk-paid-ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--jade-text); color: var(--surface); font-size: 16px; }
 .tk-tip { font-size: 22px; font-weight: 700; }
 
+/* Design tips sweep (Dec 14, DESIGN.md T5): Cancel booking / Remove break sit apart from Confirm, red words, ask first. */
+.ad-cancel-row { display: flex; justify-content: flex-start; padding-top: 4px; }
+.btn.ad-danger { color: var(--red-text); }
+.btn.primary.ad-danger-yes { background: var(--red); box-shadow: none; }
+.btn.primary.ad-danger-yes:hover { background: var(--red); filter: brightness(.94); }
+/* Empty state with one button (DESIGN.md T19). */
+.empty .empty-t { margin: 0; max-width: 36ch; font-size: 14px; line-height: var(--lh); }
+.empty .empty-a { margin-top: 8px; }
+.gl-empty { padding: 0 !important; height: auto !important; }
 /* Tech phone · My calendar (Dec 14, tech phone plan PR 3): the desk calendar, one column, only my bookings. Blocks reuse
    the desk's .cb looks (blue in the chair + light, orange light over time, amber finished, red stripes not confirmed).
    Free time = dashed slot + filled + Book. Now line = thin ink line + small time chip (red is for problems). */

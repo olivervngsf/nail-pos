@@ -522,7 +522,7 @@
     "sold": "Sold",
     "toFrom": "From / to",
     "lastUsed": "Last used",
-    "none": "No cards here yet.",
+    "none": "No gift cards yet",
     "hidden": "Full codes are never stored or shown. Tap a row for history, lock or replace.",
     "madeTitle": "{n} new cards",
     "print": "Print",
@@ -559,7 +559,12 @@
     "r_replaced_out": "Moved to new card",
     "r_replaced_in": "Moved from old card",
     "r_adjust": "Adjusted",
-    "r_migrated": "Added (old card)"
+    "r_migrated": "Added (old card)",
+    "noneHow": "Sell one on any ticket: + Gift card.",
+    "sellOne": "Start a ticket to sell one",
+    "noMatch": "No cards match",
+    "noMatchHow": "Try another filter or clear the search.",
+    "showAll": "Show all cards"
   },
   "clients": {
     "title": "Clients",
@@ -797,7 +802,7 @@
   },
   "calendar": {
     "prev": "Previous",
-    "next": "NEXT",
+    "next": "Next up",
     "today": "Today",
     "day": "Day",
     "week": "Week",
@@ -1058,8 +1063,8 @@
     "stx_cancel": "✕ Cancelled",
     "stx_noshow": "No-show",
     "stx_walk": "Walk-in",
-    "tagFree": "FREE",
-    "tagBusy": "BUSY",
+    "tagFree": "Free",
+    "tagBusy": "Busy",
     "tagOut": "NOT IN",
     "openFor": "open {min} min · {n} turns",
     "freeAtTurns": "free {time} · {n} turns",
@@ -1208,7 +1213,13 @@
     "chargeHint": "{name} finished at {time}. Take payment.",
     "finLine": "{name} finished at {time} · ready to pay",
     "stx_fin": "{name} finished · {amt}",
-    "theTech": "The tech"
+    "theTech": "The tech",
+    "cancelAsk": "Cancel {name}'s {time} booking?",
+    "cancelKeep": "Keep it",
+    "cancelYes": "Yes, cancel",
+    "brkAsk": "Remove the {time} break?",
+    "brkKeep": "Keep it",
+    "brkYes": "Yes, remove"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
@@ -1885,7 +1896,7 @@
     "cta_cover": "Calendar",
     "cta_open": "Open",
     "cta_profile": "Profile",
-    "cta_ok": "OK"
+    "cta_ok": "Got it"
   },
   "loyaltyAdmin": {
     "title": "Loyalty",
@@ -2543,7 +2554,7 @@
       "never": "not yet",
       "thisOne": "this one",
       "by": "set up by {name}",
-      "none": "No salon devices yet.",
+      "none": "No salon devices yet",
       "kind": {
         "front_desk": "Front desk",
         "clock": "Time clock",
@@ -2594,7 +2605,8 @@
       "thisDevice": "This device",
       "onIt": "You're on it",
       "thisWho": "Signed in as {who}. Staff see this name and status at the bottom of the faces screen.",
-      "sync": "Changes here show on that device's faces screen within 1 minute."
+      "sync": "Changes here show on that device's faces screen within 1 minute.",
+      "noneHow": "Add the front desk iPad or a time clock tablet with a QR code."
     },
     "pay": {
       "lead": "Your salon's own Stripe account. Card money goes straight to your bank; we never hold it.",
@@ -2847,13 +2859,14 @@
     "payRules": {
       "intro": "How each person is paid and what their pay slip shows. The payout sheet uses these.",
       "who": "Each person's pay",
-      "none": "No one has pay set up yet. Add it in Team.",
+      "none": "No one has pay set up yet.",
       "changeOwner": "Tap a person to change their pay in Team (commission or hourly, check vs cash).",
       "changeManager": "Only the owner can change pay. Tap a person to see them in Team.",
       "slip": "Pay slip",
       "slipRow": "What the staff slip prints",
       "slipSub": "Every ticket, tips, check vs cash, signature line",
-      "openSheet": "Open payout sheet"
+      "openSheet": "Open payout sheet",
+      "openTeam": "Open Team"
     },
     "searchBack": "Search",
     "savedNow": "Saved"

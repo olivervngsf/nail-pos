@@ -522,7 +522,7 @@
     "sold": "Ngày bán",
     "toFrom": "Từ / tới",
     "lastUsed": "Dùng lần cuối",
-    "none": "Chưa có thẻ nào.",
+    "none": "Chưa có thẻ quà tặng",
     "hidden": "Mã đầy đủ không bao giờ được lưu hay hiện. Bấm vào dòng để xem lịch sử, khóa hoặc thay.",
     "madeTitle": "{n} thẻ mới",
     "print": "In",
@@ -559,7 +559,12 @@
     "r_replaced_out": "Chuyển sang thẻ mới",
     "r_replaced_in": "Chuyển từ thẻ cũ",
     "r_adjust": "Điều chỉnh",
-    "r_migrated": "Thêm (thẻ cũ)"
+    "r_migrated": "Thêm (thẻ cũ)",
+    "noneHow": "Bán trên bất kỳ phiếu nào: + Thẻ quà tặng.",
+    "sellOne": "Mở phiếu để bán thẻ",
+    "noMatch": "Không có thẻ phù hợp",
+    "noMatchHow": "Thử bộ lọc khác hoặc xoá tìm kiếm.",
+    "showAll": "Xem tất cả thẻ"
   },
   "clients": {
     "title": "Khách hàng",
@@ -797,7 +802,7 @@
   },
   "calendar": {
     "prev": "Trước",
-    "next": "KẾ",
+    "next": "Kế tiếp",
     "today": "Hôm nay",
     "day": "Ngày",
     "week": "Tuần",
@@ -1058,8 +1063,8 @@
     "stx_cancel": "✕ Đã hủy",
     "stx_noshow": "Không đến",
     "stx_walk": "Vãng lai",
-    "tagFree": "RẢNH",
-    "tagBusy": "BẬN",
+    "tagFree": "Rảnh",
+    "tagBusy": "Bận",
     "tagOut": "CHƯA VÀO",
     "openFor": "rảnh {min} phút · {n} lượt",
     "freeAtTurns": "rảnh lúc {time} · {n} lượt",
@@ -1208,7 +1213,13 @@
     "chargeHint": "{name} làm xong lúc {time}. Thu tiền.",
     "finLine": "{name} làm xong lúc {time} · chờ tính tiền",
     "stx_fin": "{name} làm xong · {amt}",
-    "theTech": "Thợ"
+    "theTech": "Thợ",
+    "cancelAsk": "Huỷ lịch {time} của {name}?",
+    "cancelKeep": "Giữ lại",
+    "cancelYes": "Có, huỷ",
+    "brkAsk": "Bỏ giờ nghỉ {time}?",
+    "brkKeep": "Giữ lại",
+    "brkYes": "Có, bỏ"
   },
   "receiptPage": {
     "notFound": "Không tìm thấy hóa đơn.",
@@ -1885,7 +1896,7 @@
     "cta_cover": "Lịch",
     "cta_open": "Mở",
     "cta_profile": "Hồ sơ",
-    "cta_ok": "OK"
+    "cta_ok": "Đã hiểu"
   },
   "loyaltyAdmin": {
     "title": "Tích điểm",
@@ -2543,7 +2554,7 @@
       "never": "chưa",
       "thisOne": "máy này",
       "by": "{name} cài",
-      "none": "Chưa có thiết bị của tiệm.",
+      "none": "Chưa có thiết bị của tiệm",
       "kind": {
         "front_desk": "Quầy",
         "clock": "Máy chấm công",
@@ -2594,7 +2605,8 @@
       "thisDevice": "Máy này",
       "onIt": "Bạn đang dùng",
       "thisWho": "Đăng nhập bằng {who}. Nhân viên thấy tên và trạng thái này ở cuối màn hình chọn mặt.",
-      "sync": "Thay đổi ở đây hiện trên màn hình chọn mặt của máy đó trong vòng 1 phút."
+      "sync": "Thay đổi ở đây hiện trên màn hình chọn mặt của máy đó trong vòng 1 phút.",
+      "noneHow": "Thêm iPad quầy hoặc máy chấm công bằng mã QR."
     },
     "pay": {
       "lead": "Tài khoản Stripe riêng của tiệm. Tiền thẻ vào thẳng ngân hàng của tiệm; chúng tôi không giữ tiền.",
@@ -2847,13 +2859,14 @@
     "payRules": {
       "intro": "Mỗi người được trả lương thế nào và phiếu lương in gì. Bảng lương dùng các quy tắc này.",
       "who": "Lương của từng người",
-      "none": "Chưa ai có cách trả lương. Thêm trong Nhân viên.",
+      "none": "Chưa ai được cài lương.",
       "changeOwner": "Bấm vào một người để đổi lương trong Nhân viên (hoa hồng hoặc theo giờ, séc hay tiền mặt).",
       "changeManager": "Chỉ chủ tiệm đổi được lương. Bấm vào một người để xem trong Nhân viên.",
       "slip": "Phiếu lương",
       "slipRow": "Phiếu lương nhân viên in gì",
       "slipSub": "Từng vé, tiền tip, séc hay tiền mặt, chỗ ký tên",
-      "openSheet": "Mở bảng lương"
+      "openSheet": "Mở bảng lương",
+      "openTeam": "Mở Nhân viên"
     },
     "searchBack": "Tìm kiếm",
     "savedNow": "Đã lưu"

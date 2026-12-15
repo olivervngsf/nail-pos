@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Avatar } from "@/components/kit";
+import { Avatar, Empty } from "@/components/kit";
 import { rpc } from "@/lib/auth";
 import { DEMO_TEAM, payLabel, type Member } from "@/lib/team";
 import SettingsShell, { LeaveLink, type Access } from "../SettingsShell";
@@ -34,7 +34,7 @@ function Rules({ a }: { a: Access }) {
       <div className="eyebrow">{t("who")}</div>
       {err ? <p className="hint err">{err}</p> : !team ? <div aria-busy="true" /> : (
         <div className="card pr-card" data-testid="pay-rules-list">
-          {paid.length === 0 && <p className="cap" style={{ padding: "12px 16px" }}>{t("none")}</p>}
+          {paid.length === 0 && <Empty title={t("none")} testId="pay-rules-empty" action={<Link className="btn sm" href="/settings/team">{t("openTeam")}</Link>} />}
           {paid.map((m) => (
             <Link key={m.id} href="/settings/team" className="pr-row" data-testid="pay-rule-row">
               <Avatar name={m.name} />

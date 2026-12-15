@@ -40,6 +40,7 @@ test("calendar: break blocks time on a tech, not counted as a booking", async ({
   await expect(all).toHaveText(before!);                                           // a break is not a booking
   await brk.click();
   await page.getByTestId("break-remove").click();
+  await page.getByTestId("cancel-yes").click();                                     // T5: remove asks first
   await expect(brk).toHaveCount(0);
   expect(errors).toEqual([]);
 });

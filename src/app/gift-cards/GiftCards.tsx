@@ -3,7 +3,8 @@
 // What's owed on cards, every card (last 4 only), find a card, lock + replace a lost one, make + print plastic cards.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button, Chip, Drawer, Field, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
+import Link from "next/link";
+import { Button, Chip, Drawer, Empty, Field, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
 import { rpc } from "@/lib/auth";
 import { formatCents, parseDollars } from "@/lib/money";
 import { fmtPhone } from "@/lib/onboarding/data";
@@ -106,7 +107,9 @@ export default function GiftCards() {
                     <td>{r.last_used ? f.dateTime(new Date(r.last_used), { month: "short", day: "numeric" }) : "—"}</td>
                   </tr>
                 ))}
-                {rows && !shown.length && <tr><td colSpan={6} className="cap">{t("none")}</td></tr>}
+                {rows && !shown.length && <tr><td colSpan={6} className="gl-empty">{rows.length
+                  ? <Empty title={t("noMatch")} testId="gift-empty" action={<Button size="sm" onClick={() => { setFilter("all"); setQ(""); }}>{t("showAll")}</Button>}>{t("noMatchHow")}</Empty>
+                  : <Empty title={t("none")} testId="gift-empty" action={<Link className="btn sm" href="/checkout?new=1" data-testid="gift-empty-sell">{t("sellOne")}</Link>}>{t("noneHow")}</Empty>}</td></tr>}
               </tbody>
             </table>
           </div>

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button, Chip, Drawer, Field, SettingSection, Toast } from "@/components/kit";
+import { Button, Chip, Drawer, Field, SettingSection, Toast, Empty } from "@/components/kit";
 import { DEVICE_HOME, forgetDevice, getDevice, makeSalonDevice, rpc, type DeviceKind } from "@/lib/auth";
 import DeviceMark from "@/components/DeviceMark";
 import { deviceState, devicesOn } from "@/lib/devices";
@@ -161,7 +161,7 @@ function Devices({ a }: { a: Access }) {
             </button>
           );
         })}
-        {!list.length && <span className="cap">{t("none")}</span>}
+        {!list.length && <Empty title={t("none")} testId="device-empty" action={<Button size="sm" onClick={() => setAdding(true)}>{t("add")}</Button>}>{t("noneHow")}</Empty>}
       </SettingSection>
       {list.length > 0 && <span className="cap">{t("onMeans")} {t("sync")}</span>}
 

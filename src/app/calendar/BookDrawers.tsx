@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
-import { Button, Chip, DatePicker, Drawer } from "@/components/kit";
+import { Button, Chip, DatePicker, Dialog, Drawer } from "@/components/kit";
 import { e164, rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import { totals } from "@/lib/checkout/ticket";
@@ -435,6 +435,8 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   const t = useTranslations("calendar");
   const tc = useTranslations("checkin");
   const router = useRouter();
+  // T5 (DESIGN.md): a booking or break is never cancelled by one stray tap: it sits apart from Confirm and asks first.
+  const [askCancel, setAskCancel] = useState(false);
   const contact = useContactSettings(desk.salonId, desk.mode === "demo");
   const { lang } = useLang();
   const st = statusOf(a);
@@ -452,12 +454,14 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   const hereMin = here ? Math.max(0, Math.round((Date.now() - new Date(a.arrivedAt!).getTime()) / 60_000)) : 0;
   const sm = minutesOf(a.start), em = minutesOf(a.end);
   if (isBlocked(a)) return (
-    <Drawer title={t("brk")} onClose={onClose} footer={<Button variant="ghost" block onClick={() => set("canceled", t("brkRemoved"))} data-testid="break-remove">{t("brkRemove")}</Button>}>
+    <Drawer title={t("brk")} onClose={onClose} footer={<Button className="ad-danger" onClick={() => setAskCancel(true)} data-testid="break-remove">{t("brkRemove")}</Button>}>
       <div className="group">
         <div className="row"><span className="grow cap">{t("when")}</span><b className="num">{fmtMin(sm)} – {fmtMin(em)}</b></div>
         <div className="row"><span className="grow cap">{t("with")}</span><b>{staff?.name ?? t("anyone")}</b></div>
       </div>
       <div className="cap">{t("brkWhy")}</div>
+      {askCancel && <Dialog title={t("brkAsk", { time: fmtMin(sm) })} onClose={() => setAskCancel(false)} testId="cancel-ask"
+        footer={<><Button onClick={() => setAskCancel(false)} data-testid="cancel-keep">{t("brkKeep")}</Button><Button variant="primary" className="ad-danger-yes" onClick={() => set("canceled", t("brkRemoved"))} data-testid="cancel-yes">{t("brkYes")}</Button></>} />}
     </Drawer>
   );
   const total = a.services.reduce((x, s) => x + s.cents, 0);
@@ -495,9 +499,8 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
           <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "var(--jade)" }}><polyline points="20 6 9 17 4 12" /></svg>{t("confirm")}</button>}
         <button type="button" className="ad-tile" onClick={() => set("no_show", t("noShowMsg"))}>
           <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "var(--orange)" }}><circle cx="12" cy="12" r="9" /><line x1="6" y1="6" x2="18" y2="18" /></svg>{t("noShow")}</button>
-        <button type="button" className="ad-tile ad-cancel" onClick={() => set("canceled", t("canceledMsg"))} data-testid="cancel-appt">
-          <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "var(--red)" }}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>{t("cancel")}</button>
       </div>}
+      {pre && <div className="ad-cancel-row"><Button size="sm" className="ad-danger" onClick={() => setAskCancel(true)} data-testid="cancel-appt">{t("cancel")}</Button></div>}
       {(st === "canceled" || st === "no_show") && <Button block onClick={() => set("booked", t("restoredMsg"))}>{t("restore")}</Button>}
       {st !== "done" && !fin && <span className="ad-note">{t("actsNote")}</span>}
     </div>}>
@@ -545,6 +548,8 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
       {a.note && <div className="cap" style={{ background: "#F5F5F7", borderRadius: 8, padding: "6px 8px" }}>{a.note}</div>}
       <div className="cap">{t("dragHint")}</div>
       {a.client?.textsOk === false && <div className="cap">{t("noTexts")}</div>}
+      {askCancel && <Dialog title={t("cancelAsk", { name: a.client?.name || t("walkIn"), time: fmtMin(sm) })} onClose={() => setAskCancel(false)} testId="cancel-ask" help={t("actsNote")}
+        footer={<><Button onClick={() => setAskCancel(false)} data-testid="cancel-keep">{t("cancelKeep")}</Button><Button variant="primary" className="ad-danger-yes" onClick={() => set("canceled", t("canceledMsg"))} data-testid="cancel-yes">{t("cancelYes")}</Button></>} />}
     </Drawer>
   );
 }
