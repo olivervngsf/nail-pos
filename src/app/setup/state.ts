@@ -29,6 +29,8 @@ export type SetupState = {
   deviceName: string;
   clients: "" | "file" | "later";
   test: "start" | "tap" | "done";
+  /** fields PolishOS filled from the invite (Dec 15, onboarding part 1); undefined = not asked yet */
+  fromInvite?: string[];
 };
 
 export const SETUP_KEY = "nailpos.setup.v1";

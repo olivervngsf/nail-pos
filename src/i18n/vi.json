@@ -4164,7 +4164,8 @@
       "menu": "Tiếp: dịch vụ",
       "team": "Tiếp: nhân viên · {n} dịch vụ",
       "invite": "Gửi {n} lời mời · Xong",
-      "later": "Xong · mời sau"
+      "later": "Xong · mời sau",
+      "looksRight": "Đúng rồi · Tiếp: dịch vụ"
     },
     "salon": {
       "title": "Tiệm của bạn",
@@ -4179,7 +4180,8 @@
       "to": "đến",
       "badDay": "Giờ đóng trước giờ mở",
       "closed": "Nghỉ",
-      "hoursNote": "Trang đặt hẹn, lịch và tin nhắc hẹn dùng giờ này. Ngày lễ: Cài đặt · Thông tin tiệm."
+      "hoursNote": "Trang đặt hẹn, lịch và tin nhắc hẹn dùng giờ này. Ngày lễ: Cài đặt · Thông tin tiệm.",
+      "fromInvite": "Chúng tôi đã điền sẵn từ cuộc gọi. Xem lại, sửa nếu cần, rồi bấm Đúng rồi."
     },
     "menu": {
       "title": "Dịch vụ của tiệm",

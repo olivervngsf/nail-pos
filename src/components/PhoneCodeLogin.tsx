@@ -1,14 +1,15 @@
 "use client";
 // Phone + 6-digit text code. Used by /login, setup sign-up and staff join.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { SMS_ON, sendCode, verifyCode } from "@/lib/auth";
 
 export default function PhoneCodeLogin({
-  phone, setPhone, onDone, title = "Sign in", lead = "Your phone number is your login. We text you a code. No password.", extra, sendLabel = "Text me a code", lockedPhone,
+  phone, setPhone, onDone, title = "Sign in", lead = "Your phone number is your login. We text you a code. No password.", extra, sendLabel = "Text me a code", lockedPhone, autoSend,
 }: {
   phone: string; setPhone: (p: string) => void; onDone: () => void | Promise<void>;
   title?: string; lead?: string; extra?: React.ReactNode; sendLabel?: string; lockedPhone?: boolean;
+  /** send the code as soon as a good phone is filled in (invite link: the phone is already known) */ autoSend?: boolean;
 }) {
   const [stage, setStage] = useState<"phone" | "code">("phone");
   const [code, setCode] = useState("");
@@ -25,6 +26,11 @@ export default function PhoneCodeLogin({
     setBusy(false);
     if (e) setErr(e); else setStage("code");
   };
+  const sentOnce = useRef(false);
+  useEffect(() => {
+    if (autoSend && !bad && !sentOnce.current) { sentOnce.current = true; void send(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSend, bad]);
   const verify = async () => {
     setBusy(true); setErr("");
     const e = await verifyCode(phone, code);

@@ -5,7 +5,8 @@ import Link from "next/link";
 import PhoneCodeLogin from "@/components/PhoneCodeLogin";
 import EmailCodeLogin from "@/components/EmailCodeLogin";
 import PasswordLogin from "@/components/PasswordLogin";
-import { GOOGLE_ON, SMS_ON, amPlatformAdmin, claimMine, homeFor, isSignedIn, lastLoginWay, myMemberships, redeemInvite, rememberLoginWay, signInWithGoogle, type LoginWay } from "@/lib/auth";
+import { fmtPhone } from "@/lib/onboarding/data";
+import { GOOGLE_ON, SMS_ON, amPlatformAdmin, claimMine, getInvite, homeFor, isSignedIn, lastLoginWay, myMemberships, redeemInvite, rememberLoginWay, signInWithGoogle, type LoginWay } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,10 +15,23 @@ export default function LoginPage() {
   const [way, setWay] = useState<LoginWay>("phone");
   // Open on the way this device signed in last time (password users skip the code screen).
   useEffect(() => setWay(lastLoginWay()), []);
+  // Came from an invite: we already know who you are and your phone, so you only type the code.
+  const [hi, setHi] = useState<{ first: string; salon: string; send: boolean } | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const invite = q.get("invite");
+    if (!invite) return;
+    const known = (first: string, salon: string, ph?: string | null) => {
+      if (ph) { setPhone(fmtPhone(ph.replace(/^\+1/, ""))); setWay("phone"); }
+      setHi({ first, salon, send: !!ph && q.get("send") === "1" });
+    };
+    if (!SMS_ON) { known("Lan", "Lotus Nails", "+14085550110"); return; }
+    void getInvite(invite).then((i) => { if (i?.status === "open") known(i.display_name.trim().split(/\s+/)[0] ?? "", i.salon_name, i.phone); }, () => {});
+  }, []);
 
   const go = async (used?: LoginWay) => {
     if (used) rememberLoginWay(used);
-    if (!SMS_ON) { router.push("/setup"); return; }
+    if (!SMS_ON) { router.push(new URLSearchParams(location.search).get("invite") ? "/setup?from=invite" : "/setup"); return; }
     try {
       await claimMine(); // invite waiting for this phone or (Google / email) verified email
       // Came from an invite link: join that salon now.
@@ -48,7 +62,8 @@ export default function LoginPage() {
           ? <PasswordLogin onDone={() => go("password")} onCode={() => setWay("phone")} />
           : way === "email"
             ? <EmailCodeLogin onDone={() => go("email")} onPhone={() => setWay("phone")} />
-            : <><PhoneCodeLogin phone={phone} setPhone={setPhone} onDone={() => go("phone")} />
+            : <><PhoneCodeLogin phone={phone} setPhone={setPhone} onDone={() => go("phone")} autoSend={hi?.send}
+                {...(hi ? { title: hi.first ? `Hi ${hi.first}` : "Welcome", lead: `${hi.salon} is ready for you. We text a code to this phone. That's all you type.` } : {})} />
                 <button className="btn ghost" type="button" onClick={() => setWay("email")} data-testid="use-email">Use email instead</button></>}
         {way !== "password" && <button className="btn ghost" type="button" onClick={() => setWay("password")} data-testid="use-password">Sign in with password</button>}
         {GOOGLE_ON && <>
