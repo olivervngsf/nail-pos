@@ -2,10 +2,10 @@
 // Payout sheet (PRD "Tech payout sheet", issue #15): per person for a day / week / any range — services done, pay (commission
 // on full price or hourly from clock-ins), card + cash tips (salon keeps none), card fee on tips only where the state allows,
 // total, and how it's paid: check vs cash (owner sets % per person). Print the sheet or one slip per person; export CSV for payroll.
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button, DateRangePicker, LeftMenu, MonthPicker, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Avatar, Button, DataTable, DateRangePicker, DtPerson, LeftMenu, ListCard, ListRow, useNarrow, MonthPicker, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import { useDesk } from "@/lib/desk";
@@ -29,6 +29,7 @@ export default function Payouts() {
   const [loadErr, setLoadErr] = useState("");
   const [printing, setPrinting] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const narrow = useNarrow();
   const printSlips = useEarningsPrint(desk?.salonId, desk?.mode === "demo");
   const { settings: prints } = usePrintSettings(desk?.salonId, desk?.mode === "demo");
   const printer = usePrinter();
@@ -112,8 +113,19 @@ export default function Payouts() {
     ];
     return (
       <div className="po-detail" data-testid={`po-detail-${r.name}`}>
+        {narrow && <div className="po-pnums">
+          {([[t("services"), r.services_cents], [t("pay"), r.pay_cents], [t("cardTips"), r.tips_card_cents], [t("cashTips"), r.tips_cash_cents],
+            [t("feeOnTips"), r.tip_fee_cents], [t("total"), r.total_cents], [t("byCheck"), r.check_cents], [t("inCash"), r.cash_cents]] as [string, number][])
+            .map(([k, v]) => <div key={k}><span className="cap">{k}</span><b className="num">{$(v)}</b></div>)}
+          <label className="po-ppct"><span className="cap">{t("checkPct")}</span><span>{pctInput(r)}</span></label>
+          {printBtn(r)}
+        </div>}
         <div className="po-facts">{facts.map(([k, v]) => <div key={k}><span className="cap">{k}</span><b>{v}</b></div>)}</div>
-        {lines.length === 0 ? <p className="cap">{t("noTickets")}</p> : (
+        {lines.length === 0 ? <p className="cap">{t("noTickets")}</p> : narrow ? (
+          <ListCard>{lines.map((l) => (
+            <ListRow key={l.number} data-testid={`po-line-${r.name}`} title={l.services} meta={`#${l.number} · ${when(l.at)}`} value={$(l.services_cents)}
+              valueSub={l.tip_card_cents || l.tip_cash_cents ? t("tipLine", { tip: $(l.tip_card_cents + l.tip_cash_cents) }) : undefined} />))}</ListCard>
+        ) : (
           <table className="po-tix">
             <thead><tr><th>{t("colTicket")}</th><th style={{ textAlign: "left" }}>{t("colServices")}</th><th>{t("colAmount")}</th><th>{t("colCardTip")}</th><th>{t("colCashTip")}</th></tr></thead>
             <tbody>{lines.map((l) => (
@@ -127,6 +139,12 @@ export default function Payouts() {
       </div>
     );
   };
+
+  const pctInput = (r: PayoutRow) => <><input inputMode="numeric" aria-label={t("checkPctFor", { name: r.name })} defaultValue={r.check_pct} key={`${r.membership_id}-${r.check_pct}`}
+    onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== r.check_pct) void setPct(r, v); }} /> %</>;
+  const printBtn = (r: PayoutRow) => <Button size="sm" data-testid={`po-print-${r.name}`} disabled={printing} onClick={() => void printPeople([r])}>{t("printOne")}</Button>;
+  const signWords = (r: TipMonthRow) => { const st = tipSignState(r);
+    return st === "signed" ? `✓ ${t("signedOn", { when: when(r.signed_at!) })}` : st === "changed" ? t("changedSince", { cash: $(r.signed_cash_cents ?? 0) }) : t("notSigned"); };
 
   return (
     <div className="app cd-app">
@@ -148,55 +166,41 @@ export default function Payouts() {
             </div>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}><PrinterSetup p={printer} /><Link className="btn ghost sm" href="/settings/printer" data-testid="printer-settings-link">{t("printSettings")}</Link></div>
             {loadErr && <p className="hint err">{loadErr} <Button size="sm" onClick={() => void load()}>{t("retry")}</Button></p>}
-            <section className="card" style={{ padding: "8px 18px", overflowX: "auto" }}>
-              <table className="cd-table po-table" data-testid="po-table">
-                <thead><tr><th>{t("person")}</th><th>{t("services")}</th><th>{t("pay")}</th><th>{t("cardTips")}</th><th>{t("cashTips")}</th><th>{t("feeOnTips")}</th>
-                  <th>{t("total")}</th><th>{t("checkPct")}</th><th>{t("byCheck")}</th><th>{t("inCash")}</th><th /></tr></thead>
-                <tbody>
-                  {rows === null ? <tr><td colSpan={11} className="cap">{t("loading")}</td></tr> : rows.length === 0 ? <tr><td colSpan={11} className="cap">{t("empty")}</td></tr> : rows.map((r) => (
-                    <Fragment key={r.membership_id}>
-                    <tr data-testid={`po-${r.name}`}>
-                      <td><button type="button" className="po-who" aria-expanded={open === r.membership_id} data-testid={`po-open-${r.name}`}
-                        onClick={() => setOpen(open === r.membership_id ? null : r.membership_id)}>
-                        <span className="po-chev" aria-hidden>{open === r.membership_id ? "▾" : "▸"}</span>
-                        <span><b>{r.name}</b><span className="cap" style={{ display: "block" }}>{payLabel(r)} · {t("tickets", { count: r.tickets })}</span></span>
-                      </button></td>
-                      <td>{$(r.services_cents)}</td><td>{$(r.pay_cents)}</td><td>{$(r.tips_card_cents)}</td><td>{$(r.tips_cash_cents)}</td><td>{$(r.tip_fee_cents)}</td>
-                      <td><b>{$(r.total_cents)}</b></td>
-                      <td><input inputMode="numeric" aria-label={t("checkPctFor", { name: r.name })} defaultValue={r.check_pct} key={`${r.membership_id}-${r.check_pct}`}
-                        onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== r.check_pct) void setPct(r, v); }} />%</td>
-                      <td>{$(r.check_cents)}</td><td>{$(r.cash_cents)}</td>
-                      <td><Button size="sm" data-testid={`po-print-${r.name}`} disabled={printing} onClick={() => void printPeople([r])}>{t("printOne")}</Button></td>
-                    </tr>
-                    {open === r.membership_id && <tr className="po-more"><td colSpan={11}><Details r={r} /></td></tr>}
-                    </Fragment>
-                  ))}
-                </tbody>
-                {!!rows?.length && <tfoot><tr style={{ fontWeight: 600 }}><td>{t("allStaff")}</td><td>{$(sum("services_cents"))}</td><td>{$(sum("pay_cents"))}</td><td>{$(sum("tips_card_cents"))}</td>
-                  <td>{$(sum("tips_cash_cents"))}</td><td>{$(sum("tip_fee_cents"))}</td><td data-count data-testid="po-total">{$(sum("total_cents"))}</td><td /><td>{$(sum("check_cents"))}</td><td>{$(sum("cash_cents"))}</td><td /></tr></tfoot>}
-              </table>
-            </section>
+            <DataTable<PayoutRow> testId="po-table" className="po-table" rows={rows} rowKey={(r) => r.membership_id}
+              loading={t("loading")} empty={t("empty")} totalLabel={t("allStaff")}
+              open={open} onToggle={(k) => setOpen(open === k ? null : k)} detail={(r) => <Details r={r} />}
+              rowAttrs={(r) => ({ "data-testid": `po-${r.name}`, "data-person": r.name })}
+              toggleAttrs={(r) => ({ "data-testid": `po-open-${r.name}` })}
+              phone={(r) => ({ lead: <Avatar name={r.name} />, title: r.name, meta: `${payLabel(r)} · ${t("tickets", { count: r.tickets })}`,
+                value: $(r.total_cents), valueSub: t("checkShort", { pct: r.check_pct }) })}
+              cols={[
+                { key: "who", head: t("person"), type: "person", cell: (r) => <DtPerson name={r.name} meta={`${payLabel(r)} · ${t("tickets", { count: r.tickets })}`} /> },
+                { key: "svc", head: t("services"), type: "money", cell: (r) => $(r.services_cents), zero: (r) => !r.services_cents, total: $(sum("services_cents")) },
+                { key: "pay", head: t("pay"), type: "money", cell: (r) => $(r.pay_cents), zero: (r) => !r.pay_cents, total: $(sum("pay_cents")) },
+                { key: "tcard", head: t("cardTips"), type: "money", cell: (r) => $(r.tips_card_cents), zero: (r) => !r.tips_card_cents, total: $(sum("tips_card_cents")) },
+                { key: "tcash", head: t("cashTips"), type: "money", cell: (r) => $(r.tips_cash_cents), zero: (r) => !r.tips_cash_cents, total: $(sum("tips_cash_cents")) },
+                { key: "fee", head: t("feeOnTips"), type: "money", cell: (r) => $(r.tip_fee_cents), zero: (r) => !r.tip_fee_cents, total: $(sum("tip_fee_cents")) },
+                { key: "total", head: t("total"), type: "key", cell: (r) => $(r.total_cents), total: $(sum("total_cents")), totalAttrs: { "data-count": true, "data-testid": "po-total" } },
+                { key: "pct", head: t("checkPct"), type: "edit", cell: (r) => pctInput(r) },
+                { key: "check", head: t("byCheck"), type: "money", cell: (r) => $(r.check_cents), zero: (r) => !r.check_cents, total: $(sum("check_cents")) },
+                { key: "cash", head: t("inCash"), type: "money", cell: (r) => $(r.cash_cents), zero: (r) => !r.cash_cents, total: $(sum("cash_cents")) },
+                { key: "act", type: "action", cell: (r) => printBtn(r) },
+              ]} />
             <div className="cap">{t("note")}</div>
             <section className="card" style={{ padding: "14px 18px", display: "flex", flexDirection: "column", gap: 10 }} data-testid="tip-report">
               <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                 <div className="h2" style={{ flex: 1 }}>{t("tipReport")}</div>
                 <MonthPicker label={t("month")} value={tipMonth} max={today} onChange={setTipMonth} data-testid="tip-month" />
               </div>
-              <table className="cd-table">
-                <thead><tr><th>{t("person")}</th><th>{t("cardTips")}</th><th>{t("cashTips")}</th><th>{t("signedCol")}</th></tr></thead>
-                <tbody>
-                  {tipRows === null ? <tr><td colSpan={4} className="cap">{t("loading")}</td></tr> : tipRows.length === 0 ? <tr><td colSpan={4} className="cap">{t("empty")}</td></tr> : tipRows.map((r) => {
-                    const st = tipSignState(r);
-                    return (
-                      <tr key={r.membership_id} data-testid={`tip-${r.name}`}>
-                        <td><b>{r.name}</b></td><td>{$(r.card_cents)}</td><td>{$(r.cash_cents)}</td>
-                        <td style={{ color: st === "signed" ? "#1e6b34" : "#b5470a" }}>{st === "signed" ? `✓ ${t("signedOn", { when: when(r.signed_at!) })}`
-                          : st === "changed" ? t("changedSince", { cash: $(r.signed_cash_cents ?? 0) }) : t("notSigned")}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <DataTable<TipMonthRow> className="dt-flat" rows={tipRows} rowKey={(r) => r.membership_id} loading={t("loading")} empty={t("empty")}
+                rowAttrs={(r) => ({ "data-testid": `tip-${r.name}` })}
+                phone={(r) => ({ lead: <Avatar name={r.name} />, title: r.name, meta: signWords(r), value: $(r.card_cents + r.cash_cents) })}
+                cols={[
+                  { key: "who", head: t("person"), type: "person", cell: (r) => <DtPerson name={r.name} /> },
+                  { key: "card", head: t("cardTips"), type: "money", cell: (r) => $(r.card_cents), zero: (r) => !r.card_cents },
+                  { key: "cash", head: t("cashTips"), type: "money", cell: (r) => $(r.cash_cents), zero: (r) => !r.cash_cents },
+                  { key: "signed", head: t("signedCol"), type: "text", cell: (r) => <span className={tipSignState(r) === "signed" ? "po-signed" : "po-unsigned"}>{signWords(r)}</span> },
+                ]} />
               <div className="cap">{t("tipReportCap")}</div>
             </section>
           </Page>

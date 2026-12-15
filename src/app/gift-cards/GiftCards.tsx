@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
-import { Button, Chip, Drawer, Empty, Field, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Button, Chip, Drawer, Empty, Field, LeftMenu, ListCard, ListRow, OfflineBanner, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { rpc } from "@/lib/auth";
 import { formatCents, parseDollars } from "@/lib/money";
 import { fmtPhone } from "@/lib/onboarding/data";
@@ -188,10 +188,10 @@ function CardDrawer({ row, demo, onClose, onChanged }: { row: GiftRow; demo: boo
       <div className="line"><span>{t("status")}</span><b>{tg(`st_${row.status}` as "st_active")}</b></div>
       <div className="line"><span>{t("balance")}</span><b className="num">{$(Number(row.balance_cents))}</b></div>
       {row.replaced_by_last4 && <div className="note">{t("replacedBy", { last4: row.replaced_by_last4 })}</div>}
-      <div className="eyebrow">{t("history")}</div>
-      {hist === null ? <div className="spin" /> : hist.length ? <div className="group">{hist.map((h, i) => (
-        <div className="row" key={i}><span className="grow">{t(`r_${h.reason}` as "r_sold")}{h.ticket ? ` · #${h.ticket}` : ""}{h.by ? ` · ${h.by}` : ""}<div className="cap">{f.dateTime(new Date(h.at), { dateStyle: "medium", timeStyle: "short" })}</div></span>
-          <b className="num">{h.cents > 0 ? "+" : "−"}{$(Math.abs(Number(h.cents)))}</b></div>))}</div> : <div className="cap">{t("noHistory")}</div>}
+      {hist === null ? <div className="spin" /> : hist.length ? <ListCard title={t("history")} data-testid="gift-history">{hist.map((h, i) => (
+        <ListRow key={i} title={`${t(`r_${h.reason}` as "r_sold")}${h.ticket ? ` · #${h.ticket}` : ""}${h.by ? ` · ${h.by}` : ""}`}
+          meta={f.dateTime(new Date(h.at), { dateStyle: "medium", timeStyle: "short" })}
+          value={`${h.cents > 0 ? "+" : "−"}${$(Math.abs(Number(h.cents)))}`} />))}</ListCard> : <><div className="eyebrow">{t("history")}</div><div className="cap">{t("noHistory")}</div></>}
       {err && <div className="hint err">{err}</div>}
       {canReplace && <div className="cap">{t("replaceNote")}</div>}
     </Drawer>

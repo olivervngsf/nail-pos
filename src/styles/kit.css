@@ -24,6 +24,7 @@
      soft ring (--t-pulse). Never a bounce (no overshoot), never a tween while a finger holds something. */
   --ease-move:cubic-bezier(.45,0,.55,1);
   --press:.97; --pop-from:.95; --stagger:30ms; --t-pulse:700ms;
+  --nav-pop:.7; /* menu icon: the filled "you are here" icon grows in from this size */
   /* Polish P7 (Dec 14): numbers count up once when a dashboard shows (src/lib/motion.ts COUNT). The one motion over
      400ms: it only changes digits, never blocks a tap. Headline number (data-count="hero") = 1.5x. */
   --t-count:600ms;
@@ -52,9 +53,16 @@ b,strong{font-weight:600} /* browsers default <b> to bold: semibold is our defau
 .app{width:1280px;height:800px;display:flex;background:var(--surface);overflow:hidden}
 .rail{width:76px;background:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0}
 .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(180deg,#34343C,#121216);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 6px rgba(22,22,26,.25);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;margin-bottom:12px}
-.rail a{width:60px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:var(--r-sm);font-size:11px;color:var(--ink-soft);text-decoration:none;transition:background var(--t-mid) var(--ease)}
-.rail a:hover{background:var(--fill)}
-.rail a.on{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+.rail a{width:60px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:var(--r-sm);font-size:11px;color:var(--ink-soft);text-decoration:none;transition:background var(--t-mid) var(--ease),box-shadow var(--t-mid) var(--ease),color var(--t-fast) var(--ease)}
+/* Hover = darker words only, never a fill: a fill read as a second "picked" item (Oliver, Dec 15). ONE look means "you are here": white pill + filled icon. */
+.rail a:hover{color:var(--ink)}
+.rail a.on{background:var(--paper);color:var(--ink);font-weight:500;box-shadow:var(--shadow-sm)}
+/* Menu icons (kit NavIcon): outline at rest, filled when .on. The swap is the animation: fill grows in from --nav-pop, outline fades out. */
+.ni{position:relative;display:grid;place-items:center;flex:none}
+.ni>svg{grid-area:1/1;transition:opacity var(--t-mid) var(--ease),transform var(--t-mid) var(--ease)}
+.ni .ni-f{opacity:0;transform:scale(var(--nav-pop))}
+.on>.ni .ni-f{opacity:1;transform:none}
+.on>.ni .ni-l{opacity:0;transform:scale(1.08)}
 .col{flex:1;display:flex;flex-direction:column;min-width:0}
 .bar{height:52px;display:flex;align-items:center;gap:12px;padding:0 24px;background:rgba(245,245,247,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 .bar .title{flex:1;font-size:17px;font-weight:600;letter-spacing:-0.02em}
@@ -271,6 +279,38 @@ select.inp:hover,.sel:hover{border-color:rgba(22,22,26,.22)}
 .dtable td{height:40px;text-align:right;padding:0 14px;border-bottom:1px solid var(--line)}
 .dtable tr:last-child td{border-bottom:0}
 .dtable th:first-child,.dtable td:first-child{text-align:left}
+/* DataTable (Dec 15, Oliver picked): typed columns · person pinned left · money right, $0.00 grey · key 600 · edit = filled box · one quiet action · tap row = details · totals */
+.dt-wrap{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden}
+.dt-scroll{overflow-x:auto}
+.dt{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.dt th{height:40px;padding:0 12px;text-align:right;font-size:12px;font-weight:500;color:var(--ink-soft);border-bottom:1px solid var(--line);white-space:nowrap;background:var(--paper)}
+.dt td{height:56px;padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:400;color:var(--ink)}
+.dt th.l,.dt td.l{text-align:left}
+.dt th.stick,.dt td.stick{position:sticky;left:0;background:var(--paper);z-index:2;box-shadow:1px 0 0 var(--line)}
+.dt td.zero{color:var(--muted)}
+.dt td.dt-key{font-weight:600}
+.dt th.dt-key{color:var(--ink)}
+.dt-flat{background:none;box-shadow:none;border-radius:0}
+.dt td.edit input{width:56px;height:32px;border:0;border-radius:8px;background:var(--fill);text-align:right;padding:0 8px;font:inherit;color:var(--ink)}
+.dt td.act{width:1%}
+.dt td.act > *{opacity:0;transition:opacity var(--t-fast)}
+.dt tbody tr:hover td.act > *,.dt tbody tr.open td.act > *,.dt td.act > :focus-visible{opacity:1}
+.dt tbody tr.tap{cursor:pointer}
+.dt tbody tr:not(.dt-more):hover td{background:var(--surface)}
+.dt tbody tr.open td{background:var(--surface)}
+.dt tfoot td{height:52px;font-weight:600;border-bottom:0;background:var(--paper)}
+.dt tbody tr:last-child td{border-bottom:0}
+.dt tfoot tr td{border-top:1px solid var(--ink-soft)}
+.dt-open{display:block;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.dt-who{display:flex;align-items:center;gap:12px;min-width:160px}
+.dt-who .av{width:32px;height:32px;flex:none}
+.dt-who b{display:block;font-weight:500}
+.dt-m{display:block;font-size:13px;line-height:18px;color:var(--ink-soft)}
+.dt-more > td{background:var(--surface);padding:0;height:auto;text-align:left;white-space:normal}
+.dt-detail{position:sticky;left:0;width:var(--dt-w,100%);box-sizing:border-box}
+.dt-chev{color:var(--ink-soft);font-size:18px;line-height:1}
+.dt-pdetail{background:var(--surface);padding:12px 16px 16px}
+@media (pointer:coarse){.dt td.act > *{opacity:1}}
 /* Mini bar chart: this period (ink) vs last (grey) */
 .minibars{display:flex;align-items:flex-end;gap:10px;height:190px}
 .minibars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
@@ -280,7 +320,7 @@ select.inp:hover,.sel:hover{border-color:rgba(22,22,26,.22)}
 /* Phone tab bar (tech app): 64px, bottom */
 .ptabs{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;border-top:1px solid var(--line);background:rgba(255,255,255,.92)}
 .ptabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;font:inherit;font-size:11px;color:var(--ink-soft);cursor:pointer}
-.ptabs button.on{color:var(--ink);font-weight:600}
+.ptabs button.on{color:var(--ink);font-weight:500}
 /* Phone day timeline: 58px per hour; blocks share the calendar's states */
 .dtl{position:absolute;left:0;right:0}
 .dtl-h{position:absolute;left:12px;width:34px;font-size:11px;color:var(--ink-soft);transform:translateY(-7px)}
@@ -472,3 +512,42 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 .page{width:100%;box-sizing:border-box;min-width:0}
 .page-contained{max-width:calc(var(--page-max) + 2 * var(--page-pad));margin-inline:auto}
 @media (max-width:599px){:root{--page-pad:16px}}
+/* ---------- List row (Dec 15): ONE row for every list (ListCard + ListRow). Samples: Design System artifact → ListRow ----------
+   [lead] title / meta ······ value / valueSub [trail]. Meta sits under the title, never under the lead.
+   Card = background + soft shadow, never a border (P2). Title 500, meta 400 (Oliver: not everything bold). */
+.lr-sec{display:flex;flex-direction:column;gap:8px}
+.lr-h{margin:0;font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+.lr-list{display:flex;flex-direction:column}
+.lr-card,.lr-inset{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden}
+.lr{display:flex;align-items:center;gap:16px;min-height:56px;padding:10px 16px;position:relative;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;text-decoration:none;line-height:var(--lh,1.5)}
+.lr + .lr::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.lr-card > .lr + .lr::before{left:0}
+.lr-inset > .lr.has-lead + .lr::before,.lr-inset > .lr + .lr.has-lead::before{left:64px}
+.lr-open > .lr{padding-left:0;padding-right:0}
+.lr-open > .lr + .lr::before{left:0}
+.lr-lead{flex:none;display:flex;align-items:center;justify-content:center;width:36px;min-height:36px}
+.lr-lead .av{width:36px;height:36px}
+.lr-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lr-t{font-size:15px;line-height:20px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.lr-m{font-size:13px;line-height:18px;font-weight:400;color:var(--ink-soft)}
+.lr-m.wait{color:var(--orange-text)}.lr-m.ok{color:var(--jade-text)}.lr-m.bad{color:var(--red-text)}
+.lr-v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;max-width:50%}
+.lr-vv{font-size:15px;line-height:20px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lr-vs{font-size:13px;line-height:18px;color:var(--ink-soft);white-space:nowrap}
+.lr-tr{flex:none;display:flex;align-items:center;gap:12px;margin-left:8px}
+.lr-chev{flex:none;color:var(--muted);font-size:18px;line-height:1}
+.lr.minus .lr-vv{color:var(--jade-text)}
+.lr.total .lr-t{font-weight:600}.lr.total .lr-vv{font-weight:700;font-size:17px}
+.lr.total::before{left:0 !important;background:var(--ink-soft) !important;opacity:.35}
+.lr.hero{min-height:72px}
+.lr.hero .lr-vv{font-size:28px;line-height:34px;font-weight:700}
+.lr.tap{cursor:pointer;transition:background var(--t-fast) var(--ease)}
+.lr.tap:hover{background:var(--fill)}
+.lr.tap:focus-visible{outline:2px solid var(--ring,var(--ink));outline-offset:-2px}
+@media (pointer:coarse){.lr{min-height:60px}.lr.tap:hover{background:none}.lr.tap:active{background:var(--fill)}}
+@media (max-width:599px){.lr-v{max-width:45%}
+  /* .lr-stack: 2+ buttons in the trail drop to their own line on phones, lined up with the title */
+  .lr.lr-stack{flex-wrap:wrap;row-gap:10px}
+  .lr.lr-stack .lr-tr{flex-basis:100%;margin-left:0}
+  .lr.lr-stack.has-lead .lr-tr{padding-left:52px}
+  .lr.lr-stack .lr-tr > *{flex:1;justify-content:center}}

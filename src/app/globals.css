@@ -967,11 +967,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 .cd-diff { padding: 14px; box-shadow: none; }
 .cd-warn { background: var(--orange-soft); }
 .warn-tag { background: var(--orange-soft); color: var(--orange-text); }
-.cd-table { border-collapse: collapse; width: 100%; }
-.cd-table th { font-size: 12px; font-weight: 500; color: var(--ink-soft); text-align: right; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.cd-table th:first-child, .cd-table td:first-child { text-align: left; }
-.cd-table td { font-size: 15px; padding: 11px 0; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
-.cd-table input { width: 56px; height: 30px; border-radius: 8px; border: 1px solid var(--line); text-align: center; font: inherit; }
 .cd-done { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 40px; text-align: center; flex: 1; }
 .cd-check { width: 84px; height: 84px; border-radius: 50%; background: var(--jade-soft); border: 2px solid var(--jade); display: flex; align-items: center; justify-content: center; font-size: 38px; }
 .cd-money { width: 300px; flex: none; padding: 16px 18px; display: flex; flex-direction: column; gap: 7px; font-size: 14px; align-self: flex-start; }
@@ -984,7 +979,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
   .stp { width: auto; flex: none; }
   .cd-split { flex-direction: column; }
   .cd-split > .cd-col { width: 100% !important; }
-  .cd-table { font-size: 13px; }
 }
 /* sign-in email (account menu) */
 .sie { display: flex; flex-direction: column; gap: 6px; }
@@ -1064,9 +1058,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 @keyframes bwLbIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bw-lb { animation: none; } }
 /* Payout sheet: tap a person to see the details under their row. */
-.po-who{display:flex;align-items:flex-start;gap:8px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.po-chev{width:14px;color:var(--ink-soft);font-size:12px;line-height:20px}
-.po-more > td{background:var(--surface);padding:0 !important}
 .po-detail{padding:14px 18px 16px 30px;display:flex;flex-direction:column;gap:12px}
 .po-facts{display:flex;flex-wrap:wrap;gap:24px}
 .po-facts>div{display:flex;flex-direction:column;gap:2px}
@@ -1077,7 +1068,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 .po-tix tbody tr:last-child td{border-bottom:0}
 .po-tix th:first-child,.po-tix td:first-child{text-align:left;padding-left:0}
 .po-tix th{font-weight:600;color:var(--ink-soft);font-size:11px}
-@media print{.po-more{display:none}}
+@media print{.dt-more{display:none}}
 
 /* iPad held upright (600–899 px): keep the left menu; only phones hide it. */
 @media (min-width: 600px) and (max-width: 899px) { .cl-app .rail, .cal-app .rail, .cd-app .rail, .nm-app .rail { display: flex; } }
@@ -1318,7 +1309,8 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 @media (max-width: 720px) { .bill-plans { grid-template-columns: 1fr; } }
 /* Tech app (M13): bottom tabs are links. */
 .ptabs .ptab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--ink-soft);text-decoration:none;min-height:56px}
-.ptabs .ptab.on{color:var(--ink);font-weight:600}
+.ptabs .ptab.on{color:var(--ink);font-weight:500}
+.ptabs .ptab{transition:color var(--t-fast) var(--ease)}
 .ptabs{z-index:5;bottom:0}
 .t-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .t-row:last-child{border-bottom:0}
@@ -1596,19 +1588,13 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 /* Close day · open tickets: one line when there is room; else name + amount on line one and
    both buttons together on line two, under the name, sharing the width (never one button alone). */
 .cd-open-list { container-type: inline-size; }
-.cd-open-row { flex-wrap: wrap; row-gap: 8px; padding-top: 10px; padding-bottom: 10px; }
-.cd-open-row .grow { min-width: 0; }
-.cd-open-acts { display: flex; gap: 8px; flex: none; }
-.cd-open-acts .btn { white-space: nowrap; }
 @container (max-width: 579px) {
-  .cd-open-row .cd-open-acts:not(.tag) { flex-basis: 100%; padding-left: 44px; }
-  .cd-open-row .cd-open-acts .btn { flex: 1; justify-content: center; }
+  .cd-open-list .lr.lr-stack { flex-wrap: wrap; row-gap: 10px; }
+  .cd-open-list .lr.lr-stack .lr-tr { flex-basis: 100%; margin-left: 0; padding-left: 52px; }
+  .cd-open-list .lr.lr-stack .lr-tr > * { flex: 1; justify-content: center; }
 }
 /* Payout sheet on narrow screens: swipe sideways, the name column stays put. */
 @media (max-width: 1099px) {
-  .po-table > * > tr:not(.po-more) > th, .po-table > * > tr:not(.po-more) > td { white-space: nowrap; padding-left: 16px; }
-  .po-table > * > tr:not(.po-more) > :first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); padding-left: 0; padding-right: 8px; box-shadow: 8px 0 8px -8px rgba(22,22,26,.12); }
-  .po-detail { position: sticky; left: 0; width: min(100%, calc(100vw - 60px)); box-sizing: border-box; padding-left: 16px; }
 }
 @media (max-width: 599px) {
   .cd-body { padding: 14px; }
@@ -1715,7 +1701,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
   .app.tk-app:not(.ad-app) .rail { display: none; }
   .app.tk-app:not(.ad-app):has(.rail) { padding-bottom: 0; }
   .tk-app .ck-main { padding: 12px 16px calc(132px + env(safe-area-inset-bottom)); gap: 12px; }
-  .ck-lname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ck-acts, .ck-sum .sep { display: none; }
   .ck-sum { padding: 14px 16px !important; }
   .ck-paybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 8px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px -12px rgba(22,22,26,.14); }
@@ -2211,10 +2196,6 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 .ad-who { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .ad-who > span { flex: 1; min-width: 0; }
 .ad-link { font-size: 13px; font-weight: 600; color: var(--ink); }
-.ad-svc .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ad-svc .grow b { font-weight: 600; }
-.ad-total { background: var(--surface); }
-.ad-total .num { font-size: 20px; font-weight: 700; }
 .ad-facts { line-height: 20px; }
 .drawer-f > .ad-acts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .ad-two { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
@@ -3287,6 +3268,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Tech phone · trust + time (PR 2/5): who + when per line, Ends ~ row with − 15 / + 15, paid moment. */
 .tk-who { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
 .tk-who.wait { color: var(--orange-text); }
+.lr-m .tk-who { display: inline; margin: 0; font-size: inherit; }
 .tk-has { color: var(--jade-text); font-weight: 500; }
 .tk-x { color: var(--muted); font-weight: 500; }
 .tk-time { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--live-soft); margin-top: 16px; }
@@ -3433,3 +3415,10 @@ a.tc-free:hover { background: var(--fill); }
 
 /* Page widths (Dec 15, DESIGN.md L1): test-copy notes above a centered page line up with it. */
 .col:has(> .page-contained) > .demo { margin-left: max(var(--page-pad), calc((100% - var(--page-max)) / 2)) !important; margin-right: max(var(--page-pad), calc((100% - var(--page-max)) / 2)) !important; }
+/* Payout sheet on the kit DataTable (Dec 15) */
+.po-signed { color: var(--jade-text); }
+.po-unsigned { color: var(--orange-text); }
+.po-pnums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; align-items: center; }
+.po-pnums > div, .po-ppct { display: flex; flex-direction: column; gap: 2px; }
+.po-ppct input { width: 64px; height: 36px; border: 0; border-radius: 8px; background: var(--fill); text-align: right; padding: 0 8px; font: inherit; font-size: 16px; }
+.dt-pdetail .po-detail { padding: 0; }

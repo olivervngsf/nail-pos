@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLivePull } from "@/lib/live";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, Dialog, DrawCheck, PhoneBar, Toast } from "@/components/kit";
+import { Avatar, Button, Dialog, DrawCheck, ListCard, ListRow, PhoneBar, Toast } from "@/components/kit";
 import { getSupabase } from "@/lib/supabase/client";
 import { SMS_ON, isSignedIn, rpc } from "@/lib/auth";
 import { formatCents as $, parseDollars } from "@/lib/money";
@@ -301,38 +301,29 @@ export default function TechTicket({ id }: { id: string }) {
           </span>}
         </div>}
 
-        <h3 className="tk-h">{t("yours")}</h3>
-        <div className="group" data-testid="my-lines">
+        <ListCard title={t("yours")} data-testid="my-lines">
           {groups.length ? groups.map((g) => (
-            <div className="row" key={g.key} data-testid="my-line">
-              <span className="g">
-                <b style={{ fontWeight: 500 }}>{g.name}{g.count > 1 && <span className="tk-x"> ×{g.count}</span>}</b>
-                <span className={`tk-who${g.pending ? " wait" : ""}`} data-testid="line-who">{g.pending ? t("saving") : <>{open && <span className="tk-has">{t("deskHas")}</span>}{open ? " · " : ""}{who(g.first)}</>}</span>
-              </span>
-              <span className="num">{$(g.cents)}</span>
-              {canEdit && <Button size="sm" variant="ghost" aria-label={t("remove", { name: g.name })} disabled={busy} onClick={() => void removeId(g.ids[0])}>✕</Button>}
-            </div>
-          )) : <div className="row"><span className="cap">{t("noneYet")}</span></div>}
-        </div>
+            <ListRow key={g.key} data-testid="my-line"
+              title={<>{g.name}{g.count > 1 && <span className="tk-x"> ×{g.count}</span>}</>}
+              meta={<span className={`tk-who${g.pending ? " wait" : ""}`} data-testid="line-who">{g.pending ? t("saving") : <>{open && <span className="tk-has">{t("deskHas")}</span>}{open ? " · " : ""}{who(g.first)}</>}</span>}
+              value={$(g.cents)}
+              trail={canEdit ? <Button size="sm" variant="ghost" aria-label={t("remove", { name: g.name })} disabled={busy} onClick={() => void removeId(g.ids[0])}>✕</Button> : undefined} />
+          )) : <ListRow title={<span className="cap">{t("noneYet")}</span>} />}
+        </ListCard>
 
-        {others.length > 0 && <>
-          <h3 className="tk-h">{t("others")}</h3>
-          <div className="group">{others.map((l) => <div className="row s" key={l.id}><span className="g">{l.name}<span className="cap">{l.staff ?? t("noTech")}</span></span><span className="num">{$(Number(l.cents))}</span></div>)}</div>
-        </>}
+        {others.length > 0 && <ListCard title={t("others")}>
+          {others.map((l) => <ListRow key={l.id} title={l.name} meta={l.staff ?? t("noTech")} value={$(Number(l.cents))} />)}
+        </ListCard>}
 
-        {!open && tk.my_tip && <>
-          <h3 className="tk-h">{t("yourTip")}</h3>
-          <div className="group" data-testid="my-tip"><div className="row">
-            {tip > 0 ? <>
-              <span className="g"><b className="num tk-tip" data-count>{$(tip)}</b>
-                <span className="cap" style={{ display: "block" }}>{[
-                  Number(tk.my_tip.cash_cents) > 0 && t("tipCash", { amount: $(Number(tk.my_tip.cash_cents)) }),
-                  Number(tk.my_tip.card_cents) > 0 && t("tipCard", { amount: $(Number(tk.my_tip.card_cents)) }),
-                  Number(tk.my_tip.fee_cents) > 0 && t("tipFee", { amount: $(Number(tk.my_tip.fee_cents)) }),
-                ].filter(Boolean).join(" · ")}</span></span>
-            </> : <span className="cap">{t("noTip")}</span>}
-          </div></div>
-        </>}
+        {!open && tk.my_tip && <ListCard data-testid="my-tip">
+          {tip > 0
+            ? <ListRow kind="hero" title={t("yourTip")} value={$(tip)} meta={[
+                Number(tk.my_tip.cash_cents) > 0 && t("tipCash", { amount: $(Number(tk.my_tip.cash_cents)) }),
+                Number(tk.my_tip.card_cents) > 0 && t("tipCard", { amount: $(Number(tk.my_tip.card_cents)) }),
+                Number(tk.my_tip.fee_cents) > 0 && t("tipFee", { amount: $(Number(tk.my_tip.fee_cents)) }),
+              ].filter(Boolean).join(" · ")} />
+            : <ListRow title={t("yourTip")} meta={t("noTip")} />}
+        </ListCard>}
 
         {canEdit && <>
           <h3 className="tk-h">{t("addH")}</h3>
