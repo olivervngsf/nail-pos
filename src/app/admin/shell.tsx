@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { SMS_ON, isSignedIn, myMemberships, rpc, signOut } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/client";
 import { openAlerts, sampleOverview, type Mood, type Overview } from "@/lib/admin/health";
-import { Button, OfflineBanner, Toast, TopBar } from "@/components/kit";
+import { Button, OfflineBanner, Toast, TopBar, Page, type PageWidth } from "@/components/kit";
 
 const CACHE = "nailpos.admin";
 type Gate = "loading" | "no" | "live" | "demo";
@@ -103,7 +103,8 @@ const TABS = [{ key: "home", label: "Home", href: "/admin" }, { key: "salons", l
   { key: "system", label: "System", href: "/admin/system" }] as const;
 export type Tab = (typeof TABS)[number]["key"];
 
-export function AdminShell({ tab, admin, title, actions, children }: { tab: Tab; admin: Admin; title: string; actions?: ReactNode; children: ReactNode }) {
+// Page width (DESIGN.md L1): admin pages read down (contained) except the Salons table (full).
+export function AdminShell({ tab, admin, title, actions, width = "contained", children }: { tab: Tab; admin: Admin; title: string; actions?: ReactNode; width?: PageWidth; children: ReactNode }) {
   const router = useRouter();
   const open = admin.data ? openAlerts(admin.data).length : 0;
   const out = async () => { try { localStorage.removeItem(CACHE); } catch { /* ignore */ } await signOut(); router.replace("/login"); };
@@ -141,13 +142,13 @@ export function AdminShell({ tab, admin, title, actions, children }: { tab: Tab;
           <span className="ad-acct-top"><AdminAccount admin={admin} onOut={() => void out()} below /></span>
         </TopBar>
         <OfflineBanner />
-        <main className="ad-main">
+        <Page width={width} className="ad-main">
           {admin.gate === "demo" && <div className="demo">Test version: sample salons. Real data shows when you sign in as an admin (text codes on).</div>}
           {admin.savedAt && <div className="demo">Offline: showing what this device saved at {new Date(admin.savedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.</div>}
           {admin.err && <div className="hint err" role="alert">{admin.err}</div>}
           {children}
           <p className="cap">Health only: totals per salon. No client names, phones or staff pay. Support access needs the owner’s OK (24h, logged).</p>
-        </main>
+        </Page>
       </div>
       {admin.toast && <Toast>{admin.toast}</Toast>}
     </div>

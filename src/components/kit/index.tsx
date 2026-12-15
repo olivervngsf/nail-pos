@@ -1,7 +1,7 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
-import { createContext, Fragment, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import RailAccount from "@/components/RailAccount";
@@ -508,6 +508,14 @@ function FindButton() {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
     </button>
   );
+}
+// Page width (Dec 15, DESIGN.md Layout rules L1–L3): the area under the TopBar. Every desk/owner page picks ONE:
+// "full" = work surfaces (calendar, boards, close day, wide table + side panel); "contained" = reading pages, content
+// at most 1200px (--page-max), centered. Never a hand-made max-width on a page. `as="div"` when the page holds its own <main>.
+export type PageWidth = "full" | "contained";
+export function Page({ width, as = "main", className, children, ...rest }: HTMLAttributes<HTMLElement> & { width: PageWidth; as?: "main" | "div" }) {
+  const Tag = as;
+  return <Tag className={`page page-${width}${className ? ` ${className}` : ""}`} data-page={width} {...rest}>{children}</Tag>;
 }
 export function TopBar({ title, fact, back, find, action, children }: {
   title: ReactNode; fact?: ReactNode; back?: { href: string; label: ReactNode }; find?: ReactNode; action?: ReactNode; children?: ReactNode;

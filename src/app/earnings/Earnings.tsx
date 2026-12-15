@@ -4,7 +4,7 @@
 import { pinLenFor } from "@/lib/pin";
 import { useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, LeftMenu, ListGroup, PinKeypad, Segmented, SyncPill, TopBar } from "@/components/kit";
+import { Avatar, Button, LeftMenu, ListGroup, PinKeypad, Segmented, SyncPill, TopBar, Page } from "@/components/kit";
 import { pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import { useDesk } from "@/lib/desk";
@@ -109,7 +109,8 @@ export default function Earnings() {
       <div className="col">
         <TopBar back={{ href: "/today", label: t("back") }} title={t("myEarnings")}><SyncPill /></TopBar>
         {demo && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        <main style={{ padding: 24, maxWidth: 520, width: "100%", alignSelf: "center", display: "flex", flexDirection: "column", gap: 14 }}>
+        <Page width="contained" style={{ padding: "24px var(--page-pad)", display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ maxWidth: 520, width: "100%", alignSelf: "center", display: "flex", flexDirection: "column", gap: 14 }}>
           <Segmented label={t("range")} value={period} onChange={(v) => { setPeriod(v); setRow(null); setTips(null); }} options={[{ value: "today", label: t("today") }, { value: "week", label: t("thisWeek") }, { value: "tips", label: t("tipsMonth") }]} />
           {!who ? <>
             <div className="h2">{t("tapName")}</div>
@@ -140,7 +141,8 @@ export default function Earnings() {
             {pinErr && <p className="hint err">{pinErr}</p>}
             <Button block data-testid="earn-done" onClick={reset}>{t("done")}</Button>
           </>}
-        </main>
+          </div>
+        </Page>
       </div>
     </div>
   );

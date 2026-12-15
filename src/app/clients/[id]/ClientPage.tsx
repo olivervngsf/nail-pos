@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, DateRangePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar, type RangePreset } from "@/components/kit";
+import { Button, DateRangePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar, type RangePreset, Page } from "@/components/kit";
 import { addDaysIso } from "@/components/kit/DatePicker";
 import { addNote, getProfile, isDesk, last4, useWho, type Profile, type Who } from "@/lib/clients";
 import { buildTimeline, filterTimeline, localDay, TL_GROUPS, type TLGroup } from "@/lib/clientTimeline";
@@ -113,7 +113,7 @@ function Body({ who, p, reload, say }: { who: Who; p: Profile; reload: () => voi
   const lastVisit = p.stats.last_visit ? (localDay(p.stats.last_visit) === today ? t("today") : date(p.stats.last_visit)) : "—";
 
   return (
-    <main className="cpg">
+    <Page width="contained" className="cpg">
       <div className="cpg-left">
         <div className="card cpg-card">
           <div className="cpx-who">
@@ -184,7 +184,7 @@ function Body({ who, p, reload, say }: { who: Who; p: Profile; reload: () => voi
         </div>
       </div>
       {note && <NoteDrawer kind={note} who={who} p={p} onClose={() => setNote(null)} onSaved={() => { setNote(null); say(tc("saved")); reload(); }} />}
-    </main>
+    </Page>
   );
 }
 

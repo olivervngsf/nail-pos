@@ -7,7 +7,7 @@ import { ONLINE_SOURCES, SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceT
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, Drawer, LeftMenu, OfflineBanner, Swap, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Button, Drawer, LeftMenu, OfflineBanner, Swap, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { useStored } from "@/lib/useStored";
 import { useDesk, type Desk } from "@/lib/desk";
@@ -407,7 +407,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   };
 
   return (
-    <main className="cal-main">
+    <Page width="full" className="cal-main">
       <div className="cal-sub">
         <button type="button" className="btn sm cal-boardbtn" data-testid="board-toggle" aria-pressed={!boardOff} onClick={() => setBoard({ hidden: !boardOff })}
           title={boardOff ? t("boardShow") : t("boardHide")} aria-label={boardOff ? t("boardShow") : t("boardHide")}>
@@ -644,7 +644,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
       {waitOpen && <Drawer title={t("waitlist")} onClose={() => setWaitOpen(false)}>
         <Waitlist waiting={waiting} onSeat={(a) => { setWaitOpen(false); onSeat(a); }} onWalkIn={() => { setWaitOpen(false); onWalkIn(); }} />
       </Drawer>}
-    </main>
+    </Page>
   );
 }
 
@@ -722,7 +722,7 @@ function WeekView({ desk, day, list, onDay, onOpen, onBook }: { desk: Desk; day:
   const name = (id?: string | null) => desk.staff.find((x) => x.id === id)?.name ?? t("anyone");
   const peek = useApptPeek(name);
   return (
-    <main className="cal-week">
+    <Page width="full" className="cal-week">
       <div className="cal-heads" style={{ gridTemplateColumns: "repeat(7, minmax(0, 1fr))", marginLeft: 52 }}>
         {days.map((k) => { const n = list.filter((a) => dayKey(new Date(a.start)) === k && live(a)).length; return (
           <button key={k} type="button" className="cal-head" onClick={() => onDay(k)} style={{ border: 0, background: "none", font: "inherit", cursor: "pointer", textAlign: "left" }}>
@@ -747,7 +747,7 @@ function WeekView({ desk, day, list, onDay, onOpen, onBook }: { desk: Desk; day:
         </div>
       </div>
       {peek.card}
-    </main>
+    </Page>
   );
 }
 
@@ -759,7 +759,7 @@ function MonthView({ day, list, onDay }: { day: string; list: Appt[]; onDay: (d:
   const start = startOfWeek(new Date(d.getFullYear(), d.getMonth(), 1), ws);
   const today = dayKey(new Date());
   return (
-    <main className="cal-month">
+    <Page width="full" className="cal-month">
       {weekdayOrder(ws).map((i) => <div key={i} className="cap cal-mh">{WD3[i]}</div>)}
       {Array.from({ length: 42 }, (_, i) => {
         const x = addDays(start, i), k = dayKey(x);
@@ -772,7 +772,7 @@ function MonthView({ day, list, onDay }: { day: string; list: Appt[]; onDay: (d:
           </button>
         );
       })}
-    </main>
+    </Page>
   );
 }
 
