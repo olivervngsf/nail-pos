@@ -1,6 +1,7 @@
 // Founder Admin · salon health table (Admin Texting board, tab 4 "Health table", Oliver Nov 20).
 // One row per salon, one word + one icon per check: Stripe · Devices · Speed · Talks · Bills · Texting.
 // Icon tones (never colour alone, StatusIcon draws a shape too): good = blue ✓, watch = yellow !, bad = red ✕, none = dashed ring.
+import { setupLabel } from "@/lib/onboarding/data";
 import {
   alertsFor, checkinDue, daysSinceCheckin, healthOf, isLive, pilotDay, pilotDaysLeft, planOf, stripeState,
   PILOT_ENDS_SOON_DAYS, type Health, type SalonFacts,
@@ -137,7 +138,7 @@ export function healthRow(s: SalonFacts, nowIso: string): HealthRow {
   // The reason: a red alert first, then the worst checks, then any other alert.
   const why = alerts.find((a) => a.level === "bad")?.title
     ?? (off.length ? off.slice(0, 2).map((c) => `${COLUMN_LABEL[c]}: ${cells[c].tip}`).join(" · ") : alerts[0]?.title)
-    ?? (!s.owner_joined ? "Owner not joined yet" : isLive(s) ? "All good" : `Setup step ${Math.min(s.setup_step + 1, 10)} of 10`);
+    ?? (!s.owner_joined ? "Owner not joined yet" : isLive(s) ? "All good" : `Setup ${setupLabel(s.setup_step).toLowerCase()}`);
   return { s, tone, why, cells };
 }
 

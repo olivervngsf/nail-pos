@@ -1,18 +1,14 @@
 // Salon setup (onboarding) data: steps, nail template menu, state tip rules, hours helpers.
 // Source of truth for the flow: Onboarding prototype https://claude.ai/artifact/BYMHXFQTM4Bs9oug6i8ThB
 
-export const STEPS = [
-  "Salon info",
-  "Services",
-  "Staff + PIN",
-  "Connect payments",
-  "Card reader",
-  "Printer",
-  "This device",
-  "Clients",
-  "Test $1",
-  "Ready",
-] as const;
+/** Setup = 3 short steps (Dec 14, onboarding A + C). Payments, reader, printer, devices + clients move to Settings
+ *  (and the Today checklist). The database keeps `setup_step >= 9` = finished, so the last step saves as 9. */
+export const STEPS = ["salon", "menu", "team"] as const;
+export const SETUP_DONE = 9;
+/** setup_step as sent to `save_setup`: 0–2 while setting up, 9 once the owner finished the 3 steps. */
+export const setupStepToSave = (step: number) => (step >= STEPS.length ? SETUP_DONE : Math.max(0, step));
+/** "Step 2 of 3" / "Done" for the admin + Today screens (old salons may still hold 3–8 from the 10-step setup). */
+export const setupLabel = (step: number) => (step >= SETUP_DONE ? "Done" : `Step ${Math.min(step + 1, STEPS.length)} of ${STEPS.length}`);
 
 export type Role = "Owner" | "Manager" | "Front desk" | "Tech";
 export type PayType = "Commission 60%" | "Hourly $16" | "Booth rent";

@@ -2,7 +2,7 @@
 // Setup saves to the database through the offline queue: the whole wizard is sent each time (safe to repeat).
 import { enqueue, registerHandler } from "@/lib/offline/outbox";
 import { SMS_ON, e164, rpc } from "@/lib/auth";
-import type { PayType } from "@/lib/onboarding/data";
+import { setupStepToSave, type PayType } from "@/lib/onboarding/data";
 import type { SetupState } from "./state";
 import { textInvite } from "@/lib/texting/client";
 
@@ -38,7 +38,7 @@ export function toPayload(s: SetupState) {
     salonPhone: s.salonPhone ? e164(s.salonPhone) : "",
     address: s.address,
     state: s.state,
-    step: s.step,
+    step: setupStepToSave(s.step),
     hours: s.hours.map((h) => ({ on: h.on, open: h.open, close: h.close })),
     services: s.svcStage === "review" || s.step > 1 ? s.menu.map((m) => ({ id: m.id, cat: m.cat, name: m.name.trim(), minutes: m.minutes, priceCents: m.priceCents, priceFrom: !!m.priceFrom, on: m.on })) : undefined,
     staff: s.staff

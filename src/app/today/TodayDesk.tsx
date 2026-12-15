@@ -1,6 +1,7 @@
 "use client";
 // Front desk / owner home (desktop + iPad). Session 1: who's in, clock in/out by PIN, switch person,
 // make this a salon device, salon switcher for owners with several salons, sign out.
+import { setupLabel } from "@/lib/onboarding/data";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -167,7 +168,7 @@ export default function TodayDesk() {
               <div className="group">
                 {me.role === "owner" && me.setup_step < 9 && (
                   <div className="row set">
-                    <span className="g"><b style={{ fontWeight: 600 }}>Finish salon setup</b><span className="cap">Step {me.setup_step + 1} of 10</span></span>
+                    <span className="g"><b style={{ fontWeight: 600 }}>Finish salon setup</b><span className="cap">{setupLabel(me.setup_step)}</span></span>
                     <Button size="sm" variant="primary" onClick={() => router.push("/setup")}>Continue</Button>
                   </div>
                 )}
