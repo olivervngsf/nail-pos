@@ -8,6 +8,8 @@ import { allAppts, pullAppts, pullMyAppts, putAppt, useAppts, type Appt } from "
 import { addDays, at, dayKey } from "@/lib/booking/grid";
 import { demoPayout, isoDay, nums, weekStart, type PayoutRow } from "@/lib/closeday";
 import type { TechMe } from "./tech";
+import { DEMO_DESK } from "@/lib/desk";
+import type { MyClient, MyClientSvc } from "@/lib/booking/myClients";
 
 /** The time now, ticking every `everyMs` (screens that show "in 12 min" / timers). */
 export function useNow(everyMs = 30000) {
@@ -97,3 +99,57 @@ export async function startAppt(me: TechMe, a: Appt): Promise<string> {
 
 /** Start shows on my own booking for today that isn't started yet. */
 export const canStart = (a: Appt) => !a.ticketId && ["booked", "confirmed", "arrived"].includes(a.status) && dayKey(new Date(a.start)) === isoDay();
+
+/* ---------- My clients (PR 4): only the clients I did or booked, phone as ••last 4 ---------- */
+const svcByName = (name: string): MyClientSvc => {
+  const s = DEMO_DESK.services.find((x) => x.name === name) ?? DEMO_DESK.services[0];
+  return { serviceId: s.id, name: s.name, minutes: s.minutes, cents: s.cents };
+};
+/** Test copy: Kim's past clients around today + whoever she has booked on this device. */
+function demoClients(meId: string): MyClient[] {
+  const day = (n: number, h = 14, m = 0) => { const d = addDays(new Date(), -n); d.setHours(h, m, 0, 0); return d.toISOString(); };
+  const past: MyClient[] = [
+    { id: "demo-c-0142", name: "Lan Tran", phone: "••0142", care: true, visits: 6, lastAt: day(19, 9, 30), nextAt: null, gapDays: 21, last: [svcByName("Gel color manicure")] },
+    { id: "demo-c-0188", name: "Hoa Nguyen", phone: "••0188", visits: 4, lastAt: day(33, 13), nextAt: null, gapDays: 28, last: [svcByName("Regular spa pedicure"), svcByName("Gel color change - hands")] },
+    { id: "demo-c-0121", name: "Rosa Diaz", phone: "••0121", visits: 3, lastAt: day(16, 11, 30), nextAt: null, gapDays: 14, last: [svcByName("Acrylic fill-in")] },
+    { id: "demo-c-0170", name: "Mai Pham", phone: "••0170", visits: 1, lastAt: day(40, 11), nextAt: null, gapDays: null, last: [svcByName("Acrylic full set")] },
+    { id: "demo-c-0193", name: "Kelly Tran", phone: "••0193", visits: 5, lastAt: day(6, 16), nextAt: null, gapDays: 21, last: [svcByName("Gel color manicure"), svcByName("French tip")] },
+    { id: "demo-c-0115", name: "Jenny Vo", phone: "••0115", visits: 2, lastAt: day(2, 10), nextAt: null, gapDays: 30, last: [svcByName("Dipping powder - no tips")] },
+  ];
+  const now = Date.now();
+  const byId = new Map(past.map((c) => [c.id, c]));
+  for (const a of allAppts()) {
+    if (a.staffId !== meId || !a.client?.name || new Date(a.start).getTime() <= now || !["booked", "confirmed", "arrived"].includes(a.status)) continue;
+    const id = a.client.id || `demo-c-${(a.client.phone || a.client.name).replace(/\D/g, "").slice(-4) || a.client.name}`;
+    const c = byId.get(id) ?? { id, name: a.client.name, phone: a.client.phone ? `••${a.client.phone.replace(/\D/g, "").slice(-4)}` : "", visits: 0, lastAt: null, nextAt: null, gapDays: null, last: [] };
+    if (!c.nextAt || a.start < c.nextAt) c.nextAt = a.start;
+    byId.set(id, c);
+  }
+  return [...byId.values()].sort((a, b) => (b.lastAt ?? b.nextAt ?? "").localeCompare(a.lastAt ?? a.nextAt ?? ""));
+}
+
+/** My clients, searched by name / last 4 / #number. Live = `my_clients`; the last good list is kept for offline. */
+export function useMyClients(me: TechMe | null, q: string) {
+  const [list, setList] = useState<MyClient[] | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [tick, setTick] = useState(0);
+  useLivePull(me?.salonId, !!me?.live, () => setTick((x) => x + 1), ["tickets", "appointments"]);
+  useEffect(() => {
+    if (!me) return;
+    if (!me.live) {
+      const s = q.trim().toLowerCase(), digits = q.replace(/\D/g, "");
+      const all = demoClients(me.id);
+      setList(!s ? all : all.filter((c) => c.name.toLowerCase().includes(s) || (digits.length === 4 && c.phone.endsWith(digits)) || (s.startsWith("#") && String(c.number) === s.slice(1))));
+      return;
+    }
+    const key = `nailpos.myClients.${me.salonId}`;
+    let gone = false;
+    const t = setTimeout(() => {
+      rpc<MyClient[]>("my_clients", { p_salon: me.salonId, p_q: q.trim() })
+        .then((r) => { if (gone) return; setList(r); setOffline(false); if (!q.trim()) try { localStorage.setItem(key, JSON.stringify(r)); } catch { /* full */ } })
+        .catch(() => { if (gone) return; setOffline(true); try { setList((x) => x ?? JSON.parse(localStorage.getItem(key) || "[]")); } catch { setList([]); } });
+    }, q ? 250 : 0);
+    return () => { gone = true; clearTimeout(t); };
+  }, [me, q, tick]);
+  return { list, offline };
+}
