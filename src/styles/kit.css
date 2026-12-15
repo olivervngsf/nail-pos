@@ -462,7 +462,7 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 @keyframes lapSpin{to{--lap-a:360deg}}
 @media (prefers-reduced-motion:reduce){.lap{display:none}.trace-over{animation:none;background:var(--lap-c)}}
 
-/* ---------- List row (Dec 15): ONE row for every list (ListCard + ListRow). Samples: /kit/rows ----------
+/* ---------- List row (Dec 15): ONE row for every list (ListCard + ListRow). Samples: Design System artifact → ListRow ----------
    [lead] title / meta ······ value / valueSub [trail]. Meta sits under the title, never under the lead.
    Card = background + soft shadow, never a border (P2). Title 500, meta 400 (Oliver: not everything bold). */
 .lr-sec{display:flex;flex-direction:column;gap:8px}

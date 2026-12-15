@@ -124,7 +124,7 @@ export function Row({ size, title, sub, right, className, ...p }: Omit<React.HTM
     </div>
   );
 }
-/* ---------- list row (Dec 15, "one row for every list": proposal on /kit/rows) ----------
+/* ---------- list row (Dec 15, "one row for every list": samples in the Design System artifact, "ListRow") ----------
  * ONE anatomy: [lead] title / meta ·········· value / valueSub [trail]
  * - lead = avatar or icon; meta always sits under the TITLE, never under the lead.
  * - value = money / time / tag, right, tabular, baseline with the title.
