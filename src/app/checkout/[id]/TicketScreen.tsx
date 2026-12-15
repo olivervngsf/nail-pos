@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Banner, Button, Chip, DrawCheck, Drawer, Field, LeftMenu, ListGroup, OfflineBanner, PinKeypad, Sheet, SyncPill, Tag, Toast, TopBar } from "@/components/kit";
+import { Avatar, Banner, Button, Chip, DrawCheck, Drawer, Field, LeftMenu, ListCard, ListGroup, ListRow, OfflineBanner, PinKeypad, Sheet, SyncPill, Tag, Toast, TopBar } from "@/components/kit";
 import { backOf, keepFrom, type Back } from "@/lib/flowBack";
 import { ROLE_LABEL, e164, pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { formatCents, parseDollars, percentOf } from "@/lib/money";
@@ -161,40 +161,32 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
       <section className="ck-left">
         {ticket.status === "open" && ticket.readyAt && <ReadyNote ticket={ticket} />}
         <div className="h1">{t("services")}</div>
-        <div className="group" data-testid="lines">
+        <ListCard data-testid="lines">
           {ticket.lines.map((l) => (
-            <div className="row flow" key={l.id} data-testid="line">
-              <button type="button" className="av" style={{ border: 0, cursor: "pointer" }} aria-label={l.staffName ?? t("whoDoes")} onClick={() => setSheet({ kind: "staff", lineId: l.id })}>{l.staffName ? initials(l.staffName) : "?"}</button>
-              <div className="grow">
-                <div className="ck-lname" style={{ fontWeight: 600 }}>{l.name}</div>
-                {l.staffName
-                  ? <div className="cap">{l.staffName} · {l.minutes} min{l.fromPhone && <span className="tag ck-byphone" data-testid="line-by-phone">{l.addedAt ? t("addedByAt", { name: l.staffName, time: new Date(l.addedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) }) : t("addedBy", { name: l.staffName })}</span>}</div>
-                  : <button type="button" className="cap" style={{ border: 0, background: "none", padding: 0, color: "var(--orange)", cursor: "pointer", font: "inherit" }} onClick={() => setSheet({ kind: "staff", lineId: l.id })}>{t("needStaff")}</button>}
-              </div>
-              {l.priceFrom
-                ? <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-                    <MoneyInput cents={l.cents} label={`${l.name}: ${t("finalPrice")}`} warn={!l.priceSet} onChange={(c) => setLine(l.id, { cents: c, priceSet: true })} />
-                    {!l.priceSet && <span className="cap">{t("fromPrice", { amount: $(l.cents) })}+</span>}
-                  </span>
-                : <span className="num" style={{ fontWeight: 600 }}>{$(l.cents)}</span>}
-              <Button variant="ghost" size="sm" aria-label={`${t("remove")} ${l.name}`} onClick={() => save({ lines: ticket.lines.filter((x) => x.id !== l.id) })}>✕</Button>
-            </div>
+            <ListRow key={l.id} className="flow" data-testid="line"
+              lead={<button type="button" className="av" style={{ border: 0, cursor: "pointer" }} aria-label={l.staffName ?? t("whoDoes")} onClick={() => setSheet({ kind: "staff", lineId: l.id })}>{l.staffName ? initials(l.staffName) : "?"}</button>}
+              title={<span className="ck-lname">{l.name}</span>}
+              meta={l.staffName
+                ? <>{l.staffName} · {l.minutes} min{l.fromPhone && <span className="tag ck-byphone" data-testid="line-by-phone">{l.addedAt ? t("addedByAt", { name: l.staffName, time: new Date(l.addedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) }) : t("addedBy", { name: l.staffName })}</span>}</>
+                : <button type="button" style={{ border: 0, background: "none", padding: 0, color: "var(--orange-text)", cursor: "pointer", font: "inherit" }} onClick={() => setSheet({ kind: "staff", lineId: l.id })}>{t("needStaff")}</button>}
+              value={l.priceFrom
+                ? <MoneyInput cents={l.cents} label={`${l.name}: ${t("finalPrice")}`} warn={!l.priceSet} onChange={(c) => setLine(l.id, { cents: c, priceSet: true })} />
+                : $(l.cents)}
+              valueSub={l.priceFrom && !l.priceSet ? <>{t("fromPrice", { amount: $(l.cents) })}+</> : undefined}
+              trail={<Button variant="ghost" size="sm" aria-label={`${t("remove")} ${l.name}`} onClick={() => save({ lines: ticket.lines.filter((x) => x.id !== l.id) })}>✕</Button>} />
           ))}
           {(ticket.gifts ?? []).map((g) => (
-            <div className="row fade" key={g.id} data-testid="gift-line">
-              <div className="av" style={{ background: "#1C1C1E", color: "#fff" }}>🎁</div>
-              <div className="grow">
-                <div style={{ fontWeight: 600 }}>{g.kind === "reload" ? t("giftReload", { last4: g.last4 }) : t("giftSold", { last4: g.last4 })}</div>
-                <div className="cap">{g.kind === "digital" ? (g.to ? t("giftTo", { to: g.to.startsWith("+") ? fmtPhone(g.to) : g.to }) : t("giftDigital")) : g.kind === "plastic" ? t("giftPlastic") : t("giftAddMoney")} · {t("giftNoTech")}</div>
-              </div>
-              <span className="num" style={{ fontWeight: 600 }}>{$(g.cents)}</span>
-              <Button variant="ghost" size="sm" aria-label={`${t("remove")} ${g.last4}`} onClick={() => save({ gifts: (ticket.gifts ?? []).filter((x) => x.id !== g.id) })}>✕</Button>
-            </div>
+            <ListRow key={g.id} className="fade" data-testid="gift-line"
+              lead={<span className="av" style={{ background: "var(--ink)", color: "#fff" }}>🎁</span>}
+              title={g.kind === "reload" ? t("giftReload", { last4: g.last4 }) : t("giftSold", { last4: g.last4 })}
+              meta={<>{g.kind === "digital" ? (g.to ? t("giftTo", { to: g.to.startsWith("+") ? fmtPhone(g.to) : g.to }) : t("giftDigital")) : g.kind === "plastic" ? t("giftPlastic") : t("giftAddMoney")} · {t("giftNoTech")}</>}
+              value={$(g.cents)}
+              trail={<Button variant="ghost" size="sm" aria-label={`${t("remove")} ${g.last4}`} onClick={() => save({ gifts: (ticket.gifts ?? []).filter((x) => x.id !== g.id) })}>✕</Button>} />
           ))}
-          <button className="opt" type="button" data-testid="add-service" onClick={() => setSheet({ kind: "service" })} style={{ color: "var(--ink-soft)" }}>
-            <div className="av" style={{ background: "transparent", border: "1px dashed var(--muted)" }}>+</div><div className="grow">{t("addService")}</div>
-          </button>
-        </div>
+          <ListRow data-testid="add-service" onClick={() => setSheet({ kind: "service" })}
+            lead={<span className="av" style={{ background: "transparent", border: "1px dashed var(--muted)", color: "var(--ink-soft)" }}>+</span>}
+            title={<span style={{ color: "var(--ink-soft)" }}>{t("addService")}</span>} />
+        </ListCard>
         <div className="ck-acts">
           <Button onClick={() => setSheet({ kind: "discount" })} disabled={!sum.subtotal}>{t("discountBtn")}</Button>
           <Button data-testid="add-gift" onClick={() => setSheet({ kind: "gift" })}>{t("giftBtn")}</Button>
