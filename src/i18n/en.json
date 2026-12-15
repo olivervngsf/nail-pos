@@ -2978,6 +2978,7 @@
     "repeats": "Every {n, plural, one {week} other {# weeks}}",
     "bookedOnline": "Booked online",
     "addService": "Add service · Finish ticket",
+    "chairWaiting": "Waiting for the front desk to charge {amount}. To change it, ask the desk or a manager.",
     "sentToDesk": "Finished. To change it, ask the front desk or a manager.",
     "start": "Start",
     "starting": "Starting…",

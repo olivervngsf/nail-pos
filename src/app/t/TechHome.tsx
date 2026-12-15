@@ -81,14 +81,14 @@ export default function TechHome() {
 
         {why && <div className="note" data-testid="clock-why">{why}</div>}
 
-        {inChair && <InChair name={inChair.client?.name ?? t("walkIn")} what={svcNames(inChair)} start={inChair.arrivedAt ?? inChair.start} planned={(new Date(inChair.end).getTime() - new Date(inChair.start).getTime()) / 60000} ticketId={inChair.ticketId} ready={!!inChair.ticketReady} cents={svcCents(inChair)}>
+        {inChair && <InChair name={inChair.client?.name?.trim() || t("walkIn")} what={svcNames(inChair)} start={inChair.arrivedAt ?? inChair.start} planned={(new Date(inChair.end).getTime() - new Date(inChair.start).getTime()) / 60000} ticketId={inChair.ticketId} ready={!!inChair.ticketReady} cents={svcCents(inChair)}>
           {canStart(inChair) && <StartButton me={me} a={inChair} testId="in-chair-start" onError={say} />}
         </InChair>}
 
         {next ? (
           <div className="card" style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
             <Link href={`/t/schedule?open=${next.id}`} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }} data-testid="next-client">
-              <span style={{ flex: 1 }}><b>{t("nextAt", { time: timeOf(next.start), name: next.client?.name ?? t("walkIn") })}</b>
+              <span style={{ flex: 1 }}><b>{t("nextAt", { time: timeOf(next.start), name: next.client?.name?.trim() || t("walkIn") })}</b>
                 <span className="cap" style={{ display: "block", color: next.status === "confirmed" ? undefined : "var(--orange-text)" }}>{svcNames(next)} · {next.status === "confirmed" ? t("confirmed") : t("notConfirmed")}</span></span>
               {next.arrivedAt ? <span className="tag jade" data-testid="next-checked-in">{t("checkedInAgo", { time: fmtMins(minsSince(next.arrivedAt, now), t("minUnit")) })}</span> : <NextIn start={next.start} now={now} />}
               <span className="cap">›</span>
@@ -137,7 +137,7 @@ function InChair({ name, what, start, planned, ticketId, ready, cents, children 
       <span className="cap">{t("chairSub", { what, usual: fmtMins(usual, t("minUnit")) })}</span>
       {over > 0 && !ready && <span className="cap" data-testid="in-chair-over" style={{ color: "var(--orange-text)" }}>{t("overBy", { time: fmtMins(over, t("minUnit")) })}</span>}
       {/* Finished = ready for receipt: locked for the tech, so no buttons. */}
-      {ticketId && (ready ? <span className="cap" data-testid="in-chair-ready">{t("sentToDesk")}</span>
+      {ticketId && (ready ? <span className="cap" data-testid="in-chair-ready">{cents > 0 ? t("chairWaiting", { amount: $(cents) }) : t("sentToDesk")}</span>
         : <div className="t-chair-acts">
             <Link href={`/t/ticket/${ticketId}`} className="btn sm" data-testid="in-chair-add">{t("addOne")}</Link>
             <Link href={`/t/ticket/${ticketId}?finish=1`} className="btn primary" data-testid="in-chair-finish">{cents > 0 ? t("finishAmt", { amount: $(cents) }) : t("finish")}</Link>

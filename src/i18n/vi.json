@@ -2978,6 +2978,7 @@
     "repeats": "Mỗi {n, plural, other {# tuần}}",
     "bookedOnline": "Đặt online",
     "addService": "Thêm dịch vụ · Xong ticket",
+    "chairWaiting": "Đang chờ quầy tính tiền {amount}. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
     "sentToDesk": "Đã xong. Muốn sửa, hãy nhờ quầy hoặc quản lý.",
     "start": "Bắt đầu",
     "starting": "Đang mở…",
