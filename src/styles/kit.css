@@ -268,6 +268,38 @@ select.inp:hover,.sel:hover{border-color:rgba(22,22,26,.22)}
 .dtable td{height:40px;text-align:right;padding:0 14px;border-bottom:1px solid var(--line)}
 .dtable tr:last-child td{border-bottom:0}
 .dtable th:first-child,.dtable td:first-child{text-align:left}
+/* DataTable (Dec 15, Oliver picked): typed columns · person pinned left · money right, $0.00 grey · key 600 · edit = filled box · one quiet action · tap row = details · totals */
+.dt-wrap{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden}
+.dt-scroll{overflow-x:auto}
+.dt{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.dt th{height:40px;padding:0 12px;text-align:right;font-size:12px;font-weight:500;color:var(--ink-soft);border-bottom:1px solid var(--line);white-space:nowrap;background:var(--paper)}
+.dt td{height:56px;padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:400;color:var(--ink)}
+.dt th.l,.dt td.l{text-align:left}
+.dt th.stick,.dt td.stick{position:sticky;left:0;background:var(--paper);z-index:2;box-shadow:1px 0 0 var(--line)}
+.dt td.zero{color:var(--muted)}
+.dt td.dt-key{font-weight:600}
+.dt th.dt-key{color:var(--ink)}
+.dt-flat{background:none;box-shadow:none;border-radius:0}
+.dt td.edit input{width:56px;height:32px;border:0;border-radius:8px;background:var(--fill);text-align:right;padding:0 8px;font:inherit;color:var(--ink)}
+.dt td.act{width:1%}
+.dt td.act > *{opacity:0;transition:opacity var(--t-fast)}
+.dt tbody tr:hover td.act > *,.dt tbody tr.open td.act > *,.dt td.act > :focus-visible{opacity:1}
+.dt tbody tr.tap{cursor:pointer}
+.dt tbody tr:not(.dt-more):hover td{background:var(--surface)}
+.dt tbody tr.open td{background:var(--surface)}
+.dt tfoot td{height:52px;font-weight:600;border-bottom:0;background:var(--paper)}
+.dt tbody tr:last-child td{border-bottom:0}
+.dt tfoot tr td{border-top:1px solid var(--ink-soft)}
+.dt-open{display:block;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.dt-who{display:flex;align-items:center;gap:12px;min-width:160px}
+.dt-who .av{width:32px;height:32px;flex:none}
+.dt-who b{display:block;font-weight:500}
+.dt-m{display:block;font-size:13px;line-height:18px;color:var(--ink-soft)}
+.dt-more > td{background:var(--surface);padding:0;height:auto;text-align:left;white-space:normal}
+.dt-detail{position:sticky;left:0;width:var(--dt-w,100%);box-sizing:border-box}
+.dt-chev{color:var(--ink-soft);font-size:18px;line-height:1}
+.dt-pdetail{background:var(--surface);padding:12px 16px 16px}
+@media (pointer:coarse){.dt td.act > *{opacity:1}}
 /* Mini bar chart: this period (ink) vs last (grey) */
 .minibars{display:flex;align-items:flex-end;gap:10px;height:190px}
 .minibars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}

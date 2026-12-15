@@ -1,7 +1,7 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
-import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import RailAccount from "@/components/RailAccount";
@@ -212,12 +212,97 @@ export const ProgressBar = ({ value, thickness, ink, label }: { value: number; t
     <span style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
   </div>
 );
-export function DataTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
-  return (
+/** Data table (Oliver picked Dec 15, Design System card "DataTable"): typed columns, one look per data type.
+ *  person = photo + name + grey line, pinned left (the row's open button when there are details) · money = right, $0.00 grey ·
+ *  key = the one number that matters (600) · edit = filled box · action = one quiet button, shows on hover (always on touch).
+ *  Tap a row = details under it. Totals row at the bottom. Phones (<600px) with `phone` = one ListRow per row.
+ *  Old use `<DataTable head rows>` (plain table) still works. */
+export type DtType = "text" | "person" | "money" | "key" | "edit" | "action";
+export type DtCol<R> = { key: string; head?: ReactNode; type?: DtType; cell: (r: R) => ReactNode; zero?: (r: R) => boolean; total?: ReactNode; totalAttrs?: Record<string, string | boolean> };
+type DtAttrs = Record<string, string | boolean | undefined>;
+type DtProps<R> = {
+  cols: DtCol<R>[]; rows: R[] | null; rowKey: (r: R) => string;
+  rowAttrs?: (r: R) => DtAttrs; toggleAttrs?: (r: R) => DtAttrs;
+  open?: string | null; onToggle?: (key: string) => void; detail?: (r: R) => ReactNode;
+  phone?: (r: R) => { lead?: ReactNode; title: ReactNode; meta?: ReactNode; value?: ReactNode; valueSub?: ReactNode };
+  totalLabel?: ReactNode; loading?: ReactNode; empty?: ReactNode; className?: string; testId?: string;
+};
+export const DtPerson = ({ name, meta, src }: { name: string; meta?: ReactNode; src?: string }) => (
+  <span className="dt-who"><Avatar name={name} src={src} /><span><b>{name}</b>{meta && <span className="dt-m">{meta}</span>}</span></span>
+);
+export function useNarrow() {
+  const [n, setN] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia?.("(max-width: 599px)"); if (!m) return;
+    const on = () => setN(m.matches); on(); m.addEventListener("change", on); return () => m.removeEventListener("change", on);
+  }, []);
+  return n;
+}
+const dtCls = (t?: DtType) => cx(t === "person" && "l stick", (t === "text") && "l", t === "key" && "dt-key", t === "edit" && "edit", t === "action" && "act");
+export function DataTable<R>(props: { head: string[]; rows: ReactNode[][] } | DtProps<R>) {
+  const narrow = useNarrow();
+  const scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => { // details under a row stay the width you can see, even when the table scrolls sideways
+    const el = scroll.current; if (!el || typeof ResizeObserver === "undefined") return;
+    const set = () => el.style.setProperty("--dt-w", `${el.clientWidth}px`); set();
+    const ro = new ResizeObserver(set); ro.observe(el); return () => ro.disconnect();
+  });
+  if ("head" in props) return (
     <table className="dtable">
-      <thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-      <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+      <thead><tr>{props.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+      <tbody>{props.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
     </table>
+  );
+  const { cols, rows, rowKey, rowAttrs, toggleAttrs, open, onToggle, detail, phone, totalLabel, loading, empty, className, testId } = props;
+  const toggle = (r: R) => onToggle?.(rowKey(r));
+  if (narrow && phone) return (
+    <div className={cx("dt-phone", className)} data-testid={testId}>
+      {rows === null ? <div className="cap">{loading}</div> : rows.length === 0 ? <div className="cap">{empty}</div> : (
+        <div className="lr-list lr-inset">{rows.map((r) => {
+          const k = rowKey(r), p = phone(r), isOpen = open === k;
+          return (
+            <div key={k} className={cx("dt-prow", isOpen && "open")} {...rowAttrs?.(r)}>
+              <ListRow {...p} onClick={detail ? () => toggle(r) : undefined} trail={detail ? <span className="dt-chev" aria-hidden>{isOpen ? "⌃" : "›"}</span> : undefined}
+                aria-expanded={detail ? isOpen : undefined} {...toggleAttrs?.(r)} />
+              {isOpen && detail && <div className="dt-pdetail">{detail(r)}</div>}
+            </div>
+          );
+        })}</div>
+      )}
+    </div>
+  );
+  const span = cols.length;
+  return (
+    <div className={cx("dt-wrap", className)}>
+      <div className="dt-scroll" ref={scroll}>
+        <table className="dt" data-testid={testId}>
+          <thead><tr>{cols.map((c) => <th key={c.key} scope="col" className={dtCls(c.type)}>{c.head}</th>)}</tr></thead>
+          <tbody>
+            {rows === null ? <tr><td colSpan={span} className="l cap">{loading}</td></tr> : rows.length === 0 ? <tr><td colSpan={span} className="l cap">{empty}</td></tr> : rows.map((r) => {
+              const k = rowKey(r), isOpen = open === k;
+              return (
+                <Fragment key={k}>
+                  <tr className={cx(detail && "tap", isOpen && "open")} {...rowAttrs?.(r)}
+                    onClick={detail ? (e) => { if (!(e.target as HTMLElement).closest("input,button,a,select,label")) toggle(r); } : undefined}>
+                    {cols.map((c) => (
+                      <td key={c.key} className={cx(dtCls(c.type), c.zero?.(r) && "zero")}>
+                        {c.type === "person" && detail
+                          ? <button type="button" className="dt-open" aria-expanded={isOpen} onClick={() => toggle(r)} {...toggleAttrs?.(r)}>{c.cell(r)}</button>
+                          : c.cell(r)}
+                      </td>
+                    ))}
+                  </tr>
+                  {isOpen && detail && <tr className="dt-more"><td colSpan={span}><div className="dt-detail">{detail(r)}</div></td></tr>}
+                </Fragment>
+              );
+            })}
+          </tbody>
+          {!!rows?.length && cols.some((c) => c.total != null) && <tfoot><tr>{cols.map((c, i) => (
+            <td key={c.key} className={dtCls(c.type)} {...c.totalAttrs}>{i === 0 ? totalLabel : c.total}</td>
+          ))}</tr></tfoot>}
+        </table>
+      </div>
+    </div>
   );
 }
 /** This period (ink) vs last (grey), heights 0..1. */

@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, Drawer, Field, LeftMenu, ListCard, ListGroup, ListRow, OfflineBanner, PinKeypad, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Avatar, Button, DataTable, Drawer, DtPerson, Field, LeftMenu, ListCard, ListGroup, ListRow, OfflineBanner, PinKeypad, SyncPill, Toast, TopBar } from "@/components/kit";
 import { pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { formatCents, parseDollars } from "@/lib/money";
@@ -243,12 +243,15 @@ export default function CloseDay() {
               {step === "tips" && (
                 <div className="fade cd-col" data-testid="cd-tips">
                   <div className="h2">4 · {t("tipsTitle")}</div>
-                  <table className="cd-table">
-                    <thead><tr><th>{t("staff")}</th><th>{t("cardTips")}</th><th>{t("cashTips")}</th><th>{t("feeOnTips")}</th><th>{t("totalTips")}</th></tr></thead>
-                    <tbody>{sum.tips.length === 0 ? <tr><td colSpan={5} className="cap">{t("noTips")}</td></tr> : sum.tips.map((r) => (
-                      <tr key={r.id}><td>{r.name}</td><td>{$(r.card_cents)}</td><td>{$(r.cash_cents)}</td><td>{$(r.fee_cents)}</td><td><b>{$(r.total_cents)}</b></td></tr>
-                    ))}</tbody>
-                  </table>
+                  <DataTable<(typeof sum.tips)[number]> rows={sum.tips} rowKey={(r) => r.id} empty={t("noTips")}
+                    phone={(r) => ({ lead: <Avatar name={r.name} />, title: r.name, meta: `${t("cardTips")} ${$(r.card_cents)} · ${t("cashTips")} ${$(r.cash_cents)}`, value: $(r.total_cents) })}
+                    cols={[
+                      { key: "who", head: t("staff"), type: "person", cell: (r) => <DtPerson name={r.name} /> },
+                      { key: "card", head: t("cardTips"), type: "money", cell: (r) => $(r.card_cents), zero: (r) => !r.card_cents },
+                      { key: "cash", head: t("cashTips"), type: "money", cell: (r) => $(r.cash_cents), zero: (r) => !r.cash_cents },
+                      { key: "fee", head: t("feeOnTips"), type: "money", cell: (r) => $(r.fee_cents), zero: (r) => !r.fee_cents },
+                      { key: "total", head: t("totalTips"), type: "key", cell: (r) => $(r.total_cents) },
+                    ]} />
                   <div className="cap">{t("tipsNote")}</div>
                   <div style={{ flex: 1 }} />
                   <Button variant="primary" data-testid="cd-finish" disabled={busy} onClick={askClose}>{ownLoginAdmin || demo ? t("closeNow") : t("closeWithPin")}</Button>
