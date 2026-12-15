@@ -6,6 +6,7 @@ import en from "@/i18n/en.json";
 import vi from "@/i18n/vi.json";
 import { registerHandler, startSync } from "@/lib/offline/outbox";
 import DeviceBeat from "@/components/DeviceBeat";
+import AppUpdate from "@/components/AppUpdate";
 import CheckinAlerts from "@/components/CheckinAlerts";
 import OfflineStart from "@/components/OfflineStart";
 import { startLeaveWatch } from "@/lib/motion";
@@ -61,6 +62,7 @@ export default function AppProviders({ children }: { children: React.ReactNode }
       <NextIntlClientProvider locale={lang} messages={MESSAGES[lang]} timeZone="America/Los_Angeles">
         <SupportBanner />
         <DeviceBeat />
+        <AppUpdate />
         <OfflineStart />
         <CheckinAlerts />
         <MotionRoot>{children}</MotionRoot>

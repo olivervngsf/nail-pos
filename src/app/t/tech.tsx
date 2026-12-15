@@ -13,6 +13,7 @@ import { useLang } from "@/components/AppProviders";
 import { PhoneBar, SyncPill } from "@/components/kit";
 import { DEMO_DESK } from "@/lib/desk";
 import { setLive } from "@/lib/checkout/store";
+import TechNews from "./TechNews";
 
 export type TechMe = { salonId: string; salonName: string; id: string; name: string; role: Membership["role"]; live: boolean };
 
@@ -81,6 +82,7 @@ export function TechShell({ title, me, err, action, children }: { title: string;
       {err ? <div className="pbody"><p className="hint err">{err}</p></div>
         : !me ? <div className="pbody" aria-busy="true" />
         : <div className="pbody in">{!me.live && <TestNote />}{children}</div>}
+      {me && <TechNews me={me} />}
       <TechTabs />
     </div>
   );
