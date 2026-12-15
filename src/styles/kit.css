@@ -461,3 +461,38 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 @keyframes lapOnce{0%{opacity:0;--lap-a:0deg}10%{opacity:1}85%{opacity:1}100%{opacity:0;--lap-a:360deg}}
 @keyframes lapSpin{to{--lap-a:360deg}}
 @media (prefers-reduced-motion:reduce){.lap{display:none}.trace-over{animation:none;background:var(--lap-c)}}
+
+/* ---------- List row (Dec 15): ONE row for every list (ListCard + ListRow). Samples: /kit/rows ----------
+   [lead] title / meta ······ value / valueSub [trail]. Meta sits under the title, never under the lead.
+   Card = background + soft shadow, never a border (P2). Title 500, meta 400 (Oliver: not everything bold). */
+.lr-sec{display:flex;flex-direction:column;gap:8px}
+.lr-h{margin:0;font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+.lr-list{display:flex;flex-direction:column}
+.lr-card,.lr-inset{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden}
+.lr{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;position:relative;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;text-decoration:none;line-height:var(--lh,1.5)}
+.lr + .lr::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.lr-card > .lr + .lr::before{left:0}
+.lr-inset > .lr.has-lead + .lr::before,.lr-inset > .lr + .lr.has-lead::before{left:64px}
+.lr-open > .lr{padding-left:0;padding-right:0}
+.lr-open > .lr + .lr::before{left:0}
+.lr-lead{flex:none;display:flex;align-items:center;justify-content:center;width:36px;min-height:36px}
+.lr-lead .av{width:36px;height:36px}
+.lr-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lr-t{font-size:15px;line-height:20px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.lr-m{font-size:13px;line-height:18px;font-weight:400;color:var(--ink-soft)}
+.lr-m.wait{color:var(--orange-text)}.lr-m.ok{color:var(--jade-text)}.lr-m.bad{color:var(--red-text)}
+.lr-v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;max-width:50%}
+.lr-vv{font-size:15px;line-height:20px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lr-vs{font-size:13px;line-height:18px;color:var(--ink-soft);white-space:nowrap}
+.lr-tr{flex:none;display:flex;align-items:center;gap:8px}
+.lr-chev{flex:none;color:var(--muted);font-size:18px;line-height:1}
+.lr.minus .lr-vv{color:var(--jade-text)}
+.lr.total .lr-t{font-weight:600}.lr.total .lr-vv{font-weight:700;font-size:17px}
+.lr.total::before{left:0 !important;background:var(--ink-soft) !important;opacity:.35}
+.lr.hero{min-height:72px}
+.lr.hero .lr-vv{font-size:28px;line-height:34px;font-weight:700}
+.lr.tap{cursor:pointer;transition:background var(--t-fast) var(--ease)}
+.lr.tap:hover{background:var(--fill)}
+.lr.tap:focus-visible{outline:2px solid var(--ring,var(--ink));outline-offset:-2px}
+@media (pointer:coarse){.lr{min-height:60px}.lr.tap:hover{background:none}.lr.tap:active{background:var(--fill)}}
+@media (max-width:599px){.lr-v{max-width:45%}}

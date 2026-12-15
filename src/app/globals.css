@@ -3431,3 +3431,22 @@ a.tc-free:hover { background: var(--fill); }
   .ck-next.ck-pin { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; margin-top: 40px; background: var(--paper); box-shadow: 0 0 0 16px var(--paper), 0 48px 0 16px var(--paper), 0 -17px 0 0 var(--line); }
   .ck-next.ck-pin > .btn { height: 56px !important; }
 }
+
+/* ---------- Design kit · List rows board (/kit/rows, Dec 15) ---------- */
+.kr-main{padding:24px;display:flex;flex-direction:column;gap:40px;max-width:1120px}
+.kr-sum{display:flex;flex-direction:column;gap:12px}
+.kr-lead{margin:0;font-size:16px;line-height:1.5;max-width:68ch}
+.kr-facts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5;max-width:76ch}
+.kr-pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--surface);padding:10px 0}
+.kr-pair{display:flex;flex-direction:column;gap:14px}
+.kr-pair-h{display:flex;flex-direction:column;gap:2px}
+.kr-name{margin:0;font-size:18px;line-height:24px;font-weight:600}
+.kr-pair-h .cap{margin:0}
+.kr-problem{color:var(--ink)}
+.kr-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.kr-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kr-col > .lr-sec + .lr-sec{margin-top:16px}
+.kr-lbl{font-size:12px;line-height:16px;font-weight:500;color:var(--ink-soft)}
+.kr-lbl.kr-new{color:var(--jade-text)}
+.kr-anat{display:flex;flex-direction:column;gap:12px;max-width:560px}
+@media (max-width:899px){.kr-cols{grid-template-columns:1fr;gap:16px}.kr-main{padding:16px}}

@@ -124,6 +124,45 @@ export function Row({ size, title, sub, right, className, ...p }: Omit<React.HTM
     </div>
   );
 }
+/* ---------- list row (Dec 15, "one row for every list": proposal on /kit/rows) ----------
+ * ONE anatomy: [lead] title / meta ·········· value / valueSub [trail]
+ * - lead = avatar or icon; meta always sits under the TITLE, never under the lead.
+ * - value = money / time / tag, right, tabular, baseline with the title.
+ * - kind "total" = hairline above + bold value; kind "hero" = the value is the big number (tip, total due).
+ * - look: "card" (white card, hairlines), "open" (no card, hairlines on the page), "inset" (card, hairline starts at the title). */
+export type ListLook = "card" | "open" | "inset";
+export function ListCard({ look = "card", title, className, children, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title"> & { look?: ListLook; title?: ReactNode }) {
+  return (
+    <section className={cx("lr-sec", className)} {...p}>
+      {title && <h3 className="lr-h">{title}</h3>}
+      <div className={cx("lr-list", `lr-${look}`)}>{children}</div>
+    </section>
+  );
+}
+export function ListRow({ lead, title, meta, value, valueSub, trail, kind, tone, href, onClick, className, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title" | "onClick"> & {
+  lead?: ReactNode; title: ReactNode; meta?: ReactNode; value?: ReactNode; valueSub?: ReactNode; trail?: ReactNode;
+  kind?: "total" | "hero" | "minus"; tone?: "wait" | "ok" | "bad"; href?: string; onClick?: () => void;
+}) {
+  const body = (
+    <>
+      {lead && <span className="lr-lead">{lead}</span>}
+      <span className="lr-main">
+        <span className="lr-t">{title}</span>
+        {meta && <span className={cx("lr-m", tone)}>{meta}</span>}
+      </span>
+      {(value != null || valueSub) && <span className="lr-v">
+        {value != null && <span className="lr-vv num" data-count={kind === "hero" ? "hero" : undefined}>{value}</span>}
+        {valueSub && <span className="lr-vs">{valueSub}</span>}
+      </span>}
+      {trail && <span className="lr-tr">{trail}</span>}
+      {href && !trail && <span className="lr-chev" aria-hidden>›</span>}
+    </>
+  );
+  const cls = cx("lr", kind, lead ? "has-lead" : null, (href || onClick) && "tap", className);
+  if (href) return <Link href={href} className={cls} {...(p as React.HTMLAttributes<HTMLAnchorElement>)}>{body}</Link>;
+  if (onClick) return <button type="button" className={cls} onClick={onClick} {...(p as React.HTMLAttributes<HTMLButtonElement>)}>{body}</button>;
+  return <div className={cls} {...(p as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>;
+}
 /* ---------- settings rows (Dec 13, "Settings like Claude": DESIGN.md R1–R5) ---------- */
 /** One settings section: a plain heading (no card, no ALL CAPS) + optional grey lead line + its rows. */
 export function SettingSection({ title, lead, children, className, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title"> & { title?: ReactNode; lead?: ReactNode }) {
