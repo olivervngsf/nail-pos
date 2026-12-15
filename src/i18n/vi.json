@@ -3000,7 +3000,19 @@
     "freeSlot": "Trống {from} – {to}",
     "sFinished": "Xong · chờ tính tiền",
     "sOver": "Quá {time}",
-    "sMessaged": "Đã nhắn, chưa trả lời"
+    "sMessaged": "Đã nhắn, chưa trả lời",
+    "range_today": "Hôm nay",
+    "range_yesterday": "Hôm qua",
+    "range_week": "Tuần này",
+    "range_last": "Tuần trước",
+    "range_month": "Tháng này",
+    "range_lastMonth": "Tháng trước",
+    "rangePrev": "Ngày trước",
+    "rangeNext": "Ngày sau",
+    "openCalendar": "Mở lịch của tôi",
+    "backToday": "Về hôm nay",
+    "noEarningsWhy": "Không có phiếu đã trả nào có tên bạn vào {dates}.",
+    "ticketsN": "{n} phiếu"
   },
   "go": {
     "title": "Cài thiết bị này",
