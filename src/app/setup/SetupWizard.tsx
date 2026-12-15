@@ -16,12 +16,12 @@ import { applyPrefill, type InviteFacts } from "@/lib/onboarding/prefill";
 import { dropQueued } from "@/lib/offline/outbox";
 import { queueSave, withIds } from "./sync";
 import { importMenu, shrinkPhoto } from "./menuImport";
-import { DataTable, Dialog, Segmented, SyncPill, TimePicker, type DtCol } from "@/components/kit";
+import { DataTable, Dialog, ListCard, ListRow, Segmented, SyncPill, TimePicker, type DtCol } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { useStored } from "@/lib/useStored";
 import { addressOk, parseAddress } from "@/lib/stripe/address";
 import {
-  STEPS, STATES, fmtHours, fmtPhone, fmtTime, initials, newInviteCode, phoneOk, toMin,
+  STEPS, STATES, fmtHours, fmtPhone, fmtTime, hoursSummary, initials, newInviteCode, phoneOk, toMin,
   type PayType, type Service,
 } from "@/lib/onboarding/data";
 import { initialSetup, SETUP_KEY, type NewStaff, type SetupState } from "./state";
@@ -282,77 +282,118 @@ export function stepStatus(s: SetupState, i: number, t: T): { text: string; good
 
 const DAYS_VI: Record<string, string> = { Mon: "T2", Tue: "T3", Wed: "T4", Thu: "T5", Fri: "T6", Sat: "T7", Sun: "CN" };
 
-/* 1. Your salon */
-const SalonInfo: StepView = ({ s, set, say, t, lang }) => {
+/* 1. Your salon
+   Dec 15 (Oliver: "use Twenty + design rules on this page"): a filled-in fact = one quiet row, tap it to fix it
+   (Twenty record view; recognition over recall, cognitive load). Empty or wrong = the field stays open.
+   State follows the address (Tesler). Hours = one summary line until you open them (progressive disclosure).
+   One coloured note at most (Von Restorff); the state's tip rule is a grey line under State. */
+const SalonInfo: StepView = (p) => {
+  const { s, t, lang } = p;
   const day = (d: string) => (lang === "vi" ? DAYS_VI[d] ?? d : d);
   const badDay = s.hours.find((h) => h.on && toMin(h.close) <= toMin(h.open));
   // Card readers + texting registration need a full address (street, city, ZIP).
-  const addr = parseAddress(s.address, s.state);
-  const addrOk = addressOk(addr);
+  const addrOk = addressOk(parseAddress(s.address, s.state));
   const need = !s.salonName.trim() ? t("need.name")
     : !s.address.trim() ? t("need.address")
     : !addrOk ? t("need.zip")
     : badDay ? t("need.hours", { day: day(badDay.day) })
     : undefined;
-  const field = (k: "salonName" | "salonPhone" | "address", label: string, extra: Partial<React.InputHTMLAttributes<HTMLInputElement>> = {}) => (
-    <div>
+  const known = (s.fromInvite ?? []).some((k) => k === "salonName" || k === "address" || k === "salonPhone");
+  return [{ label: known ? t("next.looksRight") : t("next.menu"), need }, <SalonForm key="salon" {...p} known={known} day={day} />];
+};
+
+const STATE_NAMES: Record<string, string> = { CA: "California", NY: "New York", TX: "Texas", FL: "Florida", WA: "Washington", NV: "Nevada", AZ: "Arizona", OR: "Oregon", MN: "Minnesota", IL: "Illinois", GA: "Georgia", NJ: "New Jersey", PA: "Pennsylvania", MA: "Massachusetts", VA: "Virginia", NC: "North Carolina", CO: "Colorado", MI: "Michigan", OH: "Ohio", MD: "Maryland" };
+type FactKey = "salonName" | "salonPhone" | "address" | "state" | "hours";
+function SalonForm({ s, set, say, t, known, day }: StepProps & { known: boolean; day: (d: string) => string }) {
+  const addr = parseAddress(s.address, s.state);
+  const addrOk = addressOk(addr);
+  const badDay = s.hours.find((h) => h.on && toMin(h.close) <= toMin(h.open));
+  // Open = being typed in. A fact with nothing in it (or that needs fixing) is always open.
+  const [open, setOpen] = useState<FactKey | null>(null);
+  const isOpen = (k: FactKey) => open === k
+    || (k === "salonName" && !s.salonName.trim())
+    || (k === "address" && !addrOk)
+    || (k === "hours" && !!badDay);
+  // The address knows the state: keep them in step (a typed "…, NV 89501" sets Nevada).
+  useEffect(() => {
+    const st = addr.state?.toUpperCase();
+    if (addrOk && st && STATES[st] && st !== s.state) set((x) => ({ ...x, state: st }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addrOk, addr.state]);
+  const close = () => setOpen(null);
+  const input = (k: "salonName" | "salonPhone" | "address", label: string, extra: Partial<React.InputHTMLAttributes<HTMLInputElement>> = {}) => (
+    <div className="sf-edit" data-testid={`fact-edit-${k}`}>
       <label className="lbl" htmlFor={k}>{label}</label>
-      <input className="inp" id={k} value={s[k]} {...extra}
-        onChange={(e) => set((p) => ({ ...p, [k]: k === "salonPhone" ? fmtPhone(e.target.value) : e.target.value }))} />
+      <input className="inp" id={k} value={s[k]} autoFocus={open === k} {...extra}
+        onFocus={() => setOpen(k)}
+        // Close a beat later: the tap that blurred it may be opening the next line (no jump under the finger).
+        onBlur={() => setTimeout(() => setOpen((o) => (o === k ? null : o)), 180)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") (e.target as HTMLInputElement).blur(); }}
+        onChange={(e) => set((x) => ({ ...x, [k]: k === "salonPhone" ? fmtPhone(e.target.value) : e.target.value }))} />
     </div>
   );
-  const known = (s.fromInvite ?? []).some((k) => k === "salonName" || k === "address" || k === "salonPhone");
-  return [{ label: known ? t("next.looksRight") : t("next.menu"), need }, <>
+  const row = (k: FactKey, label: string, value: React.ReactNode, meta?: React.ReactNode) => (
+    <ListRow key={k} title={label}
+      meta={value || meta ? <>{value ? <span className="sf-val-m">{value}</span> : null}{meta ? <span className="sf-meta">{meta}</span> : null}</> : undefined}
+      trail={<><span className="sf-val">{value}</span><span className="sf-chev" aria-hidden="true">›</span></>} onClick={() => setOpen(k)}
+      data-testid={`fact-${k}`} aria-label={`${label}: change`} />
+  );
+  return <>
     <H1>{t("salon.title")}</H1>
     {known && <div className="note" data-testid="from-invite">{t("salon.fromInvite")}</div>}
-    <div className="grid2" style={{ gap: 16 }}>
-      {field("salonName", t("salon.name"), { autoComplete: "organization" })}
-      {field("salonPhone", t("salon.phone"), { inputMode: "tel", autoComplete: "tel" })}
-      <div>
-        {field("address", t("salon.address"), { autoComplete: "street-address" })}
-        <div className="hint" data-testid="setup-address-check" style={{ color: addrOk || !s.address.trim() ? undefined : "var(--orange-text)" }}>
+    <ListCard className="sf-card">
+      {isOpen("salonName") ? input("salonName", t("salon.name"), { autoComplete: "organization" }) : row("salonName", t("salon.name"), s.salonName)}
+      {isOpen("salonPhone") || !s.salonPhone.trim()
+        ? input("salonPhone", t("salon.phone"), { inputMode: "tel", autoComplete: "tel" })
+        : row("salonPhone", t("salon.phone"), s.salonPhone)}
+      {isOpen("address") ? <div className="sf-edit">
+        {input("address", t("salon.address"), { autoComplete: "street-address" })}
+        <div className="hint" data-testid="setup-address-check" style={{ color: s.address.trim() && !addrOk ? "var(--orange-text)" : undefined }}>
           {addrOk ? `✓ ${addr.line1}, ${addr.city}, ${addr.state} ${addr.postal_code}` : t("salon.addressHint")}
         </div>
-      </div>
-      <div>
+      </div> : row("address", t("salon.address"), s.address, <span data-testid="setup-address-check">✓ {t("salon.addressOk")}</span>)}
+      {open === "state" ? <div className="sf-edit">
         <label className="lbl" htmlFor="st">{t("salon.state")}</label>
-        <select className="inp" id="st" value={s.state} onChange={(e) => set((p) => ({ ...p, state: e.target.value }))}>
+        <select className="inp" id="st" value={s.state} autoFocus onBlur={() => setTimeout(() => setOpen((o) => (o === "state" ? null : o)), 180)}
+          onChange={(e) => { set((x) => ({ ...x, state: e.target.value })); close(); }}>
           {Object.keys(STATES).map((k) => <option key={k}>{k}</option>)}
         </select>
-      </div>
-    </div>
-    <div className="note">{STATES[s.state]}</div>
-    <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span className="lbl" style={{ flex: 1, margin: 0 }}>{t("salon.hours")}</span>
-        <button type="button" className="btn sm" onClick={() => {
-          const m = s.hours[0];
-          set((p) => ({ ...p, hours: p.hours.map((h) => (h.on ? { ...h, open: m.open, close: m.close } : h)) }));
-          say(t("salon.copied", { from: fmtTime(m.open), to: fmtTime(m.close) }));
-        }}>{t("salon.copyMon")}</button>
-      </div>
-      <div className="group" style={{ marginTop: 6 }}>
-        {s.hours.map((h, i) => {
-          const upd = (v: Partial<typeof h>) => set((p) => ({ ...p, hours: p.hours.map((x, j) => (j === i ? { ...x, ...v } : x)) }));
-          const bad = h.on && toMin(h.close) <= toMin(h.open);
-          return (
-            <div className="row hrow" key={h.day} style={{ padding: "6px 16px", opacity: h.on ? 1 : 0.55 }}>
-              <span style={{ width: 40, fontWeight: 500 }}>{day(h.day)}</span>
-              <button type="button" className={`sw ${h.on ? "on" : ""}`} role="switch" aria-checked={h.on} aria-label={`${h.day} open`} onClick={() => upd({ on: !h.on })} />
-              {h.on ? <>
-                <TimePicker className="tm" label={`${h.day} opens`} value={h.open} bad={bad} onChange={(v) => upd({ open: v })} />
-                <span className="cap">{t("salon.to")}</span>
-                <TimePicker className="tm" label={`${h.day} closes`} value={h.close} min={h.open} bad={bad} onChange={(v) => upd({ close: v })} />
-                {bad ? <span className="hint err" style={{ margin: 0 }}>{t("salon.badDay")}</span> : <span className="cap hl">{fmtHours(h)}</span>}
-              </> : <span className="cap">{t("salon.closed")}</span>}
-            </div>
-          );
-        })}
-      </div>
-      <div className="cap" style={{ marginTop: 6 }}>{t("salon.hoursNote")}</div>
-    </div>
-  </>];
-};
+        <div className="hint">{STATES[s.state]}</div>
+      </div> : row("state", t("salon.state"), STATE_NAMES[s.state] ?? s.state, STATES[s.state])}
+      {isOpen("hours") ? <div className="sf-edit" data-testid="fact-edit-hours">
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span className="lbl" style={{ flex: 1, margin: 0 }}>{t("salon.hours")}</span>
+          <button type="button" className="btn sm" onClick={() => {
+            const m = s.hours[0];
+            set((x) => ({ ...x, hours: x.hours.map((h) => (h.on ? { ...h, open: m.open, close: m.close } : h)) }));
+            say(t("salon.copied", { from: fmtTime(m.open), to: fmtTime(m.close) }));
+          }}>{t("salon.copyMon")}</button>
+          {!badDay && <button type="button" className="btn sm" onClick={close} data-testid="hours-done">{t("salon.hoursDone")}</button>}
+        </div>
+        <div className="group" style={{ marginTop: 6 }}>
+          {s.hours.map((h, i) => {
+            const upd = (v: Partial<typeof h>) => set((x) => ({ ...x, hours: x.hours.map((y, j) => (j === i ? { ...y, ...v } : y)) }));
+            const bad = h.on && toMin(h.close) <= toMin(h.open);
+            return (
+              <div className="row hrow" key={h.day} style={{ padding: "6px 16px", opacity: h.on ? 1 : 0.55 }}>
+                <span style={{ width: 40, fontWeight: 500 }}>{day(h.day)}</span>
+                <button type="button" className={`sw ${h.on ? "on" : ""}`} role="switch" aria-checked={h.on} aria-label={`${h.day} open`} onClick={() => upd({ on: !h.on })} />
+                {h.on ? <>
+                  <TimePicker className="tm" label={`${h.day} opens`} value={h.open} bad={bad} onChange={(v) => upd({ open: v })} />
+                  <span className="cap">{t("salon.to")}</span>
+                  <TimePicker className="tm" label={`${h.day} closes`} value={h.close} min={h.open} bad={bad} onChange={(v) => upd({ close: v })} />
+                  {bad ? <span className="hint err" style={{ margin: 0 }}>{t("salon.badDay")}</span> : <span className="cap hl">{fmtHours(h)}</span>}
+                </> : <span className="cap">{t("salon.closed")}</span>}
+              </div>
+            );
+          })}
+        </div>
+        <div className="cap" style={{ marginTop: 6 }}>{t("salon.hoursNote")}</div>
+      </div> : row("hours", t("salon.hours"), null, hoursSummary(s.hours, day, t("salon.closed")))}
+    </ListCard>
+    {!known && <div className="cap">{t("salon.tapToFix")}</div>}
+  </>;
+}
 
 /* 2. Menu */
 const Services: StepView = ({ s, set, say, next, t }) => {
@@ -445,10 +486,11 @@ const Services: StepView = ({ s, set, say, next, t }) => {
       {ways.map(([k, w]) => (
         <button key={k} type="button" className={`pick ${s.svcWay === k ? "on" : ""}`} aria-pressed={s.svcWay === k} onClick={() => set((p) => ({ ...p, svcWay: k }))}>
           <b>{t(`menu.${w}`)}</b><span className="cap">{t(`menu.${w}Sub`)}</span>
+          {s.svcWay === k && <span className="pick-ck" aria-hidden="true">✓</span>}
         </button>
       ))}
     </div>
-    {s.svcWay === "link" && <div><label className="lbl" htmlFor="url">{t("menu.website")}</label><input className="inp" id="url" inputMode="url" value={s.website} onChange={(e) => set((p) => ({ ...p, website: e.target.value }))} /><div className="hint">{t("menu.websiteHint")}</div></div>}
+    {s.svcWay === "link" && <div><label className="lbl" htmlFor="url">{t("menu.website")}</label><input className="inp" id="url" inputMode="url" placeholder="yoursalon.com/services" value={s.website} onChange={(e) => set((p) => ({ ...p, website: e.target.value }))} /></div>}
     {s.svcWay === "photo" && <PhotoPick t={t} onPick={() => set((p) => ({ ...p }))} />}
     {s.svcWay !== "tpl" && (SMS_ON
       ? <div className="cap">{t("menu.readNote")}</div>

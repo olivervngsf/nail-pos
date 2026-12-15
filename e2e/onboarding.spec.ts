@@ -77,6 +77,7 @@ test("salon info: closing before opening says what to fix on the button", async 
   await page.getByRole("button", { name: "Verify" }).click();
   await page.fill("#salonName", "Mai Nails");
   await page.fill("#address", "1550 S Bascom Ave, Campbell, CA 95008");
+  await page.getByTestId("fact-hours").click(); // hours = one summary line until opened
   // Closing list only offers times after opening (short scroll list, not the browser's whole-screen list).
   await page.getByLabel("Mon closes").click();
   const list = page.getByRole("listbox", { name: "Mon closes" });

@@ -4165,7 +4165,7 @@
       "team": "Next: team · {n} services",
       "invite": "{n, plural, one {Send # invite} other {Send # invites}} · Finish",
       "later": "Finish · invite later",
-      "looksRight": "Looks right · Next: menu"
+      "looksRight": "Looks right"
     },
     "salon": {
       "title": "Your salon",
@@ -4181,7 +4181,10 @@
       "badDay": "Closes before it opens",
       "closed": "Closed",
       "hoursNote": "Booking page, calendar and reminders use these hours. Holidays: Settings · Salon info.",
-      "fromInvite": "We filled this in from our call. Check it, fix anything, then tap Looks right."
+      "fromInvite": "We filled this in from our call. Tap any line to fix it.",
+      "addressOk": "Card readers and texting can use it",
+      "hoursDone": "Done",
+      "tapToFix": "Tap any line to change it."
     },
     "menu": {
       "title": "Your menu",
