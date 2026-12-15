@@ -86,17 +86,18 @@ button:disabled { cursor: not-allowed; }
 .okmark { width: 56px; height: 56px; border-radius: 50%; background: var(--jade); color: var(--paper); display: flex; align-items: center; justify-content: center; font-size: 28px; flex: none; }
 .okmark.lg { width: 72px; height: 72px; font-size: 34px; }
 .pill .dot.off { background: var(--orange); }
-/* service table (setup) */
-.svc { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.svc th { height: 36px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-soft); padding: 0 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); }
-.svc td { height: 44px; padding: 0 4px; border-bottom: 1px solid var(--line); }
-.svc .r { text-align: right; }
+/* Setup menu check = kit DataTable (Dec 15): head sticks while the box scrolls; boxes fill the cell. */
+.svc-dt .dt-scroll { overflow: visible; }
+.svc-dt .dt th { position: sticky; top: 0; z-index: 3; }
+.svc-dt .dt td { padding: 4px; }
+.svc-dt .svc-c-on { width: 36px; } .svc-dt .svc-c-cat { width: 140px; } .svc-dt .svc-c-min { width: 80px; } .svc-dt .svc-c-price { width: 124px; }
+.svc-dt tr.svc-off td:not(.act) > * { opacity: .4; }
 .ed { width: 100%; height: 36px; border: 1px solid transparent; border-radius: 8px; background: transparent; padding: 0 8px; font: inherit; color: inherit; }
 .ed:hover { border-color: var(--line); background: var(--paper); }
 .ed:focus { border-color: var(--ink); background: var(--paper); outline: none; }
 .ed.r { text-align: right; }
 .ed.flag { border-color: #f0a36b; background: #fff6ef; }
-@media (max-width: 640px) { .svc .cat { display: none; } }
+@media (max-width: 640px) { .svc-dt .cat { display: none; } }
 /* open-hours rows (setup) */
 .hrow .tm { width: 130px; height: 40px; font-size: 15px; padding: 0 10px; }
 @media (max-width: 640px) {
@@ -1061,13 +1062,8 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 .po-detail{padding:14px 18px 16px 30px;display:flex;flex-direction:column;gap:12px}
 .po-facts{display:flex;flex-wrap:wrap;gap:24px}
 .po-facts>div{display:flex;flex-direction:column;gap:2px}
-.po-tix{width:100%;border-collapse:collapse}
-.po-tix th,.po-tix td{font-size:13px;line-height:18px;padding:10px 8px;text-align:right;vertical-align:middle;border-bottom:1px solid var(--line)}
-.po-tix th{padding-top:6px;padding-bottom:6px}
-.po-tix td .cap{display:block;margin-top:2px}
-.po-tix tbody tr:last-child td{border-bottom:0}
-.po-tix th:first-child,.po-tix td:first-child{text-align:left;padding-left:0}
-.po-tix th{font-weight:600;color:var(--ink-soft);font-size:11px}
+.po-tix .po-tsvc{white-space:normal;min-width:180px}
+.po-tix .dt th{background:none}
 @media print{.dt-more{display:none}}
 
 /* iPad held upright (600–899 px): keep the left menu; only phones hide it. */
@@ -1856,10 +1852,7 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 .sp-check .lbl2 { font-weight: 600; }
 .sp-big { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -0.02em; }
 .sp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.sp-list { width: 100%; border-collapse: collapse; font-size: 14px; }
-.sp-list th, .sp-list td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); }
-.sp-list th { font-size: 12px; color: var(--ink-soft); font-weight: 600; border-top: 0; }
-.sp-list .r { text-align: right; }
+.sp-dt .sp-err { white-space: normal; }
 .sp-bars { display: flex; gap: 3px; align-items: flex-end; height: 60px; }
 .sp-bars i { flex: 1; border-radius: 2px; background: var(--st-good); min-height: 2px; display: block; }
 .sp-bars i.is-promo { background: #7048E8; }
@@ -1873,7 +1866,6 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
   .sp-check { grid-template-columns: 20px minmax(0, 1fr); row-gap: 2px; }
   .sp-check > :nth-child(3) { grid-column: 2; }
   .sp-check > :nth-child(4) { grid-column: 2; }
-  .sp-list { font-size: 13px; }
 }
 
 /* Clients version C (test route /clients-ver-c): table + profile drawer */
@@ -3066,23 +3058,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cl4-clear { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 4px; }
 .cl4-card { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
 .cl4-scroll { flex: 1; min-height: 0; overflow: auto; }
-.cl4-tt { width: 100%; border-collapse: collapse; font-size: 14px; }
-.cl4-tt th { position: sticky; top: 0; z-index: 1; height: 36px; padding: 0 12px; background: var(--paper); border-bottom: 1px solid var(--line); text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
-.cl4-tt td { height: 44px; padding: 0 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.cl4-tt .r { text-align: right; }
-.cl4-tt .w-no { width: 64px; }
-.cl4-tt tbody tr { cursor: pointer; transition: background var(--t-fast); }
-.cl4-tt tbody tr:hover { background: var(--surface); }
-.cl4-tt tbody tr.on { background: var(--fill); }
-.cl4-tt tbody tr.on > td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
-.cl4-tt tbody tr:focus-visible { outline: 2px solid var(--jade); outline-offset: -2px; }
+/* Clients list = kit DataTable (Dec 15): the card scrolls both ways, so the table's own sideways scroller steps aside and the head sticks. */
+.cl4-dt .dt-scroll { overflow: visible; }
+.cl4-dt .dt th { position: sticky; top: 0; z-index: 3; }
+.cl4-dt .w-no { width: 64px; }
 .cl4-name { font-weight: 600; }
 .cl4-who { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .cl4-carec { max-width: 240px; min-width: 120px; padding: 0 8px !important; }
 .cl4-care { display: block; width: 100%; max-width: 240px; height: 30px; padding: 0 6px; border: 1px solid transparent; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; color: var(--ink-soft); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
 .cl4-care:hover { border-color: var(--line); background: var(--paper); }
 .cl4-care.empty { color: var(--muted); opacity: 0; }
-.cl4-tt tr:hover .cl4-care.empty, .cl4-care.empty:focus-visible { opacity: 1; }
+.cl4-dt tr:hover .cl4-care.empty, .cl4-care.empty:focus-visible { opacity: 1; }
 .cl4-care-in { width: 100%; max-width: 240px; height: 30px; padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--paper); outline: 0; }
 .cl4-empty { padding: 20px 16px; }
 .cl4-foot { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-top: 1px solid var(--line); font-size: 12px; flex: none; white-space: nowrap; overflow: hidden; }
@@ -3156,7 +3142,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .btn.act-ic { width: 30px; padding: 0; }
 .btn.act-ic:disabled { opacity: .4; cursor: default; }
 @media (pointer: coarse) { .btn.act-sm { height: 36px; padding: 0 12px; font-size: 14px; } .btn.act-ic { width: 44px; height: 44px; } }
-.cl4-tt tbody tr { caret-color: transparent; }
 .cpx-h { flex-wrap: nowrap; gap: 8px; }
 .cpx-h .cpx-nav { flex: none; }
 .cpx-who { flex-wrap: wrap; }

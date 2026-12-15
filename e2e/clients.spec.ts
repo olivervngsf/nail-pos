@@ -149,7 +149,7 @@ test("clients table: views, filters, sort, columns, care note in the row", async
   await page.getByTestId("chip-cols").click();
   await page.getByTestId("col-phone").click();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".cl4-tt th", { hasText: "Phone" })).toHaveCount(0);
+  await expect(page.locator("[data-testid=clients-table] th", { hasText: "Phone" })).toHaveCount(0);
   // Care note changed right in the row, then shown in the side panel.
   const jen = rows.filter({ hasText: "Jen Park" });
   await jen.getByTestId("care-cell").click();

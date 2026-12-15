@@ -6,7 +6,7 @@
 // `?c=<id>`, ‹ › walks the shown order); "Open full page ↗" = /clients/<id>.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Chip, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar } from "@/components/kit";
+import { Button, Chip, DataTable, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar, type DtCol } from "@/components/kit";
 import { DateRangePicker, addDaysIso } from "@/components/kit/DatePicker";
 import { getProfile, isDesk, last4, listClients, setCare, useWho, type ClientList, type ClientRow, type Profile } from "@/lib/clients";
 import { COLS, SORTS, SPENT_STEPS, VIEWS, daysAgo, narrow, readCols, readSort, serverFilter, sortRows, statusOf, summary, techsOf, type Col, type Narrow, type Sort, type View } from "@/lib/clientsView";
@@ -235,31 +235,21 @@ export default function ClientsPage() {
           {wide ? (
             <div className="card cl4-card" aria-busy={!list}>
               <div className="cl4-scroll">
-                <table className="cl4-tt">
-                  <thead><tr>
-                    {show("no") && <th className="w-no">{colLabel.no}</th>}
-                    <th>{t("colClient")}</th>
-                    {COLS.filter((c) => c !== "no" && show(c)).map((c) => <th key={c} className={c === "visits" || c === "spent" ? "r" : undefined}>{colLabel[c]}</th>)}
-                  </tr></thead>
-                  <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.id} className={sel === r.id ? "on" : undefined} tabIndex={0} data-testid="client-row" aria-current={sel === r.id ? "true" : undefined}
-                        onMouseDown={(e) => { if (e.target instanceof HTMLElement && !e.target.closest("input,button,a")) e.preventDefault(); }}
-                        onClick={() => setSel(r.id)} onKeyDown={(e) => { if (e.target !== e.currentTarget) return;
-                          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel(r.id); }
-                          if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ((e.key === "ArrowDown" ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling) as HTMLElement | null)?.focus(); } }}>
-                        {show("no") && <td className="cap num">{r.number ?? ""}</td>}
-                        <td className="cl4-who">{name(r)}</td>
-                        {show("phone") && <td className="num">{r.phone ? `••${last4(r.phone)}` : <span className="cap">{t("noPhone")}</span>}</td>}
-                        {show("last") && <td>{lastWord(r.last_visit)}</td>}
-                        {show("tech") && <td>{r.usual_staff ?? <span className="cap">—</span>}</td>}
-                        {show("visits") && <td className="r num">{r.visits}</td>}
-                        {show("spent") && <td className="r num">{usd(r.spent ?? 0)}</td>}
-                        {show("care") && <td className="cl4-carec">{care(r)}</td>}
-                        {show("status") && <td>{status(r)}</td>}
-                      </tr>))}
-                  </tbody>
-                </table>
+                {rows.length > 0 && <DataTable<ClientRow> className="dt-flat dt-sm cl4-dt" testId="clients-table" rows={rows} rowKey={(r) => r.id}
+                  selected={sel} onRow={(r) => setSel(r.id)} rowAttrs={() => ({ "data-testid": "client-row" })}
+                  cols={[
+                    ...(show("no") ? [{ key: "no", head: colLabel.no, type: "text" as const, cls: "cap w-no", cell: (r: ClientRow) => r.number ?? "" }] : []),
+                    { key: "who", head: t("colClient"), type: "text" as const, cls: "cl4-who", cell: (r: ClientRow) => name(r) },
+                    ...COLS.filter((c) => c !== "no" && show(c)).map((c): DtCol<ClientRow> => ({
+                      phone: { key: c, head: colLabel[c], type: "text", cell: (r: ClientRow) => r.phone ? `••${last4(r.phone)}` : <span className="cap">{t("noPhone")}</span> },
+                      last: { key: c, head: colLabel[c], type: "text", cell: (r: ClientRow) => lastWord(r.last_visit) },
+                      tech: { key: c, head: colLabel[c], type: "text", cell: (r: ClientRow) => r.usual_staff ?? <span className="cap">—</span> },
+                      visits: { key: c, head: colLabel[c], cell: (r: ClientRow) => r.visits },
+                      spent: { key: c, head: colLabel[c], type: "money", cell: (r: ClientRow) => usd(r.spent ?? 0) },
+                      care: { key: c, head: colLabel[c], type: "text", cls: "cl4-carec", cell: (r: ClientRow) => care(r) },
+                      status: { key: c, head: colLabel[c], type: "text", cell: (r: ClientRow) => status(r) },
+                    } as Record<string, DtCol<ClientRow>>)[c]),
+                  ]} />}
                 {list && !rows.length && <div className="cl4-empty cap">{narrowed ? <>{t("noMatch")} · <button type="button" className="cl4-clear" onClick={() => { setN({}); setLastKey("any"); }}>{t("clearAll")}</button></> : q ? t("noneFound") : t("none")}</div>}
               </div>
               <div className="cl4-foot cap num" data-testid="clients-foot">
