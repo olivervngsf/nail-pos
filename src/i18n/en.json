@@ -1527,7 +1527,8 @@
     "paidTag": "Paid",
     "hereTag": "Here",
     "gone": "This booking was removed. Pull down to refresh.",
-    "backCal": "Back to my calendar"
+    "backCal": "Back to my calendar",
+    "backHome": "Back to Home"
   },
   "bookSettings": {
     "title": "Booking page",

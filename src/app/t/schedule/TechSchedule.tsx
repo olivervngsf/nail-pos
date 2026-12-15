@@ -338,7 +338,9 @@ function Week({ start, list, onPick }: { start: string; list: Appt[]; onPick: (d
   </>;
 }
 
-function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () => void }) {
+/** Booking details sheet. Shared by Calendar and Home (Oliver, Dec 15: tapping the next client on Home must not jump to
+ *  Calendar). `from="home"` = Change / Cancel / Add come back to Home (DESIGN.md F3). */
+export function Details({ a, me, onClose, from = "cal" }: { a: Appt; me: TechMe | null; onClose: () => void; from?: "cal" | "home" }) {
   const t = useTranslations("tech");
   const tb = useTranslations("staffBook");
   // Change / Cancel my own booking (Dec 13): same switches + paid lock as My day; the steps live on /t/book.
@@ -351,10 +353,10 @@ function Details({ a, me, onClose }: { a: Appt; me: TechMe | null; onClose: () =
   const why = upsell || (lock === "started" && canStart(a)) ? "" : lock === "started" && a.ticketReady ? t("sentToDesk") : lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
   const footer = (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
-      {upsell && <Link className="btn primary block" href={`/t/ticket/${upsell}?from=cal&d=${isoDay(new Date(a.start))}`} data-testid="sched-add">{t("addService")}</Link>}
-      {me && canStart(a) && <StartButton me={me} a={a} testId="sched-start" from={`from=cal&d=${isoDay(new Date(a.start))}`} />}
-      {!lock && mayEdit && <Link className={`btn block ${me && canStart(a) ? "" : "primary"}`} href={`/t/book?open=${a.id}`} data-testid="sched-change">{tb("change")}</Link>}
-      {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}
+      {upsell && <Link className="btn primary block" href={`/t/ticket/${upsell}${from === "cal" ? `?from=cal&d=${isoDay(new Date(a.start))}` : ""}`} data-testid="sched-add">{t("addService")}</Link>}
+      {me && canStart(a) && <StartButton me={me} a={a} testId="sched-start" from={from === "cal" ? `from=cal&d=${isoDay(new Date(a.start))}` : undefined} />}
+      {!lock && mayEdit && <Link className={`btn block ${me && canStart(a) ? "" : "primary"}`} href={`/t/book?open=${a.id}${from === "home" ? "&from=home" : ""}`} data-testid="sched-change">{tb("change")}</Link>}
+      {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1${from === "home" ? "&from=home" : ""}`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}
       <Button block onClick={onClose}>{t("close")}</Button>
     </div>
   );

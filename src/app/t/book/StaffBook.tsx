@@ -141,7 +141,9 @@ function Book({ me }: { me: Me }) {
       minutes: picked.reduce((x, y) => x + y.minutes, 0), cents: picked.reduce((x, y) => x + y.cents, 0) });
     setStep("time");
   }, [services]);
-  const toCal = (d = day) => router.push(`/t/schedule?d=${d}`);
+  const [fromHome] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("from") === "home");
+  // Opened from Home (?from=home) = back to Home (DESIGN.md F3), else the Calendar on that day.
+  const toCal = (d = day) => router.push(fromHome ? "/t" : `/t/schedule?d=${d}`);
 
   const when = (d: string, m: number) => `${fromDayKey(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${fmtMin(m)}`;
 
@@ -284,7 +286,7 @@ function Book({ me }: { me: Me }) {
         })()}
 
         {step === "client" && !mayBook && <><Banner tone="info" title={t("bookOff")} data-testid="sb-book-off" />
-          <Button block onClick={() => toCal()}>{t("backCal")}</Button></>}
+          <Button block onClick={() => toCal()}>{fromHome ? t("backHome") : t("backCal")}</Button></>}
 
         {step === "client" && mayBook && <>
           <h2 className="h2">{t("whoFor")}</h2>
@@ -350,7 +352,7 @@ function Book({ me }: { me: Me }) {
           <h2 className="h1 bw-center">{t("booked")}</h2>
           <p className="bw-center">{client.name} · {svc.name} · {when(day, slot)}</p>
           <p className="cap bw-center">{t("onCal")}</p>
-          <Button variant="primary" block data-testid="sb-finish" onClick={finish}>{t("backCal")}</Button>
+          <Button variant="primary" block data-testid="sb-finish" onClick={finish}>{fromHome ? t("backHome") : t("backCal")}</Button>
         </div>}
       </div>
       <TechTabs />
