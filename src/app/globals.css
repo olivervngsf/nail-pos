@@ -3336,3 +3336,11 @@ a.tc-free:hover { background: var(--fill); }
 .tk-bar-r { display: inline-flex; align-items: center; gap: 8px; }
 /* No resting "Saved" pill on the tech phone (P3 / R6): it shows only while saving, offline, stuck, or for a moment after a save. */
 .tk-phone .pbar .pill[data-testid="sync-pill"][data-state="online"]:not(:has(.pill-ck)) { display: none; }
+
+/* Tech phone · My clients (PR 4, Dec 14): due back first, then everyone; one sheet with Rebook. */
+.tcl-h { font-size: 15px; font-weight: 500; margin: 20px 0 8px; display: flex; gap: 4px; align-items: baseline; }
+.tcl-row .bw-grow { min-width: 0; }
+.tcl-row .cap { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcl-row .tag { flex: none; }
+.tag.tcl-soon { background: var(--ready-fill); color: var(--ink); }
+.opt.tcl-stack { flex-direction: column; align-items: flex-start; gap: 2px; }

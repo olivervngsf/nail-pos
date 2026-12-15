@@ -20,6 +20,9 @@ import { patchLocal } from "@/lib/checkout/store";
 import { readTop, saveUse, topIds, type TopCounts } from "@/lib/techTop";
 import { enqueue, getState, subscribe } from "@/lib/offline/outbox";
 import { alreadyOn, clashMin, groupLines, nameOk, nudgeEnd, stretchEnd } from "@/lib/techTicket";
+import Link from "next/link";
+import { allAppts } from "@/lib/booking/appts";
+import { can, useRolePerms } from "@/lib/roles";
 
 type Line = { id: string; name: string; cents: number; staff_id: string | null; staff: string | null; minutes?: number; added_at?: string | null; phone?: boolean; service_id?: string | null; pending?: boolean };
 type Tip = { cash_cents: number; card_cents: number; fee_cents: number };
@@ -147,6 +150,12 @@ export default function TechTicket({ id }: { id: string }) {
   // What the phone shows: the server's lines minus removes still sending, plus adds still sending.
   const lines: Line[] = tk ? [...tk.lines.filter((l) => !gone.includes(l.id)), ...pend.filter((p) => !tk.lines.some((l) => l.id === p.id))] : [];
   const appt = tk?.appt ?? null;
+  // Rebook (PR 4): after Finish / Paid, book this client again (same services, same weekday + time in 3 weeks) when
+  // the booking is on this phone and the owner lets techs book.
+  const perms = useRolePerms(demo ? "demo" : tk?.salon_id ?? "", demo);
+  const mayBook = !!me && can(perms, "tech", "tech.book", me);
+  const rebookId = tk ? allAppts().find((a) => a.ticketId === tk.id)?.id ?? (appt && allAppts().some((a) => a.id === appt.id) ? appt.id : null) : null;
+  const rebookBtn = mayBook && rebookId && tk ? <Link className="btn primary block" style={{ marginTop: 10 }} href={`/t/book?rebook=${rebookId}`} data-testid="tk-rebook">{t("rebook", { name: (tk.client || t("walkIn")).split(" ")[0] })}</Link> : null;
   const startMs = appt ? Date.parse(appt.start) : 0;
   const curEnd = appt ? endAt ?? Date.parse(appt.end) : 0;
   const moveEnd = (deltaMin: number) => { if (appt) setEndAt(stretchEnd(curEnd, deltaMin, startMs, Date.now())); };
@@ -247,6 +256,7 @@ export default function TechTicket({ id }: { id: string }) {
           {justPaid ? <DrawCheck size={32} /> : <span className="tk-paid-ic" aria-hidden>✓</span>}
           <span className="g"><b>{t("paidAt", { time: tk.paid_at ? hhmm(tk.paid_at) : "" })}</b><span className="cap">{t("locked")}</span></span>
         </div>}
+        {tk.status === "paid" && rebookBtn}
         {!open && tk.status !== "paid" && <div className="note" data-testid="slip-closed">
           <b>{tk.status === "refunded" ? t("refunded") : t("voided")}</b>
           <div className="cap">{t("locked")}</div>
@@ -254,7 +264,8 @@ export default function TechTicket({ id }: { id: string }) {
         {ready && <div className="note" data-testid="slip-ready">
           <b>{t("readyAt", { time: hhmm(tk.ready_at!), name: tk.ready_by ?? "" })}</b>
           <div className="cap">{t("readyLocked")}</div>
-          <Button style={{ marginTop: 10 }} onClick={() => router.push("/t")} data-testid="ready-home">{t("doneHome")}</Button>
+          {rebookBtn}
+          <Button block style={{ marginTop: 10 }} onClick={() => router.push("/t")} data-testid="ready-home">{t("doneHome")}</Button>
         </div>}
 
         {/* Ends ~2:45 PM · Next: Mai at 3:00. − 15 / + 15 never before now; a clash warns, the next client never moves. */}

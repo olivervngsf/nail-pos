@@ -102,8 +102,7 @@ export default function TechHome() {
           {todayEarn && <div className="cap num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</div>}
         </Card>
 
-        {/* Schedule, Book and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
-        <Link className="t-link" href="/clients" data-testid="tech-clients"><b>{t("clientsTile")}</b><span className="cap">{t("clientsSub")}</span><span className="cap">›</span></Link>
+        {/* Calendar, Clients and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
       </>}
       {toast && <Toast>{toast}</Toast>}
     </TechShell>

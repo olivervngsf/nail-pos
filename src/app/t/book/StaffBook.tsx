@@ -22,9 +22,11 @@ import { setLive } from "@/lib/checkout/store";
 import { TechTabs } from "../tech";
 import { lockOf } from "@/lib/booking/techday";
 import { sayOnCalendar } from "../data";
+import { DEFAULT_GAP, rebookPlan } from "@/lib/booking/myClients";
 
 type Me = { salonId: string; salonName: string; id: string; name: string; role: Role; live: boolean };
-type Svc = { id: string; name: string; minutes: number; cents: number };
+// ids = several services booked together (Rebook: same services as last time).
+type Svc = { id: string; name: string; minutes: number; cents: number; ids?: string[] };
 type Regular = { id?: string; name: string; phone: string; visits: number; service?: string | null; serviceId?: string | null };
 type Step = "detail" | "client" | "service" | "time" | "review" | "done";
 // Back from the first step (or a booking's details) = My calendar, where booking starts since PR 3 (Dec 14).
@@ -82,12 +84,16 @@ function Book({ me }: { me: Me }) {
   }, [me]);
 
   const [step, setStep] = useState<Step>("client");
-  const [client, setClient] = useState<{ name: string; phone: string } | null>(null);
+  // id = one of my clients (regulars / Rebook / My clients): booked by id, the phone stays hidden (••last 4).
+  const [client, setClient] = useState<{ id?: string; name: string; phone: string } | null>(null);
+  const [rebook, setRebook] = useState(false);
   const [newPhone, setNewPhone] = useState("");
   const [newName, setNewName] = useState("");
   const [svc, setSvc] = useState<Svc | null>(null);
-  const days = useMemo(() => Array.from({ length: 14 }, (_, i) => dayKey(addDays(new Date(), i))), []);
   const [day, setDay] = useState(today);
+  // 2 weeks of days, longer when a Rebook suggestion lands further out (a week past it).
+  const span = Math.max(14, Math.round((fromDayKey(day).getTime() - fromDayKey(today).getTime()) / 86400000) + 8);
+  const days = useMemo(() => Array.from({ length: span }, (_, i) => dayKey(addDays(new Date(), i))), [span]);
   const [slots, setSlots] = useState<number[] | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -110,6 +116,31 @@ function Book({ me }: { me: Me }) {
     if (!id) return;
     setOpenId(id); setAsking(q.get("cancel") === "1"); setStep("detail");
   }, [today]);
+  // Rebook (PR 4): /t/book?client=<id>&name=&svc=<ids>&d=&m= (My clients) or ?rebook=<booking id> (after Finish / Paid:
+  // same client + services, same weekday + time in 3 weeks). Opens on the time step with the suggested time picked.
+  useEffect(() => {
+    if (!services.length) return;
+    const q = new URLSearchParams(window.location.search);
+    let cid = q.get("client"), name = q.get("name") ?? "", ids = (q.get("svc") ?? "").split(",").filter(Boolean);
+    const from = q.get("rebook");
+    if (from) {
+      const a = allAppts().find((x) => x.id === from);
+      if (!a) return;
+      cid = a.client?.id ?? null; name = a.client?.name ?? "";
+      ids = a.services.map((x) => x.serviceId).filter(Boolean) as string[];
+      const plan = rebookPlan(new Date(a.start), DEFAULT_GAP);
+      setDay(plan.day); setWantMin(plan.minute);
+      if (!cid && a.client?.phone) { setClient({ name, phone: a.client.phone }); }
+    }
+    if (!cid && !from) return;
+    if (cid) setClient({ id: cid, name, phone: "" });
+    const picked = ids.map((x) => services.find((sv) => sv.id === x)).filter(Boolean) as Svc[];
+    setRebook(true);
+    if (!picked.length) { setStep("service"); return; }
+    setSvc(picked.length === 1 ? picked[0] : { id: "rebook", ids: picked.map((x) => x.id), name: picked.map((x) => x.name).join(" + "),
+      minutes: picked.reduce((x, y) => x + y.minutes, 0), cents: picked.reduce((x, y) => x + y.cents, 0) });
+    setStep("time");
+  }, [services]);
   const toCal = (d = day) => router.push(`/t/schedule?d=${d}`);
 
   const when = (d: string, m: number) => `${fromDayKey(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${fmtMin(m)}`;
@@ -186,12 +217,14 @@ function Book({ me }: { me: Me }) {
     try {
       if (me.live) {
         markMine(id);
-        const r = await rpc<{ ok: boolean; reason?: string }>("staff_book", { p: { id, salonId: me.salonId, phone: client.phone, name: client.name, serviceIds: [svc.id], day, start: slot } });
+        const who = client.id ? { clientId: client.id } : { phone: client.phone };
+        const r = await rpc<{ ok: boolean; reason?: string }>("staff_book", { p: { id, salonId: me.salonId, ...who, name: client.name, serviceIds: svc.ids ?? [svc.id], day, start: slot, ...(rebook ? { rebook: true } : {}) } });
         if (!r.ok) { setMsg(reasonMsg(r.reason)); if (r.reason !== "off") { setSlot(null); setStep("time"); } setBusy(false); return; }
         await pullAppts(me.salonId, from, to).catch(() => {});
       } else {
-        putAppt({ id, salonId: me.salonId, start: at(day, slot), end: at(day, slot + svc.minutes), staffId: me.id, client: { name: client.name, phone: client.phone },
-          services: [{ serviceId: svc.id, name: svc.name, minutes: svc.minutes, cents: svc.cents }], status: "booked", source: "staff_phone", note: "", updatedAt: "" });
+        const list = (svc.ids ?? [svc.id]).map((x) => services.find((sv) => sv.id === x) ?? svc);
+        putAppt({ id, salonId: me.salonId, start: at(day, slot), end: at(day, slot + svc.minutes), staffId: me.id, client: { id: client.id, name: client.name, phone: client.phone },
+          services: list.map((x) => ({ serviceId: x.id, name: x.name, minutes: x.minutes, cents: x.cents })), status: "booked", source: "staff_phone", note: "", updatedAt: "" });
       }
       setLastId(id);
       setStep("done");
@@ -258,7 +291,7 @@ function Book({ me }: { me: Me }) {
           {regulars.length > 0 && <><div className="eyebrow">{t("regulars")}</div>
             <div className="group">{regulars.map((r) => (
               <button key={r.phone} type="button" className="opt" data-testid="sb-regular" onClick={() => {
-                setClient({ name: r.name, phone: r.phone });
+                setClient(r.id ? { id: r.id, name: r.name, phone: "" } : { name: r.name, phone: r.phone });
                 const usual = services.find((s) => s.id === r.serviceId || s.name === r.service);
                 if (usual) setSvc(usual);
                 setStep("service");
@@ -272,8 +305,8 @@ function Book({ me }: { me: Me }) {
 
         {step === "service" && client && <>
           <h2 className="h2">{t("whatService", { name: client.name })}</h2>
-          <div className="group">{svc?.id === "keep" && (
-            <button type="button" className="opt on" data-testid="sb-svc-keep" onClick={() => setSvc(svc)}>
+          <div className="group">{(svc?.id === "keep" || svc?.ids) && (
+            <button type="button" className="opt on" data-testid={svc.ids ? "sb-svc-rebook" : "sb-svc-keep"} onClick={() => setSvc(svc)}>
               <span className="bw-grow"><b>{svc.name}</b><span className="cap">{svc.minutes} min</span></span><b className="num">{formatCents(svc.cents)}</b></button>)}
             {services.map((s) => (
             <button key={s.id} type="button" className={`opt${svc?.id === s.id ? " on" : ""}`} data-testid="sb-svc" onClick={() => setSvc(s)}>

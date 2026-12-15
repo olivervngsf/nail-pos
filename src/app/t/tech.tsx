@@ -50,6 +50,7 @@ export function useTechMe() {
 const TABS = [
   { href: "/t", key: "home", icon: "M3 11l9-7 9 7v9H3z" },
   { href: "/t/schedule", key: "schedule", icon: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" },
+  { href: "/t/clients", key: "clients", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5M16 3.5a4 4 0 010 7.5M18 15.5c2 .6 3.4 2.4 4 5.5" },
   { href: "/t/earnings", key: "earnings", icon: "M4 4h16v16l-3-2-2 2-2-2-2 2-2-2-3 2zM8 9h8M8 13h8" },
   { href: "/t/me", key: "me", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6" },
 ] as const;
