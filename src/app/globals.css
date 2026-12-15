@@ -1318,7 +1318,8 @@ html[data-text="larger"] { zoom: 1.2; --vh: calc(100dvh / 1.2); --vh-min: calc(1
 @media (max-width: 720px) { .bill-plans { grid-template-columns: 1fr; } }
 /* Tech app (M13): bottom tabs are links. */
 .ptabs .ptab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--ink-soft);text-decoration:none;min-height:56px}
-.ptabs .ptab.on{color:var(--ink);font-weight:600}
+.ptabs .ptab.on{color:var(--ink);font-weight:500}
+.ptabs .ptab{transition:color var(--t-fast) var(--ease)}
 .ptabs{z-index:5;bottom:0}
 .t-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .t-row:last-child{border-bottom:0}

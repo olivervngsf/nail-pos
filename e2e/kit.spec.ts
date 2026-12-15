@@ -83,3 +83,15 @@ test("every banner and toast closes with its X; offline folds into the pill and 
   await expect(off).toBeVisible();
   await context.setOffline(false);
 });
+
+test("menu icons: one item looks picked, its icon is filled", async ({ page, isMobile }) => {
+  await page.goto("/checkout");
+  const rail = page.locator("nav.rail");
+  await expect(rail.locator("a.on")).toHaveCount(1);
+  await expect(rail.locator("a.on")).toContainText("Checkout");
+  await expect(rail.locator("a.on .ni-f")).toHaveCSS("opacity", "1");
+  if (!isMobile) {
+    await rail.locator('a[href="/today"]').hover(); // hover never looks picked
+    await expect(rail.locator('a[href="/today"]')).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
+});
