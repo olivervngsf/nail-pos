@@ -10,7 +10,7 @@ colors:
   primary: "#16161A"        # --ink: text, primary button, chosen chip
   on-primary: "#FFFFFF"
   ink-soft: "#5E5E66"       # --ink-soft: secondary text, captions, labels
-  muted: "#8E8E96"          # --muted: placeholder + disabled only
+  muted: "#6E6E76"          # --muted: hints, placeholder, disabled (4.5:1 on white). Field/chip/switch edges = kit --line-strong #86868E (3:1)
   line: "#E8E8EE"           # --line: hairlines, borders, dividers
   paper: "#FFFFFF"          # --paper: cards, drawers, fields
   surface: "#F6F6F8"        # --surface: app background behind cards
@@ -322,7 +322,7 @@ From a designer's 20 quick tips. Kept only what fits a POS staff use all day; ea
 | T1 | Left-align long text | Center only 1–2 short lines (success title, empty state, booked screen hero). Help text, notes, paragraphs, drawer bodies = left. | New |
 | T2 | Text fills half the button | Kit sizes keep it: 36px button / 14px text, 44px main / 15px. Never shrink text in a big button or grow it in a small one; use the kit size. | Covered (kit) |
 | T3 | Keep body text regular | Body 400, emphasis 500, titles + buttons 600, 700 only for big money / KPIs / codes (see Typography). No whole paragraphs in 600. | New |
-| T4 | Tint your greys blue | Kit greys are already cool (`--ink-soft` #5E5E66, `--muted` #8E8E96, `--line`, `--surface`, `--fill`). Never a plain #888 / #ccc / #eee: use the tokens (`design:check` counts hex). | Covered (kit) |
+| T4 | Tint your greys blue | Kit greys are already cool (`--ink-soft` #5E5E66, `--muted` #6E6E76, `--line`, `--surface`, `--fill`). Never a plain #888 / #ccc / #eee: use the tokens (`design:check` counts hex). | Covered (kit) |
 | T5 | Keep Delete far from Save | Remove / Archive / Cancel booking / Void sit far LEFT (or on their own row), Save / main action far RIGHT, with space between. Every one asks first ("Yes, remove") or gives Undo. Pattern: Service menu drawer. | New |
 | T6 | Tight headline line height | `.h1` 26/32, `.h2` 18/24 = 1.2–1.3. Big money 34/40. Body 1.5 (P5). | Covered (kit) |
 | T7 | Layer your shadows | `--shadow-sm` / `--shadow` / `--shadow-lg` are each a hairline + near + far layer. Never hand-make a one-layer shadow. | Covered (kit) |

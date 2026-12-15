@@ -3,6 +3,7 @@
 // one tech (same blocks + colours, free slots with + Book, a quiet now line) and Week (clients + $ booked per day, how full).
 // It is also where booking starts: + Book in the bar or on a free slot (the Book tab is gone). Tap a client → details (time, services, price, status, care note flag,
 // client profile). Own bookings only, no client phone numbers.
+import SlideLink from "@/components/SlideLink";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -353,7 +354,7 @@ export function Details({ a, me, onClose, from = "cal" }: { a: Appt; me: TechMe 
   const why = upsell || (lock === "started" && canStart(a)) ? "" : lock === "started" && a.ticketReady ? t("sentToDesk") : lock === "paid" ? tb("lockPaid") : lock === "started" ? tb("lockStarted") : !mayEdit && !mayCancel ? tb("lockOff") : "";
   const footer = (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
-      {upsell && <Link className="btn primary block" href={`/t/ticket/${upsell}${from === "cal" ? `?from=cal&d=${isoDay(new Date(a.start))}` : ""}`} data-testid="sched-add">{t("addService")}</Link>}
+      {upsell && <SlideLink className="btn primary block" href={`/t/ticket/${upsell}${from === "cal" ? `?from=cal&d=${isoDay(new Date(a.start))}` : ""}`} data-testid="sched-add">{t("addService")}</SlideLink>}
       {me && canStart(a) && <StartButton me={me} a={a} testId="sched-start" from={from === "cal" ? `from=cal&d=${isoDay(new Date(a.start))}` : undefined} />}
       {!lock && mayEdit && <Link className={`btn block ${me && canStart(a) ? "" : "primary"}`} href={`/t/book?open=${a.id}${from === "home" ? "&from=home" : ""}`} data-testid="sched-change">{tb("change")}</Link>}
       {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1${from === "home" ? "&from=home" : ""}`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}

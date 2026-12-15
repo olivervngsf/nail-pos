@@ -61,7 +61,7 @@ export default function TechEarnings() {
                       title={l.services}
                       meta={<><span className="te-n">#{l.number}</span> · {timeOf(l.at)}{tip ? <span className="te-tip"> · {t("tipAmount", { amount: $(tip) })}</span> : null}</>}
                       value={$(l.services_cents)}
-                      href={l.id ? `/t/ticket/${l.id}?from=earn` : undefined}
+                      href={l.id ? `/t/ticket/${l.id}?from=earn` : undefined} slide
                       onClick={l.id ? () => { if (l.id!.startsWith("demo-paid-")) try { sessionStorage.setItem(`nailpos.demoPaid.${l.id}`, JSON.stringify(l)); } catch { /* storage blocked */ } } : undefined} />;
                   })}
                 </ListCard>

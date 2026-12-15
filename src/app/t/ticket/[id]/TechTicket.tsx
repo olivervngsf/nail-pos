@@ -7,6 +7,7 @@
 // each line says "Saving…" then "✓ Desk has it · You · 2:41 PM", 5 s Undo after an add, the same service twice asks
 // first and shows as ×2, services add their minutes to the booking, and "Ends ~2:45 PM" has − 15 / + 15 with a
 // warning when it runs into the next client (we never move the next booking). Only Finish pings the desk.
+import { slideGo } from "@/lib/slideNav";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLivePull } from "@/lib/live";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -263,7 +264,7 @@ export default function TechTicket({ id }: { id: string }) {
   return (
     <main className="phone tk-phone">
       {/* Always a way back to the tech's Home (Oliver, Dec 14: after Start → Finish the tech was stuck here). */}
-      <PhoneBar title={t("ticket", { n: tk.number })} left={<button type="button" className="btn ghost" data-testid="tk-back" onClick={() => router.push(backTo)}>{t(backWord)}</button>} />
+      <PhoneBar title={t("ticket", { n: tk.number })} left={<button type="button" className="btn ghost" data-testid="tk-back" onClick={() => slideGo("out", () => router.push(backTo))}>{t(backWord)}</button>} />
       <div className={`pbody${canEdit && mine.length > 0 ? " tk-has-bar" : ""}`}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Avatar name={tk.client || "?"} />
@@ -284,7 +285,7 @@ export default function TechTicket({ id }: { id: string }) {
           <b>{t("readyAt", { time: hhmm(tk.ready_at!), name: tk.ready_by ?? "" })}</b>
           <div className="cap">{t("readyLocked")}</div>
           {rebookBtn}
-          <Button block style={{ marginTop: 10 }} onClick={() => router.push(backTo)} data-testid="ready-home">{t(doneWord)}</Button>
+          <Button block style={{ marginTop: 10 }} onClick={() => slideGo("out", () => router.push(backTo))} data-testid="ready-home">{t(doneWord)}</Button>
         </div>}
 
         {/* Ends ~2:45 PM · Next: Mai at 3:00. − 15 / + 15 never before now; a clash warns, the next client never moves. */}
