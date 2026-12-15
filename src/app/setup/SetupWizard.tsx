@@ -9,6 +9,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PhoneCodeLogin from "@/components/PhoneCodeLogin";
+import SetupChecklist from "@/components/SetupChecklist";
+import { factsFromSetup } from "@/lib/onboarding/checklist";
 import { SMS_ON, amPlatformAdmin, homeFor, isSignedIn, myMemberships } from "@/lib/auth";
 import { dropQueued } from "@/lib/offline/outbox";
 import { queueSave, withIds } from "./sync";
@@ -572,14 +574,6 @@ function TeamBody({ s, set, say, t }: Pick<StepProps, "s" | "set" | "say" | "t">
 const STEP_VIEWS: StepView[] = [SalonInfo, Services, StaffStep];
 
 /* ---------- set up: the salon is open; what's left lives in Settings (one home per setting) ---------- */
-const LATER = [
-  { key: "payments", href: "/settings/payments" },
-  { key: "reader", href: "/settings/reader" },
-  { key: "printer", href: "/settings/printer" },
-  { key: "devices", href: "/settings/devices" },
-  { key: "team", href: "/settings/team" },
-  { key: "business", href: "/settings/business" },
-] as const;
 
 function SetUp({ s }: { s: SetupState }) {
   const t = useTranslations("setup");
@@ -592,17 +586,7 @@ function SetUp({ s }: { s: SetupState }) {
         <h1 className="h1" data-testid="setup-done">{t("done.title", { salon: s.salonName || t("yourSalon") })}</h1>
         <p className="cap lead">{t("done.facts", { services, invited })}</p>
         <Link className="btn primary" href={SMS_ON ? "/today" : "/"} data-testid="setup-open" onClick={() => queueSave(s)}>{t("done.open")}</Link>
-        <div className="setup-later">
-          <h2 className="h2">{t("done.laterTitle")}</h2>
-          <div className="group">
-            {LATER.map((r) => (
-              <Link key={r.key} className="row m" href={r.href} data-testid={`setup-later-${r.key}`}>
-                <span className="g"><b style={{ fontWeight: 500 }}>{t(`done.${r.key}`)}</b><span className="cap">{t(`done.${r.key}Sub`)}</span></span>
-                <span className="cap" aria-hidden>›</span>
-              </Link>
-            ))}
-          </div>
-        </div>
+        <SetupChecklist facts={factsFromSetup(services, invited)} noNext />
       </div>
     </main>
   );

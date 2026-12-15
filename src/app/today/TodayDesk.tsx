@@ -2,6 +2,7 @@
 // Front desk / owner home (desktop + iPad). Session 1: who's in, clock in/out by PIN, switch person,
 // make this a salon device, salon switcher for owners with several salons, sign out.
 import { setupLabel } from "@/lib/onboarding/data";
+import SetupChecklist from "@/components/SetupChecklist";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -140,6 +141,7 @@ export default function TodayDesk() {
         </TopBar>
         <OfflineBanner />
         <main style={{ padding: 24, display: "flex", flexDirection: "column", gap: 20, width: "100%", boxSizing: "border-box" }}>
+          {salonId && canAdmin && me.setup_step >= 9 && <SetupChecklist salonId={salonId} hideWhenDone />}
           {salonId && me.role === "owner" && <OwnerKpis salonId={salonId} />}
           {salonId && <WalkInStrip salonId={salonId} />}
           {salonId && <NeedsAttention salonId={salonId} staff={staff} />}
