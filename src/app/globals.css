@@ -3432,3 +3432,14 @@ a.tc-free:hover { background: var(--fill); }
   .ck-next.ck-pin { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; margin-top: 40px; background: var(--paper); box-shadow: 0 0 0 16px var(--paper), 0 48px 0 16px var(--paper), 0 -17px 0 0 var(--line); }
   .ck-next.ck-pin > .btn { height: 56px !important; }
 }
+/* ---------- Slide (Dec 15, Oliver): tech phone detail pages slide in from the right, Back slides them out (src/lib/slideNav.ts). ---------- */
+@keyframes slInFromR { from { transform: translateX(100%); } }
+@keyframes slOutToL { to { transform: translateX(-30%); opacity: .6; } }
+@keyframes slInFromL { from { transform: translateX(-30%); opacity: .6; } }
+@keyframes slOutToR { to { transform: translateX(100%); } }
+html[data-slide]::view-transition-old(root), html[data-slide]::view-transition-new(root) { animation-duration: var(--t-slow); animation-timing-function: var(--ease-move); mix-blend-mode: normal; }
+html[data-slide="in"]::view-transition-old(root) { animation-name: slOutToL; }
+html[data-slide="in"]::view-transition-new(root) { animation-name: slInFromR; box-shadow: -8px 0 24px rgba(0,0,0,.08); }
+html[data-slide="out"]::view-transition-old(root) { animation-name: slOutToR; z-index: 2; box-shadow: -8px 0 24px rgba(0,0,0,.08); }
+html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
+@media (prefers-reduced-motion: reduce) { html[data-slide]::view-transition-old(root), html[data-slide]::view-transition-new(root) { animation: none !important; } }

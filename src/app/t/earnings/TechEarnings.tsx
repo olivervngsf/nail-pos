@@ -2,6 +2,7 @@
 // Tech app · My earnings (Dec 14, tech phone 5/5): my own money only (`my_earnings`) for ANY dates: ‹ › steps back and
 // forward, the picker takes any range + quick picks (Oliver's date rule). Plain dates ("Mon, Dec 14"), never ISO.
 // Tickets grouped by day. Print is a quiet button at the bottom (the slip is for reading; paper is the rare case).
+import SlideLink from "../SlideLink";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -62,10 +63,10 @@ export default function TechEarnings() {
                     </>;
                     // Tap = the paid ticket, look only (Oliver, Dec 15). Rows without an id (older server) stay plain.
                     return l.id ? (
-                      <Link key={`${l.number}-${l.at}`} className="te-row te-link" href={`/t/ticket/${l.id}?from=earn`} data-testid="earn-ticket"
+                      <SlideLink key={`${l.number}-${l.at}`} className="te-row te-link" href={`/t/ticket/${l.id}?from=earn`} data-testid="earn-ticket"
                         onClick={() => { if (l.id!.startsWith("demo-paid-")) try { sessionStorage.setItem(`nailpos.demoPaid.${l.id}`, JSON.stringify(l)); } catch { /* storage blocked */ } }}>
                         {body}<span className="te-go" aria-hidden>›</span>
-                      </Link>
+                      </SlideLink>
                     ) : <div key={`${l.number}-${l.at}`} className="te-row">{body}</div>;
                   })}
                 </div>
