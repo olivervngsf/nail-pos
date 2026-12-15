@@ -325,7 +325,7 @@ const STATES = ["CA", "TX", "FL", "NY", "WA", "MN", "GA", "IL", "NJ", "PA", "VA"
 function AddSalon({ live, onClose, onMade, copy, inviteText }: {
   live: boolean; onClose: () => void; onMade: () => void; copy: (t: string) => void; inviteText: (o: string, s: string, c: string) => string;
 }) {
-  const [f, setF] = useState({ salon: "", state: "CA", owner: "", phone: "", email: "" });
+  const [f, setF] = useState({ salon: "", state: "CA", owner: "", phone: "", email: "", salonPhone: "", address: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<{ code: string; salon: string; owner: string; phone: string } | null>(null);
@@ -334,11 +334,13 @@ function AddSalon({ live, onClose, onMade, copy, inviteText }: {
     setErr("");
     if (!f.salon.trim() || !f.owner.trim()) return setErr("Salon name and owner name are needed.");
     if (!phoneOk(f.phone)) return setErr("Owner phone: 10 digits, like (408) 555-0110.");
+    if (f.salonPhone.trim() && !phoneOk(f.salonPhone)) return setErr("Salon phone: 10 digits, or leave it empty.");
     if (!live) return setErr("Test version: sign in as an admin to add a real salon.");
     setBusy(true);
     try {
       const r = await rpc<{ salon_id: string; code: string }>("admin_create_salon", {
         p_salon: f.salon.trim(), p_state: f.state, p_owner: f.owner.trim(), p_phone: e164(f.phone), p_email: f.email.trim() || null,
+        p_facts: { phone: f.salonPhone.trim() ? e164(f.salonPhone) : null, address: f.address.trim() || null },
       });
       setMade({ code: r.code, salon: f.salon.trim(), owner: f.owner.trim(), phone: f.phone });
       onMade();
@@ -365,8 +367,10 @@ function AddSalon({ live, onClose, onMade, copy, inviteText }: {
           <Field id="a-owner" label="Owner name" value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })} />
           <Field id="a-phone" label="Owner mobile" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: fmtPhone(e.target.value) })} />
           <Field id="a-email" label="Owner email (optional)" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+          <Field id="a-sphone" label="Salon phone (optional)" inputMode="tel" value={f.salonPhone} onChange={(e) => setF({ ...f, salonPhone: fmtPhone(e.target.value) })} />
+          <Field id="a-address" label="Salon address (optional)" placeholder="1550 S Bascom Ave, Campbell, CA 95008" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
           {err && <div className="hint err" role="alert">{err}</div>}
-          <p className="cap">The owner signs in with this phone (or email) and the salon is theirs. They finish 3 short setup steps themselves.</p>
+          <p className="cap">The owner signs in with this phone (or email) and the salon is theirs. Anything you fill in here is ready for them, so setup is just checking it.</p>
         </div>
       )}
     </Drawer>

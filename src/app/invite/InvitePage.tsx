@@ -14,11 +14,12 @@ export default function InvitePage({ code: start }: { code?: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const c = cleanCode(code);
+  const first = info?.display_name?.trim().split(/\s+/)[0] ?? "";
 
   const check = async (v = c) => {
     if (v.length !== 8) { setErr("The code has 8 letters and numbers, like ABCD-2345."); return; }
     setBusy(true); setErr("");
-    try { setInfo(SMS_ON ? await getInvite(v) : { salon_name: "Lotus Nails", display_name: "You", role: "owner", owner_name: null, phone_last4: "0110", status: "open" }); }
+    try { setInfo(SMS_ON ? await getInvite(v) : { salon_name: "Lotus Nails", display_name: "Lan Nguyen", role: "owner", owner_name: null, phone_last4: "0110", status: "open", phone: "+14085550110" }); }
     catch (e) { setErr((e as Error).message); }
     setBusy(false);
   };
@@ -29,7 +30,7 @@ export default function InvitePage({ code: start }: { code?: string }) {
   }, []);
 
   const join = async () => {
-    if (!signedIn) { router.push(`/login?invite=${c}`); return; }
+    if (!signedIn) { router.push(`/login?invite=${c}&send=1`); return; }
     setBusy(true); setErr("");
     const e = await redeemInvite(c);
     if (e) { setBusy(false); setErr(e); return; }
@@ -41,14 +42,14 @@ export default function InvitePage({ code: start }: { code?: string }) {
       <div className="card pad in" style={{ width: "100%", maxWidth: 420, padding: 28, gap: 16 }}>
         <div className="logo" style={{ margin: 0 }}>P</div>
         {info ? <>
-          <h1 className="h1" data-testid="invite-title">{info.status === "open" ? `Join ${info.salon_name}` : info.salon_name}</h1>
+          <h1 className="h1" data-testid="invite-title">{info.status === "open" ? (first ? `Hi ${first}` : `Join ${info.salon_name}`) : info.salon_name}</h1>
           {info.status === "open" ? <>
             <p className="cap lead">
-              You&apos;re invited as <b>{ROLE_LABEL[info.role]}</b>{info.display_name ? <> ({info.display_name})</> : null}.
-              {" "}{signedIn ? "Tap Join to add this salon to your account." : "Sign in with your phone, email or Google. Use the phone ending in " + info.phone_last4 + " if you can."}
+              <b>{info.salon_name}</b> is ready for you as <b>{ROLE_LABEL[info.role]}</b>.
+              {" "}{signedIn ? "Tap Join to add this salon to your account." : `We'll text a code to your phone ending in ${info.phone_last4}. That's all you type.`}
             </p>
             <button className="btn primary block" type="button" disabled={busy} onClick={join} data-testid="invite-join">
-              {busy ? "Joining…" : signedIn ? `Join ${info.salon_name}` : "Sign in to join"}</button>
+              {busy ? "Joining…" : signedIn ? `Join ${info.salon_name}` : `Text a code to ••${info.phone_last4}`}</button>
           </> : <p className="cap lead" role="alert">
             {info.status === "used" ? "This invite was already used. If it was you, just sign in." : "This invite ran out (7 days). Ask PolishOS or your salon for a new one."}
           </p>}

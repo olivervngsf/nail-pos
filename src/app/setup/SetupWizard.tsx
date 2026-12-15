@@ -11,7 +11,8 @@ import { useTranslations } from "next-intl";
 import PhoneCodeLogin from "@/components/PhoneCodeLogin";
 import SetupChecklist from "@/components/SetupChecklist";
 import { factsFromSetup } from "@/lib/onboarding/checklist";
-import { SMS_ON, amPlatformAdmin, homeFor, isSignedIn, myMemberships } from "@/lib/auth";
+import { SMS_ON, amPlatformAdmin, homeFor, isSignedIn, myMemberships, rpc } from "@/lib/auth";
+import { applyPrefill, type InviteFacts } from "@/lib/onboarding/prefill";
 import { dropQueued } from "@/lib/offline/outbox";
 import { queueSave, withIds } from "./sync";
 import { importMenu, shrinkPhoto } from "./menuImport";
@@ -49,6 +50,8 @@ export default function SetupWizard() {
     if (!s.salonId || s.menu.some((m) => !m.id) || s.staff.some((p) => !p.id)) setS((p) => withIds(p));
     // Already signed in: go back to the salon you started (never make a second one), or to Today if it's done.
     if (s.stage !== "wizard") void (async () => {
+      // Test copy: arriving from an invite = already signed in with the invite's phone.
+      if (!SMS_ON && new URLSearchParams(location.search).get("from") === "invite") return setS((p) => ({ ...withIds(p), stage: "wizard" }));
       if (!(await isSignedIn())) return;
       const ms = SMS_ON ? await myMemberships().catch(() => []) : [];
       const owned = ms.find((m) => m.role === "owner");
@@ -80,6 +83,26 @@ export default function SetupWizard() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, s.stage, s.salonId]);
+  // Onboarding part 1: start from what PolishOS already knows (the invite's facts). Once per salon; never overwrites typing.
+  useEffect(() => {
+    if (!ready || s.stage !== "wizard" || s.fromInvite || noInvite) return;
+    void (async () => {
+      let facts: InviteFacts | null = null;
+      if (SMS_ON) {
+        if (!s.salonId || !(await isSignedIn())) return;
+        try { facts = await rpc<InviteFacts | null>("setup_prefill", { p_salon: s.salonId }); } catch { return; } // offline: try next time
+      } else if (new URLSearchParams(location.search).get("from") === "invite") {
+        facts = { name: "Lotus Nails", phone: "+14085550199", address: "1550 S Bascom Ave, Campbell, CA 95008", owner_name: "Lan Nguyen", owner_phone: "+14085550110" };
+      }
+      setS((p) => {
+        const { state, filled } = applyPrefill(p, facts);
+        const staff = state.staff.map((m) => (m.role === "Owner" && (!m.name.trim() || m.name === "Owner")
+          ? { ...m, name: state.ownerName || m.name, phone: m.phone || state.ownerPhone } : m));
+        return { ...state, staff, fromInvite: filled };
+      });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, s.stage, s.salonId, noInvite]);
   // Save to the database (through the offline queue) every time the step changes.
   useEffect(() => {
     if (ready && s.stage === "wizard" && !noInvite) queueSave(withIds(s));
@@ -278,8 +301,10 @@ const SalonInfo: StepView = ({ s, set, say, t, lang }) => {
         onChange={(e) => set((p) => ({ ...p, [k]: k === "salonPhone" ? fmtPhone(e.target.value) : e.target.value }))} />
     </div>
   );
-  return [{ label: t("next.menu"), need }, <>
+  const known = (s.fromInvite ?? []).some((k) => k === "salonName" || k === "address" || k === "salonPhone");
+  return [{ label: known ? t("next.looksRight") : t("next.menu"), need }, <>
     <H1>{t("salon.title")}</H1>
+    {known && <div className="note" data-testid="from-invite">{t("salon.fromInvite")}</div>}
     <div className="grid2" style={{ gap: 16 }}>
       {field("salonName", t("salon.name"), { autoComplete: "organization" })}
       {field("salonPhone", t("salon.phone"), { inputMode: "tel", autoComplete: "tel" })}

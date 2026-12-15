@@ -246,7 +246,7 @@ export async function googleEmail(): Promise<string | null> {
 /** "abcd-2345 " → "ABCD2345" */
 export const cleanCode = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, "");
 export const showCode = (c: string) => (c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c);
-export type InviteInfo = { salon_name: string; display_name: string; role: Role; owner_name: string | null; phone_last4: string; status: "open" | "used" | "expired" };
+export type InviteInfo = { salon_name: string; display_name: string; role: Role; owner_name: string | null; phone_last4: string; status: "open" | "used" | "expired"; /** full phone, only while the invite is open */ phone?: string | null };
 
 export async function getInvite(code: string): Promise<InviteInfo | null> {
   const { data, error } = await sb().rpc("get_invite", { p_code: cleanCode(code) });

@@ -4164,7 +4164,8 @@
       "menu": "Next: menu",
       "team": "Next: team · {n} services",
       "invite": "{n, plural, one {Send # invite} other {Send # invites}} · Finish",
-      "later": "Finish · invite later"
+      "later": "Finish · invite later",
+      "looksRight": "Looks right · Next: menu"
     },
     "salon": {
       "title": "Your salon",
@@ -4179,7 +4180,8 @@
       "to": "to",
       "badDay": "Closes before it opens",
       "closed": "Closed",
-      "hoursNote": "Booking page, calendar and reminders use these hours. Holidays: Settings · Salon info."
+      "hoursNote": "Booking page, calendar and reminders use these hours. Holidays: Settings · Salon info.",
+      "fromInvite": "We filled this in from our call. Check it, fix anything, then tap Looks right."
     },
     "menu": {
       "title": "Your menu",
