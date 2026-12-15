@@ -1760,6 +1760,8 @@
     "total": "Tổng",
     "checkPct": "% séc",
     "checkPctFor": "% séc của {name}",
+    "tipLine": "Tip {tip}",
+    "checkShort": "Séc {pct}%",
     "byCheck": "Bằng séc",
     "inCash": "Tiền mặt",
     "allStaff": "Tất cả",

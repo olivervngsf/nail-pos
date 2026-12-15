@@ -31,19 +31,22 @@ test("close day: open tickets → count drawer to a match → card total → tip
   expect(errors).toEqual([]);
 });
 
-test("payout sheet: totals, check % changes the split, CSV export", async ({ page }) => {
+test("payout sheet: totals, check % changes the split, CSV export", async ({ page, isMobile }) => {
   await page.goto("/payouts");
   await expect(page.getByTestId("po-Kim")).toContainText("$1,616.00");
-  await expect(page.getByTestId("po-total")).toHaveText("$4,030.00");
+  // Phones: one row per person (kit DataTable → ListRow); the numbers, check % and Print sit in the details.
+  if (isMobile) await page.getByTestId("po-open-Kim").click();
+  else await expect(page.getByTestId("po-total")).toHaveText("$4,030.00");
   const pct = page.getByLabel("Check % for Kim");
   await pct.fill("100");
   await pct.blur();
-  await expect(page.getByTestId("po-Kim")).toContainText("$1,616.00$0.00");
+  if (isMobile) await expect(page.getByTestId("po-detail-Kim")).toContainText("In cash$0.00");
+  else await expect(page.getByTestId("po-Kim")).toContainText("$1,616.00$0.00");
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("po-csv").click()]);
   expect(dl.suggestedFilename()).toMatch(/^payroll-\d{4}-\d{2}-\d{2}-to-\d{4}-\d{2}-\d{2}\.csv$/);
 });
 
-test("payout sheet prints one slip per person (own page / own cut)", async ({ page }) => {
+test("payout sheet prints one slip per person (own page / own cut)", async ({ page, isMobile }) => {
   // Record the hidden print page instead of opening the print dialog.
   await page.addInitScript(() => {
     const d = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "srcdoc")!;
@@ -54,7 +57,7 @@ test("payout sheet prints one slip per person (own page / own cut)", async ({ pa
   });
   await page.goto("/payouts");
   await expect(page.getByTestId("po-Kim")).toBeVisible();
-  const names = await page.locator("[data-testid^='po-print-']").evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.slice(9)));
+  const names = await page.locator("[data-person]").evaluateAll((els) => els.map((e) => e.getAttribute("data-person")!));
   await page.getByTestId("po-slips").click();
   await expect(page.getByText(/Printed \d+ slip/)).toBeVisible();
   const html = (await page.evaluate(() => (window as unknown as { __printed: string[] }).__printed))[0];
@@ -62,6 +65,7 @@ test("payout sheet prints one slip per person (own page / own cut)", async ({ pa
   expect(pages.length).toBe(names.length);
   pages.forEach((p, i) => { expect(p).toContain(`${names[i]}&#39;s earnings`.replace("&#39;", "'")); for (const other of names) if (other !== names[i]) expect(p).not.toContain(`${other}'s earnings`); });
   // One person only.
+  if (isMobile) await page.getByTestId("po-open-Kim").click();
   await page.getByTestId("po-print-Kim").click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: string[] }).__printed.length)).toBe(2);
   const one = await page.evaluate(() => (window as unknown as { __printed: string[] }).__printed[1]);
