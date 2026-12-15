@@ -19,6 +19,7 @@ import { totals } from "@/lib/checkout/ticket";
 import { formatCents } from "@/lib/money";
 import { DEMO_DESK } from "@/lib/desk";
 import { keyOf, unseenReady, type ReadyRow } from "@/lib/checkout/readyAlerts";
+import { useAutoClose } from "@/lib/autoClose";
 
 type Row = { id: string; number: number; client_name: string; cents: number; ready_at: string; ready_by: string; appt_id: string | null };
 
@@ -77,24 +78,31 @@ export default function ReadyAlerts({ salonId }: { salonId: string | undefined }
   // Portal: the left menu folds away (Hide menu) and phones hide the bottom bar on ticket steps; the alert must not.
   return createPortal(
     <div className="rd-stack" data-testid="ready-alerts" aria-live="polite">
-      {shown.map((r) => {
-        const amt = formatCents(r.cents);
-        const time = new Date(r.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-        return (
-          <div key={keyOf(r)} className="rd-one" role="status" data-testid="ready-alert">
-            <span className="rd-ic" aria-hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
-            <span className="rd-txt">
-              <b>{t("title", { name: r.by || t("theTech"), client: r.client || t("walkIn") })}</b>
-              <span className="cap">{[r.number ? t("ticket", { n: r.number }) : "", time].filter(Boolean).join(" · ")}</span>
-            </span>
-            <span className="rd-acts">
-              <Button size="sm" onClick={() => gotIt([r])} data-testid="ready-got">{t("gotIt")}</Button>
-              <Button size="sm" variant="primary" onClick={() => { gotIt([r]); router.push(withFrom(`/checkout/${r.id}?pay=1`)); }} data-testid="ready-charge">
-                <span className="num">{t("charge", { amt })}</span></Button>
-            </span>
-          </div>
-        );
-      })}
+      {shown.map((r) => <One key={keyOf(r)} r={r} onGot={() => gotIt([r])}
+        onCharge={() => { gotIt([r]); router.push(withFrom(`/checkout/${r.id}?pay=1`)); }} />)}
       {unseen.length > 2 && <button type="button" className="btn sm rd-more" onClick={() => gotIt(unseen)}>{t("more", { n: unseen.length - 2 })}</button>}
     </div>, document.body);
+}
+
+// One alert. Closes by itself after 8 s (slides out right; paused while hovered, touched or focused). Closing by
+// itself = seen on this device, like Got it: the ticket still says "Ready to pay" on the calendar, Today board + Checkout.
+function One({ r, onGot, onCharge }: { r: ReadyRow; onGot: () => void; onCharge: () => void }) {
+  const t = useTranslations("ready");
+  const hold = useAutoClose(keyOf(r), onGot);
+  const amt = formatCents(r.cents);
+  const time = new Date(r.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return (
+    <div className="rd-one" role="status" data-testid="ready-alert" {...hold}>
+      <span className="rd-ic" aria-hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
+      <span className="rd-txt">
+        <b>{t("title", { name: r.by || t("theTech"), client: r.client || t("walkIn") })}</b>
+        <span className="cap">{[r.number ? t("ticket", { n: r.number }) : "", time].filter(Boolean).join(" · ")}</span>
+      </span>
+      <span className="rd-acts">
+        <Button size="sm" onClick={onGot} data-testid="ready-got">{t("gotIt")}</Button>
+        <Button size="sm" variant="primary" onClick={onCharge} data-testid="ready-charge">
+          <span className="num">{t("charge", { amt })}</span></Button>
+      </span>
+    </div>
+  );
 }

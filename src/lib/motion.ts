@@ -10,8 +10,9 @@ import { CSS_EASE, DUR, POP_FROM, PRESS, STAGGER, ms } from "./motionTokens";
 // tests and saves are never slowed down. Off with reduced motion.
 // New overlay class? Add it to LEAVERS. In-flow things (banners) close themselves: see `collapseOut`.
 
-export type LeaveKind = "fade" | "right" | "down" | "pop";
-type Leaver = { sel: string; kind: LeaveKind; /** sits inside its parent (absolute): skip when the parent left too */ local?: boolean };
+export type LeaveKind = "fade" | "right" | "down" | "up" | "pop";
+type Leaver = { sel: string; kind: LeaveKind; /** sits inside its parent (absolute): skip when the parent left too */ local?: boolean;
+  /** several can be on screen at once (alerts): one leaving while another stays is still a close */ many?: boolean };
 
 export const LEAVERS: Leaver[] = [
   { sel: ".scrim", kind: "fade" },
@@ -26,6 +27,12 @@ export const LEAVERS: Leaver[] = [
   { sel: ".sheet", kind: "down" },
   { sel: ".pm-sheet", kind: "down" },
   { sel: ".toast", kind: "down" },
+  // Alerts close by themselves (src/lib/autoClose.ts): the whole stack, or one of several, slides out.
+  { sel: ".tk-news", kind: "down" },
+  { sel: ".rd-stack", kind: "right" },
+  { sel: ".rd-one", kind: "right", many: true },
+  { sel: ".ci-stack", kind: "up" },
+  { sel: ".ci-one", kind: "up", many: true },
   { sel: ".set-win", kind: "pop" },
   { sel: ".faces-pin", kind: "pop" },
   { sel: ".rail-pop", kind: "pop" },
@@ -351,7 +358,7 @@ export function startLeaveWatch(): () => void {
         for (const { el, l, top } of leaversIn(n)) {
           if (el.isConnected) continue; // moved, not removed
           // a swap (one drawer for another, Settings page to page) is not a close
-          if (Array.from(document.querySelectorAll(l.sel)).some((x) => !x.closest(".lv"))) continue;
+          if (!l.many && Array.from(document.querySelectorAll(l.sel)).some((x) => !x.closest(".lv"))) continue;
           if (SWAP_SEL.has(l.sel) && settingsSwap()) continue;
           const parent = r.target as HTMLElement;
           const home = top && parent.isConnected ? parent : l.local ? null : document.body;
