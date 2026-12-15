@@ -1291,6 +1291,8 @@
     "nServices": "{n} dịch vụ",
     "backHome": "‹ Trang chính",
     "doneHome": "Về trang chính",
+    "backCal": "‹ Lịch",
+    "doneCal": "Về lịch",
     "rebook": "Đặt lại {name} sau 3 tuần",
     "saving": "Đang lưu… quầy thấy khi đã gửi",
     "deskHas": "✓ Quầy đã nhận",

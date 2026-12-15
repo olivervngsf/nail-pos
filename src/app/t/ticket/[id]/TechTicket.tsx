@@ -36,6 +36,9 @@ export default function TechTicket({ id }: { id: string }) {
   const f = useFormatter();
   const router = useRouter();
   const params = useSearchParams();
+  // Back goes where the tech came from (Oliver, Dec 15): Calendar (?from=cal&d=day) or Home.
+  const fromCal = params.get("from") === "cal";
+  const backTo = fromCal ? `/t/schedule${params.get("d") ? `?d=${params.get("d")}` : ""}` : "/t";
   const [tk, setTk] = useState<T | null>(null);
   const [me, setMe] = useState<string | null>(null);
   const [svc, setSvc] = useState<Svc[]>([]);
@@ -244,7 +247,7 @@ export default function TechTicket({ id }: { id: string }) {
   return (
     <main className="phone tk-phone">
       {/* Always a way back to the tech's Home (Oliver, Dec 14: after Start → Finish the tech was stuck here). */}
-      <PhoneBar title={t("ticket", { n: tk.number })} left={<button type="button" className="btn ghost" data-testid="tk-back" onClick={() => router.push("/t")}>{t("backHome")}</button>} />
+      <PhoneBar title={t("ticket", { n: tk.number })} left={<button type="button" className="btn ghost" data-testid="tk-back" onClick={() => router.push(backTo)}>{fromCal ? t("backCal") : t("backHome")}</button>} />
       <div className={`pbody${canEdit && mine.length > 0 ? " tk-has-bar" : ""}`}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Avatar name={tk.client || "?"} />
@@ -265,7 +268,7 @@ export default function TechTicket({ id }: { id: string }) {
           <b>{t("readyAt", { time: hhmm(tk.ready_at!), name: tk.ready_by ?? "" })}</b>
           <div className="cap">{t("readyLocked")}</div>
           {rebookBtn}
-          <Button block style={{ marginTop: 10 }} onClick={() => router.push("/t")} data-testid="ready-home">{t("doneHome")}</Button>
+          <Button block style={{ marginTop: 10 }} onClick={() => router.push(backTo)} data-testid="ready-home">{fromCal ? t("doneCal") : t("doneHome")}</Button>
         </div>}
 
         {/* Ends ~2:45 PM · Next: Mai at 3:00. − 15 / + 15 never before now; a clash warns, the next client never moves. */}
