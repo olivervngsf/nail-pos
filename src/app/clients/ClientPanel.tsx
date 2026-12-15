@@ -2,6 +2,7 @@
 // Client side panel (design "Twenty CRM ideas" frame B, Dec 3): tap a client → a panel on the right, the list stays put.
 // Facts on top, then one timeline (booked, paid, checked in, note, gift card). ‹ › = previous / next client in the list,
 // "Open full page ↗" = /clients/<id> (frame B2). Phones: the same panel as a sheet from the bottom (frame "A + B · phone").
+import { withFrom } from "@/lib/flowBack";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -118,7 +119,7 @@ export function ClientPanel({ who, p, onClose, onPrev, onNext, reload, say }: {
             </div>
             <div className="cap cpx-since">{t("since", { date: f.dateTime(new Date(p.since), { month: "short", year: "numeric" }) })}</div>
           </div>
-          {desk && <Button variant="primary" onClick={() => { newTicketFor(p); router.push("/checkout?new=1"); }} data-testid="client-ticket">{t("newTicket")}</Button>}
+          {desk && <Button variant="primary" onClick={() => { newTicketFor(p); router.push(withFrom("/checkout?new=1")); }} data-testid="client-ticket">{t("newTicket")}</Button>}
         </div>
         <ClientTags p={p} />
         {!p.phone && <div className="cl2-strip cl2-nophone cpx-pad" data-testid="no-phone">{tc("needPhone")}</div>}

@@ -2,6 +2,7 @@
 // Close day (Main Screens · CloseDay Z1–Z5): 1 open tickets → 2 count the cash drawer → 3 card money checked with Stripe →
 // 4 tips per staff → 5 closed. Every number comes from the server (day_summary); closing saves a locked record (close_day).
 // Front desk can fill it in; finishing needs an owner/manager (own login) or a manager PIN on the salon device.
+import { withFrom } from "@/lib/flowBack";
 import { pinLenFor } from "@/lib/pin";
 import { canOk, useRolePerms } from "@/lib/roles";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -156,7 +157,7 @@ export default function CloseDay() {
                           <span className="grow"><b>{o.client || t("walkIn")} · #{o.number}</b><span className="cap" style={{ display: "block" }}>{[o.services, o.staff].filter(Boolean).join(" · ")}</span></span>
                           <b className="num" style={{ marginRight: 8 }}>{$(o.total_cents)}</b>
                           {left[o.id] ? <span className="tag jade fade cd-open-acts">{t("leftOpen", { reason: left[o.id] })}</span> : <span className="cd-open-acts">
-                            <Link className="btn primary sm" href={`/checkout/${o.id}`}>{t("takePayment")}</Link>
+                            <Link className="btn primary sm" href={withFrom(`/checkout/${o.id}`, "/close-day")}>{t("takePayment")}</Link>
                             <Button size="sm" data-testid={`leave-${o.number}`} onClick={() => setLeft({ ...left, [o.id]: t("paysTomorrow") })}>{t("leaveOpen")}</Button>
                           </span>}
                         </div>

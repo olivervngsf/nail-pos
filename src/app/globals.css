@@ -3415,3 +3415,15 @@ a.tc-free:hover { background: var(--fill); }
 .t-sent{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--r-lg);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:inherit}
 .t-sent>span>b{font-weight:500}
 .t-sent-tag{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--ready-fill);color:var(--ready-text)}
+
+/* ===== Paid screen next step (Dec 15, Oliver: "after paying I got stuck"; DESIGN.md F2 + F3) =====
+   Two buttons side by side: New ticket (plain) · Back to <where you came from> (dark, far right). */
+.ck-next { display: flex; gap: 10px; width: 100%; }
+.ck-next > .btn { flex: 1 1 0; min-width: 0; height: 44px; } /* P4: both the same 44px, only the colour says which is main */
+@media (max-width: 599px) {
+  .ck-next.ck-pin > .btn { height: 100% !important; }
+}
+@media (min-width: 600px) and (max-width: 899px) and (pointer: coarse) {
+  .ck-next.ck-pin { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; margin-top: 40px; background: var(--paper); box-shadow: 0 0 0 16px var(--paper), 0 48px 0 16px var(--paper), 0 -17px 0 0 var(--line); }
+  .ck-next.ck-pin > .btn { height: 56px !important; }
+}

@@ -1,6 +1,7 @@
 "use client";
 // Quick-book card (D2: phone first, top services, who is free, time, repeat, reminder texts) and the booking details
 // panel (D4 peek / D12 details: confirm, check in → checkout, no-show, cancel, client profile).
+import { withFrom } from "@/lib/flowBack";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -272,7 +273,7 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   const checkIn = () => {
     const id = ticketFor(desk, a, a.staffId ?? null);
     putAppt({ ...a, status: "arrived", ticketId: id });
-    router.push(`/checkout/${id}`);
+    router.push(withFrom(`/checkout/${id}`));
   };
   const here = isHere(a);
   const canHere = (st === "booked" || st === "confirmed") && !here && a.source !== "kiosk" && a.source !== "walk_in";
@@ -320,7 +321,7 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
           <b>{st === "arrived" ? t("openTicket") : t("startService")}</b><span>{st === "arrived" ? t("openHint") : t("startHint")}</span>
         </button>
       </div>}
-      {st === "done" && a.ticketId && <Button block onClick={() => router.push(`/checkout/${a.ticketId}`)}>{t("openTicket")}</Button>}
+      {st === "done" && a.ticketId && <Button block onClick={() => router.push(withFrom(`/checkout/${a.ticketId}`))}>{t("openTicket")}</Button>}
       {pre && <div className="ad-row">
         {st === "booked" && <button type="button" className="ad-tile" onClick={() => set("confirmed", t("confirmedMsg"))} data-testid="confirm">
           <svg viewBox="0 0 24 24" aria-hidden="true" style={{ stroke: "var(--jade)" }}><polyline points="20 6 9 17 4 12" /></svg>{t("confirm")}</button>}

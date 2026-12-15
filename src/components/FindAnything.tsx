@@ -3,6 +3,7 @@
 // desk screen opens one box: Clients (from the salon's list), Tickets + bookings (from this device, works offline),
 // Do something (go to a screen, new ticket / book for the client found). ↑↓ move · Enter open · Esc close.
 // Rules in src/lib/find.ts.
+import { withFrom } from "@/lib/flowBack";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -79,7 +80,7 @@ function Box({ who, onClose }: { who: Who; onClose: () => void }) {
         const tot = totals(x).total;
         const how = x.payment?.method === "cash" ? t("cash") : x.payment?.method === "pay_link" ? t("link") : t("card");
         const sub = x.status === "open" ? t("openSince", { time: time(x.createdAt) }) : x.status === "refunded" ? `${usd(tot)} · ${t("refunded")}` : `${usd(tot)} · ${t("paidBy", { how })} · ${time(x.payment?.at ?? x.createdAt)}`;
-        out.push({ id: `t:${x.id}`, group: "things", icon: "#", label: <>{t("ticketNo", { n: x.number ?? "—" })}{x.client?.name && <> · {hi(x.client.name)}</>}</>, sub, go: () => go(`/checkout/${x.id}`) });
+        out.push({ id: `t:${x.id}`, group: "things", icon: "#", label: <>{t("ticketNo", { n: x.number ?? "—" })}{x.client?.name && <> · {hi(x.client.name)}</>}</>, sub, go: () => go(withFrom(`/checkout/${x.id}`)) });
       }
       const bks = appts.filter((a) => matchesThing(q, a.client?.name) && new Date(a.end).getTime() > now - 86400000 && !["canceled", "no_show", "walked_out"].includes(a.status))
         .sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);

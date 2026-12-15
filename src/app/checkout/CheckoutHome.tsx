@@ -1,6 +1,7 @@
 "use client";
 // Checkout home: open tickets (this desk + others), paid today, New ticket. Two layouts (List / Cards, HomeViews.tsx);
 // the owner picks one for the salon in Settings → Payments.
+import { keepFrom } from "@/lib/flowBack";
 import { useLivePull } from "@/lib/live";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -64,14 +65,15 @@ export default function CheckoutHome() {
 
   // "New ticket" from a client's profile: /checkout?new=1 with the client waiting in this tab.
   useEffect(() => {
-    if (!desk || !new URLSearchParams(location.search).has("new")) return;
+    const qs = new URLSearchParams(location.search);
+    if (!desk || !qs.has("new")) return;
     let client: Ticket["client"];
     try { client = JSON.parse(sessionStorage.getItem(NEW_FOR) ?? "null") ?? undefined; sessionStorage.removeItem(NEW_FOR); } catch { /* none */ }
     const acting = getActing();
     const id = crypto.randomUUID();
     putTicket({ id, salonId: desk.salonId, status: "open", createdAt: new Date().toISOString(), lines: [], tips: {}, note: "", client,
       openedBy: acting?.membership_id ?? desk.me.membership_id, deviceId: desk.device?.id });
-    router.replace(`/checkout/${id}`);
+    router.replace(keepFrom(`/checkout/${id}`, qs)); // back to the client's page after paying (F3)
   }, [desk, router]);
 
   // Scan a ticket slip (NetumScan types the QR link + Enter), or type a ticket number.

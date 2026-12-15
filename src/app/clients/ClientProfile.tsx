@@ -2,6 +2,7 @@
 // Client profile, version D (design "Clients · 4 variations", Nov 17): header (masked phone, Show for owner/manager,
 // Edit on hover), 3 next-step cards, care note (whole salon) + private note (owner/manager), last visits, nail photos.
 // Desk: right side of /clients. Phone: /clients/[id] (D3) with a fixed bottom bar.
+import { withFrom } from "@/lib/flowBack";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ export function ClientProfile({ who, p, reload, say, onEdit, onHistory, phoneBar
   const bookHref = `/calendar?view=day&d=${dayKey(due && due.inDays > 0 ? due.on : new Date())}`;
   const newTicket = () => {
     try { sessionStorage.setItem(NEW_FOR, JSON.stringify({ id: p.id, phone: p.phone ?? "", name: p.name })); } catch { /* private mode */ }
-    router.push("/checkout?new=1");
+    router.push(withFrom("/checkout?new=1"));
   };
   const toggleShow = async () => {
     if (!showPh) { try { await phoneViewed(who, p); } catch (e) { return say((e as Error).message); } }

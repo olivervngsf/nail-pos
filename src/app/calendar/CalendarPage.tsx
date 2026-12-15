@@ -1,6 +1,7 @@
 "use client";
 // Booking calendar (desk). Booking board: D1–D13 day (drag create / move / resize, 15-min snap, undo, overlaps side by side +
 // alert, peek → details, quick-book card), W1–W2 week, M1–M2 month, phone = one staff column at a time.
+import { withFrom } from "@/lib/flowBack";
 import { useLivePull } from "@/lib/live";
 import { ONLINE_SOURCES, SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceTag";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -110,7 +111,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
       await pullTickets(desk.salonId, name, s.id ? "" : at(dayKey(new Date()), 0), s.id).catch(() => null);
       hit = s.id ? getTicket(s.id) : ticketsRef.current.find((x) => x.number === s.number);
     }
-    if (hit && hit.salonId === desk.salonId) { setScanOpen(false); router.push(`/checkout/${hit.id}`); return true; }
+    if (hit && hit.salonId === desk.salonId) { setScanOpen(false); router.push(withFrom(`/checkout/${hit.id}`)); return true; }
     say(t("scanNone"));
     return false;
   }, [desk, router, say, t]);
@@ -587,7 +588,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
             items.push({ label: t("m_open"), run: go2(() => onOpen(a.id)) });
             if ((st === "booked" || st === "confirmed") && !isHere(a) && a.source !== "kiosk" && a.source !== "walk_in")
               items.push({ label: t("hereBtn"), run: go2(() => put({ arrivedAt: new Date().toISOString() }, t("hereMsg", { name: nm }))) });
-            if (st === "booked" || st === "confirmed") items.push({ label: t("startService"), run: go2(() => { const id = ticketFor(desk, a, a.staffId ?? null); putAppt({ ...a, status: "arrived", ticketId: id }); router.push(`/checkout/${id}`); }) });
+            if (st === "booked" || st === "confirmed") items.push({ label: t("startService"), run: go2(() => { const id = ticketFor(desk, a, a.staffId ?? null); putAppt({ ...a, status: "arrived", ticketId: id }); router.push(withFrom(`/checkout/${id}`)); }) });
             if (st === "booked") items.push({ label: t("confirm"), run: go2(() => put({ status: "confirmed" }, t("confirmedMsg"))) });
             if (st === "booked" || st === "confirmed" || st === "arrived") {
               items.push({ label: t("m_later"), run: go2(() => put({ start: at(day, s0 + 15), end: at(day, e0 + 15) }, t("m_movedMsg", { name: nm, time: fmtMin(s0 + 15) }))) });
