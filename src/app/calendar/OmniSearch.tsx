@@ -1,6 +1,7 @@
 "use client";
 // Calendar search box + results (design: search dropdown). Clients · Receipts · Staff in one list with tabs,
 // ↑↓ move · Enter open · Tab next tab · Esc close. Digits = phone, "#" = client number, "T-" = receipt.
+import { withFrom } from "@/lib/flowBack";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -71,7 +72,7 @@ export function OmniSearch({ desk, list, tickets, q, setQ, inputRef, onEnterScan
   const go = (h: Hit) => {
     setOpen(false);
     if (h.kind === "client") router.push(`/clients/${h.id}`);
-    else if (h.kind === "receipt") router.push(`/checkout/${h.id}`);
+    else if (h.kind === "receipt") router.push(withFrom(`/checkout/${h.id}`));
     else { setQ(h.s.name); onStaff(h.s.name); inputRef.current?.blur(); }
   };
   const today = new Date().toDateString();

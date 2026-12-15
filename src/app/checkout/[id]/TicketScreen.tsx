@@ -9,6 +9,7 @@ import QRCode from "qrcode";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Avatar, Banner, Button, Chip, DrawCheck, Drawer, Field, LeftMenu, ListGroup, OfflineBanner, PinKeypad, Sheet, SyncPill, Tag, Toast, TopBar } from "@/components/kit";
+import { backOf, keepFrom, type Back } from "@/lib/flowBack";
 import { ROLE_LABEL, e164, pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { formatCents, parseDollars, percentOf } from "@/lib/money";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
@@ -43,8 +44,13 @@ const $ = formatCents;
 type Step = "ticket" | "pay" | "cash" | "reader" | "link" | "app" | "tap";
 const RANK: Record<Step, number> = { ticket: 0, pay: 1, cash: 2, reader: 2, link: 2, app: 2, tap: 2 }; // steps slide forward / back by this
 
-export default function TicketScreen({ id, pay }: { id: string; pay?: boolean }) {
+export default function TicketScreen({ id, pay, from = "" }: { id: string; pay?: boolean; from?: string }) {
   const t = useTranslations("checkout");
+  const tf = useTranslations("flow");
+  // F3 (DESIGN.md): Back + the paid screen's main button go where the desk came from (Calendar on that day, Today, Clients…).
+  const fromQs = useMemo(() => new URLSearchParams(from), [from]);
+  const back = backOf(fromQs);
+  const backWord = tf(`place.${back.place}`);
   const router = useRouter();
   const { desk, err } = useDesk();
   const [ticket, ready] = useTicket(id);
@@ -76,7 +82,7 @@ export default function TicketScreen({ id, pay }: { id: string; pay?: boolean })
       <div className="col" data-dir={dir}>
         <TopBar title={<span style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {ticket.status === "open" && step !== "ticket" && <Button variant="ghost" size="sm" onClick={() => setStep(step === "pay" ? "ticket" : "pay")}>‹ {t("back")}</Button>}
-          {ticket.status === "open" && step === "ticket" && <Button variant="ghost" size="sm" onClick={() => router.push("/checkout")}>‹ {t("title")}</Button>}
+          {(ticket.status !== "open" || step === "ticket") && <Button variant="ghost" size="sm" data-testid="tk-desk-back" onClick={() => router.push(back.href)}>‹ {backWord}</Button>}
           {title}
         </span>}>
           <CkSteps at={ticket.status !== "open" ? 2 : step === "ticket" ? 0 : 1} />
@@ -84,7 +90,7 @@ export default function TicketScreen({ id, pay }: { id: string; pay?: boolean })
         </TopBar>
         <OfflineBanner />
         {desk.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        {ticket.status !== "open" ? <Done desk={desk} ticket={ticket} say={say} />
+        {ticket.status !== "open" ? <Done desk={desk} ticket={ticket} say={say} back={back} backWord={backWord} fromQs={fromQs} />
           : step === "pay" ? <Pay desk={desk} ticket={ticket} onPick={setStep} say={say} />
           : step === "reader" || step === "link" ? <CardWait key={step} desk={desk} ticket={ticket} method={step} onBack={() => setStep("pay")} />
           : step === "app" ? <AppReaderPay desk={desk} ticket={ticket} onBack={() => setStep("pay")} />
@@ -748,7 +754,8 @@ function Cash({ desk, ticket, save, onPart }: { desk: Desk; ticket: Ticket; save
 }
 
 /* ---------- 4. Paid + receipt ---------- */
-function Done({ desk, ticket, say }: { desk: Desk; ticket: Ticket; say: (s: string) => void }) {
+function Done({ desk, ticket, say, back, backWord, fromQs }: { desk: Desk; ticket: Ticket; say: (s: string) => void; back: Back; backWord: string; fromQs: URLSearchParams }) {
+  const tf = useTranslations("flow");
   const t = useTranslations("checkout");
   const router = useRouter();
   const sum = totals(ticket);
@@ -765,7 +772,7 @@ function Done({ desk, ticket, say }: { desk: Desk; ticket: Ticket; say: (s: stri
     const id = uuid();
     const a = getActing();
     putTicket({ id, salonId: desk.salonId, status: "open", createdAt: new Date().toISOString(), lines: [], tips: {}, note: "", openedBy: a?.membership_id ?? desk.me.membership_id, deviceId: desk.device?.id });
-    router.push(`/checkout/${id}`);
+    router.push(keepFrom(`/checkout/${id}`, fromQs)); // the next ticket goes back to the same place
   };
 
   return (
@@ -820,8 +827,13 @@ function Done({ desk, ticket, say }: { desk: Desk; ticket: Ticket; say: (s: stri
         <ReceiptBox desk={desk} ticket={ticket} say={say} />
         <div className="cap">{t("receiptLang")}</div>
         <div style={{ flex: 1 }} />
+        {/* F2 + F3: the dark button = the desk's next step = back to where they came from (same day on the calendar).
+            New ticket stays one tap away as a plain button; Refund sits apart, quiet. */}
         {ticket.status === "paid" && <Button variant="ghost" data-testid="refund" onClick={() => setRefunding(true)}>{t("refund")}</Button>}
-        <Button variant="primary" block className="ck-pin" data-testid="new-ticket" onClick={newTicket}>{t("newTicket")}</Button>
+        <div className="ck-pin ck-next">
+          <Button block data-testid="new-ticket" onClick={newTicket}>{t("newTicket")}</Button>
+          <Button variant="primary" block data-testid="done-back" onClick={() => router.push(back.href)}>{tf("backTo", { place: backWord })}</Button>
+        </div>
       </section>
       <PrintReceipt desk={desk} ticket={ticket} />
       {refunding && <RefundDrawer desk={desk} ticket={ticket} amount={charged + sum.cashPaid} card={isCard} onClose={() => setRefunding(false)} say={say} />}

@@ -3,6 +3,7 @@
 // Left: who they are (tags, facts, care note for any staff, private note for owner + manager). Right: 4 numbers, then
 // tabs Timeline · Tickets · Bookings · Notes · Photos. The timeline filters by any date range + kind. "‹ Clients" goes
 // back to the list with this client's panel open. Phones: one column, Book + New ticket pinned at the bottom.
+import { withFrom } from "@/lib/flowBack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -40,7 +41,7 @@ export default function ClientPage({ id }: { id: string }) {
   if (err) return <main style={{ padding: 24 }}><p className="hint err">{err === "offline" ? tc("needNet") : err}</p></main>;
   if (!who) return <div className="app" aria-busy="true" />;
   const desk = isDesk(who.role);
-  const newTicket = () => { if (p) newTicketFor(p); router.push("/checkout?new=1"); };
+  const newTicket = () => { if (p) newTicketFor(p); router.push(withFrom("/checkout?new=1")); };
   const bookHref = `/calendar?view=day&d=${dayKey(new Date())}`;
 
   return (

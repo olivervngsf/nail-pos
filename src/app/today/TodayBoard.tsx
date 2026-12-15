@@ -4,6 +4,7 @@
 // screens): check in, seat, done, charge. Each move is the same step the calendar / checkout already does (same
 // outbox, works offline). Any day: ‹ date › (past days show what happened, no moves). Phones: 5 count tiles on top,
 // one column at a time (frame "C · Today board on a phone"). Calendar in the List · Calendar · Board switch = /calendar.
+import { withFrom } from "@/lib/flowBack";
 import { useLivePull } from "@/lib/live";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -124,7 +125,7 @@ function Board({ desk }: { desk: Desk }) {
     if (to === "paid") {
       let id = c.ticket?.id;
       if (!id && a) { id = ticketFor(desk, a, a.staffId ?? null); putAppt({ ...a, status: "arrived", ticketId: id, arrivedAt: a.arrivedAt || nowIso }); }
-      if (id) router.push(`/checkout/${id}?pay=1`);
+      if (id) router.push(withFrom(`/checkout/${id}?pay=1`));
       return;
     }
     if (!a) return;

@@ -4293,5 +4293,17 @@
       "ticket": "Làm phiếu đầu tiên",
       "close": "Đóng ngày đầu tiên"
     }
+  },
+  "flow": {
+    "backTo": "Quay lại {place}",
+    "place": {
+      "calendar": "Lịch hẹn",
+      "today": "Hôm nay",
+      "clients": "Khách hàng",
+      "checkout": "Thanh toán",
+      "closeDay": "Đóng ngày",
+      "numbers": "Số liệu",
+      "home": "Trang chính"
+    }
   }
 }

@@ -79,7 +79,7 @@ test("clients: find by phone, lost regulars, history with a note", async ({ page
     await page.getByTestId("client-row").click();
     await expect(page.getByTestId("client-panel")).toContainText("Lan Tran");
     await page.getByTestId("client-ticket").click();
-    await expect(page).toHaveURL(/\/checkout\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/checkout\/[0-9a-f-]{36}(\?from=[^&]+)?$/);
     await expect(page.getByTestId("client-name")).toHaveText("Lan Tran");
   }
   expect(errors).toEqual([]);

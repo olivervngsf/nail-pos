@@ -5,6 +5,7 @@
 // Live: ready_tickets(salon) every 15 s (desk roles; works on a QR salon device too, no person needed) and the finish is
 // copied onto this device's ticket so the calendar, Today board and Checkout badge turn "Ready to pay" at once.
 // Test copy: this device's tickets with readyAt (the sample slip page sets it). Got it = remembered on this device.
+import { withFrom } from "@/lib/flowBack";
 import { useLivePull } from "@/lib/live";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -88,7 +89,7 @@ export default function ReadyAlerts({ salonId }: { salonId: string | undefined }
             </span>
             <span className="rd-acts">
               <Button size="sm" onClick={() => gotIt([r])} data-testid="ready-got">{t("gotIt")}</Button>
-              <Button size="sm" variant="primary" onClick={() => { gotIt([r]); router.push(`/checkout/${r.id}?pay=1`); }} data-testid="ready-charge">
+              <Button size="sm" variant="primary" onClick={() => { gotIt([r]); router.push(withFrom(`/checkout/${r.id}?pay=1`)); }} data-testid="ready-charge">
                 <span className="num">{t("charge", { amt })}</span></Button>
             </span>
           </div>

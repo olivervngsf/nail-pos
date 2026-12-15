@@ -4293,5 +4293,17 @@
       "ticket": "Ring up a first ticket",
       "close": "Close your first day"
     }
+  },
+  "flow": {
+    "backTo": "Back to {place}",
+    "place": {
+      "calendar": "Calendar",
+      "today": "Today",
+      "clients": "Clients",
+      "checkout": "Checkout",
+      "closeDay": "Close day",
+      "numbers": "Numbers",
+      "home": "Home"
+    }
   }
 }
