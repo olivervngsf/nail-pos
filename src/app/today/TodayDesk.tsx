@@ -18,7 +18,7 @@ import { getActing, idleMs, setActing as shareActing, touchActing } from "@/lib/
 import FacesLock from "@/components/FacesLock";
 import { lockDevice } from "@/components/RailAccount";
 import { cachedRules, pinLenFor, rememberPinLens, saveRules, type PinRules } from "@/lib/pin";
-import { Avatar, Button, Drawer, LeftMenu, ListGroup, OfflineBanner, PinKeypad, Row, SyncPill, Tag, Toast, TopBar } from "@/components/kit";
+import { Avatar, Button, Drawer, LeftMenu, ListCard, ListRow, OfflineBanner, PinKeypad, SyncPill, Tag, Toast, TopBar } from "@/components/kit";
 
 type Staff = { membership_id: string; display_name: string; role: Role; joined: boolean; has_pin: boolean; locked: boolean; clocked_in: boolean; last_clock: string | null; pin_len: number | null };
 type Acting = { membership_id: string; name: string; role: Role; at: number };
@@ -148,19 +148,18 @@ export default function TodayDesk() {
 
 
           <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div className="eyebrow">Staff</div>
-            <ListGroup>
+            <ListCard title="Staff">
               {staff.map((s) => (
-                <Row key={s.membership_id} size="m" data-testid={`staff-${s.display_name}`}
-                  title={<span style={{ display: "flex", alignItems: "center", gap: 10 }}><Avatar name={s.display_name} /><b style={{ fontWeight: 600 }}>{s.display_name}</b></span>}
-                  sub={`${ROLE_LABEL[s.role]}${!s.joined ? " · invite waiting" : !s.has_pin ? " · no PIN yet" : ""}${s.locked ? " · PIN locked" : ""}`}
-                  right={<span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    {s.clocked_in ? <Tag tone="jade">In since {time(s.last_clock)}</Tag> : s.last_clock ? <span className="cap">Out {time(s.last_clock)}</span> : null}
-                    {isDevice && s.has_pin && <Button size="sm" onClick={() => { setPinErr(""); setPinFor({ s, purpose: "clock" }); }}>{s.clocked_in ? "Clock out" : "Clock in"}</Button>}
-                  </span>} />
+                <ListRow key={s.membership_id} data-testid={`staff-${s.display_name}`}
+                  lead={<Avatar name={s.display_name} />}
+                  title={s.display_name}
+                  meta={`${ROLE_LABEL[s.role]}${!s.joined ? " · invite waiting" : !s.has_pin ? " · no PIN yet" : ""}${s.locked ? " · PIN locked" : ""}`}
+                  tone={s.locked ? "bad" : !s.joined || !s.has_pin ? "wait" : undefined}
+                  value={s.clocked_in ? <Tag tone="jade">In since {time(s.last_clock)}</Tag> : s.last_clock ? <span className="cap">Out {time(s.last_clock)}</span> : undefined}
+                  trail={isDevice && s.has_pin ? <Button size="sm" onClick={() => { setPinErr(""); setPinFor({ s, purpose: "clock" }); }}>{s.clocked_in ? "Clock out" : "Clock in"}</Button> : undefined} />
               ))}
-              {!staff.length && <Row title={<span className="cap">No staff yet. Add them in setup.</span>} />}
-            </ListGroup>
+              {!staff.length && <ListRow title={<span className="cap">No staff yet. Add them in setup.</span>} />}
+            </ListCard>
             {!isDevice && <div className="cap">Staff clock in with their PIN on the salon device, or on their own phone.</div>}
           </section>
 

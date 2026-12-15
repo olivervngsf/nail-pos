@@ -469,7 +469,7 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 .lr-h{margin:0;font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
 .lr-list{display:flex;flex-direction:column}
 .lr-card,.lr-inset{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden}
-.lr{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;position:relative;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;text-decoration:none;line-height:var(--lh,1.5)}
+.lr{display:flex;align-items:center;gap:16px;min-height:56px;padding:10px 16px;position:relative;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;text-decoration:none;line-height:var(--lh,1.5)}
 .lr + .lr::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
 .lr-card > .lr + .lr::before{left:0}
 .lr-inset > .lr.has-lead + .lr::before,.lr-inset > .lr + .lr.has-lead::before{left:64px}
@@ -484,7 +484,7 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 .lr-v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;max-width:50%}
 .lr-vv{font-size:15px;line-height:20px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .lr-vs{font-size:13px;line-height:18px;color:var(--ink-soft);white-space:nowrap}
-.lr-tr{flex:none;display:flex;align-items:center;gap:8px}
+.lr-tr{flex:none;display:flex;align-items:center;gap:12px;margin-left:8px}
 .lr-chev{flex:none;color:var(--muted);font-size:18px;line-height:1}
 .lr.minus .lr-vv{color:var(--jade-text)}
 .lr.total .lr-t{font-weight:600}.lr.total .lr-vv{font-weight:700;font-size:17px}
@@ -495,4 +495,9 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 .lr.tap:hover{background:var(--fill)}
 .lr.tap:focus-visible{outline:2px solid var(--ring,var(--ink));outline-offset:-2px}
 @media (pointer:coarse){.lr{min-height:60px}.lr.tap:hover{background:none}.lr.tap:active{background:var(--fill)}}
-@media (max-width:599px){.lr-v{max-width:45%}}
+@media (max-width:599px){.lr-v{max-width:45%}
+  /* .lr-stack: 2+ buttons in the trail drop to their own line on phones, lined up with the title */
+  .lr.lr-stack{flex-wrap:wrap;row-gap:10px}
+  .lr.lr-stack .lr-tr{flex-basis:100%;margin-left:0}
+  .lr.lr-stack.has-lead .lr-tr{padding-left:52px}
+  .lr.lr-stack .lr-tr > *{flex:1;justify-content:center}}

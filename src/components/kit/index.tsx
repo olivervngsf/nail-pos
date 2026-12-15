@@ -131,7 +131,7 @@ export function Row({ size, title, sub, right, className, ...p }: Omit<React.HTM
  * - kind "total" = hairline above + bold value; kind "hero" = the value is the big number (tip, total due).
  * - look: "card" (white card, hairlines), "open" (no card, hairlines on the page), "inset" (card, hairline starts at the title). */
 export type ListLook = "card" | "open" | "inset";
-export function ListCard({ look = "card", title, className, children, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title"> & { look?: ListLook; title?: ReactNode }) {
+export function ListCard({ look = "inset", title, className, children, ...p }: Omit<React.HTMLAttributes<HTMLElement>, "title"> & { look?: ListLook; title?: ReactNode }) {
   return (
     <section className={cx("lr-sec", className)} {...p}>
       {title && <h3 className="lr-h">{title}</h3>}
@@ -159,7 +159,7 @@ export function ListRow({ lead, title, meta, value, valueSub, trail, kind, tone,
     </>
   );
   const cls = cx("lr", kind, lead ? "has-lead" : null, (href || onClick) && "tap", className);
-  if (href) return <Link href={href} className={cls} {...(p as React.HTMLAttributes<HTMLAnchorElement>)}>{body}</Link>;
+  if (href) return <Link href={href} className={cls} onClick={onClick} {...(p as React.HTMLAttributes<HTMLAnchorElement>)}>{body}</Link>;
   if (onClick) return <button type="button" className={cls} onClick={onClick} {...(p as React.HTMLAttributes<HTMLButtonElement>)}>{body}</button>;
   return <div className={cls} {...(p as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>;
 }
