@@ -38,7 +38,8 @@ export default function TechHome() {
 
   const today = isoDay();
   const day = useMyAppts(me, today, 1);
-  const todayEarn = useMyEarnings(me, "today");
+  const todayRange = useMemo(() => ({ from: today, to: today }), [today]);
+  const todayEarn = useMyEarnings(me, todayRange);
   const now = useNow();
   const inChair = useMemo(() => day.find((a) => a.status === "arrived" && a.ticketStatus !== "paid"), [day]);
   const next = useMemo(() => day.find((a) => (a.status === "booked" || a.status === "confirmed") && new Date(a.end).getTime() > now), [day, now]);
@@ -92,7 +93,7 @@ export default function TechHome() {
               {next.arrivedAt ? <span className="tag jade" data-testid="next-checked-in">{t("checkedInAgo", { time: fmtMins(minsSince(next.arrivedAt, now), t("minUnit")) })}</span> : <NextIn start={next.start} now={now} />}
               <span className="cap">›</span>
             </Link>
-            {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} />}
+            {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} quiet={!!inChair} />}
           </div>
         ) : <div className="cap">{t("noNext")}</div>}
 
@@ -102,8 +103,7 @@ export default function TechHome() {
           {todayEarn && <div className="cap num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</div>}
         </Card>
 
-        {/* Schedule, Book and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
-        <Link className="t-link" href="/clients" data-testid="tech-clients"><b>{t("clientsTile")}</b><span className="cap">{t("clientsSub")}</span><span className="cap">›</span></Link>
+        {/* Calendar, Clients and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
       </>}
       {toast && <Toast>{toast}</Toast>}
     </TechShell>

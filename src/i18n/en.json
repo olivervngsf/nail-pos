@@ -522,7 +522,7 @@
     "sold": "Sold",
     "toFrom": "From / to",
     "lastUsed": "Last used",
-    "none": "No cards here yet.",
+    "none": "No gift cards yet",
     "hidden": "Full codes are never stored or shown. Tap a row for history, lock or replace.",
     "madeTitle": "{n} new cards",
     "print": "Print",
@@ -559,7 +559,12 @@
     "r_replaced_out": "Moved to new card",
     "r_replaced_in": "Moved from old card",
     "r_adjust": "Adjusted",
-    "r_migrated": "Added (old card)"
+    "r_migrated": "Added (old card)",
+    "noneHow": "Sell one on any ticket: + Gift card.",
+    "sellOne": "Start a ticket to sell one",
+    "noMatch": "No cards match",
+    "noMatchHow": "Try another filter or clear the search.",
+    "showAll": "Show all cards"
   },
   "clients": {
     "title": "Clients",
@@ -797,7 +802,7 @@
   },
   "calendar": {
     "prev": "Previous",
-    "next": "NEXT",
+    "next": "Next up",
     "today": "Today",
     "day": "Day",
     "week": "Week",
@@ -1058,8 +1063,8 @@
     "stx_cancel": "✕ Cancelled",
     "stx_noshow": "No-show",
     "stx_walk": "Walk-in",
-    "tagFree": "FREE",
-    "tagBusy": "BUSY",
+    "tagFree": "Free",
+    "tagBusy": "Busy",
     "tagOut": "NOT IN",
     "openFor": "open {min} min · {n} turns",
     "freeAtTurns": "free {time} · {n} turns",
@@ -1208,7 +1213,13 @@
     "chargeHint": "{name} finished at {time}. Take payment.",
     "finLine": "{name} finished at {time} · ready to pay",
     "stx_fin": "{name} finished · {amt}",
-    "theTech": "The tech"
+    "theTech": "The tech",
+    "cancelAsk": "Cancel {name}'s {time} booking?",
+    "cancelKeep": "Keep it",
+    "cancelYes": "Yes, cancel",
+    "brkAsk": "Remove the {time} break?",
+    "brkKeep": "Keep it",
+    "brkYes": "Yes, remove"
   },
   "receiptPage": {
     "notFound": "Receipt not found.",
@@ -1278,6 +1289,7 @@
     "nServices": "{n, plural, one {# service} other {# services}}",
     "backHome": "‹ Home",
     "doneHome": "Back to Home",
+    "rebook": "Rebook {name} in 3 weeks",
     "saving": "Saving… the desk sees it when it's sent",
     "deskHas": "✓ Desk has it",
     "byYou": "You",
@@ -1287,7 +1299,7 @@
     "dupAsk": "{name} is already on. Add a 2nd?",
     "dupSub": "It shows as ×2 on the ticket, with its time added.",
     "dupYes": "Add a 2nd",
-    "dupNo": "No",
+    "dupNo": "Keep one",
     "endsAt": "Ends ~{time}",
     "nextAt": "Next: {name} at {time}",
     "runsInto": "Runs {n} min into {name} at {time}. Tell the front desk.",
@@ -1510,7 +1522,8 @@
     "bookOff": "The owner turned off booking from your phone. Ask the front desk.",
     "paidTag": "Paid",
     "hereTag": "Here",
-    "gone": "This booking was removed. Pull down to refresh."
+    "gone": "This booking was removed. Pull down to refresh.",
+    "backCal": "Back to my calendar"
   },
   "bookSettings": {
     "title": "Booking page",
@@ -1884,7 +1897,7 @@
     "cta_cover": "Calendar",
     "cta_open": "Open",
     "cta_profile": "Profile",
-    "cta_ok": "OK"
+    "cta_ok": "Got it"
   },
   "loyaltyAdmin": {
     "title": "Loyalty",
@@ -2542,7 +2555,7 @@
       "never": "not yet",
       "thisOne": "this one",
       "by": "set up by {name}",
-      "none": "No salon devices yet.",
+      "none": "No salon devices yet",
       "kind": {
         "front_desk": "Front desk",
         "clock": "Time clock",
@@ -2593,7 +2606,8 @@
       "thisDevice": "This device",
       "onIt": "You're on it",
       "thisWho": "Signed in as {who}. Staff see this name and status at the bottom of the faces screen.",
-      "sync": "Changes here show on that device's faces screen within 1 minute."
+      "sync": "Changes here show on that device's faces screen within 1 minute.",
+      "noneHow": "Add the front desk iPad or a time clock tablet with a QR code."
     },
     "pay": {
       "lead": "Your salon's own Stripe account. Card money goes straight to your bank; we never hold it.",
@@ -2846,13 +2860,14 @@
     "payRules": {
       "intro": "How each person is paid and what their pay slip shows. The payout sheet uses these.",
       "who": "Each person's pay",
-      "none": "No one has pay set up yet. Add it in Team.",
+      "none": "No one has pay set up yet.",
       "changeOwner": "Tap a person to change their pay in Team (commission or hourly, check vs cash).",
       "changeManager": "Only the owner can change pay. Tap a person to see them in Team.",
       "slip": "Pay slip",
       "slipRow": "What the staff slip prints",
       "slipSub": "Every ticket, tips, check vs cash, signature line",
-      "openSheet": "Open payout sheet"
+      "openSheet": "Open payout sheet",
+      "openTeam": "Open Team"
     },
     "searchBack": "Search",
     "savedNow": "Saved"
@@ -2891,7 +2906,8 @@
   "tech": {
     "menu": "Tech menu",
     "tab_home": "Home",
-    "tab_schedule": "My schedule",
+    "tab_schedule": "Calendar",
+    "tab_clients": "Clients",
     "tab_book": "Book",
     "tab_earnings": "Earnings",
     "tab_me": "Me",
@@ -2928,7 +2944,6 @@
     "today": "Today",
     "clientsN": "{n, plural, one {# client} other {# clients}}",
     "noClients": "No clients booked. Walk-ins may come.",
-    "freeGap": "Free {from} – {to} · book a client",
     "sPaid": "Paid",
     "sChair": "In chair",
     "clientsBooked": "{n, plural, one {# client} other {# clients}} · {amount}",
@@ -2957,7 +2972,6 @@
     "nowLine": "Now, {time}",
     "bookPlus": "+ Book",
     "chairFor": "In chair {time}",
-    "swipeHint": "Swipe left or right for another day.",
     "totalBeforeTip": "Total before tip",
     "repeats": "Every {n, plural, one {week} other {# weeks}}",
     "bookedOnline": "Booked online",
@@ -2981,7 +2995,24 @@
     "chairSub": "{what} · usual {usual}",
     "addOne": "+ Add service",
     "finish": "Finish",
-    "finishAmt": "Finish · {amount}"
+    "finishAmt": "Finish · {amount}",
+    "freeN": "{n, plural, one {# free slot} other {# free slots}}",
+    "freeSlot": "Free {from} – {to}",
+    "sFinished": "Finished · ready to pay",
+    "sOver": "{time} over",
+    "sMessaged": "Messaged, no reply",
+    "range_today": "Today",
+    "range_yesterday": "Yesterday",
+    "range_week": "This week",
+    "range_last": "Last week",
+    "range_month": "This month",
+    "range_lastMonth": "Last month",
+    "rangePrev": "Earlier dates",
+    "rangeNext": "Later dates",
+    "openCalendar": "Open my calendar",
+    "backToday": "Back to today",
+    "noEarningsWhy": "No paid tickets with your name on {dates}.",
+    "ticketsN": "{n, plural, one {# ticket} other {# tickets}}"
   },
   "go": {
     "title": "Set up this device",
@@ -3333,6 +3364,7 @@
       "booking_tech_change": "Tech changed their booking",
       "booking_tech_cancel": "Tech canceled their booking",
       "booking_tech_book": "Tech booked a client",
+      "booking_tech_rebook": "Tech rebooked a client",
       "ticket_tech_ready": "Tech finished the ticket (ready for receipt)",
       "ticket_tech_reopened": "Front desk let the tech add more",
       "ticket_tech_started": "Tech started a ticket",
@@ -4012,6 +4044,32 @@
     "more": "+{n} more · Got it",
     "theTech": "The tech",
     "walkIn": "walk-in"
+  },
+  "techClients": {
+    "title": "My clients",
+    "search": "Search name, last 4 of phone or #number",
+    "offline": "No internet · showing the last list",
+    "none": "No clients yet. Clients you do or book show up here.",
+    "noMatch": "No client of yours matches “{q}”.",
+    "dueTitle": "Due back",
+    "recentTitle": "Recent",
+    "results": "Results",
+    "booked": "Booked {day}",
+    "late": "{n, plural, one {# day late} other {# days late}}",
+    "dueSoon": "Due soon",
+    "visits": "{n, plural, one {# visit} other {# visits}}",
+    "newClient": "Booked with you · first visit",
+    "visitsL": "Visits with you",
+    "comes": "Comes back",
+    "every": "{n, plural, one {Every week} other {Every # weeks}}",
+    "everyGuess": "Every {n} weeks (usual)",
+    "lastL": "Last time · {day}",
+    "nextL": "Next booking",
+    "rebook": "Rebook · {when}",
+    "rebookWhy": "Same services, same day of the week and time, after their usual gap. You can change it on the next step.",
+    "seeBooking": "See booking · {when}",
+    "book": "Book this client",
+    "bookOff": "The owner turned off booking on your phone."
   },
   "setup": {
     "yourSalon": "Your salon",

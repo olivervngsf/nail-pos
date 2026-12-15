@@ -40,7 +40,7 @@ a{color:var(--ink)} a:hover{color:var(--ink-soft)}
 b,strong{font-weight:600} /* browsers default <b> to bold: semibold is our default */
 .bold{font-weight:700} /* intentional bold only */
 .cap{font-size:13px;line-height:20px;color:var(--ink-soft);letter-spacing:0}
-.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.eyebrow{font-size:12px;line-height:16px;font-weight:500;color:var(--ink-soft)} /* sentence case (DESIGN.md T8, Dec 14): never uppercase */
 .h1{font-size:26px;line-height:32px;font-weight:600;letter-spacing:-0.03em}
 .h2{font-size:18px;line-height:24px;font-weight:600;letter-spacing:-0.02em}
 .money{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}

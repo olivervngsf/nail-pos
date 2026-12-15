@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pinDay } from "./tech-helpers";
 
 // Tech phone 2/5 · Trust + time (Dec 14, Oliver): saves on its own (no Update button), Undo for 5 s, same service twice
 // asks first and shows ×2, services add their minutes to "Ends ~", − 15 / + 15 never before now, custom names need 2+
@@ -9,6 +10,8 @@ const ends = async (page: import("@playwright/test").Page) => {
   const m = s.match(/(\d+):(\d+)\s*(AM|PM)/)!;
   return ((Number(m[1]) % 12) + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]);
 };
+
+test.beforeEach(async ({ page }) => pinDay(page));
 
 test("adding a service adds its time, Undo takes it back off", async ({ page }) => {
   await page.goto("/t/ticket/demo-ticket");
