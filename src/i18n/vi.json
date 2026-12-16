@@ -377,7 +377,14 @@
     "stepDone": "Xong",
     "todayClients": "Khách hẹn hôm nay · chạm để chọn",
     "chipHere": "đã đến",
-    "usualPay": "Hay dùng nhất"
+    "usualPay": "Hay dùng nhất",
+    "practiceLine": "Dịch vụ thử",
+    "practiceTitle": "Phiếu thử.",
+    "practiceNote": "Chỉ trên máy này. Không tính vào doanh thu, lương hay Đóng ngày.",
+    "practiceCashOnly": "Phiếu thử chỉ nhận tiền mặt. Thẻ dùng được khi đã cài Stripe.",
+    "practiceDone": "Đã thử xong",
+    "practiceDoneSub": "Một lần bán tiền mặt {amount}, từ đầu đến cuối.",
+    "practiceNothing": "Không lưu gì cả. Phiếu này mất khi bạn rời trang."
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
@@ -1736,7 +1743,11 @@
     "giftCard": "Thẻ quà",
     "toBankShort": "Vào ngân hàng",
     "allMatch": "✓ Mọi phiếu khớp với thanh toán.",
-    "stepOf": "Bước {n}/{total}"
+    "stepOf": "Bước {n}/{total}",
+    "firstClosedTitle": "Đã đóng ngày đầu tiên",
+    "firstClosedLine": "Tiệm đã cài xong.",
+    "firstClosedSub": "Ngày mai như thường: mở phiếu, nhận tiền, tối đóng ngày.",
+    "firstClosedGo": "Về Hôm nay"
   },
   "payouts": {
     "title": "Bảng lương",
@@ -4137,7 +4148,7 @@
       "team": "Nhân viên"
     },
     "sub": {
-      "services": "{n} dịch vụ",
+      "services": "{n, plural, other {# dịch vụ}}",
       "team": "Đã mời {n}"
     },
     "reset": {
@@ -4173,7 +4184,7 @@
       "team": "Tiếp: nhân viên · {n} dịch vụ",
       "invite": "Gửi {n} lời mời · Xong",
       "later": "Xong · mời sau",
-      "looksRight": "Đúng rồi · Tiếp: dịch vụ"
+      "looksRight": "Đúng rồi"
     },
     "salon": {
       "title": "Tiệm của bạn",
@@ -4189,7 +4200,11 @@
       "badDay": "Giờ đóng trước giờ mở",
       "closed": "Nghỉ",
       "hoursNote": "Trang đặt hẹn, lịch và tin nhắc hẹn dùng giờ này. Ngày lễ: Cài đặt · Thông tin tiệm.",
-      "fromInvite": "Chúng tôi đã điền sẵn từ cuộc gọi. Xem lại, sửa nếu cần, rồi bấm Đúng rồi."
+      "fromInvite": "Chạm vào một dòng để sửa.",
+      "addressOk": "Máy quẹt thẻ và tin nhắn dùng được",
+      "hoursDone": "Xong",
+      "tapToFix": "Chạm vào dòng nào để sửa.",
+      "fromInviteT": "Đã điền sẵn từ cuộc gọi"
     },
     "menu": {
       "title": "Dịch vụ của tiệm",
@@ -4228,12 +4243,22 @@
       "fromTip": "Giá từ: quầy tính giá cuối lúc thanh toán",
       "remove": "Xóa {name}",
       "removed": "Đã xóa {name}",
-      "add": "Thêm dịch vụ",
-      "later": "Số phút màu cam = vui lòng kiểm tra lại. Sửa sau trong Cài đặt · Dịch vụ."
+      "add": "+ Thêm dịch vụ",
+      "later": "Bạn có thể đổi mọi thứ sau trong Cài đặt · Menu dịch vụ.",
+      "howTitle": "Bạn muốn thêm menu bằng cách nào?",
+      "addTitle": "Thêm dịch vụ",
+      "addName": "Thêm {name}",
+      "added": "Đã thêm {name} vào {cat}",
+      "newGroup": "Tên nhóm mới",
+      "newGroupOpt": "+ Nhóm mới…",
+      "needGroup": "Chọn nhóm",
+      "needName": "Nhập tên dịch vụ",
+      "needPrice": "Nhập giá",
+      "minLong": "Số phút"
     },
     "team": {
       "title": "Nhân viên",
-      "lead": "Gõ tên và số di động. Mỗi người nhận một link dùng một lần và tự đặt mã PIN.",
+      "lead": "Mỗi người nhận một link dùng một lần và tự đặt mã PIN.",
       "name": "Tên",
       "mobile": "Số di động",
       "add": "Thêm",
@@ -4242,7 +4267,7 @@
       "dupe": "Số này đã có trong danh sách",
       "you": "{name} · bạn",
       "edit": "Sửa {name}",
-      "empty": "Chưa có ai. Bạn có thể thêm sau trong Cài đặt · Nhân viên.",
+      "empty": "Chưa có ai. Thêm thợ bây giờ hoặc để sau.",
       "textNote": "Chúng tôi nhắn lời mời từ số PolishOS. Nếu không nhận được, chạm vào người đó và chép link.",
       "demo": "Bản thử: chưa gửi tin nhắn. Chạm vào một người để chép link mời và tự gửi.",
       "editTitle": "{name}",
@@ -4253,17 +4278,29 @@
       "linkNote": "Dùng một lần, hết hạn sau 7 ngày.",
       "remove": "Xóa",
       "removed": "Đã xóa {name} · link của họ không còn dùng được",
-      "save": "Lưu"
+      "save": "Lưu",
+      "addMember": "+ Thêm người",
+      "ready": "Đã có link mời",
+      "cancel": "Huỷ",
+      "addName": "Thêm {name}"
     },
     "role": {
       "tech": "Thợ",
       "desk": "Quầy",
-      "manager": "Quản lý"
+      "manager": "Quản lý",
+      "owner": "Chủ tiệm"
     },
     "done": {
       "title": "{salon} đã cài đặt xong",
       "facts": "{services} dịch vụ · {invited, plural, =0 {chưa mời ai} other {đã gửi # lời mời}}. Bạn có thể tính tiền mặt ngay bây giờ.",
       "open": "Mở trang Hôm nay"
+    },
+    "win": {
+      "title": "Cài đặt {salon}",
+      "language": "Ngôn ngữ",
+      "help": "Cần giúp",
+      "helpWho": "Elang sẽ gọi lại",
+      "saved": "Đã lưu"
     }
   },
   "checklist": {
@@ -4295,7 +4332,7 @@
     "businessNone": "Còn {n} mục trước khi nhắn tin cho khách",
     "ticket": "Phiếu đầu tiên",
     "ticketSub": "Đã trả",
-    "ticketNone": "Thử một phiếu tiền mặt $1",
+    "ticketNone": "Thử một phiếu $1",
     "close": "Đóng ngày đầu tiên",
     "closeSub": "Đã đóng ngày",
     "closeNone": "Đếm tiền két cuối ngày",
@@ -4309,7 +4346,10 @@
       "business": "Thêm thông tin kinh doanh",
       "ticket": "Làm phiếu đầu tiên",
       "close": "Đóng ngày đầu tiên"
-    }
+    },
+    "openTitle": "{salon} đã mở cửa",
+    "openSub": "Thử một phiếu tiền mặt $1 để xem tính tiền từ đầu đến cuối. Chỉ là thử: không lưu gì.",
+    "openGo": "Thử một phiếu"
   },
   "flow": {
     "backTo": "Quay lại {place}",

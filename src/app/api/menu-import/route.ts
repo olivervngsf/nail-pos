@@ -6,10 +6,11 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { asServer } from "@/lib/server/pay";
-import { safeFetch } from "@/lib/server/safeFetch";
+import { assertPublicHost, safeFetch } from "@/lib/server/safeFetch";
+import { hasPrices, renderMenuText } from "@/lib/server/renderPage";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 60; // the browser step can take ~30 s
 
 const Menu = z.object({
   services: z.array(
@@ -83,14 +84,23 @@ export async function POST(req: Request) {
     let u: URL;
     try { u = new URL(/^https?:\/\//i.test(body.url) ? body.url : `https://${body.url}`); } catch { return fail(400, "That doesn't look like a web address."); }
     if (!/^https?:$/.test(u.protocol)) return fail(400, "That doesn't look like a public web address.");
-    let html = "";
+    // 1. Plain read (fast). 2. No prices in it = the page fills them in with code: open it like a browser,
+    //    open folded sections, read again. Any link works, not only salon websites (ABC, Booksy, Vagaro, Wix…).
+    let text = "", status = 0;
     try {
-      const r = await safeFetch(u, { headers: { "user-agent": "Mozilla/5.0 (compatible; NailPOS menu reader)" }, signal: AbortSignal.timeout(12_000) });
-      if (!r.ok) return fail(400, `Couldn't open that page (error ${r.status}).`);
-      html = (await r.text()).slice(0, 2_000_000);
-    } catch { return fail(400, "Couldn't open that page. Check the address, or use a photo of your menu."); }
-    const text = pageText(html);
-    if (text.length < 150 || !/\$\s?\d/.test(text)) return fail(422, "No prices found on that page (it may load prices in a way we can't read). Try a photo of your menu.");
+      const r = await safeFetch(u, { headers: { "user-agent": "Mozilla/5.0 (compatible; PolishOS menu reader)" }, signal: AbortSignal.timeout(12_000) });
+      status = r.status;
+      if (r.ok) text = pageText((await r.text()).slice(0, 2_000_000));
+    } catch { /* blocked or slow: the browser below tries once more */ }
+    if (status === 404) return fail(400, "That page doesn't exist (error 404). Check the address.");
+    if (!hasPrices(text) || text.length < 150) {
+      try {
+        const seen = await renderMenuText(u, { checkHost: assertPublicHost, budgetMs: 30_000 });
+        if (seen.length > text.length || hasPrices(seen)) text = seen;
+      } catch { /* fall through to the message below */ }
+    }
+    if (!text) return fail(400, "Couldn't open that page. Check the address, or use a photo of your menu.");
+    if (text.length < 150 || !hasPrices(text)) return fail(422, "We opened that page but found no prices on it. Try the page that lists your services, or a photo of your menu.");
     content.push({ type: "text", text: `Menu page ${u.href}:\n\n${text}` });
   } else if (body.image && /^image\/(jpeg|png|webp|gif)$/.test(body.mediaType ?? "")) {
     if (body.image.length > 6_000_000) return fail(413, "That photo is too big. Try again (we shrink it automatically).");

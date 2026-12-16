@@ -15,6 +15,8 @@ export type SetupFacts = {
   businessMissing: number;
   paidTickets: number;
   closedDays: number;
+  /** A practice $1 cash ticket was done on any device (onboarding part 5). Never a real sale. */
+  practiceDone?: boolean;
 };
 
 export type CheckKey = "salon" | "team" | "payments" | "reader" | "device" | "printer" | "business" | "ticket" | "close";
@@ -30,7 +32,7 @@ const HREF: Record<CheckKey, string> = {
   device: "/settings/devices",
   printer: "/settings/printer",
   business: "/settings/business",
-  ticket: "/checkout?new=1",
+  ticket: "/checkout?practice=1&from=%2Ftoday",
   close: "/close-day",
 };
 
@@ -47,7 +49,7 @@ export function checklist(f: SetupFacts, printer: boolean): CheckRow[] {
     row("device", f.devices > 0, { n: f.devices }),
     row("printer", printer, { optional: true }),
     row("business", f.businessMissing === 0, { n: f.businessMissing }),
-    row("ticket", f.paidTickets > 0),
+    row("ticket", f.paidTickets > 0 || !!f.practiceDone),
     row("close", f.closedDays > 0),
   ];
 }
@@ -57,6 +59,10 @@ export const doneCount = (rows: CheckRow[]) => rows.filter((r) => r.done).length
 export const nextStep = (rows: CheckRow[]) => rows.find((r) => !r.done && !r.optional) ?? rows.find((r) => !r.done) ?? null;
 /** Hide the card once everything that matters is done (the optional printer never keeps it open). */
 export const allDone = (rows: CheckRow[]) => rows.every((r) => r.done || r.optional);
+/** "You're open" card (peak-end): setup finished but no ticket yet, real or practice. Goes away after the first one. */
+export const showOpenCard = (f: SetupFacts) => f.setupStep >= 9 && f.paidTickets === 0 && !f.practiceDone;
+/** Close day screen: this close is the salon's first one (cheer once). */
+export const firstClose = (f: SetupFacts | null | undefined) => !!f && f.closedDays === 0;
 
 /** Facts the setup screen already knows (nothing paid, no device yet) before the server answers. */
 export const factsFromSetup = (services: number, invited: number): SetupFacts => ({

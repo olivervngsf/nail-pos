@@ -16,12 +16,12 @@ import { applyPrefill, type InviteFacts } from "@/lib/onboarding/prefill";
 import { dropQueued } from "@/lib/offline/outbox";
 import { queueSave, withIds } from "./sync";
 import { importMenu, shrinkPhoto } from "./menuImport";
-import { DataTable, Dialog, Segmented, SyncPill, TimePicker, Toast, type DtCol } from "@/components/kit";
+import { Banner, DataTable, Dialog, ListCard, ListRow, Segmented, SyncPill, TimePicker, Toast, useSyncState, type DtCol } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { useStored } from "@/lib/useStored";
 import { addressOk, parseAddress } from "@/lib/stripe/address";
 import {
-  STEPS, STATES, fmtHours, fmtPhone, fmtTime, initials, newInviteCode, phoneOk, toMin,
+  STEPS, STATES, fmtHours, fmtPhone, fmtTime, hoursSummary, initials, newInviteCode, phoneOk, toMin,
   type PayType, type Service,
 } from "@/lib/onboarding/data";
 import { initialSetup, SETUP_KEY, type NewStaff, type SetupState } from "./state";
@@ -190,13 +190,12 @@ type WizProps = {
   toast: { text: string; undo?: () => void } | null; setToast: (t: null) => void; reset: () => void;
 };
 /** The main button: `need` = what's still missing, shown ON the button (never a grey button without a reason). */
-type Foot = { label: string; need?: string; onNext?: () => void };
+type Foot = { label: string; need?: string; onNext?: () => void; title?: string };
 
 function Wizard({ s, set, say, toast, setToast, reset }: WizProps) {
   const t = useTranslations("setup");
   const [askReset, setAskReset] = useState(false);
   const step = Math.min(s.step, DONE - 1);
-  const pct = Math.round(((step + 1) / DONE) * 100);
   const go = (i: number) => set((p) => ({ ...p, step: Math.max(0, Math.min(DONE, i)) }));
   const next = () => go(step + 1);
   const salon = s.salonName || t("yourSalon");
@@ -206,41 +205,45 @@ function Wizard({ s, set, say, toast, setToast, reset }: WizProps) {
 
   // Move focus to the new step's heading (keyboard + screen reader users).
   const head = useRef<HTMLDivElement>(null);
-  useEffect(() => { head.current?.querySelector<HTMLElement>(".h1")?.focus(); window.scrollTo(0, 0); }, [step]);
+  useEffect(() => { head.current?.querySelector<HTMLElement>(".sw-t")?.focus(); head.current?.scrollTo?.(0, 0); }, [step]);
 
+  // Look = the Settings window (Dec 15, Oliver picked A on https://claude.ai/artifact/3Cfb5Zs1uAgeRTHGrJ5EMi): setup opens
+  // in the same window the owner will use every week, over the (still empty) app. Steps = the window's menu, ONE dark
+  // button top right (pinned at the bottom on phones), Saved only for a moment, kit Banner/Dialog/rows (DESIGN.md F2, R5).
+  const title = foot.title ?? t(`step.${STEPS[step]}`);
   return (
-    <div className="wiz">
-      <aside className="side" aria-label={t("stepsLabel")}>
-        <div className="brand"><span className="logo">{initials(salon)}</span>{salon}</div>
-        <div className="prog" style={{ margin: "0 8px 14px" }}><span style={{ width: `${pct}%` }} /></div>
-        {STEPS.map((k, i) => {
-          const sub = stepStatus(s, i, t);
-          return (
-            <button key={k} type="button" className={`st has-sub ${i < step ? "done" : i === step ? "now" : ""}`} aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
-              <span className="n">{i < step ? "✓" : i + 1}</span>
-              <span className="st-name">{t(`step.${k}`)}{sub && <span className={`st-sub ${sub.good ? "good" : ""}`}>{sub.text}</span>}</span>
-            </button>
-          );
-        })}
-        <div className="help">{t("sideHelp")}</div>
-        <div style={{ marginTop: 8 }}><LangSwitch /></div>
-        <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => setAskReset(true)}>{t("startOver")}</button>
-      </aside>
-      <div className="main">
-        <div className="mtop">
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="logo" style={{ width: 30, height: 30, fontSize: 12 }}>{initials(salon)}</span>
-            <b style={{ flex: 1 }}>{t(`step.${STEPS[step]}`)}</b>
-            <span className="cap">{t("stepOf", { n: step + 1, total: DONE })}</span>
-          </div>
-          <div className="prog"><span style={{ width: `${pct}%` }} /></div>
-        </div>
-        <div className="body in" key={step} ref={head}>{body}</div>
-        <div className="foot">
-          <button className="btn" type="button" disabled={step === 0} onClick={() => go(step - 1)}>{t("back")}</button>
+    <div className="sw-app">
+      <div className="sw-ghost" aria-hidden="true"><i className="g-rail" /><i className="g-bar" /><i className="g-a" /><i className="g-b" /><i className="g-c" /></div>
+      <div className="sw-scrim" />
+      <div className="sw-win" role="dialog" aria-modal="true" aria-labelledby="sw-title">
+        <header className="sw-h">
+          <span className="sw-ht">{t("win.title", { salon })}</span>
+          <span className="cap sw-step" data-testid="setup-stepof">· {t("stepOf", { n: step + 1, total: DONE })}</span>
           <span className="sp" />
-          <SyncPill />
-          <button className="btn primary" type="button" data-testid="setup-next" disabled={!!foot.need} onClick={foot.onNext ?? next}>{foot.need ?? foot.label}</button>
+          <span className="sw-lang"><LangSwitch /></span>
+        </header>
+        <nav className="sw-menu" aria-label={t("stepsLabel")}>
+          {STEPS.map((k, i) => {
+            const sub = stepStatus(s, i, t);
+            return (
+              <button key={k} type="button" className={`mi st ${i < step ? "done" : i === step ? "on" : ""}`} aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
+                <span className="n" aria-hidden="true">{i < step ? "✓" : i + 1}</span>
+                <span className="mi-t">{t(`step.${k}`)}{sub && <small>{sub.text}</small>}</span>
+              </button>
+            );
+          })}
+          <hr />
+          <div className="mi mi-x mi-lang"><span className="mi-t">{t("win.language")}</span><LangSwitch /></div>
+          <a className="mi mi-x" href="mailto:support@polishosapp.com"><span className="mi-t">{t("win.help")}</span><span className="mi-v">{t("win.helpWho")}</span></a>
+          <button type="button" className="mi mi-x" onClick={() => setAskReset(true)}><span className="mi-t">{t("startOver")}</span></button>
+        </nav>
+        <div className="sw-body in" key={step} ref={head}>
+          <div className="sw-ph">
+            <h1 className="sw-t" id="sw-title" tabIndex={-1}>{title}</h1>
+            <SetupSaved step={step} />
+            <button className="btn primary sw-go" type="button" data-testid="setup-next" disabled={!!foot.need} onClick={foot.onNext ?? next}>{foot.need ?? foot.label}</button>
+          </div>
+          {body}
         </div>
       </div>
       {toast && <Toast key={toast.text} onDone={() => setToast(null)}
@@ -256,9 +259,25 @@ function Wizard({ s, set, say, toast, setToast, reset }: WizProps) {
   );
 }
 
+/** Settings rule R5: "Saved" shows for a moment after a step is saved, never resting. Offline / not sent yet = the
+ *  shared SyncPill stays (nothing lost, and the owner can see it). */
+function SetupSaved({ step }: { step: number }) {
+  const t = useTranslations("setup");
+  const sync = useSyncState();
+  const [flash, setFlash] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setFlash(true);
+    const h = setTimeout(() => setFlash(false), 1600);
+    return () => clearTimeout(h);
+  }, [step]);
+  if (!sync.online || sync.parked) return <SyncPill />;
+  return <span className={`sw-saved ${flash ? "on" : ""}`} aria-live="polite">{flash ? `✓ ${t("win.saved")}` : ""}</span>;
+}
+
 type StepProps = { s: SetupState; set: Set; say: (t: string, undo?: () => void) => void; next: () => void; go: (i: number) => void; t: T; lang: string };
 type StepView = (p: StepProps) => [Foot, React.ReactNode];
-const H1 = ({ children }: { children: React.ReactNode }) => <h1 className="h1" tabIndex={-1} style={{ outline: "none" }}>{children}</h1>;
 
 /** One short line under each step in the side list: what's set up so far. */
 export function stepStatus(s: SetupState, i: number, t: T): { text: string; good?: boolean } | null {
@@ -273,88 +292,130 @@ export function stepStatus(s: SetupState, i: number, t: T): { text: string; good
 
 const DAYS_VI: Record<string, string> = { Mon: "T2", Tue: "T3", Wed: "T4", Thu: "T5", Fri: "T6", Sat: "T7", Sun: "CN" };
 
-/* 1. Your salon */
-const SalonInfo: StepView = ({ s, set, say, t, lang }) => {
+/* 1. Your salon
+   Dec 15 (Oliver: "use Twenty + design rules on this page"): a filled-in fact = one quiet row, tap it to fix it
+   (Twenty record view; recognition over recall, cognitive load). Empty or wrong = the field stays open.
+   State follows the address (Tesler). Hours = one summary line until you open them (progressive disclosure).
+   One coloured note at most (Von Restorff); the state's tip rule is a grey line under State. */
+const SalonInfo: StepView = (p) => {
+  const { s, t, lang } = p;
   const day = (d: string) => (lang === "vi" ? DAYS_VI[d] ?? d : d);
   const badDay = s.hours.find((h) => h.on && toMin(h.close) <= toMin(h.open));
   // Card readers + texting registration need a full address (street, city, ZIP).
-  const addr = parseAddress(s.address, s.state);
-  const addrOk = addressOk(addr);
+  const addrOk = addressOk(parseAddress(s.address, s.state));
   const need = !s.salonName.trim() ? t("need.name")
     : !s.address.trim() ? t("need.address")
     : !addrOk ? t("need.zip")
     : badDay ? t("need.hours", { day: day(badDay.day) })
     : undefined;
-  const field = (k: "salonName" | "salonPhone" | "address", label: string, extra: Partial<React.InputHTMLAttributes<HTMLInputElement>> = {}) => (
-    <div>
+  const known = (s.fromInvite ?? []).some((k) => k === "salonName" || k === "address" || k === "salonPhone");
+  return [{ label: known ? t("next.looksRight") : t("next.menu"), need, title: t("salon.title") }, <SalonForm key="salon" {...p} known={known} day={day} />];
+};
+
+const STATE_NAMES: Record<string, string> = { CA: "California", NY: "New York", TX: "Texas", FL: "Florida", WA: "Washington", NV: "Nevada", AZ: "Arizona", OR: "Oregon", MN: "Minnesota", IL: "Illinois", GA: "Georgia", NJ: "New Jersey", PA: "Pennsylvania", MA: "Massachusetts", VA: "Virginia", NC: "North Carolina", CO: "Colorado", MI: "Michigan", OH: "Ohio", MD: "Maryland" };
+type FactKey = "salonName" | "salonPhone" | "address" | "state" | "hours";
+function SalonForm({ s, set, say, t, known, day }: StepProps & { known: boolean; day: (d: string) => string }) {
+  const addr = parseAddress(s.address, s.state);
+  const addrOk = addressOk(addr);
+  const badDay = s.hours.find((h) => h.on && toMin(h.close) <= toMin(h.open));
+  // Open = being typed in. A fact with nothing in it (or that needs fixing) is always open.
+  const [open, setOpen] = useState<FactKey | null>(null);
+  const isOpen = (k: FactKey) => open === k
+    || (k === "salonName" && !s.salonName.trim())
+    || (k === "address" && !addrOk)
+    || (k === "hours" && !!badDay);
+  // The address knows the state: keep them in step (a typed "…, NV 89501" sets Nevada).
+  useEffect(() => {
+    const st = addr.state?.toUpperCase();
+    if (addrOk && st && STATES[st] && st !== s.state) set((x) => ({ ...x, state: st }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addrOk, addr.state]);
+  const close = () => setOpen(null);
+  const input = (k: "salonName" | "salonPhone" | "address", label: string, extra: Partial<React.InputHTMLAttributes<HTMLInputElement>> = {}) => (
+    <div className="sf-edit" data-testid={`fact-edit-${k}`}>
       <label className="lbl" htmlFor={k}>{label}</label>
-      <input className="inp" id={k} value={s[k]} {...extra}
-        onChange={(e) => set((p) => ({ ...p, [k]: k === "salonPhone" ? fmtPhone(e.target.value) : e.target.value }))} />
+      <input className="inp" id={k} value={s[k]} autoFocus={open === k} {...extra}
+        onFocus={() => setOpen(k)}
+        // Close a beat later: the tap that blurred it may be opening the next line (no jump under the finger).
+        onBlur={() => setTimeout(() => setOpen((o) => (o === k ? null : o)), 180)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") (e.target as HTMLInputElement).blur(); }}
+        onChange={(e) => set((x) => ({ ...x, [k]: k === "salonPhone" ? fmtPhone(e.target.value) : e.target.value }))} />
     </div>
   );
-  const known = (s.fromInvite ?? []).some((k) => k === "salonName" || k === "address" || k === "salonPhone");
-  return [{ label: known ? t("next.looksRight") : t("next.menu"), need }, <>
-    <H1>{t("salon.title")}</H1>
-    {known && <div className="note" data-testid="from-invite">{t("salon.fromInvite")}</div>}
-    <div className="grid2" style={{ gap: 16 }}>
-      {field("salonName", t("salon.name"), { autoComplete: "organization" })}
-      {field("salonPhone", t("salon.phone"), { inputMode: "tel", autoComplete: "tel" })}
-      <div>
-        {field("address", t("salon.address"), { autoComplete: "street-address" })}
-        <div className="hint" data-testid="setup-address-check" style={{ color: addrOk || !s.address.trim() ? undefined : "var(--orange-text)" }}>
+  const row = (k: FactKey, label: string, value: React.ReactNode, meta?: React.ReactNode) => (
+    <ListRow key={k} title={label}
+      meta={value || meta ? <>{value ? <span className="sf-val-m">{value}</span> : null}{meta ? <span className="sf-meta">{meta}</span> : null}</> : undefined}
+      trail={<><span className="sf-val">{value}</span><span className="sf-chev" aria-hidden="true">›</span></>} onClick={() => setOpen(k)}
+      data-testid={`fact-${k}`} aria-label={`${label}: change`} />
+  );
+  return <>
+    {known && <Banner tone="info" title={t("salon.fromInviteT")} data-testid="from-invite">{t("salon.fromInvite")}</Banner>}
+    <ListCard className="sf-card">
+      {isOpen("salonName") ? input("salonName", t("salon.name"), { autoComplete: "organization" }) : row("salonName", t("salon.name"), s.salonName)}
+      {isOpen("salonPhone") || !s.salonPhone.trim()
+        ? input("salonPhone", t("salon.phone"), { inputMode: "tel", autoComplete: "tel" })
+        : row("salonPhone", t("salon.phone"), s.salonPhone)}
+      {isOpen("address") ? <div className="sf-edit">
+        {input("address", t("salon.address"), { autoComplete: "street-address" })}
+        <div className="hint" data-testid="setup-address-check" style={{ color: s.address.trim() && !addrOk ? "var(--orange-text)" : undefined }}>
           {addrOk ? `✓ ${addr.line1}, ${addr.city}, ${addr.state} ${addr.postal_code}` : t("salon.addressHint")}
         </div>
-      </div>
-      <div>
+      </div> : row("address", t("salon.address"), s.address, <span data-testid="setup-address-check">✓ {t("salon.addressOk")}</span>)}
+      {open === "state" ? <div className="sf-edit">
         <label className="lbl" htmlFor="st">{t("salon.state")}</label>
-        <select className="inp" id="st" value={s.state} onChange={(e) => set((p) => ({ ...p, state: e.target.value }))}>
+        <select className="inp" id="st" value={s.state} autoFocus onBlur={() => setTimeout(() => setOpen((o) => (o === "state" ? null : o)), 180)}
+          onChange={(e) => { set((x) => ({ ...x, state: e.target.value })); close(); }}>
           {Object.keys(STATES).map((k) => <option key={k}>{k}</option>)}
         </select>
-      </div>
-    </div>
-    <div className="note">{STATES[s.state]}</div>
-    <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span className="lbl" style={{ flex: 1, margin: 0 }}>{t("salon.hours")}</span>
-        <button type="button" className="btn sm" onClick={() => {
-          const m = s.hours[0];
-          set((p) => ({ ...p, hours: p.hours.map((h) => (h.on ? { ...h, open: m.open, close: m.close } : h)) }));
-          say(t("salon.copied", { from: fmtTime(m.open), to: fmtTime(m.close) }));
-        }}>{t("salon.copyMon")}</button>
-      </div>
-      <div className="group" style={{ marginTop: 6 }}>
-        {s.hours.map((h, i) => {
-          const upd = (v: Partial<typeof h>) => set((p) => ({ ...p, hours: p.hours.map((x, j) => (j === i ? { ...x, ...v } : x)) }));
-          const bad = h.on && toMin(h.close) <= toMin(h.open);
-          return (
-            <div className="row hrow" key={h.day} style={{ padding: "6px 16px", opacity: h.on ? 1 : 0.55 }}>
-              <span style={{ width: 40, fontWeight: 500 }}>{day(h.day)}</span>
-              <button type="button" className={`sw ${h.on ? "on" : ""}`} role="switch" aria-checked={h.on} aria-label={`${h.day} open`} onClick={() => upd({ on: !h.on })} />
-              {h.on ? <>
-                <TimePicker className="tm" label={`${h.day} opens`} value={h.open} bad={bad} onChange={(v) => upd({ open: v })} />
-                <span className="cap">{t("salon.to")}</span>
-                <TimePicker className="tm" label={`${h.day} closes`} value={h.close} min={h.open} bad={bad} onChange={(v) => upd({ close: v })} />
-                {bad ? <span className="hint err" style={{ margin: 0 }}>{t("salon.badDay")}</span> : <span className="cap hl">{fmtHours(h)}</span>}
-              </> : <span className="cap">{t("salon.closed")}</span>}
-            </div>
-          );
-        })}
-      </div>
-      <div className="cap" style={{ marginTop: 6 }}>{t("salon.hoursNote")}</div>
-    </div>
-  </>];
-};
+        <div className="hint">{STATES[s.state]}</div>
+      </div> : row("state", t("salon.state"), STATE_NAMES[s.state] ?? s.state, STATES[s.state])}
+      {isOpen("hours") ? <div className="sf-edit" data-testid="fact-edit-hours">
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span className="lbl" style={{ flex: 1, margin: 0 }}>{t("salon.hours")}</span>
+          <button type="button" className="btn sm" onClick={() => {
+            const m = s.hours[0];
+            set((x) => ({ ...x, hours: x.hours.map((h) => (h.on ? { ...h, open: m.open, close: m.close } : h)) }));
+            say(t("salon.copied", { from: fmtTime(m.open), to: fmtTime(m.close) }));
+          }}>{t("salon.copyMon")}</button>
+          {!badDay && <button type="button" className="btn sm" onClick={close} data-testid="hours-done">{t("salon.hoursDone")}</button>}
+        </div>
+        <div className="group" style={{ marginTop: 6 }}>
+          {s.hours.map((h, i) => {
+            const upd = (v: Partial<typeof h>) => set((x) => ({ ...x, hours: x.hours.map((y, j) => (j === i ? { ...y, ...v } : y)) }));
+            const bad = h.on && toMin(h.close) <= toMin(h.open);
+            return (
+              <div className="row hrow" key={h.day} style={{ padding: "6px 16px", opacity: h.on ? 1 : 0.55 }}>
+                <span style={{ width: 40, fontWeight: 500 }}>{day(h.day)}</span>
+                <button type="button" className={`sw ${h.on ? "on" : ""}`} role="switch" aria-checked={h.on} aria-label={`${h.day} open`} onClick={() => upd({ on: !h.on })} />
+                {h.on ? <>
+                  <TimePicker className="tm" label={`${h.day} opens`} value={h.open} bad={bad} onChange={(v) => upd({ open: v })} />
+                  <span className="cap">{t("salon.to")}</span>
+                  <TimePicker className="tm" label={`${h.day} closes`} value={h.close} min={h.open} bad={bad} onChange={(v) => upd({ close: v })} />
+                  {bad ? <span className="hint err" style={{ margin: 0 }}>{t("salon.badDay")}</span> : <span className="cap hl">{fmtHours(h)}</span>}
+                </> : <span className="cap">{t("salon.closed")}</span>}
+              </div>
+            );
+          })}
+        </div>
+        <div className="cap" style={{ marginTop: 6 }}>{t("salon.hoursNote")}</div>
+      </div> : row("hours", t("salon.hours"), null, hoursSummary(s.hours, day, t("salon.closed")))}
+    </ListCard>
+    {!known && <div className="cap">{t("salon.tapToFix")}</div>}
+  </>;
+}
 
 /* 2. Menu */
 const Services: StepView = ({ s, set, say, next, t }) => {
-  if (s.svcStage === "reading") return [{ label: "", need: t("menu.readingBtn") }, (
+  if (s.svcStage === "reading") return [{ label: "", need: t("menu.readingBtn"), title: t("menu.reading") }, (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "80px 0" }} aria-busy="true">
-      <div className="spin" /><H1>{t("menu.reading")}</H1>
+      <div className="spin" />
       <div className="cap">{t("menu.readingSub")}</div>
     </div>
   )];
   if (s.svcStage === "review") {
     const kept = s.menu.filter((m) => m.on && m.name.trim()).length;
+    // Groups the menu already has, in menu order: picked from a list, never typed again (recognition over recall).
+    const groups = Array.from(new Set(s.menu.map((m) => m.cat.trim()).filter(Boolean)));
     const look = s.menu.filter((m) => m.on && m.flag).length;
     const upd = (i: number, v: Partial<Service>) => set((p) => ({ ...p, menu: p.menu.map((m, j) => (j === i ? { ...m, ...v } : m)) }));
     const remove = (i: number) => {
@@ -366,19 +427,15 @@ const Services: StepView = ({ s, set, say, next, t }) => {
       <button type="button" className={`plus ${m.priceFrom ? "on" : ""}`} aria-pressed={!!m.priceFrom} aria-label={t("menu.fromLabel", { name: m.name })}
         title={t("menu.fromTip")} onClick={() => upd(i, { priceFrom: !m.priceFrom })}>+</button>
     );
-    return [{ label: t("next.team", { n: kept }), need: kept === 0 ? t("need.service") : undefined, onNext: next }, <>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-        <H1>{t("menu.checkTitle")}</H1>
-        <span className="cap">{look ? t("menu.keptLook", { n: kept, look }) : t("menu.keptOk", { n: kept })}</span>
-      </div>
-      <div className="cap" style={{ marginTop: -8 }}>{t("menu.checkHelp")}</div>
+    return [{ label: t("next.team", { n: kept }), need: kept === 0 ? t("need.service") : undefined, onNext: next, title: t("menu.checkTitle") }, <>
+      <p className="sset-lead" style={{ margin: 0 }}><b style={{ fontWeight: 500 }}>{look ? t("menu.keptLook", { n: kept, look }) : t("menu.keptOk", { n: kept })}</b><br />{t("menu.checkHelp")}</p>
       {/* Computers + tablets: one table. Phones: one row per service (no table cut off at the side). */}
       <div className="group svc-wide" style={{ overflow: "auto", maxHeight: "55dvh" }}>
         <DataTable<Service> className="dt-flat dt-sm svc-dt" rows={s.menu} rowKey={(m) => m.id ?? `i${s.menu.indexOf(m)}`}
           rowAttrs={(m) => ({ className: m.on ? undefined : "svc-off" })}
           cols={(() => { const at = (m: Service) => s.menu.indexOf(m); return [
             { key: "on", type: "text", cls: "svc-c-on", cell: (m) => <input type="checkbox" checked={m.on} aria-label={t("menu.keep", { name: m.name })} onChange={(e) => upd(at(m), { on: e.target.checked })} style={{ width: 20, height: 20 }} /> },
-            { key: "cat", head: t("menu.cat"), type: "text", cls: "cat svc-c-cat", cell: (m) => <input className="ed" value={m.cat} aria-label={t("menu.cat")} onChange={(e) => upd(at(m), { cat: e.target.value })} /> },
+            { key: "cat", head: t("menu.cat"), type: "text", cls: "cat svc-c-cat", cell: (m) => <GroupPick value={m.cat} groups={groups} t={t} onChange={(cat) => upd(at(m), { cat })} /> },
             { key: "name", head: t("menu.service"), type: "text", cls: "svc-c-name", cell: (m) => <input className="ed" style={{ fontWeight: 500 }} value={m.name} aria-label={t("menu.service")} onChange={(e) => upd(at(m), { name: e.target.value })} /> },
             { key: "min", head: t("menu.min"), cls: "svc-c-min", cell: (m) => <input className={`ed r ${m.flag ? "flag" : ""}`} inputMode="numeric" value={m.minutes} aria-label={t("menu.min")}
               onChange={(e) => upd(at(m), { minutes: Number(e.target.value.replace(/\D/g, "")) || 0, flag: false })} /> },
@@ -404,10 +461,7 @@ const Services: StepView = ({ s, set, say, next, t }) => {
           </div>
         ))}
       </div>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <button className="btn" type="button" onClick={() => set((p) => ({ ...p, menu: [...p.menu, { id: crypto.randomUUID(), cat: "Add-ons", name: "", minutes: 15, priceCents: 0, on: true }] }))}>{t("menu.add")}</button>
-        <span className="cap">{t("menu.later")}</span>
-      </div>
+      <MenuAdd key="add" groups={groups} set={set} say={say} t={t} />
     </>];
   }
   const ways = [["photo", "wayPhoto"], ["link", "wayLink"], ["tpl", "wayTpl"]] as const;
@@ -429,17 +483,20 @@ const Services: StepView = ({ s, set, say, next, t }) => {
   };
   const need = SMS_ON && s.svcWay === "link" && !s.website.trim() ? t("need.website")
     : SMS_ON && s.svcWay === "photo" && !pendingPhoto ? t("need.photo") : undefined;
-  return [{ label: s.svcWay === "tpl" ? t("menu.useTpl") : t("menu.read"), need, onNext: read }, <>
-    <H1>{t("menu.title")}</H1>
-    <div className="cap lead">{t("menu.lead")}</div>
-    <div className="grid3">
-      {ways.map(([k, w]) => (
-        <button key={k} type="button" className={`pick ${s.svcWay === k ? "on" : ""}`} aria-pressed={s.svcWay === k} onClick={() => set((p) => ({ ...p, svcWay: k }))}>
-          <b>{t(`menu.${w}`)}</b><span className="cap">{t(`menu.${w}Sub`)}</span>
-        </button>
-      ))}
-    </div>
-    {s.svcWay === "link" && <div><label className="lbl" htmlFor="url">{t("menu.website")}</label><input className="inp" id="url" inputMode="url" value={s.website} onChange={(e) => set((p) => ({ ...p, website: e.target.value }))} /><div className="hint">{t("menu.websiteHint")}</div></div>}
+  return [{ label: s.svcWay === "tpl" ? t("menu.useTpl") : t("menu.read"), need, onNext: read, title: t("menu.title") }, <>
+    <section className="sset">
+      <h2 className="sset-h">{t("menu.howTitle")}</h2>
+      <p className="sset-lead">{t("menu.lead")}</p>
+      <div className="sset-rows" role="radiogroup" aria-label={t("menu.howTitle")}>
+        {ways.map(([k, w]) => (
+          <button key={k} type="button" role="radio" className="srow srow-tap sw-way" aria-checked={s.svcWay === k} onClick={() => set((p) => ({ ...p, svcWay: k }))}>
+            <span className="srow-t"><span className="srow-l">{t(`menu.${w}`)}</span><span className="srow-d">{t(`menu.${w}Sub`)}</span></span>
+            <span className="srow-c"><span className={`sw-radio ${s.svcWay === k ? "on" : ""}`} aria-hidden="true">{s.svcWay === k ? "✓" : ""}</span></span>
+          </button>
+        ))}
+      </div>
+    </section>
+    {s.svcWay === "link" && <div><label className="lbl" htmlFor="url">{t("menu.website")}</label><input className="inp" id="url" inputMode="url" placeholder="yoursalon.com/services" value={s.website} onChange={(e) => set((p) => ({ ...p, website: e.target.value }))} /></div>}
     {s.svcWay === "photo" && <PhotoPick t={t} onPick={() => set((p) => ({ ...p }))} />}
     {s.svcWay !== "tpl" && (SMS_ON
       ? <div className="cap">{t("menu.readNote")}</div>
@@ -468,6 +525,80 @@ function PhotoPick({ t, onPick }: { t: T; onPick: () => void }) {
   );
 }
 
+/* "+ Add a service" under the menu check + its box. Remembers the last group used, so adding three gel services in a row
+   needs no group pick after the first. */
+function MenuAdd({ groups, set, say, t }: { groups: string[]; set: (f: (p: SetupState) => SetupState) => void; say: (text: string, undo?: () => void) => void; t: T }) {
+  const [adding, setAdding] = useState(false);
+  const [lastCat, setLastCat] = useState("");
+  return (
+    <div className="svc-foot">
+      <button className="btn" type="button" data-testid="svc-add" onClick={() => setAdding(true)}>{t("menu.add")}</button>
+      <p className="cap">{t("menu.later")}</p>
+      {adding && <AddService groups={groups} last={lastCat} t={t} onClose={() => setAdding(false)} onAdd={(svc) => {
+        // Goes in with its group (after the group's last row), not at the bottom of the list.
+        set((p) => {
+          const at = p.menu.map((m) => m.cat).lastIndexOf(svc.cat);
+          const menu = at < 0 ? [...p.menu, svc] : [...p.menu.slice(0, at + 1), svc, ...p.menu.slice(at + 1)];
+          return { ...p, menu };
+        });
+        setLastCat(svc.cat);
+        setAdding(false);
+        say(t("menu.added", { name: svc.name, cat: svc.cat }), () => set((p) => ({ ...p, menu: p.menu.filter((m) => m.id !== svc.id) })));
+      }} />}
+    </div>
+  );
+}
+
+/* Group: a list of the groups the menu already has + "New group…" (then a text box). */
+function GroupPick({ value, groups, onChange, t, id, cls = "ed" }: { value: string; groups: string[]; onChange: (g: string) => void; t: T; id?: string; cls?: string }) {
+  const [typing, setTyping] = useState(false);
+  const list = groups.includes(value) || !value ? groups : [value, ...groups];
+  if (typing) return <input className={cls} id={id} autoFocus value={value} placeholder="" aria-label={t("menu.newGroup")}
+    onChange={(e) => onChange(e.target.value)} onBlur={() => { if (!value.trim()) setTyping(false); }} />;
+  return (
+    <select className={cls === "ed" ? "sel svc-sel" : "inp"} id={id} value={value} aria-label={t("menu.cat")}
+      onChange={(e) => { if (e.target.value === "\u0000new") { onChange(""); setTyping(true); } else onChange(e.target.value); }}>
+      {list.map((g) => <option key={g} value={g}>{g}</option>)}
+      <option value={"\u0000new"}>{t("menu.newGroupOpt")}</option>
+    </select>
+  );
+}
+
+/* Add a service = small box (kit Dialog, like Settings → Service menu): group picked from the list (defaults to the last
+   one used), name, minutes as chips (15 · 30 · 45 · 60 · 90) or typed, price. The button says what's missing. */
+function AddService({ groups, last, t, onClose, onAdd }: { groups: string[]; last: string; t: T; onClose: () => void; onAdd: (s: Service) => void }) {
+  const [cat, setCat] = useState(last && groups.includes(last) ? last : groups[groups.length - 1] ?? "");
+  const [name, setName] = useState("");
+  const [min, setMin] = useState(30);
+  const [price, setPrice] = useState("");
+  const cents = Math.round(parseFloat(price || "0") * 100);
+  const need = !cat.trim() ? t("menu.needGroup") : !name.trim() ? t("menu.needName") : !price.trim() ? t("menu.needPrice") : undefined;
+  const add = () => { if (!need) onAdd({ id: crypto.randomUUID(), cat: cat.trim(), name: name.trim(), minutes: min || 15, priceCents: Number.isFinite(cents) ? cents : 0, on: true }); };
+  return (
+    <Dialog title={t("menu.addTitle")} onClose={onClose} testId="svc-add-box" footer={<>
+      <button type="button" className="btn" onClick={onClose}>{t("team.cancel")}</button>
+      <button type="button" className="btn primary" data-testid="svc-add-save" disabled={!!need} onClick={add}>{need ?? t("menu.addName", { name: name.trim() })}</button>
+    </>}>
+      <form className="svc-form" onSubmit={(e) => { e.preventDefault(); add(); }}>
+        <div><label className="lbl" htmlFor="sg">{t("menu.cat")}</label><GroupPick id="sg" cls="inp" value={cat} groups={groups} t={t} onChange={setCat} /></div>
+        <div><label className="lbl" htmlFor="sn">{t("menu.service")}</label><input className="inp" id="sn" autoFocus autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="svc-form-2">
+          <div>
+            <span className="lbl" id="sm">{t("menu.minLong")}</span>
+            <div className="chips" role="radiogroup" aria-labelledby="sm">
+              {[15, 30, 45, 60, 90].map((m) => <button key={m} type="button" role="radio" aria-checked={min === m} className={`chip ${min === m ? "on" : ""}`} onClick={() => setMin(m)}>{m}</button>)}
+            </div>
+          </div>
+          <div><label className="lbl" htmlFor="sp">{t("menu.price")}</label>
+            <div className="svc-money"><span aria-hidden="true">$</span><input className="inp" id="sp" inputMode="decimal" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))} /></div>
+          </div>
+        </div>
+        <button type="submit" hidden />
+      </form>
+    </Dialog>
+  );
+}
+
 function PriceInput({ cents, label, onChange }: { cents: number; label: string; onChange: (c: number) => void }) {
   const [txt, setTxt] = useState((cents / 100).toString());
   useEffect(() => setTxt((cents / 100).toString()), [cents]);
@@ -476,48 +607,46 @@ function PriceInput({ cents, label, onChange }: { cents: number; label: string; 
     onBlur={() => { const c = Math.round(parseFloat(txt || "0") * 100); onChange(Number.isFinite(c) ? c : 0); }} />;
 }
 
-/* 3. Team: type a name + mobile, Add → a chip. One button sends every invite and finishes setup. */
+/* 3. Team = the same "+ Add member" + small box as Settings → Team (one home per setting, DESIGN.md R + T20:
+   the empty state has its button). One main button sends every invite and finishes setup. */
 const StaffStep: StepView = ({ s, set, say, go, t }) => {
   const n = s.staff.filter((p) => p.status !== "You").length;
-  return [{ label: n ? t("next.invite", { n }) : t("next.later"), onNext: () => go(DONE) }, <TeamBody key="b" s={s} set={set} say={say} t={t} />];
+  return [{ label: n ? t("next.invite", { n }) : t("next.later"), onNext: () => go(DONE), title: t("team.title") }, <TeamBody key="b" s={s} set={set} say={say} t={t} />];
 };
 
 const last4 = (phone: string) => phone.replace(/\D/g, "").slice(-4);
 
 function TeamBody({ s, set, say, t }: Pick<StepProps, "s" | "set" | "say" | "t">) {
   const blank: NewStaff = { name: "", phone: "", role: "Tech", pay: "Commission 60%" };
-  const [quick, setQuick] = useState({ name: "", phone: "" });
-  const [tried, setTried] = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
+  // null = closed · "add" = new person · an id = that person
+  const [edit, setEdit] = useState<string | null>(null);
   const [n, setN] = useState<NewStaff>(blank);
+  const [tried, setTried] = useState(false);
   const [copied, setCopied] = useState(false);
-  const nameRef = useRef<HTMLInputElement>(null);
   const link = (code: string, name: string, role: string) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     if (SMS_ON) return `${origin}/join/${code}`; // invite details come from the database
     return `${origin}/join/${code}?n=${encodeURIComponent(name)}&r=${encodeURIComponent(role)}&s=${encodeURIComponent(s.salonName || t("yourSalon"))}&o=${encodeURIComponent((s.ownerName || "the owner").split(" ")[0])}`;
   };
-  const qName = !quick.name.trim(), qPhone = !phoneOk(quick.phone);
-  const dupe = (phone: string, id?: string) => s.staff.some((p) => p.id !== id && p.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
-  const add = () => {
-    setTried(true);
-    if (qName || qPhone) return;
-    if (dupe(quick.phone)) return say(t("team.dupe"));
-    const added = { id: crypto.randomUUID(), name: quick.name.trim(), phone: quick.phone, role: "Tech" as const, pay: "Commission 60%" as PayType, status: "Invited" as const, inviteCode: newInviteCode() };
-    set((p) => ({ ...p, staff: [...p.staff, added] }));
-    setQuick({ name: "", phone: "" }); setTried(false);
-    nameRef.current?.focus();
-  };
-  const editing = s.staff.find((p) => p.id === editId);
+  const editing = edit && edit !== "add" ? s.staff.find((p) => p.id === edit) : undefined;
+  const openAdd = () => { setEdit("add"); setN(blank); setTried(false); };
   const open = (p: (typeof s.staff)[number]) => {
-    setEditId(p.id ?? null); setCopied(false);
+    setEdit(p.id ?? null); setCopied(false); setTried(false);
     setN({ name: p.name, phone: p.phone, role: p.role === "Owner" ? "Tech" : p.role, pay: p.pay ?? "Commission 60%" });
   };
-  const close = () => setEditId(null);
-  const editBad = !n.name.trim() || !phoneOk(n.phone);
+  const close = () => setEdit(null);
+  const noName = !n.name.trim(), noPhone = !phoneOk(n.phone);
+  const dupe = s.staff.some((p) => p.id !== editing?.id && p.phone.replace(/\D/g, "") === n.phone.replace(/\D/g, ""));
   const save = () => {
-    if (editBad || !editing) return;
-    set((p) => ({ ...p, staff: p.staff.map((x) => (x.id === editId ? { ...x, name: n.name.trim(), phone: n.phone, role: n.role, pay: n.pay } : x)) }));
+    setTried(true);
+    if (noName || noPhone) return;
+    if (dupe) return say(t("team.dupe"));
+    if (edit === "add") {
+      const added = { id: crypto.randomUUID(), name: n.name.trim(), phone: n.phone, role: n.role, pay: n.pay, status: "Invited" as const, inviteCode: newInviteCode() };
+      set((p) => ({ ...p, staff: [...p.staff, added] }));
+    } else {
+      set((p) => ({ ...p, staff: p.staff.map((x) => (x.id === edit ? { ...x, name: n.name.trim(), phone: n.phone, role: n.role, pay: n.pay } : x)) }));
+    }
     close();
   };
   const remove = () => {
@@ -529,42 +658,39 @@ function TeamBody({ s, set, say, t }: Pick<StepProps, "s" | "set" | "say" | "t">
   };
   const people = s.staff.filter((p) => p.status !== "You");
   const me = s.staff.find((p) => p.status === "You");
+  const roleWord = (r: string) => t(`role.${r === "Front desk" ? "desk" : r === "Manager" ? "manager" : "tech"}`);
   return <>
-    <H1>{t("team.title")}</H1>
-    <div className="cap lead">{t("team.lead")}</div>
-    <form className="team-add" onSubmit={(e) => { e.preventDefault(); add(); }}>
-      <div>
-        <label className="lbl" htmlFor="qn">{t("team.name")}</label>
-        <input ref={nameRef} className={`inp ${tried && qName ? "err" : ""}`} id="qn" autoComplete="off" value={quick.name} onChange={(e) => setQuick({ ...quick, name: e.target.value })} />
+    <section className="sset">
+      <p className="sset-lead" style={{ marginTop: 0 }}>{t("team.lead")}</p>
+      <div className="sset-rows">
+        {me && <div className="srow"><span className="av" aria-hidden="true">{initials(me.name || "Me")}</span>
+          <span className="srow-t"><span className="srow-l">{t("team.you", { name: me.name })}</span><span className="srow-d">{t("role.owner")}</span></span></div>}
+        {people.map((p) => (
+          <button key={p.id} type="button" className="srow srow-tap" data-testid="team-chip" aria-label={t("team.edit", { name: p.name })} onClick={() => open(p)}>
+            <span className="av" aria-hidden="true">{initials(p.name)}</span>
+            <span className="srow-t"><span className="srow-l">{p.name}</span><span className="srow-d">{roleWord(p.role)} · ••{last4(p.phone)}</span></span>
+            <span className="srow-c"><span className="srow-v">{t("team.ready")}</span><span className="srow-chev" aria-hidden="true">›</span></span>
+          </button>
+        ))}
       </div>
-      <div>
-        <label className="lbl" htmlFor="qp">{t("team.mobile")}</label>
-        <input className={`inp ${tried && qPhone ? "err" : ""}`} id="qp" inputMode="tel" autoComplete="off" value={quick.phone} onChange={(e) => setQuick({ ...quick, phone: fmtPhone(e.target.value) })} />
-      </div>
-      <button className="btn" type="submit" data-testid="team-add">{t("team.add")}</button>
-    </form>
-    {tried && (qName || qPhone) && <div className="hint err" role="alert">{qName ? t("team.needName") : t("team.needPhone")}</div>}
-    <div className="team-chips" data-testid="team-chips">
-      {me && <span className="chip on" aria-disabled="true"><span className="chip-t">{t("team.you", { name: me.name })}</span></span>}
-      {people.map((p) => (
-        <button key={p.id} type="button" className="chip" data-testid="team-chip" aria-label={t("team.edit", { name: p.name })} onClick={() => open(p)}>
-          <span className="chip-t">{p.name} · ••{last4(p.phone)}{p.role !== "Tech" ? ` · ${t(`role.${p.role === "Front desk" ? "desk" : "manager"}`)}` : ""}</span>
-        </button>
-      ))}
-    </div>
-    {!people.length && <div className="cap">{t("team.empty")}</div>}
-    {SMS_ON
-      ? <div className="cap">{t("team.textNote")}</div>
-      : <div className="demo">{t("team.demo")}</div>}
-    {editing && (
-      <Dialog title={t("team.editTitle", { name: editing.name })} onClose={close} testId="team-edit" footer={<>
-        <button type="button" className="btn" style={{ color: "var(--red-text)" }} onClick={remove}>{t("team.remove")}</button>
+      {people.length
+        ? <div style={{ marginTop: 12 }}><button type="button" className="btn" data-testid="team-add" onClick={openAdd}>{t("team.addMember")}</button></div>
+        : <div className="sw-empty"><p>{t("team.empty")}</p><button type="button" className="btn" data-testid="team-add" onClick={openAdd}>{t("team.addMember")}</button></div>}
+    </section>
+    {SMS_ON ? <p className="sset-lead">{t("team.textNote")}</p> : <div className="demo">{t("team.demo")}</div>}
+    {edit && (
+      <Dialog title={editing ? t("team.editTitle", { name: editing.name }) : t("team.addMember").replace(/^\+\s*/, "")} onClose={close} testId="team-edit" footer={<>
+        {editing ? <button type="button" className="btn" style={{ color: "var(--red-text)" }} onClick={remove}>{t("team.remove")}</button>
+          : <button type="button" className="btn" onClick={close}>{t("team.cancel")}</button>}
         <span className="sp" style={{ flex: 1 }} />
-        <button type="button" className="btn primary" disabled={editBad} onClick={save}>{editBad ? (n.name.trim() ? t("team.needPhone") : t("team.needName")) : t("team.save")}</button>
+        <button type="button" className="btn primary" data-testid="team-save" onClick={save}>
+          {editing ? t("team.save") : n.name.trim() ? t("team.addName", { name: n.name.trim().split(" ")[0] }) : t("team.add")}
+        </button>
       </>}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div><label className="lbl" htmlFor="en">{t("team.name")}</label><input className="inp" id="en" value={n.name} onChange={(e) => setN({ ...n, name: e.target.value })} /></div>
-          <div><label className="lbl" htmlFor="ep">{t("team.mobile")}</label><input className="inp" id="ep" inputMode="tel" value={n.phone} onChange={(e) => setN({ ...n, phone: fmtPhone(e.target.value) })} /></div>
+        <form style={{ display: "flex", flexDirection: "column", gap: 14 }} onSubmit={(e) => { e.preventDefault(); save(); }}>
+          <div><label className="lbl" htmlFor="en">{t("team.name")}</label><input className={`inp ${tried && noName ? "err" : ""}`} id="en" autoFocus autoComplete="off" value={n.name} onChange={(e) => setN({ ...n, name: e.target.value })} /></div>
+          <div><label className="lbl" htmlFor="ep">{t("team.mobile")}</label><input className={`inp ${tried && noPhone ? "err" : ""}`} id="ep" inputMode="tel" autoComplete="off" value={n.phone} onChange={(e) => setN({ ...n, phone: fmtPhone(e.target.value) })} /></div>
+          {tried && (noName || noPhone) && <div className="hint err" role="alert">{noName ? t("team.needName") : t("team.needPhone")}</div>}
           <div><span className="lbl">{t("team.role")}</span>
             <Segmented label={t("team.role")} value={n.role} onChange={(r) => setN({ ...n, role: r })}
               options={[{ value: "Tech", label: t("role.tech") }, { value: "Front desk", label: t("role.desk") }, { value: "Manager", label: t("role.manager") }]} />
@@ -572,11 +698,12 @@ function TeamBody({ s, set, say, t }: Pick<StepProps, "s" | "set" | "say" | "t">
           <div><span className="lbl">{t("team.pay")}</span><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {(["Commission 60%", "Hourly $16", "Booth rent"] as PayType[]).map((p) => <button key={p} type="button" className={`chip ${n.pay === p ? "on" : ""}`} aria-pressed={n.pay === p} onClick={() => setN({ ...n, pay: p })}>{p}</button>)}
           </div></div>
-          {editing.inviteCode && <div><button type="button" className="btn sm" onClick={async () => {
+          <button type="submit" hidden />
+          {editing?.inviteCode && <div><button type="button" className="btn sm" onClick={async () => {
             const url = link(editing.inviteCode!, editing.name, editing.role);
             try { await navigator.clipboard.writeText(url); setCopied(true); } catch { window.prompt(t("team.copy"), url); }
           }}>{copied ? t("team.copied") : t("team.copy")}</button> <span className="cap">{t("team.linkNote")}</span></div>}
-        </div>
+        </form>
       </Dialog>
     )}
   </>;

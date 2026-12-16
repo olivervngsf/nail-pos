@@ -377,7 +377,14 @@
     "stepDone": "Done",
     "todayClients": "Booked today · tap to add",
     "chipHere": "here",
-    "usualPay": "Most used here"
+    "usualPay": "Most used here",
+    "practiceLine": "Practice service",
+    "practiceTitle": "Practice ticket.",
+    "practiceNote": "Only on this device. Nothing goes to sales, payouts or Close day.",
+    "practiceCashOnly": "Practice takes cash only. Card payments come once Stripe is set up.",
+    "practiceDone": "Practice done",
+    "practiceDoneSub": "That's a cash sale of {amount}, start to finish.",
+    "practiceNothing": "Nothing was saved. This ticket goes away when you leave."
   },
   "pay": {
     "title": "Pay {salon}",
@@ -1736,7 +1743,11 @@
     "giftCard": "Gift card",
     "toBankShort": "To bank",
     "allMatch": "✓ Every ticket matches its payments.",
-    "stepOf": "Step {n} of {total}"
+    "stepOf": "Step {n} of {total}",
+    "firstClosedTitle": "First day closed",
+    "firstClosedLine": "You're set up.",
+    "firstClosedSub": "Tomorrow is a normal day: open tickets, take payments, close at night.",
+    "firstClosedGo": "Back to Today"
   },
   "payouts": {
     "title": "Payout sheet",
@@ -4137,7 +4148,7 @@
       "team": "Team"
     },
     "sub": {
-      "services": "{n} services",
+      "services": "{n, plural, one {# service} other {# services}}",
       "team": "{n} invited"
     },
     "reset": {
@@ -4170,10 +4181,10 @@
     },
     "next": {
       "menu": "Next: menu",
-      "team": "Next: team · {n} services",
+      "team": "Next: team · {n, plural, one {# service} other {# services}}",
       "invite": "{n, plural, one {Send # invite} other {Send # invites}} · Finish",
       "later": "Finish · invite later",
-      "looksRight": "Looks right · Next: menu"
+      "looksRight": "Looks right"
     },
     "salon": {
       "title": "Your salon",
@@ -4189,7 +4200,11 @@
       "badDay": "Closes before it opens",
       "closed": "Closed",
       "hoursNote": "Booking page, calendar and reminders use these hours. Holidays: Settings · Salon info.",
-      "fromInvite": "We filled this in from our call. Check it, fix anything, then tap Looks right."
+      "fromInvite": "Tap a line to fix it.",
+      "addressOk": "Card readers and texting can use it",
+      "hoursDone": "Done",
+      "tapToFix": "Tap any line to change it.",
+      "fromInviteT": "Filled in from our call"
     },
     "menu": {
       "title": "Your menu",
@@ -4228,12 +4243,22 @@
       "fromTip": "Starting price: the front desk sets the final price at checkout",
       "remove": "Remove {name}",
       "removed": "Removed {name}",
-      "add": "Add a service",
-      "later": "Orange minutes = please double-check. Change anything later in Settings · Service menu."
+      "add": "+ Add a service",
+      "later": "You can change anything later in Settings · Service menu.",
+      "howTitle": "How do you want to add your menu?",
+      "addTitle": "Add a service",
+      "addName": "Add {name}",
+      "added": "{name} added to {cat}",
+      "newGroup": "New group name",
+      "newGroupOpt": "+ New group…",
+      "needGroup": "Pick a group",
+      "needName": "Add the service name",
+      "needPrice": "Add the price",
+      "minLong": "Minutes"
     },
     "team": {
       "title": "Your team",
-      "lead": "Type a name and mobile number. Each person gets a one-time link and sets their own PIN.",
+      "lead": "Each person gets a one-time link and sets their own PIN.",
       "name": "Name",
       "mobile": "Mobile number",
       "add": "Add",
@@ -4242,7 +4267,7 @@
       "dupe": "That number is already on the team",
       "you": "{name} · you",
       "edit": "Edit {name}",
-      "empty": "No one yet. You can add your team later in Settings · Team.",
+      "empty": "No one yet. Add your techs now or later.",
       "textNote": "We text each invite from the PolishOS number. If a text doesn't arrive, tap the person and copy their link.",
       "demo": "Test version: texts aren't sent. Tap a person to copy their invite link and send it yourself.",
       "editTitle": "{name}",
@@ -4253,17 +4278,29 @@
       "linkNote": "Works once, ends in 7 days.",
       "remove": "Remove",
       "removed": "{name} removed · their link no longer works",
-      "save": "Save"
+      "save": "Save",
+      "addMember": "+ Add member",
+      "ready": "Invite ready",
+      "cancel": "Cancel",
+      "addName": "Add {name}"
     },
     "role": {
       "tech": "Tech",
       "desk": "Front desk",
-      "manager": "Manager"
+      "manager": "Manager",
+      "owner": "Owner"
     },
     "done": {
       "title": "{salon} is set up",
       "facts": "{services} services · {invited, plural, =0 {no invites yet} one {# invite sent} other {# invites sent}}. You can take cash tickets now.",
       "open": "Open Today"
+    },
+    "win": {
+      "title": "Set up {salon}",
+      "language": "Language",
+      "help": "Get help",
+      "helpWho": "Elang will call you back",
+      "saved": "Saved"
     }
   },
   "checklist": {
@@ -4295,7 +4332,7 @@
     "businessNone": "{n, plural, one {# thing} other {# things}} left before client texts",
     "ticket": "First ticket",
     "ticketSub": "Paid",
-    "ticketNone": "Try a $1 cash ticket",
+    "ticketNone": "Try a $1 practice ticket",
     "close": "First close day",
     "closeSub": "Day closed",
     "closeNone": "Count the drawer at the end of the day",
@@ -4309,7 +4346,10 @@
       "business": "Add business details",
       "ticket": "Ring up a first ticket",
       "close": "Close your first day"
-    }
+    },
+    "openTitle": "{salon} is open",
+    "openSub": "Try a $1 cash ticket to see checkout from start to finish. It's practice: nothing is saved.",
+    "openGo": "Try a practice ticket"
   },
   "flow": {
     "backTo": "Back to {place}",
