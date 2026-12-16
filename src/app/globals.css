@@ -2189,6 +2189,14 @@ body:has(.faces .scrim) .clock-qr { display: none; }
 .ad-who { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .ad-who > span { flex: 1; min-width: 0; }
 .ad-link { font-size: 13px; font-weight: 600; color: var(--ink); }
+/* Edit services on a booking */
+.ad-svc-h { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+button.ad-link { border: 0; background: none; padding: 4px 6px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
+.ad-edit { display: flex; flex-direction: column; gap: 10px; }
+.ad-x { width: 30px; height: 30px; border: 0; border-radius: 8px; background: var(--fill); color: var(--ink-soft); font-size: 18px; line-height: 1; cursor: pointer; flex: none; }
+.ad-x:disabled { opacity: .35; cursor: default; }
+.ad-edit-acts { display: flex; gap: 12px; }
+@media (pointer: coarse) { .ad-x { width: 44px; height: 44px; } }
 .ad-facts { line-height: 20px; }
 .drawer-f > .ad-acts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .ad-two { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
