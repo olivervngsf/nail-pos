@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
  *  so the change itself is the animation: one meaning = "you are here". Used by the desk left menu /
  *  phone bottom bar (kit `LeftMenu`) and the tech phone tabs (`TechTabs`), one set for every role.
  *  Fill layer: shapes in ink; small details are "cut out" in paper (`.ni-cut`). */
-export type NavIconName = "today" | "calendar" | "checkout" | "clients" | "numbers" | "closeday" | "me" | "more";
+export type NavIconName = "today" | "calendar" | "checkout" | "clients" | "numbers" | "closeday" | "me" | "more" | "activity";
 
 const P = "var(--paper)";
 const ICONS: Record<NavIconName, { line: ReactNode; fill: ReactNode; sw?: number }> = {
@@ -38,6 +38,10 @@ const ICONS: Record<NavIconName, { line: ReactNode; fill: ReactNode; sw?: number
   me: {
     line: <path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6" />,
     fill: <><circle cx="12" cy="8" r="4" fill="currentColor" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6z" fill="currentColor" /></>,
+  },
+  activity: {
+    line: <><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15z" /><path d="M10 21h4" /></>,
+    fill: <><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15z" fill="currentColor" /><path d="M10 21h4" /></>,
   },
   more: {
     line: <path d="M5 12h.01M12 12h.01M19 12h.01" />,

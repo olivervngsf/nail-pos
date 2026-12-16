@@ -14,7 +14,6 @@ import { seenOf, techNews, type News, type Seen } from "@/lib/booking/techNews";
 import { timeOf, useMyAppts } from "./data";
 import type { TechMe } from "./tech";
 import { ALERT_MS } from "@/lib/autoClose";
-import { addBell } from "@/lib/bell";
 
 const MINE = "nailpos.techMine";
 /** This phone booked / changed / cancelled it itself: no news about it. */
@@ -40,13 +39,8 @@ export default function TechNews({ me }: { me: TechMe }) {
     ding();
     try { navigator.vibrate?.(40); } catch { /* no buzz */ }
     setNews(fresh.sort((a, b) => a.appt.start.localeCompare(b.appt.start)));
-    // Every one lands in the Bell right away (Dec 16, Oliver: "any notification should show in the bell").
-    const now = new Date().toISOString();
-    fresh.forEach((x) => addBell({ id: `booking:${x.kind}${x.appt.id}${x.appt.start}`, kind: "booking",
-      title: t(x.kind === "new" ? "newsNew" : x.kind === "moved" ? "newsMoved" : "newsCancelled", { client: x.appt.client?.name || "—", time: timeOf(x.appt.start) }),
-      href: "/t/schedule", at: now }));
-  }, [list, me]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Closes by itself after 8 s (Dec 15, Oliver), slides down, and lands in the Bell; the booking is on My calendar anyway.
+  }, [list, me]);
+  // Closes by itself after 8 s (Dec 15, Oliver), slides down, and stays in Activity; the booking is on My calendar anyway.
   const k = news[0] ? `${news[0].kind}${news[0].appt.id}${news[0].appt.start}` : null;
   if (!news.length || typeof document === "undefined") return null;
   const n = news[0]; // the soonest one first

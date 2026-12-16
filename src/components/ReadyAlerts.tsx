@@ -20,7 +20,6 @@ import { formatCents } from "@/lib/money";
 import { DEMO_DESK } from "@/lib/desk";
 import { keyOf, unseenReady, type ReadyRow } from "@/lib/checkout/readyAlerts";
 import { useAutoClose } from "@/lib/autoClose";
-import { addBell } from "@/lib/bell";
 
 type Row = { id: string; number: number; client_name: string; cents: number; ready_at: string; ready_by: string; appt_id: string | null };
 
@@ -93,11 +92,7 @@ function One({ r, onGot, onCharge }: { r: ReadyRow; onGot: () => void; onCharge:
   const amt = formatCents(r.cents);
   const time = new Date(r.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const title = t("title", { name: r.by || t("theTech"), client: r.client || t("walkIn") });
-  // Every finish lands in the Bell the moment it shows (Dec 16, Oliver: "any notification should show in the bell").
-  useEffect(() => {
-    addBell({ id: `ready:${keyOf(r)}`, kind: "ready", title, sub: [r.number ? t("ticket", { n: r.number }) : "", t("charge", { amt })].filter(Boolean).join(" · "),
-      href: withFrom(`/checkout/${r.id}?pay=1`), at: r.at });
-  }, [keyOf(r)]); // eslint-disable-line react-hooks/exhaustive-deps
+  // It also stays in Activity (server list, every device): the pop-up only says it once.
   const hold = useAutoClose(keyOf(r), onGot);
   return (
     <div className="rd-one" role="status" data-testid="ready-alert" {...hold}>

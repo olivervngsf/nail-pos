@@ -41,8 +41,8 @@
     "sent": "Đã gửi lên máy chủ: {count}",
     "bell": "Thông báo",
     "bellNow": "Bây giờ",
-    "bellEarlier": "Trước đó",
-    "bellEmpty": "Chưa có gì mới. Thông báo tự đóng sẽ nằm ở đây."
+    "bellEmpty": "Màn hình này chưa có gì cần bạn.",
+    "bellAll": "Xem mọi hoạt động"
   },
   "checkout": {
     "title": "Thanh toán",
@@ -3027,7 +3027,8 @@
     "openCalendar": "Mở lịch của tôi",
     "backToday": "Về hôm nay",
     "noEarningsWhy": "Không có phiếu đã trả nào có tên bạn vào {dates}.",
-    "ticketsN": "{n} phiếu"
+    "ticketsN": "{n} phiếu",
+    "tab_activity": "Hoạt động"
   },
   "go": {
     "title": "Cài thiết bị này",
@@ -3069,6 +3070,7 @@
     "linkEnded": "Link này đã hết hạn. Xin chủ tiệm link mới."
   },
   "moreMenu": {
+    "clients": "Khách hàng",
     "title": "Thêm",
     "money": "Tiền",
     "salon": "Tiệm",
@@ -4318,5 +4320,44 @@
       "numbers": "Số liệu",
       "home": "Trang chính"
     }
+  },
+  "feed": {
+    "title": "Hoạt động",
+    "fact": "30 ngày qua",
+    "filter": "Hiện",
+    "f_all": "Tất cả",
+    "f_needs": "Cần tôi",
+    "f_bookings": "Lịch hẹn",
+    "f_money": "Tiền",
+    "f_system": "Hệ thống",
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "new": "Mới",
+    "walkIn": "Khách vãng lai",
+    "aTech": "Thợ",
+    "anyone": "bất kỳ ai",
+    "ready": "{tech} đã làm xong cho {client}",
+    "readyMine": "Bạn đã làm xong cho {client}",
+    "ticket": "Phiếu #{n}",
+    "toPay": "Chờ thanh toán",
+    "paidNow": "Đã trả",
+    "checkin": "{client} đã đến, gặp {tech}",
+    "checkinMine": "{client} đã đến gặp bạn",
+    "booked": "hẹn {time}",
+    "booking": "Lịch mới: {client} · {when}",
+    "with": "với {tech}",
+    "online": "Đặt online",
+    "fromPhone": "Đặt trên điện thoại thợ",
+    "fromDesk": "Đặt tại quầy",
+    "cancel": "Đã huỷ: {client} · {when}",
+    "paid": "{client} đã trả {amt}",
+    "refunded": "Đã hoàn tiền: {client}",
+    "tip": "Tiền tip {amt}",
+    "myTip": "Tip của bạn {amt}",
+    "system": "Cảnh báo",
+    "emptyTitle": "Chưa có gì",
+    "empty": "Phiếu xong, khách đến, lịch hẹn và thanh toán sẽ hiện ở đây.",
+    "openCalendar": "Mở lịch",
+    "seeAll": "Xem tất cả hoạt động"
   }
 }

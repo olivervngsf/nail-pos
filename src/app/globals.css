@@ -3437,3 +3437,19 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 .bell .cal-alp { z-index: 70; }
 @media (max-width: 599px) { .bell .cal-alp { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 60px); width: auto; max-width: none; } }
 .bar:has(.bell .cal-alp) { z-index: 80; }
+
+/* ---------- Activity (Dec 15, Oliver picked C: every notice in one place; desk /activity + tech tab) ---------- */
+.feed { display: flex; flex-direction: column; gap: 20px; padding-block: 8px 32px; }
+.feed-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.feed-n { margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--orange); color: var(--paper); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.feed-dot { display: inline-block; width: 8px; height: 8px; margin: 0 6px; border-radius: 50%; background: var(--ink-soft); }
+.feed-time { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feed-unread { width: 8px; height: 8px; border-radius: 50%; background: var(--jade); }
+.feed .lr-t { font-weight: 500; }
+.feed-new .lr-t { font-weight: 600; }
+.ptab { position: relative; }
+.ptab .rail-badge { top: 2px; left: calc(50% + 4px); }
+.bell-all { margin: 8px 8px 4px; justify-content: center; }
+.tk-phone .feed { padding: 12px 16px 24px; }
+.feed-page { padding: 16px var(--page-pad) 0; }
+@media (max-width: 599px) { .feed-page { padding: 12px 16px 0; } }
