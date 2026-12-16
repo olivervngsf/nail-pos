@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SMS_ON, amPlatformAdmin, homeFor, isSignedIn, myMemberships } from "@/lib/auth";
@@ -12,14 +12,18 @@ export default function Home() {
   const tl = useTranslations("lang");
   const { lang, setLang } = useLang();
   const router = useRouter();
+  // Real site: show nothing until we know who this is (no flash of the start card).
+  const [ready, setReady] = useState(!SMS_ON);
   // Already signed in on this device → skip the start screen, go to your home (Today, tech phone or setup).
+  // Real site, not signed in → the public waitlist page (Oliver, Dec 16: no official page yet; it has a Sign in link).
   useEffect(() => {
     void isSignedIn().then(async (yes) => {
-      if (!yes) return;
+      if (!yes) { if (SMS_ON) router.replace("/waitlist" + window.location.search); return; }
       const ms = await myMemberships();
       router.replace(homeFor(ms, !ms.length && (await amPlatformAdmin()))); // admin with no salon → /admin
-    }).catch(() => { /* offline: stay here */ });
+    }).catch(() => setReady(true) /* offline: show the start card */);
   }, [router]);
+  if (!ready) return <main aria-busy="true" style={{ minHeight: "100dvh" }} />;
   return (
     <main style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div className="card pad in" style={{ width: "100%", maxWidth: 440, padding: 28, gap: 16 }}>

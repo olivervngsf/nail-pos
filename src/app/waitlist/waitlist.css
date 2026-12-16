@@ -1,0 +1,76 @@
+/* Waitlist page (/waitlist) = look 1+ "Clean · pain solved". Kit tokens only. Drawn cards (.wd) are simple shapes,
+   never the app's real screens. Phone 390 · tablet 820 · desktop 1280. */
+.wl-page { min-height: var(--vh-min, 100svh); background: var(--paper); color: var(--ink); line-height: var(--lh, 1.5); }
+.wl-in { max-width: 1180px; margin: 0 auto; padding: 24px clamp(20px, 5vw, 64px) 32px; }
+.wl-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wl-logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.wl-logo i { width: 22px; height: 22px; border-radius: 7px; background: var(--orange); display: block; }
+.wl-tiny { font-size: 14px; color: var(--ink-soft); }
+.wl-signin { font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; padding: 10px 14px; border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; }
+.wl-signin:hover { background: var(--fill); }
+
+.wl-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 64px 0 48px; }
+.wl-hero h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.04; letter-spacing: -0.025em; font-weight: 600; margin: 0 0 16px; }
+.wl-sub { font-size: clamp(17px, 1.8vw, 20px); color: var(--ink-soft); max-width: 44ch; margin: 0 0 28px; }
+.wl-fine { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+.wl-form { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 10px; width: 100%; max-width: 760px; text-align: left; }
+.wl-f { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; }
+.wl-f.wl-role { flex: 0 1 170px; }
+.wl-form .inp { height: 48px; font-size: 16px; }
+.wl-go.btn.primary { height: 48px; padding: 0 24px; font-size: 16px; font-weight: 500; }
+.wl-err { flex-basis: 100%; margin: 0; }
+.wl-hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+
+.wl-ok { display: flex; flex-direction: column; gap: 6px; text-align: left; max-width: 560px; width: 100%; background: var(--jade-soft); border-radius: var(--r-lg); padding: 18px 20px; }
+.wl-ok b { font-size: 18px; font-weight: 600; }
+.wl-q { margin-top: 8px; font-weight: 500; }
+.wl-q small { font-weight: 400; color: var(--ink-soft); font-size: 13px; }
+.wl-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.wl-thanks { font-size: 13px; color: var(--jade-text); }
+.wl-confirm { margin: 20px auto 0; max-width: 560px; border-radius: var(--r-lg); padding: 14px 18px; background: var(--surface); }
+.wl-confirm.ok { background: var(--jade-soft); }
+.wl-confirm.bad { background: var(--orange-soft); color: var(--orange-text); }
+
+.wl-kick { font-size: 15px; font-weight: 500; color: var(--ink-soft); margin: 8px 0 6px; }
+.wl-pains { border-top: 1px solid var(--line); }
+.wl-pr { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1.1fr) 260px; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.wl-pr q { quotes: none; font-size: clamp(20px, 2.2vw, 26px); font-weight: 500; letter-spacing: -0.01em; color: var(--ink-soft); }
+.wl-arw { color: var(--orange-text); font-size: 22px; }
+.wl-pr b, .wl-also b { display: block; font-weight: 600; font-size: 18px; }
+.wl-pr div > span, .wl-also span { display: block; color: var(--ink-soft); font-size: 15px; }
+
+.wd { background: var(--paper); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 12px; font-size: 13px; }
+.wd-hd { display: flex; justify-content: space-between; align-items: center; font-weight: 500; margin-bottom: 6px; }
+.wd-ln { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.wd-hd + .wd-ln { border-top: 0; }
+.wd-av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--fill); font-style: normal; font-size: 12px; font-weight: 500; margin-right: 8px; }
+.wd-pill { font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 9px; background: var(--surface); white-space: nowrap; }
+.wd-pill.ok { background: var(--jade-soft); color: var(--jade-text); }
+.wd-pill.wait { background: var(--orange-soft); color: var(--orange-text); }
+.wd-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); margin-right: 6px; }
+.wd-bar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; margin: 0 0 4px; }
+.wd-bar i { display: block; height: 100%; background: var(--orange); }
+.wd-big { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+
+.wl-also { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 32px 0; }
+.wl-also b { font-size: 16px; }
+.wl-last { background: var(--surface); border-radius: 20px; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 28px; }
+.wl-last h2 { font-size: 26px; font-weight: 600; margin: 0 0 18px; }
+.wl-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+.wl-foot a { color: inherit; }
+
+@media (max-width: 900px) {
+  .wl-pr { grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); }
+  .wl-pr .wd { display: none; }
+}
+@media (max-width: 600px) {
+  .wl-hero { text-align: left; align-items: stretch; padding: 40px 0 36px; }
+  .wl-form { justify-content: stretch; }
+  .wl-f, .wl-f.wl-role { flex: 1 1 100%; }
+  .wl-go.btn.primary { width: 100%; }
+  .wl-pr { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .wl-arw { display: none; }
+  .wl-also { grid-template-columns: minmax(0, 1fr); }
+  .wl-last { align-items: stretch; text-align: left; }
+}

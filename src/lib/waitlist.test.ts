@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail, waitlistCsv } from "./waitlist";
+
+describe("waitlist rules", () => {
+  it("keeps real emails, lower case + trimmed", () => {
+    expect(cleanEmail("  Lan@Lotus-Nails.com ")).toBe("lan@lotus-nails.com");
+    expect(cleanEmail("lan@salon")).toBeNull();
+    expect(cleanEmail("not an email")).toBeNull();
+    expect(cleanEmail("a@b.c")).toBeNull();
+    expect(cleanEmail(42)).toBeNull();
+  });
+  it("falls back to owner for a made-up role, drops a made-up tech count", () => {
+    expect(cleanRole("tech")).toBe("tech");
+    expect(cleanRole("boss")).toBe("owner");
+    expect(cleanTechs("5-10")).toBe("5-10");
+    expect(cleanTechs("lots")).toBeNull();
+  });
+  it("keeps a short safe source tag", () => {
+    expect(cleanSrc("Instagram")).toBe("instagram");
+    expect(cleanSrc("<script>")).toBe("script");
+    expect(cleanSrc("")).toBeNull();
+    expect(cleanSrc("x".repeat(60))?.length).toBe(40);
+  });
+  it("confirm email carries the link", () => {
+    const m = confirmEmail("https://polishosapp.com/waitlist?confirm=abc");
+    expect(m.text).toContain("https://polishosapp.com/waitlist?confirm=abc");
+    expect(m.html).toContain('href="https://polishosapp.com/waitlist?confirm=abc"');
+  });
+  it("CSV quotes commas and says yes/no for confirmed", () => {
+    const csv = waitlistCsv([{ email: "a@b.co", role: "desk", techs: "5-10", src: "ig,story", confirmed_at: null, created_at: "2026-12-16T18:00:00Z" }]);
+    expect(csv.split("\n")[1]).toBe('a@b.co,Front desk,5-10,"ig,story",no,2026-12-16');
+  });
+});
