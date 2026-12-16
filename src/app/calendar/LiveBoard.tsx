@@ -61,7 +61,7 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
         const line = r.state === "busy" ? `${r.appt?.client?.name || t("walkIn")} · ${r.appt?.services.map((s) => s.name).join(" + ") || ""}`
           : r.state === "break" ? t("lbOnBreak")
           : r.state === "soon" ? `${r.appt?.client?.name || t("walkIn")} · ${fmtMin(Math.floor((r.secs! + nowSec) / 60))}`
-          : r.state === "free" ? `${r.nextAt === null ? t("lbFreeDay") : t("lbFreeNext", { ...hm((r.nextAt - nowSec) / 60), time: fmtMin(Math.floor(r.nextAt / 60)) })} · ${t("turns", { n: r.turns })}`
+          : r.state === "free" ? `${r.nextAt === null ? t("lbFreeDay") : t("lbFreeNext", { ...hm((r.nextAt - nowSec) / 60), time: fmtMin(Math.floor(r.nextAt / 60)) })}`
           : t("lbOff");
         const label = r.state === "busy" ? t("lbBusy") : r.state === "break" ? t("brk") : r.state === "soon" ? (r.here ? t("lbHere") : r.secs! < 0 ? t("lbLate") : t("lbNextUp"))
           : r.state === "free" ? t("lbFree") : t("lbNotIn");
@@ -78,7 +78,10 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
               <span className="lb-s">{line}</span>
               {(r.state === "busy" || r.state === "break") && <span className="lb-bar"><i style={{ width: `${r.pct}%`, background: timerColor }} /></span>}
             </span>
-            <span className="lb-timer" style={{ color: timerColor }}>{r.state === "free" ? t("lbBook") : r.secs !== null ? mmss(r.secs) : ""}</span>
+            <span className="lb-end">
+              <span className="lb-timer" style={{ color: timerColor }}>{r.state === "free" ? t("lbBook") : r.secs !== null ? mmss(r.secs) : ""}</span>
+              <span className="lb-turns" data-testid="tech-turns">{t("turns", { n: r.turns })}</span>
+            </span>
             {r.state === "busy" && <span className="trace-over" aria-hidden data-testid="trace-chair" />}
           </button>);
       })}

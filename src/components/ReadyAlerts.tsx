@@ -4,6 +4,8 @@
 // "Kim finished · Trang Garcia · $85" with Charge $85 (straight to How to pay) and Got it. Rings once when it arrives.
 // Live: ready_tickets(salon) every 15 s (desk roles; works on a QR salon device too, no person needed) and the finish is
 // copied onto this device's ticket so the calendar, Today board and Checkout badge turn "Ready to pay" at once.
+// Cancel asks (Dec 15, pick C): a tech's "Ask desk to cancel" (tech_cancel_ask) pops up in the same stack, red, with
+// Open ticket (the desk decides there: Cancel ticket or Keep it open) and Got it. Live = cancel_asks(salon).
 // Test copy: this device's tickets with readyAt (the sample slip page sets it). Got it = remembered on this device.
 import { withFrom } from "@/lib/flowBack";
 import { useLivePull } from "@/lib/live";
@@ -20,11 +22,21 @@ import { formatCents } from "@/lib/money";
 import { DEMO_DESK } from "@/lib/desk";
 import { keyOf, unseenReady, type ReadyRow } from "@/lib/checkout/readyAlerts";
 import { useAutoClose } from "@/lib/autoClose";
+import { useReasonWord } from "@/components/CancelParts";
+
+type AskRow = { id: string; number: number; client_name: string; reason: string; note: string | null; asked_at: string; asked_by: string; appt_id: string | null };
+type Ask = { id: string; number: number; client: string; reason: string; note: string; at: string; by: string };
+const askKey = (a: Ask) => `ask:${a.id}@${a.at}`;
 
 type Row = { id: string; number: number; client_name: string; cents: number; ready_at: string; ready_by: string; appt_id: string | null };
 
 const SEEN = "nailpos.readySeen";
 const seenList = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN) || "{}") as Record<string, string>; } catch { return {}; } };
+function markSeenKeys(keys: string[]) {
+  const s = seenList(); const now = new Date().toISOString();
+  for (const k of keys) s[k] = now;
+  try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch { /* storage blocked */ }
+}
 function markSeen(rows: ReadyRow[]) {
   const s = seenList(); const now = new Date().toISOString(); const old = Date.now() - 2 * 86400_000;
   for (const k of Object.keys(s)) if (new Date(s[k]).getTime() < old) delete s[k];
@@ -38,6 +50,7 @@ export default function ReadyAlerts({ salonId }: { salonId: string | undefined }
   const path = usePathname() ?? "";
   const router = useRouter();
   const [rows, setRows] = useState<ReadyRow[]>([]);
+  const [asks, setAsks] = useState<Ask[]>([]);
   const [tick, setTick] = useState(0);
   const local = useTickets(SMS_ON ? "__none" : DEMO_DESK.salonId);
   const rang = useRef<Set<string>>(new Set());
@@ -47,6 +60,8 @@ export default function ReadyAlerts({ salonId }: { salonId: string | undefined }
     if (SMS_ON) return;
     setRows(local.filter((x) => x.status === "open" && x.readyAt).map((x) => ({ id: x.id, number: x.number ?? 0, client: x.client?.name ?? "",
       cents: totals(x).toPay, at: x.readyAt!, by: x.readyBy ?? "", apptId: null })));
+    setAsks(local.filter((x) => x.status === "open" && x.cancelAsk).map((x) => ({ id: x.id, number: x.number ?? 0, client: x.client?.name ?? "",
+      reason: x.cancelAsk!.reason, note: x.cancelAsk!.note, at: x.cancelAsk!.at, by: x.cancelAsk!.by })));
   }, [local]);
 
   const alive = useRef(true);
@@ -60,6 +75,13 @@ export default function ReadyAlerts({ salonId }: { salonId: string | undefined }
         for (const x of list) { const tk = getTicket(x.id); if (tk && tk.readyAt !== x.at) patchLocal(x.id, { readyAt: x.at, readyBy: x.by }); }
         setRows(list);
       }).catch(() => { /* offline or not a desk role: nothing to show */ });
+      void rpc<AskRow[]>("cancel_asks", { p_salon: salonId }).then((r) => {
+        if (!alive.current) return;
+        const list = (r ?? []).map((x): Ask => ({ id: x.id, number: x.number, client: x.client_name, reason: x.reason, note: x.note ?? "", at: x.asked_at, by: x.asked_by }));
+        // Copy the ask onto this device's ticket so its banner shows at once.
+        for (const x of list) { const tk = getTicket(x.id); if (tk && tk.cancelAsk?.at !== x.at) patchLocal(x.id, { cancelAsk: { at: x.at, by: x.by, reason: x.reason, note: x.note } }); }
+        setAsks(list);
+      }).catch(() => { /* offline or not a desk role */ });
   }, ["tickets"]);
 
   const unseen = unseenReady(rows, typeof window === "undefined" ? {} : seenList())
@@ -72,12 +94,23 @@ export default function ReadyAlerts({ salonId }: { salonId: string | undefined }
     if (fresh.some((r) => Date.now() - new Date(r.at).getTime() < 10 * 60_000)) ding();
   }, [unseen.map(keyOf).join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!unseen.length || typeof document === "undefined") return null;
+  const seen = typeof window === "undefined" ? {} : seenList();
+  const askNew = asks.filter((a) => !seen[askKey(a)] && !path.startsWith(`/checkout/${a.id}`));
+  useEffect(() => {
+    const fresh = askNew.filter((a) => !rang.current.has(askKey(a)));
+    if (!fresh.length) return;
+    fresh.forEach((a) => rang.current.add(askKey(a)));
+    if (fresh.some((a) => Date.now() - new Date(a.at).getTime() < 10 * 60_000)) ding();
+  }, [askNew.map(askKey).join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if ((!unseen.length && !askNew.length) || typeof document === "undefined") return null;
   const shown = unseen.slice(0, 2);
   const gotIt = (list: ReadyRow[]) => { markSeen(list); setTick(tick + 1); };
   // Portal: the left menu folds away (Hide menu) and phones hide the bottom bar on ticket steps; the alert must not.
   return createPortal(
     <div className="rd-stack" data-testid="ready-alerts" aria-live="polite">
+      {askNew.slice(0, 2).map((a) => <AskOne key={askKey(a)} a={a} onGot={() => { markSeenKeys([askKey(a)]); setTick(tick + 1); }}
+        onOpen={() => { markSeenKeys([askKey(a)]); setTick(tick + 1); router.push(withFrom(`/checkout/${a.id}`)); }} />)}
       {shown.map((r) => <One key={keyOf(r)} r={r} onGot={() => gotIt([r])}
         onCharge={() => { gotIt([r]); router.push(withFrom(`/checkout/${r.id}?pay=1`)); }} />)}
       {unseen.length > 2 && <button type="button" className="btn sm rd-more" onClick={() => gotIt(unseen)}>{t("more", { n: unseen.length - 2 })}</button>}
@@ -105,6 +138,26 @@ function One({ r, onGot, onCharge }: { r: ReadyRow; onGot: () => void; onCharge:
         <Button size="sm" onClick={onGot} data-testid="ready-got">{t("gotIt")}</Button>
         <Button size="sm" variant="primary" onClick={onCharge} data-testid="ready-charge">
           <span className="num">{t("charge", { amt })}</span></Button>
+      </span>
+    </div>
+  );
+}
+
+// A tech asks the desk to cancel: red mark, who + ticket + reason, Open ticket (the desk decides there) + Got it.
+// Closes by itself after 8 s like the others; it stays as a banner on the ticket until the desk answers.
+function AskOne({ a, onGot, onOpen }: { a: Ask; onGot: () => void; onOpen: () => void }) {
+  const t = useTranslations("cancel");
+  const word = useReasonWord();
+  const title = t("popTitle", { name: a.by || t("theTech"), n: a.number || "—" });
+  const sub = [a.client, word(a.reason), a.note ? `“${a.note}”` : ""].filter(Boolean).join(" · ");
+  const hold = useAutoClose(askKey(a), onGot);
+  return (
+    <div className="rd-one rd-ask" role="status" data-testid="ask-alert" {...hold}>
+      <span className="rd-ic rd-ic-bad" aria-hidden>✕</span>
+      <span className="rd-txt"><b>{title}</b><span className="cap">{sub}</span></span>
+      <span className="rd-acts">
+        <Button size="sm" onClick={onGot} data-testid="ask-got">{t("popGot")}</Button>
+        <Button size="sm" variant="primary" onClick={onOpen} data-testid="ask-open">{t("popOpen")}</Button>
       </span>
     </div>
   );

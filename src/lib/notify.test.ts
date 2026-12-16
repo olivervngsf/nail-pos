@@ -7,10 +7,10 @@ describe("notifications", () => {
     expect(channelOf(null, "drawer_off")).toEqual({ email: true, text: false });
     expect(channelOf({ ...emptySettings(), on: { drawer_off: { email: false } } }, "drawer_off")).toEqual({ email: false, text: false });
   });
-  it("covers every alert on the board, 13 in 4 groups", () => {
-    expect(KINDS).toHaveLength(13);
+  it("covers every alert on the board, 14 in 4 groups", () => {
+    expect(KINDS).toHaveLength(14);
     expect(new Set(KINDS.map((k) => k.group)).size).toBe(4);
-    expect(KINDS.filter((k) => k.live).map((k) => k.key)).toEqual(["refund_big", "discount_big", "drawer_off", "pin_locked", "clock_refused", "plan_failed", "credit_low"]);
+    expect(KINDS.filter((k) => k.live).map((k) => k.key)).toEqual(["refund_big", "ticket_canceled", "discount_big", "drawer_off", "pin_locked", "clock_refused", "plan_failed", "credit_low"]);
   });
   it("nobody picked = owner + every manager", () => {
     const { people } = demoNotify();

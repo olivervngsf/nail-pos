@@ -95,6 +95,11 @@ test("live board: tech states + numbered waitlist", async ({ page }) => {
   await expect(board).toContainText("Live board");
   await expect(board.locator('[data-testid^="lb-"]').first()).toBeVisible();
   await expect(board.getByText("Not in").first()).toBeVisible();          // Ngọc is not clocked in (sample day)
+  // Dec 15 (Oliver): turns show on EVERY tech row, busy and not in too, not only on free ones
+  const rows = board.locator("button.lb-row");
+  const n = await rows.count();
+  expect(n).toBeGreaterThan(2);
+  for (let i = 0; i < n; i++) await expect(rows.nth(i).getByTestId("tech-turns")).toHaveText(/^\d+ turns?$/);
   await board.getByTestId("walkin-new").click();
   await page.getByTestId("walkin-name").fill("Lan Le");
   await page.getByTestId("walkin-svc").first().click();
