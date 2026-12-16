@@ -13,8 +13,6 @@ test("an alert leaves by itself after 8 s and waits while the mouse is on it", a
   await page.reload();
   const news = page.getByTestId("tech-news");
   await expect(news).toContainText("New booking:");
-  // In the Bell from the start, not only after it leaves.
-  await expect(page.getByTestId("bell-count")).toBeVisible();
 
   // Mouse on it: stays past 8 s.
   await news.hover();
@@ -25,14 +23,8 @@ test("an alert leaves by itself after 8 s and waits while the mouse is on it", a
   await page.clock.runFor(8100);
   await expect(news).toHaveCount(0);
 
-  // Still in the Bell after it left: Earlier, and opening the Bell clears the count.
-  const bell = page.getByTestId("alerts");
-  await expect(page.getByTestId("bell-count")).toBeVisible();
-  await bell.click();
-  await expect(page.getByTestId("bell-pop")).toContainText("Earlier");
-  await expect(page.getByTestId("bell-item").first()).toContainText("New booking:");
-  await page.keyboard.press("Escape");
-  await expect(page.getByTestId("bell-count")).toHaveCount(0);
+  // What happened stays in Activity (Dec 15, option C), the tab shows how many are new.
+  await expect(page.getByTestId("tab-activity").getByTestId("activity-badge")).toBeVisible();
 });
 
 // Small toasts (Dec 16, Oliver "build"): one kit Toast closes itself after 4 s (6 s when it has an Undo); no screen

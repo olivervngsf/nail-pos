@@ -12,7 +12,6 @@ import { SMS_ON, getDevice, isSignedIn } from "@/lib/auth";
 import { DEMO_DESK } from "@/lib/desk";
 import { useMyAlerts, type StaffAlert } from "@/lib/checkinAlerts";
 import { useAutoClose } from "@/lib/autoClose";
-import { addBell } from "@/lib/bell";
 
 // Alerts close by themselves after 8 s (Dec 15, Oliver). That is NOT "Got it": the server's seen (the desk's
 // "Kim saw it") only comes from a tap. This device just stops showing it (kept 2 days).
@@ -60,10 +59,7 @@ function One({ a, tech, onSeen, onTimeUp }: { a: StaffAlert; tech: boolean; onSe
   const mins = Math.max(0, Math.round((Date.now() - new Date(a.at).getTime()) / 60000));
   const href = tech ? `/t/schedule?open=${a.apptId}` : `/calendar?view=day&appt=${a.apptId}`;
   const title = a.kind === "checkin_mine" ? t("mineTitle", { name: who }) : t("anyTitle", { name: who, tech: a.techName || t("anyone") });
-  // In the Bell the moment it shows (Dec 16, Oliver); timing out = hidden here only, the desk's "seen" still needs a tap.
-  useEffect(() => {
-    addBell({ id: `checkin:${a.id}`, kind: "checkin", title, sub: [a.services, booked && t("booked", { time: booked })].filter(Boolean).join(" · "), href, at: a.at });
-  }, [a.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // It also stays in Activity (server list, every device).
   const hold = useAutoClose(a.id, onTimeUp);
   return (
     <div className="ci-one" role="status" data-testid="checkin-alert" {...hold}>
