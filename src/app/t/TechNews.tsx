@@ -51,7 +51,7 @@ export default function TechNews({ me }: { me: TechMe }) {
     <div className="tk-news" data-testid="tech-news" key={k ?? ""}>
       <Toast ms={ALERT_MS} action={{ label: t("newsOpen"), onClick: () => { setNews([]); router.push("/t/schedule"); } }}
         onDone={() => setNews([])}>
-        <EventIcon kind={n.kind === "cancelled" ? "cxl" : "book"} size="sm" />{msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
+        <EventIcon kind={n.kind === "cancelled" ? "cxl" : n.kind === "moved" ? "move" : "book"} size="sm" />{msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
       </Toast>
     </div>, document.body);
 }

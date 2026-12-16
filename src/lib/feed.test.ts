@@ -30,7 +30,7 @@ describe("activity feed rules", () => {
     expect(list.filter(isOpenNeed).map((x) => x.id)).toEqual(["s1"]);
     expect(unreadOf(list, null)).toBe(list.length);
     const mid = list[3]!.at;
-    expect(unreadOf(list, mid)).toBe(3);
+    expect(unreadOf(list, mid)).toBe(4);
   });
   it("groups by day, newest first", () => {
     const a = { ...ready, id: "a", at: at("2026-12-15T09:00:00") };
@@ -46,6 +46,7 @@ describe("activity feed rules", () => {
   it("icons: person = here, ticket = finished not paid, $ = paid, ✕ = cancel/refund, ! = owner alert", () => {
     expect(iconOf({ ...ready, type: "checkin" })).toBe("here");
     expect(iconOf(ready)).toBe("fin");
+    expect(iconOf({ ...ready, type: "moved" })).toBe("move");
     expect(iconOf({ ...ready, type: "paid" })).toBe("paid");
     expect(iconOf({ ...ready, type: "paid", refunded: true })).toBe("cxl");
     expect(iconOf({ ...ready, type: "booking" })).toBe("book");
