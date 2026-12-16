@@ -1,13 +1,13 @@
 "use client";
 // Admin · Waitlist: everyone who joined at polishosapp.com/waitlist, newest first. Confirmed = tapped the link in the
 // confirm email. Each person has a status (New → Contacted → Demo booked / Not a fit) + a short note; Remove hides them.
-// Tap a row = details box. Data: admin_waitlist() + admin_waitlist_save() (platform admins only;
-// migrations 20270303000001_waitlist + 20270304000001_waitlist_manage).
+// Tap a row = details box with the history (who + when for every change, notes added never overwritten). Data: admin_waitlist() + admin_waitlist_save() (platform admins only;
+// migrations 20270303000001_waitlist + 20270304000001_waitlist_manage + 20270305000001_waitlist_log).
 import { useEffect, useMemo, useState } from "react";
 import { rpc } from "@/lib/auth";
 import { Button, Chip, Dialog, ListCard, ListRow, Segmented } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
-import { STATUSES, roleLabel, statusOf, waitlistCsv, type WaitRow, type WaitStatus } from "@/lib/waitlist";
+import { STATUSES, logLine, roleLabel, statusOf, waitlistCsv, type WaitLog, type WaitRow, type WaitStatus } from "@/lib/waitlist";
 import { AdminShell, useAdmin } from "../shell";
 
 const SAMPLE: WaitRow[] = [
@@ -67,34 +67,67 @@ export default function AdminWaitlist() {
           {rows && !shown.length && <ListRow title={<span className="cap">{show === "new" ? "Nobody new. You're all caught up." : "Nobody here yet. Share polishosapp.com/waitlist."}</span>} />}
         </ListCard>
       </section>
-      {open && <Details row={open} onClose={() => setOpen(null)} onSave={save} />}
+      {open && <Details row={open} demo={admin.gate !== "live"} onClose={() => setOpen(null)} onSave={save} />}
     </AdminShell>
   );
 }
 
-function Details({ row, onClose, onSave }: { row: WaitRow; onClose: () => void; onSave: (r: WaitRow, c: { status?: WaitStatus; note?: string; remove?: boolean }) => Promise<boolean> }) {
+const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+function Details({ row, demo, onClose, onSave }: { row: WaitRow; demo: boolean; onClose: () => void; onSave: (r: WaitRow, c: { status?: WaitStatus; note?: string; remove?: boolean }) => Promise<boolean> }) {
   const [status, setStatus] = useState<WaitStatus>(statusOf(row.status).value);
-  const [note, setNote] = useState(row.note ?? "");
+  const [note, setNote] = useState("");
   const [ask, setAsk] = useState(false);
-  const pick = (s: WaitStatus) => { setStatus(s); void onSave(row, { status: s }); };   // a chip saves on tap
-  const saveNote = () => { if (note.trim() !== (row.note ?? "")) void onSave(row, { note }); };
-  const close = () => { saveNote(); onClose(); };
+  const [log, setLog] = useState<WaitLog[] | null>(null);
+  // History: every status change, note and remove, newest first, with the admin's name (Oliver, Dec 16).
+  useEffect(() => {
+    if (demo || !row.id) { setLog(row.id === "s2" ? [{ kind: "note", value: row.note ?? "", by_name: "Elang", at: "2026-12-16T17:40:00Z" }, { kind: "status", value: "contacted", by_name: "Elang", at: "2026-12-16T17:38:00Z" }] : []); return; }
+    rpc<WaitLog[]>("admin_waitlist_log", { p_id: row.id }).then(setLog, () => setLog([]));
+  }, [row.id, row.note, demo]);
+  // After a save: live = read the history again (the server wrote the admin's real name); test copy = add it here.
+  const add = (l: Omit<WaitLog, "at" | "by_name">) => {
+    if (!demo && row.id) { void rpc<WaitLog[]>("admin_waitlist_log", { p_id: row.id }).then(setLog, () => undefined); return; }
+    setLog((x) => [{ ...l, by_name: "You", at: new Date().toISOString() }, ...(x ?? [])]);
+  };
+  const pick = async (s: WaitStatus) => {
+    if (s === status) return;
+    setStatus(s);
+    if (await onSave(row, { status: s })) add({ kind: "status", value: s });
+  };
+  const addNote = async () => {
+    const n = note.trim();
+    if (!n) return;
+    if (await onSave(row, { note: n })) { add({ kind: "note", value: n }); setNote(""); }
+  };
   return (
-    <Dialog title={row.email} onClose={close} testId="wl-details"
+    <Dialog title={row.email} onClose={onClose} testId="wl-details"
       footer={ask
         ? <><Button onClick={() => setAsk(false)}>Keep</Button><Button variant="primary" className="ad-danger-yes" data-testid="wl-remove-yes" onClick={async () => { if (await onSave(row, { remove: true })) onClose(); }}>Yes, remove</Button></>
-        : <><Button variant="ghost" className="ad-danger" data-testid="wl-remove" onClick={() => setAsk(true)}>Remove</Button><Button variant="primary" onClick={close} data-testid="wl-done">Done</Button></>}>
+        : <><Button variant="ghost" className="ad-danger" data-testid="wl-remove" onClick={() => setAsk(true)}>Remove</Button><Button variant="primary" onClick={onClose} data-testid="wl-done">Done</Button></>}>
       <p className="cap" style={{ margin: 0 }}>
         {[roleLabel(row.role), row.techs ? `${row.techs.replace("-", "–")} techs` : null, row.src ? `from ${row.src}` : null].filter(Boolean).join(" · ")}
-        <br />Joined {day(row.created_at)} · {row.confirmed_at ? "confirmed their email" : "hasn't confirmed their email yet"}
+        <br />{row.confirmed_at ? "Confirmed their email" : "Hasn't confirmed their email yet"}
       </p>
       <div role="group" aria-label="Status" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        {STATUSES.map((s) => <Chip key={s.value} on={status === s.value} aria-pressed={status === s.value} onClick={() => pick(s.value)} data-testid={`wl-st-${s.value}`}>{s.label}</Chip>)}
+        {STATUSES.map((s) => <Chip key={s.value} on={status === s.value} aria-pressed={status === s.value} onClick={() => void pick(s.value)} data-testid={`wl-st-${s.value}`}>{s.label}</Chip>)}
       </div>
-      <label className="lbl" htmlFor="wl-note">Note</label>
-      <textarea id="wl-note" className="inp" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveNote}
-        placeholder="e.g. Called Dec 18, visit Friday" data-testid="wl-note" style={{ resize: "vertical", minHeight: 88 }} />
-      {ask && <p className="hint err" style={{ margin: 0 }}>Remove {row.email} from the list? They won&apos;t show here or in the CSV.</p>}
+      <label className="lbl" htmlFor="wl-note">Add a note</label>
+      <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+        <textarea id="wl-note" className="inp" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)}
+          placeholder="e.g. Called, visit Friday 2 PM" data-testid="wl-note" style={{ resize: "vertical", minHeight: 64, flex: 1 }} />
+        <Button onClick={() => void addNote()} disabled={!note.trim()} data-testid="wl-add-note">Add</Button>
+      </div>
+      <div className="lbl" style={{ marginTop: 4 }}>History</div>
+      <ol className="wl-log" data-testid="wl-log">
+        {(log ?? []).map((l, i) => (
+          <li key={i}>
+            <span className="wl-log-t">{logLine(l)}</span>
+            <span className="cap">{l.by_name} · {when(l.at)}</span>
+          </li>
+        ))}
+        <li><span className="wl-log-t">Joined the waitlist</span><span className="cap">{row.src ? `From ${row.src}` : "Website"} · {when(row.created_at)}</span></li>
+      </ol>
+      {ask && <p className="hint err" style={{ margin: 0 }}>Remove {row.email} from the list? They won&apos;t show here or in the CSV. The history is kept.</p>}
     </Dialog>
   );
 }

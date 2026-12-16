@@ -3638,3 +3638,10 @@ html[data-tabnav] .tk-phone .pbody :is(.stagger, .group, .cl-rows, .t-tiles, .g:
   .su-hours { gap: 16px; }
   .su-head .btn.primary { width: 100%; }
 }
+
+/* Founder Admin → Waitlist history (Dec 16): newest first, what changed + who · when. */
+.wl-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 240px; overflow-y: auto; }
+.wl-log li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.wl-log li:first-child { border-top: 0; padding-top: 0; }
+.wl-log .wl-log-t { font-size: 15px; line-height: var(--lh); overflow-wrap: anywhere; }
+.wl-log .cap { margin: 0; }
