@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail, waitlistCsv } from "./waitlist";
+import { newSignupEmail, notifyTo, NOTIFY_TO_DEFAULT, cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail, waitlistCsv } from "./waitlist";
 
 describe("waitlist rules", () => {
   it("keeps real emails, lower case + trimmed", () => {
@@ -29,5 +29,19 @@ describe("waitlist rules", () => {
   it("CSV quotes commas and says yes/no for confirmed", () => {
     const csv = waitlistCsv([{ email: "a@b.co", role: "desk", techs: "5-10", src: "ig,story", confirmed_at: null, created_at: "2026-12-16T18:00:00Z" }]);
     expect(csv.split("\n")[1]).toBe('a@b.co,Front desk,5-10,"ig,story",no,2026-12-16');
+  });
+});
+
+describe("new signup note", () => {
+  it("goes to oliver@ by default, env can change or turn it off", () => {
+    expect(notifyTo(undefined)).toBe(NOTIFY_TO_DEFAULT);
+    expect(notifyTo("off")).toBeNull();
+    expect(notifyTo("Team@PolishOSapp.com")).toBe("team@polishosapp.com");
+  });
+  it("names the email, role, source and escapes html", () => {
+    const m = newSignupEmail({ email: "a<b>@x.com", role: "owner", src: "ig", adminLink: "https://polishosapp.com/admin/waitlist" });
+    expect(m.subject).toContain("a<b>@x.com");
+    expect(m.html).toContain("a&lt;b&gt;@x.com");
+    expect(m.text).toContain("from ig");
   });
 });

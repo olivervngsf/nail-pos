@@ -43,6 +43,25 @@ export function confirmEmail(link: string) {
   return { subject, text, html };
 }
 
+/** Where "new signup" notes go (Oliver, Dec 16). Vercel env WAITLIST_NOTIFY_TO can change it; "off" = none. */
+export const NOTIFY_TO_DEFAULT = "oliver@polishosapp.com";
+export function notifyTo(env: string | undefined) {
+  const v = (env ?? "").trim();
+  if (v.toLowerCase() === "off") return null;
+  return cleanEmail(v) ?? NOTIFY_TO_DEFAULT;
+}
+const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
+
+/** Short note to us for each NEW email on the list (never for a repeat tap). */
+export function newSignupEmail(s: { email: string; role: string; src: string | null; adminLink: string }) {
+  const who = roleLabel(s.role);
+  const from = s.src ? ` · from ${s.src}` : "";
+  const subject = `New waitlist signup: ${s.email}`;
+  const text = `${s.email} joined the PolishOS waitlist.\nRole: ${who}${from}\n\nSee everyone: ${s.adminLink}`;
+  const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.5;color:#16161a"><p style="margin:0 0 8px"><b style="font-weight:600">${esc(s.email)}</b> joined the PolishOS waitlist.</p><p style="margin:0 0 12px;color:#5e5e66">Role: ${esc(who)}${esc(from)}</p><p><a href="${s.adminLink}">See everyone in Founder Admin → Waitlist</a></p></div>`;
+  return { subject, text, html };
+}
+
 /** CSV for Founder Admin (email, role, techs, source, confirmed, joined). */
 export type WaitRow = { email: string; role: string; techs: string | null; src: string | null; confirmed_at: string | null; created_at: string };
 export function waitlistCsv(rows: WaitRow[]) {

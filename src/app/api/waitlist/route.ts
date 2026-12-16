@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { asServer, originOf } from "@/lib/server/pay";
 import { sendEmail } from "@/lib/server/email";
-import { cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail } from "@/lib/waitlist";
+import { cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail, newSignupEmail, notifyTo } from "@/lib/waitlist";
 
 export const runtime = "nodejs";
 
@@ -57,6 +57,9 @@ export async function POST(req: Request) {
     const ins = await db.from("waitlist").insert({ email, role: cleanRole(b.role), src: cleanSrc(b.src), net }).select("id, token, confirmed_at, confirm_sent_at").single();
     if (ins.error) return no("Couldn't save right now. Try again.", 500);
     row = ins.data;
+    // New email on the list → a short note to us (Oliver, Dec 16). Never blocks the signup.
+    const to = notifyTo(process.env.WAITLIST_NOTIFY_TO);
+    if (to) await sendEmail(to, newSignupEmail({ email, role: cleanRole(b.role), src: cleanSrc(b.src), adminLink: `${originOf(req)}/admin/waitlist` }), "").catch(() => null);
   }
   if (row.confirmed_at) return ok({ id: row.id, already: true });
   // One confirm email, again only after 10 minutes (someone tapping Join twice gets one email).
