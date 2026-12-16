@@ -97,18 +97,18 @@ export function useTechClientsOn(me: Pick<TechMe, "salonId" | "id" | "role" | "l
 }
 
 /** Bottom tabs (links, so the phone's back button works). */
-export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" | "live"> | null }) {
+export function TechTabs({ me, dock }: { me?: Pick<TechMe, "salonId" | "id" | "role" | "live"> | null; dock?: boolean }) {
   const t = useTranslations("tech");
   const path = usePathname();
   const clientsOn = useTechClientsOn(me);
   const feed = useFeed(me?.salonId, true);
   return (
-    <nav className="ptabs" aria-label={t("menu")}>
+    <nav className={`ptabs${dock ? " tk-dock" : ""}`} aria-label={t("menu")} data-testid={dock ? "tech-dock" : undefined}>
       {TABS.filter((x) => x.key !== "clients" || clientsOn).map((x) => {
         // Booking steps belong to the calendar (the Book tab is gone, PR 3).
         const on = x.href === "/t" ? path === "/t" : path.startsWith(x.href) || (x.key === "schedule" && path.startsWith("/t/book"));
         return (
-          <Link key={x.key} href={x.href} onClick={() => { tabStart = performance.now(); }} className={`ptab${on ? " on" : ""}`} aria-current={on ? "page" : undefined} data-testid={`tab-${x.key}`}>
+          <Link key={x.key} href={x.href} onClick={tabTap} className={`ptab${on ? " on" : ""}`} aria-current={on ? "page" : undefined} data-testid={`tab-${x.key}`}>
             <NavIcon name={x.icon} />
             {t(`tab_${x.key}`)}
             {x.key === "activity" && feed.unread > 0 && <span className="rail-badge" data-testid="activity-badge">{feed.unread > 9 ? "9+" : feed.unread}</span>}
@@ -117,6 +117,30 @@ export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" |
       })}
     </nav>
   );
+}
+
+/** Pages that keep the one tab bar on screen (every /t page but the ticket slip + PIN link). */
+export const dockOn = (path: string) => path.startsWith("/t") && !path.startsWith("/t/ticket") && !path.startsWith("/t/pin");
+
+/** One tab bar for every tech tab (Dec 16, Oliver: "tabs still slow"): lives in the /t layout, so a tab tap never
+ *  rebuilds it (no fresh role / feed / time asks each tap). Pages leave room for it with `TabsSpace`. */
+export function TechDock() {
+  const path = usePathname();
+  const { me } = useTechMe({ quiet: true });
+  if (!dockOn(path)) return null;
+  return <TechTabs me={me} dock />;
+}
+
+/** Room at the bottom of a page for the tab bar in the layout. */
+export function TabsSpace() { return <div className="tk-dock-space" aria-hidden="true" />; }
+
+/** A tab tap = the page shows at once: no fade-up / list settle for the next moment (cleared once it shows). */
+let tabNavTimer: ReturnType<typeof setTimeout> | undefined;
+function tabTap() {
+  tabStart = performance.now();
+  document.documentElement.dataset.tabnav = "1";
+  clearTimeout(tabNavTimer);
+  tabNavTimer = setTimeout(() => { delete document.documentElement.dataset.tabnav; }, 1500);
 }
 
 /** Speed check (Dec 16): ms from a tab tap to its page showing, kept in `window.__tabMs` (last 20) + the console. */
@@ -143,7 +167,7 @@ export function TechShell({ title, me, err, action, children }: { title: string;
       {err ? <div className="pbody"><p className="hint err">{err}</p></div>
         : !me ? <div className="pbody" aria-busy="true" />
         : <div className="pbody in">{!me.live && <TestNote />}{children}</div>}
-      <TechTabs me={me} />
+      <TabsSpace />
     </div>
   );
 }

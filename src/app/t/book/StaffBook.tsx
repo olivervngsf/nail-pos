@@ -19,7 +19,7 @@ import { defaultHours, fmtPhone, phoneOk, toMin } from "@/lib/onboarding/data";
 import { allAppts, pullAppts, putAppt, useAppts, type Appt } from "@/lib/booking/appts";
 import { addDays, at, dayKey, fmtMin, freeStarts, fromDayKey, minutesOf } from "@/lib/booking/grid";
 import { setLive } from "@/lib/checkout/store";
-import { TechTabs } from "../tech";
+import { TabsSpace } from "../tech";
 import { lockOf } from "@/lib/booking/techday";
 import { sayOnCalendar } from "../data";
 import { DEFAULT_GAP, rebookPlan } from "@/lib/booking/myClients";
@@ -355,7 +355,7 @@ function Book({ me }: { me: Me }) {
           <Button variant="primary" block data-testid="sb-finish" onClick={finish}>{fromHome ? t("backHome") : t("backCal")}</Button>
         </div>}
       </div>
-      <TechTabs me={me} />
+      <TabsSpace />
     </div>
   );
 }
