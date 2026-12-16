@@ -32,7 +32,25 @@ test("waitlist: confirm link says confirmed", async ({ page }) => {
 
 test("admin waitlist: sample list + filter", async ({ page }) => {
   await page.goto("/admin/waitlist");
-  await expect(page.getByTestId("admin-waitlist")).toContainText("2 joined · 1 confirmed");
+  await expect(page.getByTestId("admin-waitlist")).toContainText("2 joined · 1 confirmed their email · 1 new");
   await page.getByRole("button", { name: "Confirmed", exact: true }).click();
   await expect(page.getByTestId("admin-waitlist")).not.toContainText("kim.tech@example.com");
+});
+
+test("admin waitlist: set status, note, remove", async ({ page }) => {
+  await page.goto("/admin/waitlist");
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await expect(page.getByTestId("wl-row")).toHaveCount(1);
+  await page.getByTestId("wl-row").first().click();
+  await page.getByTestId("wl-st-demo").click();
+  await page.getByTestId("wl-note").fill("Visit Friday");
+  await page.getByTestId("wl-done").click();
+  await expect(page.getByTestId("admin-waitlist")).toContainText("Nobody new");
+  await page.getByRole("button", { name: "Everyone", exact: true }).click();
+  await expect(page.getByTestId("admin-waitlist")).toContainText("Visit Friday");
+  await expect(page.getByTestId("admin-waitlist")).toContainText("Demo booked");
+  await page.getByTestId("wl-row").first().click();
+  await page.getByTestId("wl-remove").click();
+  await page.getByTestId("wl-remove-yes").click();
+  await expect(page.getByTestId("admin-waitlist")).not.toContainText("lan@lotusnails.example");
 });

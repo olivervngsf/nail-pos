@@ -43,10 +43,38 @@ export function confirmEmail(link: string) {
   return { subject, text, html };
 }
 
-/** CSV for Founder Admin (email, role, techs, source, confirmed, joined). */
-export type WaitRow = { email: string; role: string; techs: string | null; src: string | null; confirmed_at: string | null; created_at: string };
+/** Where "new signup" notes go (Oliver, Dec 16). Vercel env WAITLIST_NOTIFY_TO can change it; "off" = none. */
+export const NOTIFY_TO_DEFAULT = "oliver@polishosapp.com";
+export function notifyTo(env: string | undefined) {
+  const v = (env ?? "").trim();
+  if (v.toLowerCase() === "off") return null;
+  return cleanEmail(v) ?? NOTIFY_TO_DEFAULT;
+}
+const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
+
+/** Short note to us for each NEW email on the list (never for a repeat tap). */
+export function newSignupEmail(s: { email: string; role: string; src: string | null; adminLink: string }) {
+  const who = roleLabel(s.role);
+  const from = s.src ? ` · from ${s.src}` : "";
+  const subject = `New waitlist signup: ${s.email}`;
+  const text = `${s.email} joined the PolishOS waitlist.\nRole: ${who}${from}\n\nSee everyone: ${s.adminLink}`;
+  const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.5;color:#16161a"><p style="margin:0 0 8px"><b style="font-weight:600">${esc(s.email)}</b> joined the PolishOS waitlist.</p><p style="margin:0 0 12px;color:#5e5e66">Role: ${esc(who)}${esc(from)}</p><p><a href="${s.adminLink}">See everyone in Founder Admin → Waitlist</a></p></div>`;
+  return { subject, text, html };
+}
+
+/** CSV for Founder Admin (email, role, techs, source, confirmed, joined, status, note). */
+export type WaitStatus = "new" | "contacted" | "demo" | "no_fit";
+/** Where each signup stands with us (Founder Admin → Waitlist). Tone = StatusIcon: never colour alone. */
+export const STATUSES: { value: WaitStatus; label: string; tone: "watch" | "good" | "none" }[] = [
+  { value: "new", label: "New", tone: "watch" },
+  { value: "contacted", label: "Contacted", tone: "none" },
+  { value: "demo", label: "Demo booked", tone: "good" },
+  { value: "no_fit", label: "Not a fit", tone: "none" },
+];
+export const statusOf = (v: string | null | undefined) => STATUSES.find((s) => s.value === v) ?? STATUSES[0];
+export type WaitRow = { id?: string; email: string; role: string; techs: string | null; src: string | null; status?: string; note?: string | null; confirmed_at: string | null; created_at: string };
 export function waitlistCsv(rows: WaitRow[]) {
   const q = (v: string | null) => (v == null ? "" : /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  const head = "email,role,techs,source,confirmed,joined";
-  return [head, ...rows.map((r) => [r.email, roleLabel(r.role), r.techs, r.src, r.confirmed_at ? "yes" : "no", r.created_at.slice(0, 10)].map(q).join(","))].join("\n");
+  const head = "email,role,techs,source,confirmed,joined,status,note";
+  return [head, ...rows.map((r) => [r.email, roleLabel(r.role), r.techs, r.src, r.confirmed_at ? "yes" : "no", r.created_at.slice(0, 10), statusOf(r.status).label, r.note ?? null].map(q).join(","))].join("\n");
 }
