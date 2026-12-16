@@ -41,8 +41,8 @@
     "sent": "Sent to server: {count}",
     "bell": "Alerts",
     "bellNow": "Now",
-    "bellEarlier": "Earlier",
-    "bellEmpty": "Nothing new. Alerts that close by themselves wait here."
+    "bellEmpty": "Nothing on this screen needs you now.",
+    "bellAll": "See all activity"
   },
   "checkout": {
     "title": "Checkout",
@@ -3027,7 +3027,8 @@
     "openCalendar": "Open my calendar",
     "backToday": "Back to today",
     "noEarningsWhy": "No paid tickets with your name on {dates}.",
-    "ticketsN": "{n, plural, one {# ticket} other {# tickets}}"
+    "ticketsN": "{n, plural, one {# ticket} other {# tickets}}",
+    "tab_activity": "Activity"
   },
   "go": {
     "title": "Set up this device",
@@ -3069,6 +3070,7 @@
     "linkEnded": "This link has ended. Ask the owner for a new one."
   },
   "moreMenu": {
+    "clients": "Clients",
     "title": "More",
     "money": "Money",
     "salon": "Salon",
@@ -4322,6 +4324,45 @@
       "numbers": "Numbers",
       "home": "Home"
     }
+  },
+  "feed": {
+    "title": "Activity",
+    "fact": "Last 30 days",
+    "filter": "Show",
+    "f_all": "All",
+    "f_needs": "Needs me",
+    "f_bookings": "Bookings",
+    "f_money": "Money",
+    "f_system": "System",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "new": "New",
+    "walkIn": "Walk-in",
+    "aTech": "A tech",
+    "anyone": "anyone",
+    "ready": "{tech} finished {client}",
+    "readyMine": "You finished {client}",
+    "ticket": "Ticket #{n}",
+    "toPay": "Ready to pay",
+    "paidNow": "Paid",
+    "checkin": "{client} is here for {tech}",
+    "checkinMine": "{client} is here for you",
+    "booked": "booked {time}",
+    "booking": "New booking: {client} · {when}",
+    "with": "with {tech}",
+    "online": "Booked online",
+    "fromPhone": "Booked on a tech's phone",
+    "fromDesk": "Booked at the desk",
+    "cancel": "Cancelled: {client} · {when}",
+    "paid": "{client} paid {amt}",
+    "refunded": "Refunded: {client}",
+    "tip": "Tip {amt}",
+    "myTip": "Your tip {amt}",
+    "system": "Alert",
+    "emptyTitle": "Nothing here yet",
+    "empty": "Finished tickets, check-ins, bookings and payments show up here.",
+    "openCalendar": "Open calendar",
+    "seeAll": "See all activity"
   },
   "cancel": {
     "rule": "You or the desk start and finish · Only the front desk cancels or reopens",

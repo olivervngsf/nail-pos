@@ -1,0 +1,119 @@
+"use client";
+// Activity (Dec 15, Oliver picked C: "an activities tab like alerts… any action, all in one place"; replaces the Bell).
+// One list per person from the server (`my_activity`): a tech finished, a client checked in, new / cancelled bookings,
+// money, owner alerts. Same on every device; read / unread per login (`my_activity_read`). Pop-ups still leave after
+// 8 s; this is where they stay. Rules below are pure + tested (feed.test.ts); the hook + the screen use them.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { rpc, SMS_ON } from "@/lib/auth";
+import { useLivePull } from "@/lib/live";
+
+export type FeedType = "ready" | "checkin" | "booking" | "cancel" | "paid" | "system";
+export type FeedGroup = "needs" | "bookings" | "money" | "system";
+export type FeedItem = {
+  id: string; type: FeedType; group: FeedGroup; at: string;
+  ticketId?: string; apptId?: string; number?: number; client?: string; by?: string; byMe?: boolean; tech?: string; mine?: boolean;
+  cents?: number; tip?: number; open?: boolean; refunded?: boolean; start?: string; source?: string; services?: string;
+  kind?: string; title?: string; body?: string;
+};
+export type FeedFilter = "all" | FeedGroup;
+export const FILTERS: FeedFilter[] = ["all", "needs", "bookings", "money", "system"];
+export type FeedTone = "bad" | "watch" | "good" | "info";
+
+/** One mark per row, never colour alone: ✕ needs a fix · ! waiting on you · ✓ done/good · • news. */
+export function toneOf(x: FeedItem): FeedTone {
+  if (x.type === "ready") return x.open ? "watch" : "good";
+  if (x.type === "checkin") return "good";
+  if (x.type === "cancel" || (x.type === "paid" && x.refunded)) return "bad";
+  if (x.type === "paid") return "good";
+  if (x.type === "system") return "watch";
+  return "info";
+}
+
+/** Where a tap goes. Tech phone: their own pages; desk: checkout / calendar. */
+export function hrefOf(x: FeedItem, tech: boolean): string | undefined {
+  if (x.ticketId) return tech ? `/t/ticket/${x.ticketId}` : x.type === "ready" && x.open ? `/checkout/${x.ticketId}?pay=1&from=/activity` : `/checkout/${x.ticketId}`;
+  if (x.apptId) {
+    const d = x.start ? x.start.slice(0, 10) : "";
+    return tech ? `/t/schedule?open=${x.apptId}` : `/calendar?view=day${d ? `&d=${d}` : ""}&appt=${x.apptId}`;
+  }
+  if (x.type === "system") return tech ? undefined : "/settings/notifications";
+  return undefined;
+}
+
+export const inFilter = (x: FeedItem, f: FeedFilter) => f === "all" || x.group === f;
+/** Still waiting on someone: a finished ticket not paid yet. Shown first under "Needs me". */
+export const isOpenNeed = (x: FeedItem) => x.type === "ready" && !!x.open;
+export const unreadOf = (list: FeedItem[], readAt: string | null) => list.filter((x) => !readAt || x.at > readAt).length;
+
+/** "Today" / "Yesterday" / "Mon, Dec 14" buckets, newest first; the label is made by the screen. */
+export function byDay(list: FeedItem[]): { day: string; items: FeedItem[] }[] {
+  const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const out: { day: string; items: FeedItem[] }[] = [];
+  for (const x of [...list].sort((a, b) => b.at.localeCompare(a.at))) {
+    const k = key(new Date(x.at));
+    const last = out[out.length - 1];
+    if (last && last.day === k) last.items.push(x); else out.push({ day: k, items: [x] });
+  }
+  return out;
+}
+
+/** Sample day for the test copy (no sign-in): the same shapes the server sends. */
+export function sampleFeed(tech: boolean, now = Date.now()): FeedItem[] {
+  const at = (m: number) => new Date(now - m * 60_000).toISOString();
+  const start = (m: number) => new Date(now + m * 60_000).toISOString();
+  const desk: FeedItem[] = [
+    { id: "s1", type: "ready", group: "needs", at: at(3), ticketId: "demo-t12", number: 12, client: "Trang", by: "Kim", cents: 5500, open: true },
+    { id: "s2", type: "checkin", group: "needs", at: at(11), apptId: "demo-a1", client: "Mai", tech: "Linh", services: "Gel pedicure", start: start(4) },
+    { id: "s3", type: "booking", group: "bookings", at: at(26), apptId: "demo-a2", client: "Rosa", tech: "Kim", start: start(60 * 22), source: "web" },
+    { id: "s4", type: "paid", group: "money", at: at(48), ticketId: "demo-t11", number: 11, client: "Walk-in", cents: 3800, tip: 600 },
+    { id: "s5", type: "system", group: "system", at: at(95), kind: "discount_big", title: "Discount over 20%", body: "Ticket #10 · 25% off · OK'd by Lan" },
+    { id: "s6", type: "cancel", group: "bookings", at: at(60 * 20), apptId: "demo-a3", client: "Lan Tran", tech: "Vy", start: start(60 * 3) },
+    { id: "s7", type: "ready", group: "needs", at: at(60 * 21), ticketId: "demo-t9", number: 9, client: "Jen", by: "Vy", cents: 4200, open: false },
+  ];
+  if (!tech) return desk;
+  return [
+    { id: "k1", type: "checkin", group: "needs", at: at(4), apptId: "demo-a1", client: "Mai", tech: "Kim", mine: true, services: "Gel pedicure", start: start(4) },
+    { id: "k2", type: "booking", group: "bookings", at: at(30), apptId: "demo-a2", client: "Rosa", tech: "Kim", start: start(60 * 22), source: "web" },
+    { id: "k3", type: "paid", group: "money", at: at(70), ticketId: "demo-paid-1", number: 12, client: "Trang", cents: 5500, tip: 1200 },
+    { id: "k4", type: "ready", group: "needs", at: at(95), ticketId: "demo-paid-1", number: 12, client: "Trang", by: "Kim", byMe: true, cents: 5500, open: false },
+    { id: "k5", type: "cancel", group: "bookings", at: at(60 * 22), apptId: "demo-a3", client: "Lan Tran", tech: "Kim", start: start(60 * 3) },
+  ];
+}
+
+const DEMO_READ = "nailpos.feedRead";
+/** The list + read state for this person in this salon, live (salon bell) + every 60 s. */
+const READ_EVT = "nailpos:feedread";
+
+export function useFeed(salonId: string | null | undefined, tech: boolean) {
+  const [items, setItems] = useState<FeedItem[]>([]);
+  const [readAt, setReadAt] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => {
+    if (SMS_ON) return;
+    setItems(sampleFeed(tech));
+    try { setReadAt(localStorage.getItem(`${DEMO_READ}.${tech ? "t" : "d"}`)); } catch { /* blocked */ }
+    setLoaded(true);
+  }, [tech]);
+  useLivePull(salonId, SMS_ON && !!salonId, () => {
+    if (!navigator.onLine || !salonId) return;
+    void rpc<{ items: FeedItem[]; readAt: string | null }>("my_activity", { p_salon: salonId }).then((r) => {
+      if (!alive.current) return;
+      setItems(r?.items ?? []); setReadAt(r?.readAt ?? null); setLoaded(true);
+    }).catch(() => setLoaded(true));
+  });
+  useEffect(() => {
+    const on = (e: Event) => setReadAt((e as CustomEvent<string>).detail);
+    window.addEventListener(READ_EVT, on);
+    return () => window.removeEventListener(READ_EVT, on);
+  }, []);
+  const markRead = useCallback(() => {
+    const now = new Date().toISOString();
+    setReadAt(now);
+    window.dispatchEvent(new CustomEvent(READ_EVT, { detail: now })); // the menu badge clears at once
+    if (!SMS_ON) { try { localStorage.setItem(`${DEMO_READ}.${tech ? "t" : "d"}`, now); } catch { /* blocked */ } return; }
+    if (salonId) void rpc("my_activity_read", { p_salon: salonId }).catch(() => { /* offline: next open marks it */ });
+  }, [salonId, tech]);
+  return { items, readAt, unread: unreadOf(items, readAt), loaded, markRead };
+}

@@ -22,7 +22,6 @@ import { formatCents } from "@/lib/money";
 import { DEMO_DESK } from "@/lib/desk";
 import { keyOf, unseenReady, type ReadyRow } from "@/lib/checkout/readyAlerts";
 import { useAutoClose } from "@/lib/autoClose";
-import { addBell } from "@/lib/bell";
 import { useReasonWord } from "@/components/CancelParts";
 
 type AskRow = { id: string; number: number; client_name: string; reason: string; note: string | null; asked_at: string; asked_by: string; appt_id: string | null };
@@ -126,11 +125,7 @@ function One({ r, onGot, onCharge }: { r: ReadyRow; onGot: () => void; onCharge:
   const amt = formatCents(r.cents);
   const time = new Date(r.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const title = t("title", { name: r.by || t("theTech"), client: r.client || t("walkIn") });
-  // Every finish lands in the Bell the moment it shows (Dec 16, Oliver: "any notification should show in the bell").
-  useEffect(() => {
-    addBell({ id: `ready:${keyOf(r)}`, kind: "ready", title, sub: [r.number ? t("ticket", { n: r.number }) : "", t("charge", { amt })].filter(Boolean).join(" · "),
-      href: withFrom(`/checkout/${r.id}?pay=1`), at: r.at });
-  }, [keyOf(r)]); // eslint-disable-line react-hooks/exhaustive-deps
+  // It also stays in Activity (server list, every device): the pop-up only says it once.
   const hold = useAutoClose(keyOf(r), onGot);
   return (
     <div className="rd-one" role="status" data-testid="ready-alert" {...hold}>
@@ -149,15 +144,12 @@ function One({ r, onGot, onCharge }: { r: ReadyRow; onGot: () => void; onCharge:
 }
 
 // A tech asks the desk to cancel: red mark, who + ticket + reason, Open ticket (the desk decides there) + Got it.
-// Closes by itself after 8 s like the others; it stays in the Bell and as a banner on the ticket until the desk answers.
+// Closes by itself after 8 s like the others; it stays as a banner on the ticket until the desk answers.
 function AskOne({ a, onGot, onOpen }: { a: Ask; onGot: () => void; onOpen: () => void }) {
   const t = useTranslations("cancel");
   const word = useReasonWord();
   const title = t("popTitle", { name: a.by || t("theTech"), n: a.number || "—" });
   const sub = [a.client, word(a.reason), a.note ? `“${a.note}”` : ""].filter(Boolean).join(" · ");
-  useEffect(() => {
-    addBell({ id: askKey(a), kind: "cancel", title, sub, href: withFrom(`/checkout/${a.id}`), at: a.at });
-  }, [askKey(a)]); // eslint-disable-line react-hooks/exhaustive-deps
   const hold = useAutoClose(askKey(a), onGot);
   return (
     <div className="rd-one rd-ask" role="status" data-testid="ask-alert" {...hold}>

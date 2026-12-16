@@ -10,16 +10,17 @@ import { useTranslations } from "next-intl";
 import { SMS_ON, isSignedIn, myMemberships, myPhoneLast4, signOut, type Membership } from "@/lib/auth";
 import { IC, LangRow, PmRow, SizeRow, SUPPORT_MAIL, useMyTime } from "@/components/ProfileMenu";
 import { useLang } from "@/components/AppProviders";
-import { Bell, NavIcon, PhoneBar, SyncPill } from "@/components/kit";
+import { NavIcon, PhoneBar, SyncPill } from "@/components/kit";
+import { useFeed } from "@/lib/feed";
 import { DEMO_DESK } from "@/lib/desk";
 import { setLive } from "@/lib/checkout/store";
-import TechNews from "./TechNews";
 import { can, useRolePerms } from "@/lib/roles";
 
 export type TechMe = { salonId: string; salonName: string; id: string; name: string; role: Membership["role"]; live: boolean };
 
 /** The signed-in person on this phone (the tech membership first). Test copy = Kim at the sample salon. */
-export function useTechMe() {
+export function useTechMe(opts?: { quiet?: boolean }) {
+  const quiet = !!opts?.quiet; // quiet = the always-on alerts: never sends anyone to sign in, never changes the language
   const router = useRouter();
   const { lang, setLang } = useLang();
   const [me, setMe] = useState<TechMe | null>(null);
@@ -33,12 +34,12 @@ export function useTechMe() {
     }
     void (async () => {
       try {
-        if (!(await isSignedIn())) return router.replace("/login");
+        if (!(await isSignedIn())) return quiet ? undefined : router.replace("/login");
         const list = await myMemberships();
         const m = list.find((x) => x.role === "tech") ?? list[0];
-        if (!m) return router.replace("/setup");
+        if (!m) return quiet ? undefined : router.replace("/setup");
         setLive(true);
-        if (m.language && m.language !== lang) setLang(m.language);
+        if (!quiet && m.language && m.language !== lang) setLang(m.language);
         setMe({ salonId: m.salon_id, salonName: m.salon_name, id: m.membership_id, name: m.display_name, role: m.role, live: true });
       } catch (e) { setErr((e as Error).message); }
     })();
@@ -51,6 +52,7 @@ export function useTechMe() {
 const TABS = [
   { href: "/t", key: "home", icon: "today" },
   { href: "/t/schedule", key: "schedule", icon: "calendar" },
+  { href: "/t/activity", key: "activity", icon: "activity" },
   { href: "/t/clients", key: "clients", icon: "clients" },
   { href: "/t/earnings", key: "earnings", icon: "closeday" },
   { href: "/t/me", key: "me", icon: "me" },
@@ -68,6 +70,7 @@ export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" |
   const t = useTranslations("tech");
   const path = usePathname();
   const clientsOn = useTechClientsOn(me);
+  const feed = useFeed(me?.salonId, true);
   return (
     <nav className="ptabs" aria-label={t("menu")}>
       {TABS.filter((x) => x.key !== "clients" || clientsOn).map((x) => {
@@ -77,6 +80,7 @@ export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" |
           <Link key={x.key} href={x.href} className={`ptab${on ? " on" : ""}`} aria-current={on ? "page" : undefined} data-testid={`tab-${x.key}`}>
             <NavIcon name={x.icon} />
             {t(`tab_${x.key}`)}
+            {x.key === "activity" && feed.unread > 0 && <span className="rail-badge" data-testid="activity-badge">{feed.unread > 9 ? "9+" : feed.unread}</span>}
           </Link>
         );
       })}
@@ -88,11 +92,10 @@ export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" |
 export function TechShell({ title, me, err, action, children }: { title: string; me: TechMe | null; err?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <div className="phone tk-phone">
-      <PhoneBar title={title} left={me ? <TechSheet me={me} /> : null} right={<span className="tk-bar-r"><Bell /><SyncPill />{action}</span>} />
+      <PhoneBar title={title} left={me ? <TechSheet me={me} /> : null} right={<span className="tk-bar-r"><SyncPill />{action}</span>} />
       {err ? <div className="pbody"><p className="hint err">{err}</p></div>
         : !me ? <div className="pbody" aria-busy="true" />
         : <div className="pbody in">{!me.live && <TestNote />}{children}</div>}
-      {me && <TechNews me={me} />}
       <TechTabs me={me} />
     </div>
   );

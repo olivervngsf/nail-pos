@@ -42,6 +42,8 @@ export default function MoreMenu() {
               <span className="cap" aria-hidden>›</span>
             </Link>
           </ListGroup>
+          {/* phones: Activity took Clients' spot in the bottom bar (Dec 15), so Clients lives here */}
+          <ListGroup>{item("/clients", t("clients"), "more-clients")}</ListGroup>
           <div className="eyebrow">{t("money")}</div>
           <ListGroup>
             {item("/close-day", t("closeDay"), "more-close")}
