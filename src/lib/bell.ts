@@ -4,7 +4,7 @@
 // first, kept 2 days, at most 30. A tap on Got it / Open is "handled" and never lands here. Rules below are pure + tested.
 import { useEffect, useState } from "react";
 
-export type BellKind = "ready" | "checkin" | "booking";
+export type BellKind = "ready" | "checkin" | "booking" | "cancel";
 export type BellItem = { id: string; kind: BellKind; title: string; sub?: string; href?: string; at: string };
 
 const KEY = "nailpos.bell";

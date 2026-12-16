@@ -14,7 +14,8 @@ import { ROLE_LABEL, e164, pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { formatCents, parseDollars, percentOf } from "@/lib/money";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { useDesk, getActing, touchActing, type Desk, type DeskService } from "@/lib/desk";
-import { logReceipt, sendReceipt, pullTickets, putTicket, reopenForTech, saveNow, takeCashPart, undoCashPart, useTicket } from "@/lib/checkout/store";
+import { cancelTicket, keepTicket, logReceipt, sendReceipt, pullTickets, putTicket, reopenForTech, saveNow, takeCashPart, undoCashPart, useTicket } from "@/lib/checkout/store";
+import { ReasonDialog, TicketRule, useReasonWord } from "@/components/CancelParts";
 import { api } from "@/lib/api";
 import { GiftSellDrawer, GiftUseDrawer } from "./GiftDrawers";
 import { AppReaderPay } from "./AppReader";
@@ -31,7 +32,7 @@ import { printTicketSlip } from "@/lib/print/slip";
 import { clientLoyalty, pointsFor, type ClientLoyalty } from "@/lib/loyalty/loyalty";
 import { getProfile, profileFor, type Profile, type Who } from "@/lib/clients";
 import { EditDrawer } from "@/app/clients/ClientParts";
-import { useAppts } from "@/lib/booking/appts";
+import { allAppts, putAppt, useAppts } from "@/lib/booking/appts";
 import { at, dayKey, fmtMin, minutesOf } from "@/lib/booking/grid";
 import { notePay, readPay, usualPay, type PayCounts, type PayKey } from "@/lib/checkout/payPick";
 import { todayClients } from "@/lib/checkout/clientChips";
@@ -47,6 +48,7 @@ const RANK: Record<Step, number> = { ticket: 0, pay: 1, cash: 2, reader: 2, link
 export default function TicketScreen({ id, pay, from = "" }: { id: string; pay?: boolean; from?: string }) {
   const t = useTranslations("checkout");
   const tf = useTranslations("flow");
+  const tc = useTranslations("cancel");
   // F3 (DESIGN.md): Back + the paid screen's main button go where the desk came from (Calendar on that day, Today, Clients…).
   const fromQs = useMemo(() => new URLSearchParams(from), [from]);
   const back = backOf(fromQs);
@@ -74,7 +76,8 @@ export default function TicketScreen({ id, pay, from = "" }: { id: string; pay?:
   if (!ticket) return <Centered><h1 className="h2">{t("none")}</h1><Button variant="primary" onClick={() => router.push("/checkout")}>{t("title")}</Button></Centered>;
 
   const save = (patch: Partial<Ticket>, now = false) => { touchActing(); putTicket({ ...ticket, ...patch }, { now }); };
-  const title = ticket.status !== "open" ? `${t("ticket", { n: ticketLabel(ticket) })} · ${t("paid")}` : step === "pay" ? t("howPay") : step === "cash" ? t("cash") : t("ticket", { n: ticketLabel(ticket) });
+  const title = ticket.status === "voided" ? `${t("ticket", { n: ticketLabel(ticket) })} · ${tc("short")}`
+    : ticket.status !== "open" ? `${t("ticket", { n: ticketLabel(ticket) })} · ${t("paid")}` : step === "pay" ? t("howPay") : step === "cash" ? t("cash") : t("ticket", { n: ticketLabel(ticket) });
 
   return (
     <div className="app tk-app" onPointerDown={touchActing}>
@@ -85,12 +88,13 @@ export default function TicketScreen({ id, pay, from = "" }: { id: string; pay?:
           {(ticket.status !== "open" || step === "ticket") && <Button variant="ghost" size="sm" data-testid="tk-desk-back" onClick={() => router.push(back.href)}>‹ {backWord}</Button>}
           {title}
         </span>}>
-          <CkSteps at={ticket.status !== "open" ? 2 : step === "ticket" ? 0 : 1} />
+          {ticket.status !== "voided" && <CkSteps at={ticket.status !== "open" ? 2 : step === "ticket" ? 0 : 1} />}
           <SyncPill />
         </TopBar>
         <OfflineBanner />
         {desk.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
-        {ticket.status !== "open" ? <Done desk={desk} ticket={ticket} say={say} back={back} backWord={backWord} fromQs={fromQs} />
+        {ticket.status === "voided" ? <Canceled desk={desk} ticket={ticket} back={back} backWord={backWord} fromQs={fromQs} />
+          : ticket.status !== "open" ? <Done desk={desk} ticket={ticket} say={say} back={back} backWord={backWord} fromQs={fromQs} />
           : step === "pay" ? <Pay desk={desk} ticket={ticket} onPick={setStep} say={say} />
           : step === "reader" || step === "link" ? <CardWait key={step} desk={desk} ticket={ticket} method={step} onBack={() => setStep("pay")} />
           : step === "app" ? <AppReaderPay desk={desk} ticket={ticket} onBack={() => setStep("pay")} />
@@ -119,11 +123,13 @@ type SaveFn = (patch: Partial<Ticket>, now?: boolean) => void;
 
 function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; save: SaveFn; onCharge: () => void }) {
   const t = useTranslations("checkout");
+  const tc = useTranslations("cancel");
   const [sheet, setSheet] = useState<null | { kind: "service" } | { kind: "staff"; svc?: DeskService; lineId?: string } | { kind: "discount" } | { kind: "gift" }>(null);
   const [noteOpen, setNoteOpen] = useState(!!ticket.note);
   const [more, setMore] = useState(false); // phones: discount / gift card / note / slip live in one sheet
   const [slipMsg, setSlipMsg] = useState("");
   const [slipBusy, setSlipBusy] = useState(false);
+  const [canceling, setCanceling] = useState(false);
   const f = useFormatter();
   const sum = totals(ticket);
   const block = blockers(ticket);
@@ -159,6 +165,7 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
   return (
     <Page width="full" className="ck-main" data-share-to={`ticket-${ticket.id}`}>
       <section className="ck-left">
+        {ticket.status === "open" && ticket.cancelAsk && <AskNote ticket={ticket} onCancel={() => setCanceling(true)} />}
         {ticket.status === "open" && ticket.readyAt && <ReadyNote ticket={ticket} />}
         <div className="h1">{t("services")}</div>
         <ListCard data-testid="lines">
@@ -192,7 +199,10 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
           <Button data-testid="add-gift" onClick={() => setSheet({ kind: "gift" })}>{t("giftBtn")}</Button>
           <Button variant="ghost" onClick={() => setNoteOpen(true)}>{t("note")}</Button>
           {desk.mode === "live" && <Button variant="ghost" data-testid="print-slip" disabled={slipBusy} onClick={() => void printSlip()}>{t("printSlip")}</Button>}
+          {/* T3: Cancel sits far from Charge, quiet red, and always asks first (reason + the owner is told). */}
+          <Button variant="ghost" className="ad-danger ck-cancel" data-testid="cancel-ticket" onClick={() => setCanceling(true)}>{tc("btn")}</Button>
         </div>
+        <TicketRule />
         {slipMsg && <div className="cap" role="status">{slipMsg}</div>}
         {noteOpen && <textarea className="inp" aria-label={t("note")} placeholder={t("notePh")} rows={2} style={{ height: "auto", padding: 12, resize: "vertical" }}
           value={ticket.note} onChange={(e) => save({ note: e.target.value })} />}
@@ -224,9 +234,13 @@ function Build({ desk, ticket, save, onCharge }: { desk: Desk; ticket: Ticket; s
           <button type="button" className="opt" data-testid="more-note" onClick={() => { setMore(false); setNoteOpen(true); }}><span className="grow">{t("note")}</span><span aria-hidden>›</span></button>
           {desk.mode === "live" && <button type="button" className="opt" data-testid="more-slip" disabled={slipBusy} onClick={() => { setMore(false); void printSlip(); }}><span className="grow">{t("printSlip")}</span><span aria-hidden>›</span></button>}
         </ListGroup>
+        <ListGroup>
+          <button type="button" className="opt ad-danger" data-testid="more-cancel" onClick={() => { setMore(false); setCanceling(true); }}><span className="grow" style={{ color: "var(--red-text)" }}>{tc("btn")}</span><span aria-hidden>›</span></button>
+        </ListGroup>
         <Button block onClick={() => setMore(false)}>{t("back")}</Button>
       </Sheet>}
 
+      {canceling && <CancelDialog desk={desk} ticket={ticket} onClose={() => setCanceling(false)} />}
       {sheet?.kind === "service" && <ServiceDrawer desk={desk} onClose={() => setSheet(null)} onPick={(svc) => setSheet({ kind: "staff", svc })} />}
       {sheet?.kind === "staff" && <StaffDrawer desk={desk} title={sheet.svc?.name ?? ticket.lines.find((l) => l.id === sheet.lineId)?.name ?? ""}
         onBack={sheet.svc ? () => setSheet({ kind: "service" }) : undefined} onClose={() => setSheet(null)} onPick={pickStaff} />}
@@ -365,6 +379,92 @@ function ReadyNote({ ticket }: { ticket: Ticket }) {
       }}>{t("readyReopen", { name })}</Button>}>
       {err || t("readyText", { name })}
     </Banner>
+  );
+}
+
+/** A tech asked the desk to cancel (tech_cancel_ask). Only the desk decides: Cancel ticket (asks for the reason) or Keep it open. */
+function AskNote({ ticket, onCancel }: { ticket: Ticket; onCancel: () => void }) {
+  const t = useTranslations("cancel");
+  const word = useReasonWord();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const ask = ticket.cancelAsk!;
+  return (
+    <Banner tone="warn" title={t("askTitle", { name: ask.by || t("theTech"), reason: word(ask.reason) })} data-testid="ask-note">
+      {err || (ask.note ? `“${ask.note}” · ${t("askText")}` : t("askText"))}
+      <span style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+        <Button size="sm" disabled={busy} data-testid="ask-keep" onClick={async () => {
+          setBusy(true); setErr("");
+          try { const a = getActing(); await keepTicket(ticket.id, { id: a?.membership_id }); } catch { setErr(t("askKeepErr")); }
+          setBusy(false);
+        }}>{t("askKeep")}</Button>
+        <Button size="sm" className="ad-danger" data-testid="ask-cancel" onClick={onCancel}>{t("btn")}</Button>
+      </span>
+    </Banner>
+  );
+}
+
+/** Desk cancels the ticket: reason chips + note → ticket_cancel (logged, owner told). Starts on the tech's reason when they asked. */
+function CancelDialog({ desk, ticket, onClose }: { desk: Desk; ticket: Ticket; onClose: () => void }) {
+  const t = useTranslations("cancel");
+  return (
+    <ReasonDialog kind="cancel" title={ticket.number ? t("title", { n: ticketLabel(ticket) }) : t("titleNew")}
+      start={ticket.cancelAsk?.reason} startNote={ticket.cancelAsk?.note ?? ""} onClose={onClose}
+      onSend={async (reason, note) => {
+        const a = getActing();
+        try {
+          const r = await cancelTicket(ticket.id, reason, note, a ? { id: a.membership_id, name: a.name } : { name: desk.me.display_name });
+          if (r.ok) {
+            // Test copy: close the booking on this device too (the server does it for real salons: ticket_cancel).
+            if (desk.mode === "demo") for (const x of allAppts()) if (x.ticketId === ticket.id) putAppt({ ...x, status: reason === "client_left" ? "walked_out" : "canceled" });
+            onClose(); return null;
+          }
+          return r.reason === "money" ? t("errMoney") : r.reason === "paid" ? t("errPaid") : r.reason === "note" ? t("errNote") : t("errNet");
+        } catch (e) { return /desk only/i.test((e as Error).message) ? t("deskOnly") : t("errNet"); }
+      }} />
+  );
+}
+
+/** Canceled ticket (status voided): who, when, why + the note. Read only. F2: the dark button = back to where the desk came from. */
+function Canceled({ desk, ticket, back, backWord, fromQs }: { desk: Desk; ticket: Ticket; back: Back; backWord: string; fromQs: URLSearchParams }) {
+  const t = useTranslations("cancel");
+  const tk = useTranslations("checkout");
+  const tf = useTranslations("flow");
+  const word = useReasonWord();
+  const router = useRouter();
+  const c = ticket.cancel;
+  const time = c?.at ? new Date(c.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+  const sum = totals(ticket);
+  const newTicket = () => {
+    const id = uuid();
+    const a = getActing();
+    putTicket({ id, salonId: desk.salonId, status: "open", createdAt: new Date().toISOString(), lines: [], tips: {}, note: "", openedBy: a?.membership_id ?? desk.me.membership_id, deviceId: desk.device?.id });
+    router.push(keepFrom(`/checkout/${id}`, fromQs));
+  };
+  return (
+    <Page width="full" className="ck-main">
+      <section className="card ck-left" style={{ padding: "24px 28px", gap: 16 }} data-testid="canceled">
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div className="okmark" aria-hidden style={{ background: "var(--red)" }}>✕</div>
+          <div>
+            <div className="h2" style={{ margin: 0 }}>{t("doneTitle")}</div>
+            <div className="cap" data-testid="canceled-line">{c?.by ? t("doneLine", { name: c.by, time }) : t("doneLineNoName", { time })}{c ? ` · ${word(c.reason)}` : ""}</div>
+          </div>
+        </div>
+        {c?.note && <p className="cx-note" data-testid="canceled-note">“{c.note}”</p>}
+        <ListCard>
+          {ticket.lines.map((l) => <ListRow key={l.id} title={l.name} meta={l.staffName} value={<s className="num">{$(l.cents)}</s>} />)}
+          {!ticket.lines.length && <ListRow title={<span className="cap">{tk("needService")}</span>} />}
+        </ListCard>
+        {sum.subtotal > 0 && <div className="cap">{t("help")}</div>}
+        <TicketRule />
+        <div style={{ flex: 1 }} />
+        <div className="ck-pin ck-next">
+          <Button block data-testid="new-ticket" onClick={newTicket}>{tk("newTicket")}</Button>
+          <Button variant="primary" block data-testid="done-back" onClick={() => router.push(back.href)}>{tf("backTo", { place: backWord })}</Button>
+        </div>
+      </section>
+    </Page>
   );
 }
 

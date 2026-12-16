@@ -15,7 +15,8 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 const WORDS: Record<string, [string, string, string, string]> = {
-  refund_big: ["Refund or void over $50", "Ticket #, amount, and where to see who did it", "Hoàn tiền hoặc huỷ trên $50", "Số phiếu, số tiền, xem ai làm ở đâu"],
+  refund_big: ["Refund over $50", "Ticket #, amount, and where to see who did it", "Hoàn tiền trên $50", "Số phiếu, số tiền, xem ai làm ở đâu"],
+  ticket_canceled: ["A ticket is canceled", "Who canceled it, the reason and the note", "Có phiếu bị huỷ", "Ai huỷ, lý do và ghi chú"],
   discount_big: ["Discount over 20%", "Even when a manager OK'd it", "Giảm giá trên 20%", "Kể cả khi quản lý đã duyệt"],
   drawer_off: ["Cash drawer off at close", "Counted vs expected, more than $5 off", "Két tiền lệch khi đóng ngày", "Đếm được so với dự kiến, lệch hơn $5"],
   pin_locked: ["Someone is locked out by wrong PINs", "3 wrong tries in a row on any device", "Có người bị khoá vì sai PIN", "Sai 3 lần liên tiếp trên bất kỳ máy nào"],

@@ -3383,7 +3383,11 @@
       "ticket_tech_ready": "Thợ xong ticket (chờ hóa đơn)",
       "ticket_tech_reopened": "Quầy cho thợ thêm dịch vụ",
       "ticket_tech_started": "Thợ bắt đầu ticket",
-      "booking_tech_time": "Thợ đổi giờ xong của lượt mình"
+      "booking_tech_time": "Thợ đổi giờ xong của lượt mình",
+      "ticket_canceled": "Đã huỷ phiếu (lý do + ghi chú)",
+      "ticket_cancel_asked": "Thợ nhờ quầy huỷ phiếu",
+      "ticket_cancel_kept": "Quầy giữ phiếu (không huỷ)",
+      "ticket_start_undone": "Thợ huỷ lần bắt đầu nhầm"
     }
   },
   "picker": {
@@ -4318,5 +4322,63 @@
       "numbers": "Số liệu",
       "home": "Trang chính"
     }
+  },
+  "cancel": {
+    "rule": "Bạn hoặc quầy bắt đầu và kết thúc · Chỉ quầy được huỷ hoặc mở lại",
+    "btn": "Huỷ phiếu",
+    "title": "Huỷ phiếu {n}?",
+    "titleNew": "Huỷ phiếu này?",
+    "why": "Lý do?",
+    "r": {
+      "client_left": "Khách đã về",
+      "other_tech": "Khách muốn thợ khác",
+      "mistake": "Đặt nhầm",
+      "duplicate": "Phiếu bị trùng",
+      "other": "Khác",
+      "undo_start": "Bắt đầu nhầm"
+    },
+    "note": "Ghi chú cho chủ tiệm",
+    "notePh": "Chuyện gì xảy ra?",
+    "noteNeed": "Thêm ghi chú cho Khác.",
+    "help": "Chủ tiệm sẽ được báo. Lịch hẹn được đóng. Không tính tiền.",
+    "yes": "Có, huỷ phiếu",
+    "keep": "Giữ lại",
+    "errMoney": "Phiếu này đã thu tiền. Hãy dùng Hoàn tiền.",
+    "errPaid": "Phiếu này đã trả. Hãy dùng Hoàn tiền.",
+    "errNote": "Thêm ghi chú cho Khác.",
+    "errNet": "Không huỷ được. Kiểm tra mạng và thử lại.",
+    "doneTitle": "Đã huỷ phiếu",
+    "doneLine": "{name} huỷ lúc {time}",
+    "doneLineNoName": "Huỷ lúc {time}",
+    "askTitle": "{name} nhờ huỷ · {reason}",
+    "askText": "Chỉ bạn được huỷ. Hoặc giữ phiếu mở.",
+    "askKeep": "Giữ phiếu mở",
+    "askKeepErr": "Không lưu được. Thử lại.",
+    "askBtn": "Nhờ quầy huỷ",
+    "askSent": "Đã nhờ quầy huỷ · {reason}",
+    "askSend": "Gửi cho quầy",
+    "askHelp": "Chỉ quầy được huỷ. Quầy thấy ghi chú của bạn ngay.",
+    "askErr": "Không gửi được. Kiểm tra mạng và thử lại.",
+    "undoBtn": "Huỷ bắt đầu · {left}",
+    "undoTitle": "Huỷ lần bắt đầu này?",
+    "undoHelp": "Khi chọn nhầm khách. Lịch hẹn trở lại trên lịch.",
+    "undoYes": "Có, huỷ bắt đầu",
+    "undoErr": {
+      "late": "Đã quá 5 phút. Hãy nhờ quầy huỷ.",
+      "added": "Đã thêm dịch vụ. Hãy nhờ quầy huỷ.",
+      "closed": "Phiếu này đã đóng.",
+      "net": "Không huỷ được. Kiểm tra mạng và thử lại."
+    },
+    "undone": "Đã huỷ bắt đầu. Lịch hẹn trở lại trên lịch.",
+    "techDone": "{name} đã huỷ · {reason}",
+    "techDoneNoName": "Đã huỷ · {reason}",
+    "popTitle": "{name} nhờ huỷ #{n}",
+    "popText": "{reason}",
+    "popOpen": "Mở phiếu",
+    "popGot": "Đã biết",
+    "theTech": "Thợ",
+    "someone": "Có người",
+    "deskOnly": "Chỉ quầy được huỷ phiếu.",
+    "short": "Đã huỷ"
   }
 }

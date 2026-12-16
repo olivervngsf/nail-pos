@@ -544,7 +544,7 @@ export function Page({ width, as = "main", className, children, ...rest }: HTMLA
 /** One live item the screen knows about right now (calendar overlaps, a client waiting…). */
 export type BellTone = "bad" | "watch" | "ok" | "info";
 export type BellLive = { id: string; text: ReactNode; sub?: ReactNode; tone?: BellTone; onClick?: () => void };
-const BELL_TONE: Record<string, BellTone> = { ready: "watch", checkin: "ok", booking: "info" };
+const BELL_TONE: Record<string, BellTone> = { ready: "watch", checkin: "ok", booking: "info", cancel: "bad" };
 /** Never colour alone: the app's one StatusIcon (✕ needs you · ! watch · ✓ good); plain news = a quiet dot. */
 const BellMark = ({ tone = "info" }: { tone?: BellTone }) => (
   <span className="bell-mk">{tone === "info" ? <span className="bell-dot" aria-hidden /> : <StatusIcon tone={tone === "ok" ? "good" : tone} />}</span>);

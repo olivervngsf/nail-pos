@@ -10,6 +10,7 @@ export type Group = (typeof GROUPS)[number];
 /** Every alert on the board. `live` = sent now; the rest keep their switch and start in a later build. */
 export const KINDS: { key: string; group: Group; live: boolean }[] = [
   { key: "refund_big", group: "money", live: true },
+  { key: "ticket_canceled", group: "money", live: true },
   { key: "discount_big", group: "money", live: true },
   { key: "drawer_off", group: "money", live: true },
   { key: "pin_locked", group: "safety", live: true },

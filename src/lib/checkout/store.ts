@@ -75,6 +75,10 @@ function merge(t: Ticket, techRemoved: string[]) {
   // Ready for bill is set by the tech's phone (tech_ready) and cleared by the desk (ticket_reopen_tech): server wins.
   const now = c[t.id];
   if (now && (now.readyAt ?? null) !== (t.readyAt ?? null)) c[t.id] = { ...now, readyAt: t.readyAt, readyBy: t.readyBy };
+  // Cancel + "asked to cancel" are set by server calls only (ticket_cancel / tech_cancel_ask): server wins.
+  const nowC = c[t.id];
+  if (nowC && (JSON.stringify(nowC.cancelAsk ?? null) !== JSON.stringify(t.cancelAsk ?? null) || (t.cancel && !nowC.cancel)))
+    c[t.id] = { ...nowC, cancelAsk: t.cancelAsk ?? null, ...(t.cancel ? { cancel: t.cancel } : {}) };
   // Started on a tech's phone (tech_start): never changes, keep the server's name.
   const now2 = c[t.id];
   if (now2 && t.startedBy && now2.startedBy !== t.startedBy) c[t.id] = { ...now2, startedBy: t.startedBy };
@@ -105,6 +109,8 @@ export function useTickets(salonId: string) {
 
 type Row = {
   id: string; number: number; status: "open" | "paid" | "refunded" | "voided"; created_at: string; note: string; opened_by: string | null; ready_at: string | null; ready_by: string | null; started_by: string | null;
+  canceled_at: string | null; canceled_by: string | null; cancel_reason: string | null; cancel_note: string | null;
+  cancel_ask_at: string | null; cancel_ask_by: string | null; cancel_ask_reason: string | null; cancel_ask_note: string | null;
   client: { id: string; phone: string | null; name: string; email: string | null } | null; client_name: string | null;
   ticket_lines: { id: string; kind: string; service_id: string | null; staff_id: string | null; name: string; minutes: number | null; amount_cents: number; price_from: boolean; reason: string | null; approval_id: string | null; removed_at: string | null; sort: number; gift_card_id: string | null;
     source: "desk" | "phone"; desk_seen_at: string | null; tech_removed_at: string | null; price_open: boolean; added_at: string | null }[];
@@ -116,8 +122,8 @@ export async function pullTickets(salonId: string, staffName: (id: string) => st
   const sb = getSupabase();
   if (!sb || !live) return;
   let q = sb.from("tickets")
-    .select("id,number,status,created_at,note,opened_by,client_name,ready_at,ready_by,started_by,client:clients(id,phone,name,email),ticket_lines(id,kind,service_id,staff_id,name,minutes,amount_cents,price_from,reason,approval_id,removed_at,sort,gift_card_id,source,desk_seen_at,tech_removed_at,price_open,added_at),payments(id,method,status,gift_card_id,given_cents,amount_cents,fee_cents,card_brand,card_last4,at,taken_by)")
-    .eq("salon_id", salonId).neq("status", "voided");
+    .select("id,number,status,created_at,note,opened_by,client_name,ready_at,ready_by,started_by,canceled_at,canceled_by,cancel_reason,cancel_note,cancel_ask_at,cancel_ask_by,cancel_ask_reason,cancel_ask_note,client:clients(id,phone,name,email),ticket_lines(id,kind,service_id,staff_id,name,minutes,amount_cents,price_from,reason,approval_id,removed_at,sort,gift_card_id,source,desk_seen_at,tech_removed_at,price_open,added_at),payments(id,method,status,gift_card_id,given_cents,amount_cents,fee_cents,card_brand,card_last4,at,taken_by)")
+    .eq("salon_id", salonId);
   q = onlyId ? q.eq("id", onlyId) : q.gte("created_at", since);
   const { data, error } = await q.order("created_at", { ascending: false }).limit(200);
   if (error) throw new Error(error.message);
@@ -138,9 +144,11 @@ export async function pullTickets(salonId: string, staffName: (id: string) => st
     const giftPays = r.payments.filter((p) => p.method === "gift_card" && p.status === "paid")
       .map((p) => ({ id: p.id, cardId: p.gift_card_id ?? "", last4: p.card_last4 ?? "", cents: Number(p.amount_cents) }));
     merge({
-      id: r.id, salonId, number: r.number, status: r.status === "voided" ? "open" : r.status, createdAt: r.created_at, note: r.note,
+      id: r.id, salonId, number: r.number, status: r.status, createdAt: r.created_at, note: r.note,
       openedBy: r.opened_by ?? undefined,
       readyAt: r.ready_at, readyBy: r.ready_by ? staffName(r.ready_by) : null, startedBy: r.started_by ? staffName(r.started_by) : null,
+      cancel: r.canceled_at ? { at: r.canceled_at, by: r.canceled_by ? staffName(r.canceled_by) : "", reason: r.cancel_reason ?? "other", note: r.cancel_note ?? "" } : null,
+      cancelAsk: r.cancel_ask_at ? { at: r.cancel_ask_at, by: r.cancel_ask_by ? staffName(r.cancel_ask_by) : "", reason: r.cancel_ask_reason ?? "other", note: r.cancel_ask_note ?? "" } : null,
       client: r.client ? { id: r.client.id, phone: r.client.phone ?? "", name: r.client.name || r.client_name || "", ...(r.client.email ? { email: r.client.email } : {}) }
         : r.client_name ? { phone: "", name: r.client_name } : undefined,
       lines: lines.filter((l) => l.kind === "service").map((l) => ({
@@ -244,6 +252,24 @@ export async function saveNow(t: Ticket) {
 export async function reopenForTech(id: string) {
   if (live) await rpc("ticket_reopen_tech", { p_ticket: id });
   patchLocal(id, { readyAt: null, readyBy: null });
+}
+
+/** Front desk cancels an open ticket with a reason (ticket_cancel: logged + the owner is told). Needs internet on a live salon.
+ *  Refused when money was already taken (use Refund) or the ticket is paid. `by` = the person PIN'd in on a salon device. */
+export async function cancelTicket(id: string, reason: string, note: string, by?: { id?: string; name: string }): Promise<{ ok: boolean; reason?: string }> {
+  if (live) {
+    const r = await rpc<{ ok: boolean; reason?: string }>("ticket_cancel", { p_ticket: id, p_reason: reason, p_note: note || null, p_by: by?.id ?? null });
+    if (!r?.ok) return { ok: false, reason: r?.reason };
+  }
+  clearTimeout(timers.get(id)); timers.delete(id);
+  patchLocal(id, { status: "voided", cancel: { at: new Date().toISOString(), by: by?.name ?? "", reason, note }, cancelAsk: null });
+  return { ok: true };
+}
+
+/** Front desk says no to a tech's "please cancel" (ticket_cancel_keep, logged): the ticket stays open. */
+export async function keepTicket(id: string, by?: { id?: string }) {
+  if (live) await rpc("ticket_cancel_keep", { p_ticket: id, p_by: by?.id ?? null });
+  patchLocal(id, { cancelAsk: null });
 }
 
 /** Server already has this change (gift card used, ticket paid by gift card): save it on the device only. */

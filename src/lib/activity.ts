@@ -36,7 +36,7 @@ export function kindOf(action: string): Kind {
 }
 
 const BAD = new Set(["pin.locked", "pin.blocked"]);
-const WARN = new Set(["pin.wrong", "clock.refused", "ticket.refunded", "money.after_close", "device.signed_out", "payment.extra_refunded", "gift.locked", "staff.removed", "booking.client_cancel"]);
+const WARN = new Set(["pin.wrong", "clock.refused", "ticket.refunded", "ticket.canceled", "ticket.cancel_asked", "money.after_close", "device.signed_out", "payment.extra_refunded", "gift.locked", "staff.removed", "booking.client_cancel"]);
 const OK = new Set(["pin.ok", "clock.in", "clock.out", "clock.phone", "ticket.paid", "day.closed", "tips.signed", "staff.joined", "invite.used", "device.registered"]);
 
 /** How the result tag looks: never colour alone, the tag always has a word too. */

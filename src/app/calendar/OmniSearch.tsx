@@ -57,7 +57,7 @@ export function OmniSearch({ desk, list, tickets, q, setQ, inputRef, onEnterScan
 
   const hits = useMemo(() => search(q, {
     clients: Object.values(clients),
-    receipts: tickets.filter((k) => k.status !== "open" || k.lines.length).map((k) => ({
+    receipts: tickets.filter((k) => k.status !== "voided" && (k.status !== "open" || k.lines.length)).map((k) => ({
       id: k.id, number: k.number, client: k.client?.name ?? "", last4: k.payment?.last4, cents: k.payment?.amountCents ?? totals(k).total, at: k.payment?.at ?? k.createdAt, status: k.status })),
     staff: desk.staff.map((s) => ({ id: s.id, name: s.name, role: s.role, clockedIn: s.clockedIn })),
     bookings: list.filter((a) => a.status !== "canceled" && a.status !== "no_show" && a.status !== "walked_out")
