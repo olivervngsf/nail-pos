@@ -16,7 +16,7 @@ import { applyPrefill, type InviteFacts } from "@/lib/onboarding/prefill";
 import { dropQueued } from "@/lib/offline/outbox";
 import { queueSave, withIds } from "./sync";
 import { importMenu, shrinkPhoto } from "./menuImport";
-import { DataTable, Dialog, ListCard, ListRow, Segmented, SyncPill, TimePicker, type DtCol } from "@/components/kit";
+import { Banner, DataTable, Dialog, ListCard, ListRow, Segmented, SyncPill, TimePicker, useSyncState, type DtCol } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { useStored } from "@/lib/useStored";
 import { addressOk, parseAddress } from "@/lib/stripe/address";
@@ -195,13 +195,12 @@ type WizProps = {
   toast: { text: string; undo?: () => void } | null; setToast: (t: null) => void; reset: () => void;
 };
 /** The main button: `need` = what's still missing, shown ON the button (never a grey button without a reason). */
-type Foot = { label: string; need?: string; onNext?: () => void };
+type Foot = { label: string; need?: string; onNext?: () => void; title?: string };
 
 function Wizard({ s, set, say, toast, setToast, reset }: WizProps) {
   const t = useTranslations("setup");
   const [askReset, setAskReset] = useState(false);
   const step = Math.min(s.step, DONE - 1);
-  const pct = Math.round(((step + 1) / DONE) * 100);
   const go = (i: number) => set((p) => ({ ...p, step: Math.max(0, Math.min(DONE, i)) }));
   const next = () => go(step + 1);
   const salon = s.salonName || t("yourSalon");
@@ -211,41 +210,45 @@ function Wizard({ s, set, say, toast, setToast, reset }: WizProps) {
 
   // Move focus to the new step's heading (keyboard + screen reader users).
   const head = useRef<HTMLDivElement>(null);
-  useEffect(() => { head.current?.querySelector<HTMLElement>(".h1")?.focus(); window.scrollTo(0, 0); }, [step]);
+  useEffect(() => { head.current?.querySelector<HTMLElement>(".sw-t")?.focus(); head.current?.scrollTo?.(0, 0); }, [step]);
 
+  // Look = the Settings window (Dec 15, Oliver picked A on https://claude.ai/artifact/3Cfb5Zs1uAgeRTHGrJ5EMi): setup opens
+  // in the same window the owner will use every week, over the (still empty) app. Steps = the window's menu, ONE dark
+  // button top right (pinned at the bottom on phones), Saved only for a moment, kit Banner/Dialog/rows (DESIGN.md F2, R5).
+  const title = foot.title ?? t(`step.${STEPS[step]}`);
   return (
-    <div className="wiz">
-      <aside className="side" aria-label={t("stepsLabel")}>
-        <div className="brand"><span className="logo">{initials(salon)}</span>{salon}</div>
-        <div className="prog" style={{ margin: "0 8px 14px" }}><span style={{ width: `${pct}%` }} /></div>
-        {STEPS.map((k, i) => {
-          const sub = stepStatus(s, i, t);
-          return (
-            <button key={k} type="button" className={`st has-sub ${i < step ? "done" : i === step ? "now" : ""}`} aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
-              <span className="n">{i < step ? "✓" : i + 1}</span>
-              <span className="st-name">{t(`step.${k}`)}{sub && <span className={`st-sub ${sub.good ? "good" : ""}`}>{sub.text}</span>}</span>
-            </button>
-          );
-        })}
-        <div className="help">{t("sideHelp")}</div>
-        <div style={{ marginTop: 8 }}><LangSwitch /></div>
-        <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => setAskReset(true)}>{t("startOver")}</button>
-      </aside>
-      <div className="main">
-        <div className="mtop">
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="logo" style={{ width: 30, height: 30, fontSize: 12 }}>{initials(salon)}</span>
-            <b style={{ flex: 1 }}>{t(`step.${STEPS[step]}`)}</b>
-            <span className="cap">{t("stepOf", { n: step + 1, total: DONE })}</span>
-          </div>
-          <div className="prog"><span style={{ width: `${pct}%` }} /></div>
-        </div>
-        <div className="body in" key={step} ref={head}>{body}</div>
-        <div className="foot">
-          <button className="btn" type="button" disabled={step === 0} onClick={() => go(step - 1)}>{t("back")}</button>
+    <div className="sw-app">
+      <div className="sw-ghost" aria-hidden="true"><i className="g-rail" /><i className="g-bar" /><i className="g-a" /><i className="g-b" /><i className="g-c" /></div>
+      <div className="sw-scrim" />
+      <div className="sw-win" role="dialog" aria-modal="true" aria-labelledby="sw-title">
+        <header className="sw-h">
+          <span className="sw-ht">{t("win.title", { salon })}</span>
+          <span className="cap sw-step" data-testid="setup-stepof">· {t("stepOf", { n: step + 1, total: DONE })}</span>
           <span className="sp" />
-          <SyncPill />
-          <button className="btn primary" type="button" data-testid="setup-next" disabled={!!foot.need} onClick={foot.onNext ?? next}>{foot.need ?? foot.label}</button>
+          <span className="sw-lang"><LangSwitch /></span>
+        </header>
+        <nav className="sw-menu" aria-label={t("stepsLabel")}>
+          {STEPS.map((k, i) => {
+            const sub = stepStatus(s, i, t);
+            return (
+              <button key={k} type="button" className={`mi st ${i < step ? "done" : i === step ? "on" : ""}`} aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
+                <span className="n" aria-hidden="true">{i < step ? "✓" : i + 1}</span>
+                <span className="mi-t">{t(`step.${k}`)}{sub && <small>{sub.text}</small>}</span>
+              </button>
+            );
+          })}
+          <hr />
+          <div className="mi mi-x mi-lang"><span className="mi-t">{t("win.language")}</span><LangSwitch /></div>
+          <a className="mi mi-x" href="mailto:support@polishosapp.com"><span className="mi-t">{t("win.help")}</span><span className="mi-v">{t("win.helpWho")}</span></a>
+          <button type="button" className="mi mi-x" onClick={() => setAskReset(true)}><span className="mi-t">{t("startOver")}</span></button>
+        </nav>
+        <div className="sw-body in" key={step} ref={head}>
+          <div className="sw-ph">
+            <h1 className="sw-t" id="sw-title" tabIndex={-1}>{title}</h1>
+            <SetupSaved step={step} />
+            <button className="btn primary sw-go" type="button" data-testid="setup-next" disabled={!!foot.need} onClick={foot.onNext ?? next}>{foot.need ?? foot.label}</button>
+          </div>
+          {body}
         </div>
       </div>
       {toast && (
@@ -265,9 +268,25 @@ function Wizard({ s, set, say, toast, setToast, reset }: WizProps) {
   );
 }
 
+/** Settings rule R5: "Saved" shows for a moment after a step is saved, never resting. Offline / not sent yet = the
+ *  shared SyncPill stays (nothing lost, and the owner can see it). */
+function SetupSaved({ step }: { step: number }) {
+  const t = useTranslations("setup");
+  const sync = useSyncState();
+  const [flash, setFlash] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setFlash(true);
+    const h = setTimeout(() => setFlash(false), 1600);
+    return () => clearTimeout(h);
+  }, [step]);
+  if (!sync.online || sync.parked) return <SyncPill />;
+  return <span className={`sw-saved ${flash ? "on" : ""}`} aria-live="polite">{flash ? `✓ ${t("win.saved")}` : ""}</span>;
+}
+
 type StepProps = { s: SetupState; set: Set; say: (t: string, undo?: () => void) => void; next: () => void; go: (i: number) => void; t: T; lang: string };
 type StepView = (p: StepProps) => [Foot, React.ReactNode];
-const H1 = ({ children }: { children: React.ReactNode }) => <h1 className="h1" tabIndex={-1} style={{ outline: "none" }}>{children}</h1>;
 
 /** One short line under each step in the side list: what's set up so far. */
 export function stepStatus(s: SetupState, i: number, t: T): { text: string; good?: boolean } | null {
@@ -299,7 +318,7 @@ const SalonInfo: StepView = (p) => {
     : badDay ? t("need.hours", { day: day(badDay.day) })
     : undefined;
   const known = (s.fromInvite ?? []).some((k) => k === "salonName" || k === "address" || k === "salonPhone");
-  return [{ label: known ? t("next.looksRight") : t("next.menu"), need }, <SalonForm key="salon" {...p} known={known} day={day} />];
+  return [{ label: known ? t("next.looksRight") : t("next.menu"), need, title: t("salon.title") }, <SalonForm key="salon" {...p} known={known} day={day} />];
 };
 
 const STATE_NAMES: Record<string, string> = { CA: "California", NY: "New York", TX: "Texas", FL: "Florida", WA: "Washington", NV: "Nevada", AZ: "Arizona", OR: "Oregon", MN: "Minnesota", IL: "Illinois", GA: "Georgia", NJ: "New Jersey", PA: "Pennsylvania", MA: "Massachusetts", VA: "Virginia", NC: "North Carolina", CO: "Colorado", MI: "Michigan", OH: "Ohio", MD: "Maryland" };
@@ -339,8 +358,7 @@ function SalonForm({ s, set, say, t, known, day }: StepProps & { known: boolean;
       data-testid={`fact-${k}`} aria-label={`${label}: change`} />
   );
   return <>
-    <H1>{t("salon.title")}</H1>
-    {known && <div className="note" data-testid="from-invite">{t("salon.fromInvite")}</div>}
+    {known && <Banner tone="info" title={t("salon.fromInviteT")} data-testid="from-invite">{t("salon.fromInvite")}</Banner>}
     <ListCard className="sf-card">
       {isOpen("salonName") ? input("salonName", t("salon.name"), { autoComplete: "organization" }) : row("salonName", t("salon.name"), s.salonName)}
       {isOpen("salonPhone") || !s.salonPhone.trim()
@@ -397,9 +415,9 @@ function SalonForm({ s, set, say, t, known, day }: StepProps & { known: boolean;
 
 /* 2. Menu */
 const Services: StepView = ({ s, set, say, next, t }) => {
-  if (s.svcStage === "reading") return [{ label: "", need: t("menu.readingBtn") }, (
+  if (s.svcStage === "reading") return [{ label: "", need: t("menu.readingBtn"), title: t("menu.reading") }, (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "80px 0" }} aria-busy="true">
-      <div className="spin" /><H1>{t("menu.reading")}</H1>
+      <div className="spin" />
       <div className="cap">{t("menu.readingSub")}</div>
     </div>
   )];
@@ -416,12 +434,8 @@ const Services: StepView = ({ s, set, say, next, t }) => {
       <button type="button" className={`plus ${m.priceFrom ? "on" : ""}`} aria-pressed={!!m.priceFrom} aria-label={t("menu.fromLabel", { name: m.name })}
         title={t("menu.fromTip")} onClick={() => upd(i, { priceFrom: !m.priceFrom })}>+</button>
     );
-    return [{ label: t("next.team", { n: kept }), need: kept === 0 ? t("need.service") : undefined, onNext: next }, <>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-        <H1>{t("menu.checkTitle")}</H1>
-        <span className="cap">{look ? t("menu.keptLook", { n: kept, look }) : t("menu.keptOk", { n: kept })}</span>
-      </div>
-      <div className="cap" style={{ marginTop: -8 }}>{t("menu.checkHelp")}</div>
+    return [{ label: t("next.team", { n: kept }), need: kept === 0 ? t("need.service") : undefined, onNext: next, title: t("menu.checkTitle") }, <>
+      <p className="sset-lead" style={{ margin: 0 }}>{look ? t("menu.keptLook", { n: kept, look }) : t("menu.keptOk", { n: kept })} {t("menu.checkHelp")}</p>
       {/* Computers + tablets: one table. Phones: one row per service (no table cut off at the side). */}
       <div className="group svc-wide" style={{ overflow: "auto", maxHeight: "55dvh" }}>
         <DataTable<Service> className="dt-flat dt-sm svc-dt" rows={s.menu} rowKey={(m) => m.id ?? `i${s.menu.indexOf(m)}`}
@@ -479,17 +493,19 @@ const Services: StepView = ({ s, set, say, next, t }) => {
   };
   const need = SMS_ON && s.svcWay === "link" && !s.website.trim() ? t("need.website")
     : SMS_ON && s.svcWay === "photo" && !pendingPhoto ? t("need.photo") : undefined;
-  return [{ label: s.svcWay === "tpl" ? t("menu.useTpl") : t("menu.read"), need, onNext: read }, <>
-    <H1>{t("menu.title")}</H1>
-    <div className="cap lead">{t("menu.lead")}</div>
-    <div className="grid3">
-      {ways.map(([k, w]) => (
-        <button key={k} type="button" className={`pick ${s.svcWay === k ? "on" : ""}`} aria-pressed={s.svcWay === k} onClick={() => set((p) => ({ ...p, svcWay: k }))}>
-          <b>{t(`menu.${w}`)}</b><span className="cap">{t(`menu.${w}Sub`)}</span>
-          {s.svcWay === k && <span className="pick-ck" aria-hidden="true">✓</span>}
-        </button>
-      ))}
-    </div>
+  return [{ label: s.svcWay === "tpl" ? t("menu.useTpl") : t("menu.read"), need, onNext: read, title: t("menu.title") }, <>
+    <section className="sset">
+      <h2 className="sset-h">{t("menu.howTitle")}</h2>
+      <p className="sset-lead">{t("menu.lead")}</p>
+      <div className="sset-rows" role="radiogroup" aria-label={t("menu.howTitle")}>
+        {ways.map(([k, w]) => (
+          <button key={k} type="button" role="radio" className="srow srow-tap sw-way" aria-checked={s.svcWay === k} onClick={() => set((p) => ({ ...p, svcWay: k }))}>
+            <span className="srow-t"><span className="srow-l">{t(`menu.${w}`)}</span><span className="srow-d">{t(`menu.${w}Sub`)}</span></span>
+            <span className="srow-c"><span className={`sw-radio ${s.svcWay === k ? "on" : ""}`} aria-hidden="true">{s.svcWay === k ? "✓" : ""}</span></span>
+          </button>
+        ))}
+      </div>
+    </section>
     {s.svcWay === "link" && <div><label className="lbl" htmlFor="url">{t("menu.website")}</label><input className="inp" id="url" inputMode="url" placeholder="yoursalon.com/services" value={s.website} onChange={(e) => set((p) => ({ ...p, website: e.target.value }))} /></div>}
     {s.svcWay === "photo" && <PhotoPick t={t} onPick={() => set((p) => ({ ...p }))} />}
     {s.svcWay !== "tpl" && (SMS_ON
@@ -527,48 +543,46 @@ function PriceInput({ cents, label, onChange }: { cents: number; label: string; 
     onBlur={() => { const c = Math.round(parseFloat(txt || "0") * 100); onChange(Number.isFinite(c) ? c : 0); }} />;
 }
 
-/* 3. Team: type a name + mobile, Add → a chip. One button sends every invite and finishes setup. */
+/* 3. Team = the same "+ Add member" + small box as Settings → Team (one home per setting, DESIGN.md R + T20:
+   the empty state has its button). One main button sends every invite and finishes setup. */
 const StaffStep: StepView = ({ s, set, say, go, t }) => {
   const n = s.staff.filter((p) => p.status !== "You").length;
-  return [{ label: n ? t("next.invite", { n }) : t("next.later"), onNext: () => go(DONE) }, <TeamBody key="b" s={s} set={set} say={say} t={t} />];
+  return [{ label: n ? t("next.invite", { n }) : t("next.later"), onNext: () => go(DONE), title: t("team.title") }, <TeamBody key="b" s={s} set={set} say={say} t={t} />];
 };
 
 const last4 = (phone: string) => phone.replace(/\D/g, "").slice(-4);
 
 function TeamBody({ s, set, say, t }: Pick<StepProps, "s" | "set" | "say" | "t">) {
   const blank: NewStaff = { name: "", phone: "", role: "Tech", pay: "Commission 60%" };
-  const [quick, setQuick] = useState({ name: "", phone: "" });
-  const [tried, setTried] = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
+  // null = closed · "add" = new person · an id = that person
+  const [edit, setEdit] = useState<string | null>(null);
   const [n, setN] = useState<NewStaff>(blank);
+  const [tried, setTried] = useState(false);
   const [copied, setCopied] = useState(false);
-  const nameRef = useRef<HTMLInputElement>(null);
   const link = (code: string, name: string, role: string) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     if (SMS_ON) return `${origin}/join/${code}`; // invite details come from the database
     return `${origin}/join/${code}?n=${encodeURIComponent(name)}&r=${encodeURIComponent(role)}&s=${encodeURIComponent(s.salonName || t("yourSalon"))}&o=${encodeURIComponent((s.ownerName || "the owner").split(" ")[0])}`;
   };
-  const qName = !quick.name.trim(), qPhone = !phoneOk(quick.phone);
-  const dupe = (phone: string, id?: string) => s.staff.some((p) => p.id !== id && p.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
-  const add = () => {
-    setTried(true);
-    if (qName || qPhone) return;
-    if (dupe(quick.phone)) return say(t("team.dupe"));
-    const added = { id: crypto.randomUUID(), name: quick.name.trim(), phone: quick.phone, role: "Tech" as const, pay: "Commission 60%" as PayType, status: "Invited" as const, inviteCode: newInviteCode() };
-    set((p) => ({ ...p, staff: [...p.staff, added] }));
-    setQuick({ name: "", phone: "" }); setTried(false);
-    nameRef.current?.focus();
-  };
-  const editing = s.staff.find((p) => p.id === editId);
+  const editing = edit && edit !== "add" ? s.staff.find((p) => p.id === edit) : undefined;
+  const openAdd = () => { setEdit("add"); setN(blank); setTried(false); };
   const open = (p: (typeof s.staff)[number]) => {
-    setEditId(p.id ?? null); setCopied(false);
+    setEdit(p.id ?? null); setCopied(false); setTried(false);
     setN({ name: p.name, phone: p.phone, role: p.role === "Owner" ? "Tech" : p.role, pay: p.pay ?? "Commission 60%" });
   };
-  const close = () => setEditId(null);
-  const editBad = !n.name.trim() || !phoneOk(n.phone);
+  const close = () => setEdit(null);
+  const noName = !n.name.trim(), noPhone = !phoneOk(n.phone);
+  const dupe = s.staff.some((p) => p.id !== editing?.id && p.phone.replace(/\D/g, "") === n.phone.replace(/\D/g, ""));
   const save = () => {
-    if (editBad || !editing) return;
-    set((p) => ({ ...p, staff: p.staff.map((x) => (x.id === editId ? { ...x, name: n.name.trim(), phone: n.phone, role: n.role, pay: n.pay } : x)) }));
+    setTried(true);
+    if (noName || noPhone) return;
+    if (dupe) return say(t("team.dupe"));
+    if (edit === "add") {
+      const added = { id: crypto.randomUUID(), name: n.name.trim(), phone: n.phone, role: n.role, pay: n.pay, status: "Invited" as const, inviteCode: newInviteCode() };
+      set((p) => ({ ...p, staff: [...p.staff, added] }));
+    } else {
+      set((p) => ({ ...p, staff: p.staff.map((x) => (x.id === edit ? { ...x, name: n.name.trim(), phone: n.phone, role: n.role, pay: n.pay } : x)) }));
+    }
     close();
   };
   const remove = () => {
@@ -580,42 +594,39 @@ function TeamBody({ s, set, say, t }: Pick<StepProps, "s" | "set" | "say" | "t">
   };
   const people = s.staff.filter((p) => p.status !== "You");
   const me = s.staff.find((p) => p.status === "You");
+  const roleWord = (r: string) => t(`role.${r === "Front desk" ? "desk" : r === "Manager" ? "manager" : "tech"}`);
   return <>
-    <H1>{t("team.title")}</H1>
-    <div className="cap lead">{t("team.lead")}</div>
-    <form className="team-add" onSubmit={(e) => { e.preventDefault(); add(); }}>
-      <div>
-        <label className="lbl" htmlFor="qn">{t("team.name")}</label>
-        <input ref={nameRef} className={`inp ${tried && qName ? "err" : ""}`} id="qn" autoComplete="off" value={quick.name} onChange={(e) => setQuick({ ...quick, name: e.target.value })} />
+    <section className="sset">
+      <p className="sset-lead" style={{ marginTop: 0 }}>{t("team.lead")}</p>
+      <div className="sset-rows">
+        {me && <div className="srow"><span className="av" aria-hidden="true">{initials(me.name || "Me")}</span>
+          <span className="srow-t"><span className="srow-l">{t("team.you", { name: me.name })}</span><span className="srow-d">{t("role.owner")}</span></span></div>}
+        {people.map((p) => (
+          <button key={p.id} type="button" className="srow srow-tap" data-testid="team-chip" aria-label={t("team.edit", { name: p.name })} onClick={() => open(p)}>
+            <span className="av" aria-hidden="true">{initials(p.name)}</span>
+            <span className="srow-t"><span className="srow-l">{p.name}</span><span className="srow-d">{roleWord(p.role)} · ••{last4(p.phone)}</span></span>
+            <span className="srow-c"><span className="srow-v">{t("team.ready")}</span><span className="srow-chev" aria-hidden="true">›</span></span>
+          </button>
+        ))}
       </div>
-      <div>
-        <label className="lbl" htmlFor="qp">{t("team.mobile")}</label>
-        <input className={`inp ${tried && qPhone ? "err" : ""}`} id="qp" inputMode="tel" autoComplete="off" value={quick.phone} onChange={(e) => setQuick({ ...quick, phone: fmtPhone(e.target.value) })} />
-      </div>
-      <button className="btn" type="submit" data-testid="team-add">{t("team.add")}</button>
-    </form>
-    {tried && (qName || qPhone) && <div className="hint err" role="alert">{qName ? t("team.needName") : t("team.needPhone")}</div>}
-    <div className="team-chips" data-testid="team-chips">
-      {me && <span className="chip on" aria-disabled="true"><span className="chip-t">{t("team.you", { name: me.name })}</span></span>}
-      {people.map((p) => (
-        <button key={p.id} type="button" className="chip" data-testid="team-chip" aria-label={t("team.edit", { name: p.name })} onClick={() => open(p)}>
-          <span className="chip-t">{p.name} · ••{last4(p.phone)}{p.role !== "Tech" ? ` · ${t(`role.${p.role === "Front desk" ? "desk" : "manager"}`)}` : ""}</span>
-        </button>
-      ))}
-    </div>
-    {!people.length && <div className="cap">{t("team.empty")}</div>}
-    {SMS_ON
-      ? <div className="cap">{t("team.textNote")}</div>
-      : <div className="demo">{t("team.demo")}</div>}
-    {editing && (
-      <Dialog title={t("team.editTitle", { name: editing.name })} onClose={close} testId="team-edit" footer={<>
-        <button type="button" className="btn" style={{ color: "var(--red-text)" }} onClick={remove}>{t("team.remove")}</button>
+      {people.length
+        ? <div style={{ marginTop: 12 }}><button type="button" className="btn" data-testid="team-add" onClick={openAdd}>{t("team.addMember")}</button></div>
+        : <div className="sw-empty"><p>{t("team.empty")}</p><button type="button" className="btn" data-testid="team-add" onClick={openAdd}>{t("team.addMember")}</button></div>}
+    </section>
+    {SMS_ON ? <p className="sset-lead">{t("team.textNote")}</p> : <div className="demo">{t("team.demo")}</div>}
+    {edit && (
+      <Dialog title={editing ? t("team.editTitle", { name: editing.name }) : t("team.addMember").replace(/^\+\s*/, "")} onClose={close} testId="team-edit" footer={<>
+        {editing ? <button type="button" className="btn" style={{ color: "var(--red-text)" }} onClick={remove}>{t("team.remove")}</button>
+          : <button type="button" className="btn" onClick={close}>{t("team.cancel")}</button>}
         <span className="sp" style={{ flex: 1 }} />
-        <button type="button" className="btn primary" disabled={editBad} onClick={save}>{editBad ? (n.name.trim() ? t("team.needPhone") : t("team.needName")) : t("team.save")}</button>
+        <button type="button" className="btn primary" data-testid="team-save" onClick={save}>
+          {editing ? t("team.save") : n.name.trim() ? t("team.addName", { name: n.name.trim().split(" ")[0] }) : t("team.add")}
+        </button>
       </>}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div><label className="lbl" htmlFor="en">{t("team.name")}</label><input className="inp" id="en" value={n.name} onChange={(e) => setN({ ...n, name: e.target.value })} /></div>
-          <div><label className="lbl" htmlFor="ep">{t("team.mobile")}</label><input className="inp" id="ep" inputMode="tel" value={n.phone} onChange={(e) => setN({ ...n, phone: fmtPhone(e.target.value) })} /></div>
+        <form style={{ display: "flex", flexDirection: "column", gap: 14 }} onSubmit={(e) => { e.preventDefault(); save(); }}>
+          <div><label className="lbl" htmlFor="en">{t("team.name")}</label><input className={`inp ${tried && noName ? "err" : ""}`} id="en" autoFocus autoComplete="off" value={n.name} onChange={(e) => setN({ ...n, name: e.target.value })} /></div>
+          <div><label className="lbl" htmlFor="ep">{t("team.mobile")}</label><input className={`inp ${tried && noPhone ? "err" : ""}`} id="ep" inputMode="tel" autoComplete="off" value={n.phone} onChange={(e) => setN({ ...n, phone: fmtPhone(e.target.value) })} /></div>
+          {tried && (noName || noPhone) && <div className="hint err" role="alert">{noName ? t("team.needName") : t("team.needPhone")}</div>}
           <div><span className="lbl">{t("team.role")}</span>
             <Segmented label={t("team.role")} value={n.role} onChange={(r) => setN({ ...n, role: r })}
               options={[{ value: "Tech", label: t("role.tech") }, { value: "Front desk", label: t("role.desk") }, { value: "Manager", label: t("role.manager") }]} />
@@ -623,11 +634,12 @@ function TeamBody({ s, set, say, t }: Pick<StepProps, "s" | "set" | "say" | "t">
           <div><span className="lbl">{t("team.pay")}</span><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {(["Commission 60%", "Hourly $16", "Booth rent"] as PayType[]).map((p) => <button key={p} type="button" className={`chip ${n.pay === p ? "on" : ""}`} aria-pressed={n.pay === p} onClick={() => setN({ ...n, pay: p })}>{p}</button>)}
           </div></div>
-          {editing.inviteCode && <div><button type="button" className="btn sm" onClick={async () => {
+          <button type="submit" hidden />
+          {editing?.inviteCode && <div><button type="button" className="btn sm" onClick={async () => {
             const url = link(editing.inviteCode!, editing.name, editing.role);
             try { await navigator.clipboard.writeText(url); setCopied(true); } catch { window.prompt(t("team.copy"), url); }
           }}>{copied ? t("team.copied") : t("team.copy")}</button> <span className="cap">{t("team.linkNote")}</span></div>}
-        </div>
+        </form>
       </Dialog>
     )}
   </>;

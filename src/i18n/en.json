@@ -4129,7 +4129,7 @@
       "team": "Team"
     },
     "sub": {
-      "services": "{n} services",
+      "services": "{n, plural, one {# service} other {# services}}",
       "team": "{n} invited"
     },
     "reset": {
@@ -4162,7 +4162,7 @@
     },
     "next": {
       "menu": "Next: menu",
-      "team": "Next: team · {n} services",
+      "team": "Next: team · {n, plural, one {# service} other {# services}}",
       "invite": "{n, plural, one {Send # invite} other {Send # invites}} · Finish",
       "later": "Finish · invite later",
       "looksRight": "Looks right"
@@ -4181,10 +4181,11 @@
       "badDay": "Closes before it opens",
       "closed": "Closed",
       "hoursNote": "Booking page, calendar and reminders use these hours. Holidays: Settings · Salon info.",
-      "fromInvite": "We filled this in from our call. Tap any line to fix it.",
+      "fromInvite": "Tap a line to fix it.",
       "addressOk": "Card readers and texting can use it",
       "hoursDone": "Done",
-      "tapToFix": "Tap any line to change it."
+      "tapToFix": "Tap any line to change it.",
+      "fromInviteT": "Filled in from our call"
     },
     "menu": {
       "title": "Your menu",
@@ -4224,11 +4225,12 @@
       "remove": "Remove {name}",
       "removed": "Removed {name}",
       "add": "Add a service",
-      "later": "Orange minutes = please double-check. Change anything later in Settings · Service menu."
+      "later": "Orange minutes = please double-check. Change anything later in Settings · Service menu.",
+      "howTitle": "How do you want to add your menu?"
     },
     "team": {
       "title": "Your team",
-      "lead": "Type a name and mobile number. Each person gets a one-time link and sets their own PIN.",
+      "lead": "Each person gets a one-time link and sets their own PIN.",
       "name": "Name",
       "mobile": "Mobile number",
       "add": "Add",
@@ -4237,7 +4239,7 @@
       "dupe": "That number is already on the team",
       "you": "{name} · you",
       "edit": "Edit {name}",
-      "empty": "No one yet. You can add your team later in Settings · Team.",
+      "empty": "No one yet. Add your techs now or later.",
       "textNote": "We text each invite from the PolishOS number. If a text doesn't arrive, tap the person and copy their link.",
       "demo": "Test version: texts aren't sent. Tap a person to copy their invite link and send it yourself.",
       "editTitle": "{name}",
@@ -4248,17 +4250,29 @@
       "linkNote": "Works once, ends in 7 days.",
       "remove": "Remove",
       "removed": "{name} removed · their link no longer works",
-      "save": "Save"
+      "save": "Save",
+      "addMember": "+ Add member",
+      "ready": "Invite ready",
+      "cancel": "Cancel",
+      "addName": "Add {name}"
     },
     "role": {
       "tech": "Tech",
       "desk": "Front desk",
-      "manager": "Manager"
+      "manager": "Manager",
+      "owner": "Owner"
     },
     "done": {
       "title": "{salon} is set up",
       "facts": "{services} services · {invited, plural, =0 {no invites yet} one {# invite sent} other {# invites sent}}. You can take cash tickets now.",
       "open": "Open Today"
+    },
+    "win": {
+      "title": "Set up {salon}",
+      "language": "Language",
+      "help": "Get help",
+      "helpWho": "Elang will call you back",
+      "saved": "Saved"
     }
   },
   "checklist": {
