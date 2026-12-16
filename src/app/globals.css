@@ -3578,6 +3578,10 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 .feed-lead { position: relative; display: inline-flex; }
 .feed-lead .feed-unread { position: absolute; top: -1px; right: -1px; border: 2px solid var(--paper); width: 12px; height: 12px; }
 .bell-act { margin-left: auto; flex: none; pointer-events: none; }
+
+/* Live board: turns on every tech row (Dec 15, Oliver: "always show turns on every row"). Right column = timer / Book on top, turns under it. */
+.lb-end { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.lb-turns { font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Onboarding part 5 (Dec 15): "You're open" card on Today, practice $1 ticket done, first Close day. */
 .sc-open { display: flex; flex-direction: column; gap: 8px; padding: 20px 24px; }
 .sc-open .h2, .sc-open p { margin: 0; }

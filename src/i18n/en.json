@@ -933,7 +933,7 @@
     "upNextSub": "Facts only · you decide",
     "busyUntil": "busy until {time}",
     "freeNowShort": "free now",
-    "turns": "{n} turns",
+    "turns": "{n, plural, one {# turn} other {# turns}}",
     "nextAt": "next {time}",
     "keys": "Keys: N new · T today · ← → day",
     "nBooked": "{n} booked",
