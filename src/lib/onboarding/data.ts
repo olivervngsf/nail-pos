@@ -75,6 +75,20 @@ export const fmtHours = (h: Hours) => {
   const d = toMin(h.close) - toMin(h.open);
   return `${Number((d / 60).toFixed(1))}h`;
 };
+/** One line for the week: "Mon–Sat 9:00 AM–7:00 PM · Sun 10:00 AM–5:00 PM"; days in a row with the same hours join up. */
+export function hoursSummary(hours: Hours[], dayName: (d: string) => string = (d) => d, closed = "Closed"): string {
+  const parts: string[] = [];
+  let i = 0;
+  while (i < hours.length) {
+    const h = hours[i];
+    let j = i;
+    while (j + 1 < hours.length && hours[j + 1].on === h.on && (!h.on || (hours[j + 1].open === h.open && hours[j + 1].close === h.close))) j++;
+    const days = j > i ? `${dayName(h.day)}–${dayName(hours[j].day)}` : dayName(h.day);
+    parts.push(h.on ? `${days} ${fmtTime(h.open)}–${fmtTime(h.close)}` : `${days} ${closed}`);
+    i = j + 1;
+  }
+  return parts.join(" · ");
+}
 export const fmtMoney = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 /** Keep only digits, format as US phone "(408) 555-0110". */

@@ -4,7 +4,6 @@ import { expect, test } from "@playwright/test";
 test("owner sets up a salon in 3 steps, and it survives a reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  const foot = page.locator(".foot");
   await page.goto("/setup");
   await page.fill("#on", "Mai Nguyen");
   await page.fill("#ph", "4085550110");
@@ -22,22 +21,35 @@ test("owner sets up a salon in 3 steps, and it survives a reload", async ({ page
   await expect(next).toHaveText("Add street, city and ZIP");
   await page.fill("#address", "1550 S Bascom Ave, Campbell, CA 95008");
   await expect(page.getByTestId("setup-address-check")).toContainText("95008");
-  await expect(page.locator(".st")).toHaveCount(3); // Your salon · Menu · Team
-  await expect(page.locator(".mtop .cap")).toHaveText("Step 1 of 3");
+  await expect(page.locator(".sw-menu .st")).toHaveCount(3); // Your salon · Menu · Team
+  await expect(page.getByTestId("setup-stepof")).toHaveText("· Step 1 of 3");
   await next.click(); // Next: menu
-  await foot.getByRole("button", { name: "Use the template" }).click();
+  await expect(next).toHaveText("Use the template");
+  await next.click();
   await expect(page.getByText("Check your menu")).toBeVisible();
   await expect(next).toHaveText(/Next: team · \d+ services/);
+  // Add a service: small box, group picked from the list, button says what's missing, lands in its group
+  await page.getByTestId("svc-add").click();
+  const box = page.getByTestId("svc-add-box");
+  await expect(box.getByTestId("svc-add-save")).toHaveText("Add the service name");
+  await box.locator("#sg").selectOption("Pedicures");
+  await box.locator("#sn").fill("Jelly Pedicure");
+  await box.getByRole("radio", { name: "45" }).click();
+  await box.locator("#sp").fill("55");
+  await box.getByTestId("svc-add-save").click();
+  await expect(page.getByText("Jelly Pedicure added to Pedicures")).toBeVisible();
   await next.click();
 
   // Team: name + mobile → Add → a chip
   await expect(next).toHaveText("Finish · invite later");
   await page.getByTestId("team-add").click();
+  await page.getByTestId("team-save").click(); // nothing typed yet: says what's missing
   await expect(page.getByText("Add their name")).toBeVisible();
-  await page.fill("#qn", "Linh Tran");
-  await page.fill("#qp", "4085550177");
+  await page.fill("#en", "Linh Tran");
+  await page.fill("#ep", "4085550177");
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("team-chip")).toHaveText(/Linh Tran · ••0177/);
+  await expect(page.getByTestId("team-chip")).toContainText("Linh Tran");
+  await expect(page.getByTestId("team-chip")).toContainText("Tech · ••0177");
   await expect(next).toHaveText("Send 1 invite · Finish");
   // Tap the chip: change role, then remove + undo
   await page.getByTestId("team-chip").click();
@@ -61,7 +73,7 @@ test("owner sets up a salon in 3 steps, and it survives a reload", async ({ page
   await expect(list.getByTestId("check-team")).toContainText("0 of 1 joined");
   await expect(list.getByTestId("check-payments")).toHaveAttribute("href", "/settings/payments");
   await expect(list.getByTestId("check-reader")).toHaveAttribute("href", "/settings/reader");
-  await expect(list.getByTestId("check-ticket")).toHaveAttribute("href", "/checkout?new=1");
+  await expect(list.getByTestId("check-ticket")).toHaveAttribute("href", "/checkout?practice=1&from=%2Ftoday");
   await expect(list.getByTestId("checklist-next")).toHaveCount(0);
 
   await page.reload();
@@ -77,6 +89,7 @@ test("salon info: closing before opening says what to fix on the button", async 
   await page.getByRole("button", { name: "Verify" }).click();
   await page.fill("#salonName", "Mai Nails");
   await page.fill("#address", "1550 S Bascom Ave, Campbell, CA 95008");
+  await page.getByTestId("fact-hours").click(); // hours = one summary line until opened
   // Closing list only offers times after opening (short scroll list, not the browser's whole-screen list).
   await page.getByLabel("Mon closes").click();
   const list = page.getByRole("listbox", { name: "Mon closes" });
@@ -114,14 +127,17 @@ test("setup wizard has its layout (side steps on desktop, top bar on phone)", as
   await page.getByRole("button", { name: "Text me a code" }).click();
   await page.getByRole("button", { name: "Fill test code" }).click();
   await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page.locator(".wiz")).toHaveCSS("display", "flex");
+  // Same window as Settings: menu column on computers, step strip + pinned main button on phones
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const go = page.getByTestId("setup-next");
   if (info.project.name === "desktop") {
-    await expect(page.locator(".side")).toHaveCSS("width", "288px");
-    await expect(page.locator(".st.now")).toHaveCSS("font-weight", "600");
+    await expect(page.locator(".sw-win")).toHaveCSS("display", "grid");
+    await expect(page.locator(".sw-menu .st.on")).toHaveCSS("font-weight", "500");
+    await expect(go).toHaveCSS("position", "static");
   } else {
-    await expect(page.locator(".mtop")).toHaveCSS("display", "flex");
+    await expect(page.locator(".sw-menu")).toHaveCSS("flex-direction", "row");
+    await expect(go).toHaveCSS("position", "absolute");
   }
-  await expect(page.locator(".foot")).toHaveCSS("position", "sticky");
 });
 
 test("owner can set up in Vietnamese", async ({ page }) => {
@@ -133,8 +149,8 @@ test("owner can set up in Vietnamese", async ({ page }) => {
   await page.getByRole("button", { name: "Fill test code" }).click();
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByTestId("setup-next")).toHaveText("Thêm tên tiệm");
-  await expect(page.locator(".mtop .cap")).toHaveText("Bước 1/3");
-  await expect(page.locator(".st.now")).toContainText("Tiệm của bạn");
+  await expect(page.getByTestId("setup-stepof")).toHaveText("· Bước 1/3");
+  await expect(page.locator(".sw-menu .st.on")).toContainText("Tiệm của bạn");
 });
 
 test("menu check on a phone = one row per service, nothing scrolls sideways", async ({ page }, info) => {
@@ -147,7 +163,7 @@ test("menu check on a phone = one row per service, nothing scrolls sideways", as
   await page.fill("#salonName", "Mai Nails");
   await page.fill("#address", "1550 S Bascom Ave, Campbell, CA 95008");
   await page.getByTestId("setup-next").click();
-  await page.getByRole("button", { name: "Use the template" }).click();
+  await page.getByTestId("setup-next").click(); // Use the template
   await expect(page.getByTestId("menu-rows")).toBeVisible();
   await expect(page.locator(".svc-wide")).toBeHidden();
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

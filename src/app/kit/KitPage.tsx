@@ -143,7 +143,7 @@ export default function KitPage() {
             </div>
           </Sec>
           <Sec title="Setup checklist (Today, after the 3-step setup)">
-            <div style={{ maxWidth: 640 }} data-testid="kit-checklist"><SetupChecklist /></div>
+            <div style={{ maxWidth: 640 }} data-testid="kit-checklist"><SetupChecklist salonName="Lotus Nails" /></div>
           </Sec>
           <Sec title="Phone bar + tabs">
             <div className="phone" style={{ minHeight: 0, maxWidth: 390, margin: 0, border: "1px solid var(--line)", borderRadius: 18, overflow: "hidden" }}>

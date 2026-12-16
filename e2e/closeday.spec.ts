@@ -26,7 +26,10 @@ test("close day: open tickets → count drawer to a match → card total → tip
   await page.getByTestId("cd-next-tips").click();
   await expect(page.getByTestId("cd-tips")).toContainText("Kim");
   await page.getByTestId("cd-finish").click();
-  await expect(page.getByTestId("cd-done")).toContainText("Day closed");
+  // Sample salon never closed a day: the first close says "You're set up" (onboarding part 5) with one way back.
+  await expect(page.getByTestId("cd-done")).toContainText("First day closed");
+  await expect(page.getByTestId("cd-first")).toContainText("You're set up.");
+  await expect(page.getByTestId("cd-done").locator(".btn.primary")).toHaveCount(1);
   await expect(page.getByTestId("cd-done-cash")).toContainText("Drawer matched");
   expect(errors).toEqual([]);
 });
