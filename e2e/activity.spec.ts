@@ -6,10 +6,10 @@ test("desk Activity: menu item with a new count, filters, opening it clears the 
   await page.goto("/checkout");
   const link = page.locator(".rail a[href='/activity']");
   await expect(link).toBeVisible();
-  await expect(link.getByTestId("activity-badge")).toHaveText("7");
+  await expect(link.getByTestId("activity-badge")).toHaveText("8");
   await link.click();
   await expect(page.getByTestId("activity-page")).toBeVisible();
-  await expect(page.getByTestId("feed-row")).toHaveCount(7);
+  await expect(page.getByTestId("feed-row")).toHaveCount(8);
   // Clearer rows: "Needs you" box on top = Trang, Ready to pay, $55.00, Charge button straight to pay.
   const need = page.getByTestId("feed-needbox").getByTestId("feed-row");
   await expect(need).toHaveCount(1);
@@ -23,6 +23,12 @@ test("desk Activity: menu item with a new count, filters, opening it clears the 
   await expect(page.locator("[data-testid=feed-row][data-kind=here]").getByTestId("feed-act-seat")).toBeVisible();
   await expect(page.locator("[data-testid=feed-row][data-kind=cxl]")).toHaveCount(1);
   await expect(page.locator("[data-testid=feed-row][data-kind=warn]")).toHaveCount(1);
+  // Moved booking: calendar → icon, old → new time, tech change, "Client changed it".
+  const mv = page.locator("[data-testid=feed-row][data-kind=move]");
+  await expect(mv).toHaveCount(1);
+  await expect(mv).toContainText("Moved");
+  await expect(mv).toContainText("Kim → Linh");
+  await expect(mv).toContainText("Client changed it");
   await page.getByTestId("feed-money").click();
   await expect(page.getByTestId("feed-row")).toHaveCount(1);
   // Seen after a moment: the menu count goes away.
@@ -34,8 +40,9 @@ test("tech Activity tab: own things only, no owner alerts", async ({ page }) => 
   await page.getByTestId("tab-activity").click();
   await expect(page.getByTestId("activity-page")).toBeVisible();
   await expect(page.getByTestId("feed-system")).toHaveCount(0);
-  // Trang's "you finished" folds into her paid row: 4 rows.
-  await expect(page.getByTestId("feed-row")).toHaveCount(4);
+  // Trang's "you finished" folds into her paid row: 5 rows (one is a moved booking).
+  await expect(page.getByTestId("feed-row")).toHaveCount(5);
+  await expect(page.locator("[data-testid=feed-row][data-kind=move]")).toContainText("Moved");
   const here = page.locator("[data-testid=feed-row][data-kind=here]");
   await expect(here.getByTestId("feed-act-start")).toBeVisible();
   await expect(page.locator("[data-testid=feed-row][data-kind=paid]")).toContainText("paid 25 min after finish");

@@ -7,13 +7,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { rpc, SMS_ON } from "@/lib/auth";
 import { useLivePull } from "@/lib/live";
 
-export type FeedType = "ready" | "checkin" | "booking" | "cancel" | "paid" | "system";
+export type FeedType = "ready" | "checkin" | "booking" | "moved" | "cancel" | "paid" | "system";
 export type FeedGroup = "needs" | "bookings" | "money" | "system";
 export type FeedItem = {
   id: string; type: FeedType; group: FeedGroup; at: string;
   ticketId?: string; apptId?: string; number?: number; client?: string; by?: string; byMe?: boolean; tech?: string; mine?: boolean;
   cents?: number; tip?: number; open?: boolean; refunded?: boolean; start?: string; source?: string; services?: string;
   kind?: string; title?: string; body?: string;
+  /** moved: where it was before (time + tech) and who moved it ("client" = the client's change link). */
+  from?: string; fromTech?: string;
   /** Set by foldFeed on a paid row: when the tech finished it (the "finished" row folds into this one). */
   finishedAt?: string;
 };
@@ -45,13 +47,14 @@ export function hrefOf(x: FeedItem, tech: boolean): string | undefined {
 
 /** One icon + colour per kind (Dec 15, Oliver: "the same check means nothing"). Same colours as the calendar:
  *  green = checked in, amber = finished / ready to pay, dark $ = paid, blue = booked, red = cancelled, orange = owner alert. */
-export type FeedIcon = "here" | "fin" | "paid" | "book" | "cxl" | "warn";
+export type FeedIcon = "here" | "fin" | "paid" | "book" | "move" | "cxl" | "warn";
 export function iconOf(x: FeedItem): FeedIcon {
   switch (x.type) {
     case "checkin": return "here";
     case "ready": return x.open ? "fin" : "paid";
     case "paid": return x.refunded ? "cxl" : "paid";
     case "booking": return "book";
+    case "moved": return "move";
     case "cancel": return "cxl";
     default: return "warn";
   }
@@ -105,6 +108,7 @@ export function sampleFeed(tech: boolean, now = Date.now()): FeedItem[] {
     { id: "s3", type: "booking", group: "bookings", at: at(26), apptId: "demo-a2", client: "Rosa", tech: "Kim", start: start(60 * 22), source: "web" },
     { id: "s4", type: "paid", group: "money", at: at(48), ticketId: "demo-t11", number: 11, client: "Walk-in", cents: 3800, tip: 600 },
     { id: "s5", type: "system", group: "system", at: at(95), kind: "discount_big", title: "Discount over 20%", body: "Ticket #10 · 25% off · OK'd by Lan" },
+    { id: "s8", type: "moved", group: "bookings", at: at(40), apptId: "demo-a4", client: "Hoa", tech: "Linh", fromTech: "Kim", start: start(60 * 26), from: start(60 * 24), by: "client" },
     { id: "s6", type: "cancel", group: "bookings", at: at(60 * 20), apptId: "demo-a3", client: "Lan Tran", tech: "Vy", start: start(60 * 3) },
     { id: "s7", type: "ready", group: "needs", at: at(60 * 21), ticketId: "demo-t9", number: 9, client: "Jen", by: "Vy", cents: 4200, open: false },
   ];
@@ -114,6 +118,7 @@ export function sampleFeed(tech: boolean, now = Date.now()): FeedItem[] {
     { id: "k2", type: "booking", group: "bookings", at: at(30), apptId: "demo-a2", client: "Rosa", tech: "Kim", start: start(60 * 22), source: "web" },
     { id: "k3", type: "paid", group: "money", at: at(70), ticketId: "demo-paid-1", number: 12, client: "Trang", cents: 5500, tip: 1200 },
     { id: "k4", type: "ready", group: "needs", at: at(95), ticketId: "demo-paid-1", number: 12, client: "Trang", by: "Kim", byMe: true, cents: 5500, open: false },
+    { id: "k6", type: "moved", group: "bookings", at: at(45), apptId: "demo-a4", client: "Hoa", tech: "Kim", fromTech: "Kim", start: start(60 * 26), from: start(60 * 24), by: "staff" },
     { id: "k5", type: "cancel", group: "bookings", at: at(60 * 22), apptId: "demo-a3", client: "Lan Tran", tech: "Kim", start: start(60 * 3) },
   ];
 }

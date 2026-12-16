@@ -30,6 +30,10 @@ export function useFeedWords(tech: boolean) {
         sub: [x.services, x.start ? t("booked", { time: time(x.start) }) : "", !tech && !x.mine ? t("for", { tech: x.tech || t("anyone") }) : ""].filter(Boolean).join(" · ") };
       case "booking": return { who, word: t("w_book"),
         sub: [x.start ? when(x.start) : "", !tech && x.tech ? t("with", { tech: x.tech }) : "", x.source === "web" || x.source === "google" ? t("online") : x.source === "staff" ? t("fromPhone") : t("fromDesk")].filter(Boolean).join(" · ") };
+      case "moved": return { who, word: t("w_moved"),
+        sub: [x.from && x.start ? t("fromTo", { from: when(x.from), to: when(x.start) }) : x.start ? when(x.start) : "",
+          x.fromTech && x.tech && x.fromTech !== x.tech ? t("techTo", { from: x.fromTech, to: x.tech }) : !tech && x.tech ? t("with", { tech: x.tech }) : "",
+          x.by === "client" ? t("byClient") : ""].filter(Boolean).join(" · ") };
       case "cancel": return { who, word: t("w_cxl"),
         sub: [x.start ? when(x.start) : "", !tech && x.tech ? t("with", { tech: x.tech }) : ""].filter(Boolean).join(" · ") };
       case "paid": return { who, word: x.refunded ? t("w_refund") : t("paidNow"), cents: x.refunded ? undefined : x.cents,

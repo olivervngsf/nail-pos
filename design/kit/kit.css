@@ -572,7 +572,7 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 .ev-here{background:var(--jade-soft);color:var(--jade-text)}
 .ev-fin{background:var(--st-watch);color:var(--ink)}
 .ev-paid{background:var(--ink);color:var(--paper)}
-.ev-book{background:color-mix(in srgb,var(--st-good) 12%,var(--paper));color:var(--st-good)}
+.ev-book,.ev-move{background:color-mix(in srgb,var(--st-good) 12%,var(--paper));color:var(--st-good)}
 .ev-cxl{background:color-mix(in srgb,var(--red) 10%,var(--paper));color:var(--red-text)}
 .ev-warn{background:var(--orange-soft);color:var(--orange-text)}
 .ev-glyph.ev-fin{color:var(--orange-text)}.ev-glyph.ev-paid{color:var(--ink)}
