@@ -74,6 +74,9 @@ export type Ticket = {
   /** A tech asked the desk to cancel (tech_cancel_ask); cleared when the desk cancels or keeps it. Server wins. */
   cancelAsk?: { at: string; by: string; reason: string; note: string } | null;
   deviceId?: string;
+  /** Practice ticket (onboarding part 5): lives on this device only, never sent to the server, so it can never
+   *  show up in sales, Numbers, payouts or Close day. Thrown away when the desk leaves it. */
+  practice?: boolean;
   /** Server has this exact version. */
   synced?: boolean;
   receipt?: "print" | "text" | "email" | "none";

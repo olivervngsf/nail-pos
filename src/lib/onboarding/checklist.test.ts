@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allDone, checklist, doneCount, factsFromSetup, nextStep, SAMPLE_FACTS, type SetupFacts } from "./checklist";
+import { allDone, checklist, doneCount, factsFromSetup, firstClose, nextStep, SAMPLE_FACTS, showOpenCard, type SetupFacts } from "./checklist";
 
 const all: SetupFacts = { setupStep: 9, services: 10, invited: 2, joined: 2, stripeLinked: true, chargesEnabled: true,
   cardSales: 1, devices: 1, businessMissing: 0, paidTickets: 3, closedDays: 1 };
@@ -34,6 +34,23 @@ describe("setup checklist", () => {
   it("links go to real pages", () => {
     const rows = checklist(all, true);
     expect(rows.every((r) => r.href.startsWith("/"))).toBe(true);
-    expect(rows.find((r) => r.key === "ticket")?.href).toBe("/checkout?new=1");
+    expect(rows.find((r) => r.key === "ticket")?.href).toBe("/checkout?practice=1&from=%2Ftoday");
+  });
+  it("a practice ticket ticks First ticket without any real sale", () => {
+    const f = { ...factsFromSetup(12, 3), practiceDone: true };
+    expect(checklist(f, false).find((r) => r.key === "ticket")?.done).toBe(true);
+    expect(f.paidTickets).toBe(0);
+  });
+  it("You're open card: after setup, gone after the first ticket (real or practice)", () => {
+    const f = factsFromSetup(12, 3);
+    expect(showOpenCard(f)).toBe(true);
+    expect(showOpenCard({ ...f, practiceDone: true })).toBe(false);
+    expect(showOpenCard({ ...f, paidTickets: 1 })).toBe(false);
+    expect(showOpenCard({ ...f, setupStep: 2 })).toBe(false);
+  });
+  it("first close day = no day closed yet", () => {
+    expect(firstClose(factsFromSetup(1, 0))).toBe(true);
+    expect(firstClose(all)).toBe(false);
+    expect(firstClose(null)).toBe(false);
   });
 });

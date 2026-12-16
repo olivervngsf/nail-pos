@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { Button, LeftMenu, OfflineBanner, SyncPill, TopBar, Page } from "@/components/kit";
 import { getActing, useDesk } from "@/lib/desk";
 import { NEW_FOR } from "@/lib/clients";
-import { pullTickets, putTicket, useTickets } from "@/lib/checkout/store";
+import { dropPractice, pullTickets, putTicket, startPractice, useTickets } from "@/lib/checkout/store";
 import { type Ticket } from "@/lib/checkout/ticket";
 import { shareGo } from "@/lib/sharedNav";
 import { useHomeLayout } from "@/lib/checkout/homeLayout";
@@ -75,6 +75,19 @@ export default function CheckoutHome() {
       openedBy: acting?.membership_id ?? desk.me.membership_id, deviceId: desk.device?.id });
     router.replace(keepFrom(`/checkout/${id}`, qs)); // back to the client's page after paying (F3)
   }, [desk, router]);
+
+  // Practice $1 ticket from the Today checklist (onboarding part 5): device only, straight to How to pay.
+  useEffect(() => {
+    const qs = new URLSearchParams(location.search);
+    if (!desk) return;
+    if (!qs.has("practice")) { dropPractice(); return; } // back on the list = practice is over, nothing left behind
+    const acting = getActing();
+    const me = acting?.membership_id ?? desk.me.membership_id;
+    const staff = desk.staff.find((s) => s.id === me) ?? desk.staff.find((s) => s.role === "tech") ?? desk.staff[0];
+    const id = startPractice(desk.salonId, staff && { id: staff.id, name: staff.name }, t("practiceLine"), me, desk.device?.id);
+    qs.delete("practice"); qs.set("pay", "1");
+    router.replace(`/checkout/${id}?${qs.toString()}`);
+  }, [desk, router, t]);
 
   // Scan a ticket slip (NetumScan types the QR link + Enter), or type a ticket number.
   const [scan, setScan] = useState("");

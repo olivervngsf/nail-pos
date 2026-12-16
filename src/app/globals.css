@@ -3587,3 +3587,16 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 .feed-lead { position: relative; display: inline-flex; }
 .feed-lead .feed-unread { position: absolute; top: -1px; right: -1px; border: 2px solid var(--paper); width: 12px; height: 12px; }
 .bell-act { margin-left: auto; flex: none; pointer-events: none; }
+/* Onboarding part 5 (Dec 15): "You're open" card on Today, practice $1 ticket done, first Close day. */
+.sc-open { display: flex; flex-direction: column; gap: 8px; padding: 20px 24px; }
+.sc-open .h2, .sc-open p { margin: 0; }
+.sc-open p { color: var(--ink-soft); line-height: var(--lh); }
+.sc-open .btn { align-self: flex-start; margin-top: 8px; }
+.ck-practice { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px var(--page-pad); }
+.ckp-card { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 28px; text-align: center; }
+.ckp-card .h1 { margin: 4px 0 0; }
+.ckp-lead { margin: 0; line-height: var(--lh); }
+.ckp-card .ck-give { width: 100%; }
+.ckp-card .btn { margin-top: 8px; }
+.cd-first { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 420px; text-align: center; line-height: var(--lh); }
+@media (max-width: 599px) { .sc-open .btn { align-self: stretch; justify-content: center; } }

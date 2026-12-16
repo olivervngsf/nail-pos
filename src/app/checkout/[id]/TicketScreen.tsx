@@ -14,7 +14,7 @@ import { ROLE_LABEL, e164, pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { formatCents, parseDollars, percentOf } from "@/lib/money";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { useDesk, getActing, touchActing, type Desk, type DeskService } from "@/lib/desk";
-import { cancelTicket, keepTicket, logReceipt, sendReceipt, pullTickets, putTicket, reopenForTech, saveNow, takeCashPart, undoCashPart, useTicket } from "@/lib/checkout/store";
+import { cancelTicket, dropPractice, keepTicket, logReceipt, markPracticeDone, sendReceipt, pullTickets, putTicket, reopenForTech, saveNow, takeCashPart, undoCashPart, useTicket } from "@/lib/checkout/store";
 import { ReasonDialog, TicketRule, useReasonWord } from "@/components/CancelParts";
 import { api } from "@/lib/api";
 import { GiftSellDrawer, GiftUseDrawer } from "./GiftDrawers";
@@ -92,8 +92,10 @@ export default function TicketScreen({ id, pay, from = "" }: { id: string; pay?:
           <SyncPill />
         </TopBar>
         <OfflineBanner />
-        {desk.mode === "demo" && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
+        {ticket.practice && ticket.status === "open" && <Banner strip tone="info" title={t("practiceTitle")} data-testid="practice-banner">{t("practiceNote")}</Banner>}
+        {desk.mode === "demo" && !ticket.practice && <div className="demo" style={{ margin: "12px 24px 0" }}>{t("demo")}</div>}
         {ticket.status === "voided" ? <Canceled desk={desk} ticket={ticket} back={back} backWord={backWord} fromQs={fromQs} />
+          : ticket.status !== "open" && ticket.practice ? <PracticeDone desk={desk} ticket={ticket} back={back} backWord={backWord} />
           : ticket.status !== "open" ? <Done desk={desk} ticket={ticket} say={say} back={back} backWord={backWord} fromQs={fromQs} />
           : step === "pay" ? <Pay desk={desk} ticket={ticket} onPick={setStep} say={say} />
           : step === "reader" || step === "link" ? <CardWait key={step} desk={desk} ticket={ticket} method={step} onBack={() => setStep("pay")} />
@@ -659,6 +661,10 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
             <Button variant="ghost" size="sm" onClick={() => { undoCashPart(ticket, c.id); say(t("cashPartBack", { amount: $(c.cents) })); }}>{t("undo")}</Button></div>
         ))}
       </div>}
+      {ticket.practice ? <div style={{ width: "100%", maxWidth: 432 }} data-testid="practice-pay">
+        {tile("pay-cash", t("cash"), t("cashSub"), t("cashFee"), true, () => onPick("cash"))}
+        <div className="cap" style={{ marginTop: 12, textAlign: "center" }}>{t("practiceCashOnly")}</div>
+      </div> : <>
       <div className="grid2" style={{ width: "100%", maxWidth: 880, gap: 16 }}>
         {tap?.supported && tile("pay-tap", tapTitle, tap.ios ? t("tapSubIphone") : t("tapSub"), tapFee, !why && !tap.nfcOff && !tapOff, () => onPick("tap"), why || (tap.nfcOff ? t("tapNfcOff") : tapOff ? t("tapAskOwner") : undefined))}
         {appReader && tile("pay-app", t("appReader"), t("appReaderSub"), t("readerFee"), !why, () => onPick("app"), why)}
@@ -668,6 +674,7 @@ function Pay({ desk, ticket, onPick, say }: { desk: Desk; ticket: Ticket; onPick
         {tile("pay-gift", t("giftPay"), t("giftPaySub"), t("giftPayFee"), true, () => setGift(true))}
       </div>
       <div className="cap">{t("splitNote")}</div>
+      </>}
       {gift && <GiftUseDrawer desk={desk} ticket={ticket} say={say} onClose={() => setGift(false)} />}
     </Page>
   );
@@ -929,6 +936,30 @@ function Done({ desk, ticket, say, back, backWord, fromQs }: { desk: Desk; ticke
       </section>
       <PrintReceipt desk={desk} ticket={ticket} />
       {refunding && <RefundDrawer desk={desk} ticket={ticket} amount={charged + sum.cashPaid} card={isCard} onClose={() => setRefunding(false)} say={say} />}
+    </Page>
+  );
+}
+
+/* ---------- 4b. Practice done (onboarding part 5, peak-end): one warm moment, nothing saved, one way back. ---------- */
+function PracticeDone({ desk, ticket, back, backWord }: { desk: Desk; ticket: Ticket; back: Back; backWord: string }) {
+  const tf = useTranslations("flow");
+  const t = useTranslations("checkout");
+  const router = useRouter();
+  const sum = totals(ticket);
+  const given = ticket.payment?.givenCents ?? sum.left;
+  const marked = useRef(false);
+  useEffect(() => { if (!marked.current) { marked.current = true; void markPracticeDone(desk.salonId); } }, [desk.salonId]);
+  const leave = () => { dropPractice(ticket.id); router.push(back.href); };
+  return (
+    <Page width="contained" className="ck-practice" data-testid="practice-done">
+      <section className="card lux ckp-card">
+        <div className="okmark pop glow" aria-hidden><DrawCheck size={30} /></div>
+        <h2 className="h1">{t("practiceDone")}</h2>
+        <p className="ckp-lead">{t("practiceDoneSub", { amount: $(sum.left) })}</p>
+        {given > sum.left && <div className="ck-give" data-testid="give-change"><span>{t("giveChange")}</span><b className="money num">{$(given - sum.left)}</b></div>}
+        <p className="cap">{t("practiceNothing")}</p>
+        <Button variant="primary" block data-testid="practice-back" onClick={leave}>{tf("backTo", { place: backWord })}</Button>
+      </section>
     </Page>
   );
 }

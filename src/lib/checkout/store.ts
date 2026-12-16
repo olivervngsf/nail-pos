@@ -20,12 +20,12 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 export function setLive(on: boolean) {
   const was = live;
   live = on;
-  if (on && !was) for (const t of Object.values(load())) if (!t.synced && t.status === "open") void enqueue("ticket.save", JSON.parse(JSON.stringify(toPayload(t))));
+  if (on && !was) for (const t of Object.values(load())) if (!t.synced && !t.practice && t.status === "open") void enqueue("ticket.save", JSON.parse(JSON.stringify(toPayload(t))));
 }
 
 /** Send edits still waiting out their 600 ms now (page is closing or going to the background). */
 function flushTimers() {
-  for (const [id, h] of timers) { clearTimeout(h); timers.delete(id); const cur = getTicket(id); if (cur && live) void enqueue("ticket.save", JSON.parse(JSON.stringify(toPayload(cur)))); }
+  for (const [id, h] of timers) { clearTimeout(h); timers.delete(id); const cur = getTicket(id); if (cur && live && !cur.practice) void enqueue("ticket.save", JSON.parse(JSON.stringify(toPayload(cur)))); }
 }
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", flushTimers);
@@ -55,7 +55,7 @@ export function onTicketsChange(f: () => void): () => void {
 export function putTicket(t: Ticket, opts: { now?: boolean } = {}) {
   load()[t.id] = { ...t, seenLineIds: seenIds(t), synced: false };
   persist();
-  if (!live) return;
+  if (!live || t.practice) return; // practice tickets never leave this device
   clearTimeout(timers.get(t.id));
   const send = () => { timers.delete(t.id); const cur = getTicket(t.id); if (cur) void enqueue("ticket.save", JSON.parse(JSON.stringify(toPayload(cur)))); };
   if (opts.now) send(); else timers.set(t.id, setTimeout(send, 600));
@@ -99,7 +99,7 @@ export function useTicket(id: string) {
 export function useTickets(salonId: string) {
   const [list, setList] = useState<Ticket[]>([]);
   useEffect(() => {
-    const f = () => setList(Object.values(load()).filter((t) => t.salonId === salonId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+    const f = () => setList(Object.values(load()).filter((t) => t.salonId === salonId && !t.practice).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
     f();
     listeners.add(f);
     return () => void listeners.delete(f);
@@ -196,7 +196,7 @@ registerHandler("ticket.cashPartUndo", async (item) => {
 export function takeCashPart(t: Ticket, cents: number, givenCents: number, takenBy?: string) {
   const part = { id: crypto.randomUUID(), cents, givenCents, at: new Date().toISOString() };
   putTicket({ ...t, cashParts: [...(t.cashParts ?? []), part] }, { now: true });
-  if (live) void enqueue("ticket.cashPart", { paymentId: part.id, salonId: t.salonId, ticketId: t.id, cents, givenCents, takenBy, at: part.at });
+  if (live && !t.practice) void enqueue("ticket.cashPart", { paymentId: part.id, salonId: t.salonId, ticketId: t.id, cents, givenCents, takenBy, at: part.at });
   return part;
 }
 /** Take a cash part back (give the cash back to the client). */
@@ -236,7 +236,7 @@ export function logReceipt(t: Ticket, channel: "print" | "text" | "email" | "non
   // An email typed here also fills the client's empty email on file (server: log_receipt), so show it right away.
   const client = channel === "email" && to && t.client && !t.client.email ? { ...t.client, email: to } : t.client;
   putLocal({ ...t, client, receipt: channel, receiptTo: channel === "text" || channel === "email" ? to : undefined });
-  if (live) void enqueue("ticket.receipt", { id: crypto.randomUUID(), salonId: t.salonId, ticketId: t.id, channel, to });
+  if (live && !t.practice) void enqueue("ticket.receipt", { id: crypto.randomUUID(), salonId: t.salonId, ticketId: t.id, channel, to });
 }
 
 /** Save the ticket on the server right now (card payments need the server's copy first). */
@@ -282,14 +282,14 @@ export function patchLocal(id: string, patch: Partial<Ticket>) {
 function putLocal(t: Ticket) { load()[t.id] = t; persist(); }
 
 /** Every ticket kept on this device (the Find anything box searches these, no internet needed). */
-export const allTickets = (): Ticket[] => Object.values(load());
+export const allTickets = (): Ticket[] => Object.values(load()).filter((t) => !t.practice);
 /** Open tickets on this device for the menu badge (Design laws: Zeigarnik). `salonId` undefined = all (test copy).
  *  `ready` = how many a tech already finished ("Ready to pay"). */
 export function useOpenCount(salonId: string | undefined) {
   const [n, setN] = useState({ open: 0, ready: 0 });
   useEffect(() => {
     const f = () => {
-      const open = Object.values(load()).filter((t) => t.status === "open" && (salonId === undefined || t.salonId === salonId) && (t.lines.length > 0 || !!t.client?.name || !!t.number));
+      const open = Object.values(load()).filter((t) => t.status === "open" && !t.practice && (salonId === undefined || t.salonId === salonId) && (t.lines.length > 0 || !!t.client?.name || !!t.number));
       setN((x) => (x.open === open.length && x.ready === open.filter((t) => t.readyAt).length ? x : { open: open.length, ready: open.filter((t) => t.readyAt).length }));
     };
     f();
@@ -298,3 +298,36 @@ export function useOpenCount(salonId: string | undefined) {
   }, [salonId]);
   return n;
 }
+
+/* ---------- Practice ticket (onboarding part 5) ---------- */
+export const PRACTICE_CENTS = 100;
+
+/** A $1 practice ticket on this device only: one line for `staff`, straight to How to pay. Old practice tickets go first. */
+export function startPractice(salonId: string, staff: { id: string; name: string } | undefined, name: string, openedBy?: string, deviceId?: string): string {
+  dropPractice();
+  const id = crypto.randomUUID();
+  putTicket({ id, salonId, practice: true, status: "open", createdAt: new Date().toISOString(), tips: {}, note: "", openedBy, deviceId,
+    lines: [{ id: crypto.randomUUID(), name, minutes: 5, cents: PRACTICE_CENTS, staffId: staff?.id, staffName: staff?.name }] });
+  return id;
+}
+
+/** Throw practice tickets away (all, or one). Nothing to undo on the server: they never went there. */
+export function dropPractice(id?: string) {
+  const c = load();
+  let gone = false;
+  for (const t of Object.values(c)) if (t.practice && (!id || t.id === id)) { delete c[t.id]; gone = true; }
+  if (gone) persist();
+}
+
+const PRACTICE_KEY = (salon: string) => `nailpos.practiceDone.${salon}`;
+/** Practice finished: remember on this device (offline) and tell the server once (ticks First ticket on every device). */
+export async function markPracticeDone(salonId: string) {
+  try { localStorage.setItem(PRACTICE_KEY(salonId), "1"); } catch { /* */ }
+  try {
+    const k = `nailpos.setupChecks.${salonId}`;
+    const c = JSON.parse(localStorage.getItem(k) ?? "null");
+    if (c) localStorage.setItem(k, JSON.stringify({ ...c, practiceDone: true }));
+  } catch { /* */ }
+  if (live) await rpc("setup_practice_done", { p_salon: salonId }).catch(() => null);
+}
+export const practiceDoneHere = (salonId: string) => { try { return localStorage.getItem(PRACTICE_KEY(salonId)) === "1"; } catch { return false; } };
