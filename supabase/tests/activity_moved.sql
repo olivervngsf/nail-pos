@@ -42,7 +42,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 update public.appointments set start_at = start_at + interval '1 hour', end_at = end_at + interval '1 hour'
  where id = '00000000-0000-0000-0000-0000000093a2';
 -- Lan changes her own booking by the change link (no login) and lands on Kim.
-select set_config('request.jwt.claims', '', true);
+select set_config('request.jwt.claims', '{}', true);
 update public.appointments set start_at = start_at + interval '2 hour', end_at = end_at + interval '2 hour',
        staff_id = '00000000-0000-0000-0000-00000000908a'
  where id = '00000000-0000-0000-0000-0000000093a3';
