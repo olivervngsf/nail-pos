@@ -44,6 +44,11 @@ test("admin waitlist: set status, note, remove", async ({ page }) => {
   await page.getByTestId("wl-row").first().click();
   await page.getByTestId("wl-st-demo").click();
   await page.getByTestId("wl-note").fill("Visit Friday");
+  await page.getByTestId("wl-add-note").click();
+  await expect(page.getByTestId("wl-log")).toContainText("Visit Friday");
+  await expect(page.getByTestId("wl-log")).toContainText("Status → Demo booked");
+  await expect(page.getByTestId("wl-log")).toContainText("Joined the waitlist");
+  await expect(page.getByTestId("wl-note")).toHaveValue("");
   await page.getByTestId("wl-done").click();
   await expect(page.getByTestId("admin-waitlist")).toContainText("Nobody new");
   await page.getByRole("button", { name: "Everyone", exact: true }).click();

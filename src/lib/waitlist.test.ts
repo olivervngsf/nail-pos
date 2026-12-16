@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { statusOf, newSignupEmail, notifyTo, NOTIFY_TO_DEFAULT, cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail, waitlistCsv } from "./waitlist";
+import { logLine, statusOf, newSignupEmail, notifyTo, NOTIFY_TO_DEFAULT, cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail, waitlistCsv } from "./waitlist";
 
 describe("waitlist rules", () => {
   it("keeps real emails, lower case + trimmed", () => {
@@ -52,5 +52,13 @@ describe("status", () => {
   it("unknown or empty = New", () => {
     expect(statusOf(undefined).label).toBe("New");
     expect(statusOf("demo").label).toBe("Demo booked");
+  });
+});
+
+describe("history lines", () => {
+  it("says what changed in plain words", () => {
+    expect(logLine({ kind: "status", value: "demo" })).toBe("Status → Demo booked");
+    expect(logLine({ kind: "note", value: "Visit Friday" })).toBe("Visit Friday");
+    expect(logLine({ kind: "removed", value: null })).toBe("Removed from the list");
   });
 });

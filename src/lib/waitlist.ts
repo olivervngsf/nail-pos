@@ -62,6 +62,14 @@ export function newSignupEmail(s: { email: string; role: string; src: string | n
   return { subject, text, html };
 }
 
+/** One line of a signup's history (Founder Admin → Waitlist → tap a row). Who + when ride beside it. */
+export type WaitLog = { kind: "status" | "note" | "removed"; value: string | null; by_name: string; at: string };
+export function logLine(l: Pick<WaitLog, "kind" | "value">) {
+  if (l.kind === "status") return `Status → ${statusOf(l.value).label}`;
+  if (l.kind === "removed") return "Removed from the list";
+  return l.value ?? "";
+}
+
 /** CSV for Founder Admin (email, role, techs, source, confirmed, joined, status, note). */
 export type WaitStatus = "new" | "contacted" | "demo" | "no_fit";
 /** Where each signup stands with us (Founder Admin → Waitlist). Tone = StatusIcon: never colour alone. */
