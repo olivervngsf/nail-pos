@@ -24,16 +24,21 @@ import { alreadyOn, clashMin, groupLines, nameOk, nudgeEnd, stretchEnd } from "@
 import Link from "next/link";
 import { allAppts } from "@/lib/booking/appts";
 import { can, useRolePerms } from "@/lib/roles";
+import { ReasonDialog, TicketRule, useReasonWord } from "@/components/CancelParts";
+import { mmss, undoLeft } from "@/lib/checkout/cancel";
 
 type Line = { id: string; name: string; cents: number; staff_id: string | null; staff: string | null; minutes?: number; added_at?: string | null; phone?: boolean; service_id?: string | null; pending?: boolean };
 type Tip = { cash_cents: number; card_cents: number; fee_cents: number };
 type Appt = { id: string; start: string; end: string; canEdit: boolean; next: { start: string; client: string } | null };
-type T = { id: string; number: number; status: string; paid_at: string | null; ready_at?: string | null; ready_by?: string | null; salon_id: string; me: string | null; client: string | null; salon: string; my_tip: Tip | null; appt?: Appt | null; lines: Line[] };
+type T = { id: string; number: number; status: string; paid_at: string | null; ready_at?: string | null; ready_by?: string | null;
+  created_at?: string; started_by_me?: boolean; canceled_at?: string | null; cancel_reason?: string | null; canceled_by?: string | null; cancel_ask_at?: string | null; cancel_ask_reason?: string | null; salon_id: string; me: string | null; client: string | null; salon: string; my_tip: Tip | null; appt?: Appt | null; lines: Line[] };
 type Svc = { id: string; category: string; name: string; minutes: number; price_cents: number; price_from: boolean };
 const MIN = 60_000;
 
 export default function TechTicket({ id }: { id: string }) {
   const t = useTranslations("slip");
+  const tc = useTranslations("cancel");
+  const word = useReasonWord();
   const f = useFormatter();
   const router = useRouter();
   const params = useSearchParams();
@@ -56,6 +61,8 @@ export default function TechTicket({ id }: { id: string }) {
   const [cPrice, setCPrice] = useState("");
   const [asking, setAsking] = useState(false);
   const [dup, setDup] = useState<Svc | null>(null);
+  const [askCancel, setAskCancel] = useState(false);
+  const [undoStart, setUndoStart] = useState(false);
   const [top, setTop] = useState<TopCounts>({});
   // Saved on this phone, not on the server yet (adds shown as "Saving…", removes hidden, the new end time).
   const [pend, setPend] = useState<Line[]>([]);
@@ -101,10 +108,10 @@ export default function TechTicket({ id }: { id: string }) {
         setSvc([]);
         return;
       }
-      setTk({ id, number: 1284, status: "open", paid_at: null, ready_at: null, ready_by: null, salon_id: DEMO_DESK.salonId, me: kim.id, client: started?.client || "Rosa", salon: DEMO_DESK.salonName, my_tip: null,
+      setTk({ id, number: 1284, status: "open", paid_at: null, ready_at: null, ready_by: null, created_at: new Date(started ? n : n - 30 * MIN).toISOString(), started_by_me: !!started, salon_id: DEMO_DESK.salonId, me: kim.id, client: started?.client || "Rosa", salon: DEMO_DESK.salonName, my_tip: null,
         appt: { id: "demo-appt", start: new Date(n - 30 * MIN).toISOString(), end: new Date(Math.ceil((n + 15 * MIN) / (5 * MIN)) * 5 * MIN).toISOString(), canEdit: true,
           next: { start: new Date(Math.ceil((n + 45 * MIN) / (15 * MIN)) * 15 * MIN).toISOString(), client: "Mai" } },
-        lines: started ? started.services.map((x, i) => ({ id: `demo-s${i}`, name: x.name, cents: x.cents, staff_id: kim.id, staff: kim.name, phone: true, added_at: new Date(n - 30 * MIN).toISOString() }))
+        lines: started ? started.services.map((x, i) => ({ id: `demo-s${i}`, name: x.name, cents: x.cents, staff_id: kim.id, staff: kim.name, phone: false }))
           : [{ id: "demo-l1", name: "Fill", cents: 4000, staff_id: kim.id, staff: kim.name, service_id: fill?.id ?? null, minutes: fill?.minutes, phone: false }] });
       setSvc(DEMO_DESK.services.map((s) => ({ id: s.id, category: s.cat, name: s.name, minutes: s.minutes, price_cents: s.cents, price_from: s.priceFrom })));
       return;
@@ -134,7 +141,11 @@ export default function TechTicket({ id }: { id: string }) {
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo, load]);
-  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(i); }, []);
+  // Undo of a wrong Start counts down by the second while it's possible; otherwise the clock ticks every 30 s.
+  const undoSecs = tk ? undoLeft({ createdAt: tk.created_at ?? "1970-01-01", startedByMe: !!tk.started_by_me, open: tk.status === "open" && !tk.ready_at,
+    added: tk.lines.some((l) => l.phone) || pend.length > 0 }, now) : 0;
+  const undoOn = undoSecs > 0;
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), undoOn ? 1000 : 30_000); return () => clearInterval(i); }, [undoOn]);
 
   useEffect(() => { if (tk?.salon_id && me) setTop(readTop(tk.salon_id, me)); }, [tk?.salon_id, me]);
   // Home "Finish · $X" opens the ticket straight on the finish question (only while it can still be finished).
@@ -232,6 +243,35 @@ export default function TechTicket({ id }: { id: string }) {
     setBusy(false);
   };
 
+  // Wrong client: undo my own Start (5 min, nothing added). The booking goes back on the calendar. Server = tech_undo_start.
+  const doUndoStart = async (): Promise<string | null> => {
+    try {
+      if (demo) setTk((x) => x && ({ ...x, status: "voided", canceled_at: new Date().toISOString(), cancel_reason: "undo_start", canceled_by: kimName() }));
+      else {
+        const r = await rpc<{ ok: boolean; reason?: string }>("tech_undo_start", { p_ticket: id });
+        if (!r?.ok) { await load(); return tc(`undoErr.${r?.reason === "late" || r?.reason === "added" || r?.reason === "closed" ? r.reason : "net"}`); }
+        await load();
+      }
+      setUndoStart(false); say(tc("undone")); return null;
+    } catch { return tc("undoErr.net"); }
+  };
+  // Only the front desk cancels: the tech asks with a reason (tech_cancel_ask). The desk gets a pop-up + a banner on the ticket.
+  const doAsk = async (reason: string, note: string): Promise<string | null> => {
+    try {
+      if (demo) {
+        const at = new Date().toISOString();
+        setTk((x) => x && ({ ...x, cancel_ask_at: at, cancel_ask_reason: reason }));
+        patchLocal(id, { cancelAsk: { at, by: kimName(), reason, note } }); // the desk's sample copy sees it too
+      }
+      else {
+        const r = await rpc<{ ok: boolean; reason?: string }>("tech_cancel_ask", { p_ticket: id, p_reason: reason, p_note: note || null });
+        if (!r?.ok) return r?.reason === "note" ? tc("errNote") : r?.reason === "closed" ? tc("undoErr.closed") : tc("askErr");
+        await load();
+      }
+      setAskCancel(false); return null;
+    } catch { return tc("askErr"); }
+  };
+
   if (err) return <main className="phone tk-phone"><div className="pbody" style={{ paddingTop: 32 }}><div className="card pad"><b>{err}</b></div></div></main>;
   if (!tk) return <main className="phone tk-phone" aria-busy="true" />;
 
@@ -275,8 +315,13 @@ export default function TechTicket({ id }: { id: string }) {
         </div>}
         {tk.status === "paid" && rebookBtn}
         {!open && tk.status !== "paid" && <div className="note" data-testid="slip-closed">
-          <b>{tk.status === "refunded" ? t("refunded") : t("voided")}</b>
+          <b>{tk.status === "refunded" ? t("refunded") : tk.canceled_by ? tc("techDone", { name: tk.canceled_by, reason: word(tk.cancel_reason) }) : tc("techDoneNoName", { reason: word(tk.cancel_reason) })}</b>
           <div className="cap">{t("locked")}</div>
+          {tk.status === "voided" && <Button block style={{ marginTop: 10 }} onClick={() => slideGo("out", () => router.push(backTo))} data-testid="canceled-home">{t(doneWord)}</Button>}
+        </div>}
+        {open && tk.cancel_ask_at && <div className="note" data-testid="ask-sent">
+          <b>{tc("askSent", { reason: word(tk.cancel_ask_reason) })}</b>
+          <div className="cap">{tc("askHelp")}</div>
         </div>}
         {ready && <div className="note" data-testid="slip-ready">
           <b>{t("readyAt", { time: hhmm(tk.ready_at!), name: tk.ready_by ?? "" })}</b>
@@ -336,6 +381,14 @@ export default function TechTicket({ id }: { id: string }) {
           </div>
           {cName.trim() !== "" && !nameOk(cName) && <p className="cap" style={{ margin: "4px 0 0" }} data-testid="custom-hint">{t("customHint")}</p>}
         </>}
+
+        {/* Wrong ticket? Far from Finish, quiet (T3). Undo my Start for 5 min; after that only the desk cancels, so I ask. */}
+        {open && !fromEarn && (undoSecs > 0 || !tk.cancel_ask_at) && <div className="tk-cancel">
+          {undoSecs > 0
+            ? <Button variant="ghost" className="ad-danger" data-testid="undo-start" onClick={() => setUndoStart(true)}>{tc("undoBtn", { left: mmss(undoSecs) })}</Button>
+            : <Button variant="ghost" className="ad-danger" data-testid="ask-cancel" onClick={() => setAskCancel(true)}>{tc("askBtn")}</Button>}
+        </div>}
+        {!fromEarn && <TicketRule />}
       </div>
       {/* Finish sits at the bottom with the running total: the one dark button on this page, and the only ping to the desk. */}
       {canEdit && mine.length > 0 && <div className="tk-bar" data-testid="tk-bar"><div className="tk-bar-in">
@@ -346,6 +399,10 @@ export default function TechTicket({ id }: { id: string }) {
         footer={<><Button disabled={busy} onClick={() => setAsking(false)} data-testid="send-no">{t("sendNo")}</Button><Button variant="primary" disabled={busy} onClick={() => void send()} data-testid="send-yes">{t("sendYes")}</Button></>}>
         <p className="cap" style={{ margin: 0 }}>{t("sendAskSub")}</p>
       </Dialog>}
+      {undoStart && <Dialog title={tc("undoTitle")} onClose={() => setUndoStart(false)} testId="undo-dlg" help={tc("undoHelp")}
+        footer={<><Button variant="primary" block className="ad-danger-yes" disabled={busy} data-testid="undo-yes" onClick={async () => { setBusy(true); const e = await doUndoStart(); setBusy(false); if (e) { setUndoStart(false); say(e); } }}>{tc("undoYes")}</Button>
+          <Button block onClick={() => setUndoStart(false)} data-testid="undo-no">{tc("keep")}</Button></>} />}
+      {askCancel && <ReasonDialog kind="ask" title={tc("askBtn")} onClose={() => setAskCancel(false)} onSend={doAsk} />}
       {dup && <Dialog title={t("dupAsk", { name: dup.name })} onClose={() => setDup(null)} testId="dup-ask"
         footer={<><Button onClick={() => setDup(null)} data-testid="dup-no">{t("dupNo")}</Button><Button variant="primary" onClick={() => void add(dup, true)} data-testid="dup-yes">{t("dupYes")}</Button></>}>
         <p className="cap" style={{ margin: 0 }}>{t("dupSub")}</p>

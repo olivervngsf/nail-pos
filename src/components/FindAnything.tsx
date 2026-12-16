@@ -41,6 +41,7 @@ function FindBox({ onClose }: { onClose: () => void }) {
 
 function Box({ who, onClose }: { who: Who; onClose: () => void }) {
   const t = useTranslations("find");
+  const tc = useTranslations("cancel");
   const f = useFormatter();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -79,7 +80,7 @@ function Box({ who, onClose }: { who: Who; onClose: () => void }) {
       for (const x of tks) {
         const tot = totals(x).total;
         const how = x.payment?.method === "cash" ? t("cash") : x.payment?.method === "pay_link" ? t("link") : t("card");
-        const sub = x.status === "open" ? t("openSince", { time: time(x.createdAt) }) : x.status === "refunded" ? `${usd(tot)} · ${t("refunded")}` : `${usd(tot)} · ${t("paidBy", { how })} · ${time(x.payment?.at ?? x.createdAt)}`;
+        const sub = x.status === "open" ? t("openSince", { time: time(x.createdAt) }) : x.status === "refunded" ? `${usd(tot)} · ${t("refunded")}` : x.status === "voided" ? tc("doneTitle") : `${usd(tot)} · ${t("paidBy", { how })} · ${time(x.payment?.at ?? x.createdAt)}`;
         out.push({ id: `t:${x.id}`, group: "things", icon: "#", label: <>{t("ticketNo", { n: x.number ?? "—" })}{x.client?.name && <> · {hi(x.client.name)}</>}</>, sub, go: () => go(withFrom(`/checkout/${x.id}`)) });
       }
       const bks = appts.filter((a) => matchesThing(q, a.client?.name) && new Date(a.end).getTime() > now - 86400000 && !["canceled", "no_show", "walked_out"].includes(a.status))

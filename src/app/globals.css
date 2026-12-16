@@ -3552,6 +3552,15 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 @media (max-width: 599px) { .bell .cal-alp { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 60px); width: auto; max-width: none; } }
 .bar:has(.bell .cal-alp) { z-index: 80; }
 
+/* ---------- Cancel a ticket (Dec 15, pick C) ---------- */
+.cx-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
+.tk-rule { margin: 0; color: var(--ink-soft); }
+.cx-note { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--fill); line-height: 1.5; }
+.ck-acts .ck-cancel { margin-left: auto; }
+.tk-cancel { display: flex; justify-content: center; margin-top: 24px; }
+.tk-phone .tk-rule { text-align: center; margin-top: 8px; }
+.rd-one.rd-ask { box-shadow: var(--shadow-lg), inset 4px 0 0 var(--red); }
+.rd-ic.rd-ic-bad { background: var(--red-text); font-weight: 600; }
 /* ---------- Activity (Dec 15, Oliver picked C: every notice in one place; desk /activity + tech tab) ---------- */
 .feed { display: flex; flex-direction: column; gap: 20px; padding-block: 8px 32px; }
 .feed-chips { display: flex; gap: 8px; flex-wrap: wrap; }

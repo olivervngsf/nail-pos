@@ -3398,7 +3398,11 @@
       "ticket_tech_ready": "Tech finished the ticket (ready for receipt)",
       "ticket_tech_reopened": "Front desk let the tech add more",
       "ticket_tech_started": "Tech started a ticket",
-      "booking_tech_time": "Tech changed the end time of their visit"
+      "booking_tech_time": "Tech changed the end time of their visit",
+      "ticket_canceled": "Ticket canceled (reason + note)",
+      "ticket_cancel_asked": "Tech asked the desk to cancel a ticket",
+      "ticket_cancel_kept": "Desk kept a ticket open (said no to cancel)",
+      "ticket_start_undone": "Tech undid a wrong Start"
     }
   },
   "picker": {
@@ -4418,5 +4422,63 @@
     "for": "for {tech}",
     "needsYou": "Needs you",
     "dayPaid": "{amt} paid"
+  },
+  "cancel": {
+    "rule": "You or the desk start and finish · Only the front desk cancels or reopens",
+    "btn": "Cancel ticket",
+    "title": "Cancel ticket {n}?",
+    "titleNew": "Cancel this ticket?",
+    "why": "Why?",
+    "r": {
+      "client_left": "Client left",
+      "other_tech": "Wants another tech",
+      "mistake": "Booked by mistake",
+      "duplicate": "Same ticket twice",
+      "other": "Other",
+      "undo_start": "Started by mistake"
+    },
+    "note": "Note for the owner",
+    "notePh": "What happened?",
+    "noteNeed": "Add a note for Other.",
+    "help": "The owner is told. The booking closes. Nothing is charged.",
+    "yes": "Yes, cancel ticket",
+    "keep": "Keep it",
+    "errMoney": "Money was already taken on this ticket. Use Refund instead.",
+    "errPaid": "This ticket is already paid. Use Refund instead.",
+    "errNote": "Add a note for Other.",
+    "errNet": "Couldn't cancel. Check the internet and try again.",
+    "doneTitle": "Ticket canceled",
+    "doneLine": "Canceled by {name} at {time}",
+    "doneLineNoName": "Canceled at {time}",
+    "askTitle": "{name} asked to cancel · {reason}",
+    "askText": "Only you can cancel it. Or keep it open.",
+    "askKeep": "Keep it open",
+    "askKeepErr": "Couldn't save. Try again.",
+    "askBtn": "Ask desk to cancel",
+    "askSent": "Asked the desk to cancel · {reason}",
+    "askSend": "Send to the desk",
+    "askHelp": "Only the front desk cancels. They see your note right away.",
+    "askErr": "Couldn't send. Check the internet and try again.",
+    "undoBtn": "Undo start · {left}",
+    "undoTitle": "Undo this start?",
+    "undoHelp": "For a wrong client. The booking goes back on the calendar.",
+    "undoYes": "Yes, undo start",
+    "undoErr": {
+      "late": "More than 5 minutes passed. Ask the desk to cancel.",
+      "added": "A service was added. Ask the desk to cancel.",
+      "closed": "This ticket is closed.",
+      "net": "Couldn't undo. Check the internet and try again."
+    },
+    "undone": "Start undone. The booking is back on the calendar.",
+    "techDone": "Canceled by {name} · {reason}",
+    "techDoneNoName": "Canceled · {reason}",
+    "popTitle": "{name} asks to cancel #{n}",
+    "popText": "{reason}",
+    "popOpen": "Open ticket",
+    "popGot": "Got it",
+    "theTech": "The tech",
+    "someone": "Someone",
+    "deskOnly": "Only the front desk can cancel a ticket.",
+    "short": "Canceled"
   }
 }

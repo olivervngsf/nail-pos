@@ -47,7 +47,8 @@ export type Ticket = {
    *  so services a tech adds from their phone (ticket slip) are never wiped by a desk save. */
   seenLineIds?: string[];
   number?: number;
-  status: "open" | "paid" | "refunded";
+  /** voided = canceled by the front desk (ticket_cancel, with a reason) or a tech's undo of a wrong Start. */
+  status: "open" | "paid" | "refunded" | "voided";
   createdAt: string;
   /** Who the ticket is for. Phone is the normal key; `id` links a client picked from Clients who has no phone; name is kept on the ticket either way. */
   client?: { id?: string; phone: string; name: string; email?: string };
@@ -68,6 +69,10 @@ export type Ticket = {
   readyBy?: string | null;
   /** The tech who tapped Start on their phone (tech_start): the desk sees who started it and when (createdAt). */
   startedBy?: string | null;
+  /** Canceled (status voided): when, who, why (CANCEL_REASONS key) + the note. Server wins. */
+  cancel?: { at: string; by: string; reason: string; note: string } | null;
+  /** A tech asked the desk to cancel (tech_cancel_ask); cleared when the desk cancels or keeps it. Server wins. */
+  cancelAsk?: { at: string; by: string; reason: string; note: string } | null;
   deviceId?: string;
   /** Practice ticket (onboarding part 5): lives on this device only, never sent to the server, so it can never
    *  show up in sales, Numbers, payouts or Close day. Thrown away when the desk leaves it. */
