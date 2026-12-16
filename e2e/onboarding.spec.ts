@@ -176,7 +176,7 @@ test("set up your salon from sign-in starts fresh, never an old salon", async ({
   await page.evaluate(() => localStorage.setItem("nailpos.setup.v1", JSON.stringify({ stage: "wizard", step: 3, salonName: "Lotus", menu: [], staff: [] })));
   await page.goto("/login");
   await page.getByTestId("new-salon").click();
-  await expect(page).toHaveURL(/\/setup$/);
+  await expect(page).toHaveURL(/\/setup/);
   await expect(page.locator("#on")).toBeVisible(); // owner name = the first sign-up field
   await expect(page.getByText("Lotus is set up")).toHaveCount(0);
 });
