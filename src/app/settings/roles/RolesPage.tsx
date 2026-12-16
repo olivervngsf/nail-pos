@@ -97,7 +97,7 @@ function Form({ a }: { a: Access }) {
     setErr(""); setBusy(true);
     try {
       load(a.demo ? clean : ((await rpc<RolePerms>("role_perms_save", { p_salon: a.salonId, p: clean })) ?? {}));
-      setToast(T("Saved", "Đã lưu")); setTimeout(() => setToast(""), 2400);
+      setToast(T("Saved", "Đã lưu"));
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
 
@@ -240,7 +240,7 @@ function Form({ a }: { a: Access }) {
         <Button variant="ghost" size="sm" disabled={busy || !Object.keys(clean).length} onClick={() => setDraft({})} data-testid="roles-reset">{T("Back to default", "Về mặc định")}</Button>
       </section>
       <SaveCheck dirty={changed} busy={busy} onSave={() => void save()} onUndo={() => setDraft(saved)} testId="roles-save" />
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

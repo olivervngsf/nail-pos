@@ -31,7 +31,7 @@ function Menu({ a, adding }: { a: Access; adding: number }) {
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
   const [toast, setToast] = useState("");
-  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2500); };
+  const say = (m: string) => { setToast(m); };
 
   const reload = () => {
     if (a.demo) { setMenu((m) => m ?? sampleInfo().services); return; }
@@ -79,7 +79,7 @@ function Menu({ a, adding }: { a: Access; adding: number }) {
           setMenu((m) => removed ? (m ?? []).filter((x) => x.id !== it.id) : (m ?? []).some((x) => x.id === it.id) ? (m ?? []).map((x) => (x.id === it.id ? it : x)) : [...(m ?? []), it]);
           setEdit(null); say(removed ? L("Removed from the menu", "Đã gỡ khỏi bảng dịch vụ") : L("Saved", "Đã lưu"));
         }} />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

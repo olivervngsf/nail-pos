@@ -73,7 +73,7 @@ export default function ClientsPage() {
   const [toast, setToast] = useState("");
   const [loadErr, setLoadErr] = useState("");
   const search = useRef<HTMLInputElement>(null);
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
+  const say = (s: string) => { setToast(s); };
   useEffect(() => { setCols(readCols(localStorage.getItem(COLS_KEY))); setSort(readSort(localStorage.getItem(SORT_KEY))); }, []);
   const saveCols = (c: Col[]) => { setCols(c); localStorage.setItem(COLS_KEY, JSON.stringify(c)); };
   const saveSort = (s: Sort) => { setSort(s); localStorage.setItem(SORT_KEY, JSON.stringify(s)); };
@@ -275,7 +275,7 @@ export default function ClientsPage() {
       {sel && p && p.id === sel && <ClientPanel key={p.id} who={who} p={p} onClose={close} reload={() => { void openOne(p.id); void load(); }} say={say}
         onPrev={at > 0 ? () => setSel(rows[at - 1].id) : undefined} onNext={at >= 0 && at < rows.length - 1 ? () => setSel(rows[at + 1].id) : undefined} />}
       {edit && <EditDrawer who={who} p={edit === "edit" ? p : null} onClose={() => setEdit(null)} onSaved={(id) => { setEdit(null); say(t("saved")); void load(); setSel(id); void openOne(id); }} />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

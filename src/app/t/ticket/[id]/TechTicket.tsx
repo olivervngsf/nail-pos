@@ -153,13 +153,10 @@ export default function TechTicket({ id }: { id: string }) {
     wasOpen.current = tk.status === "open";
   }, [tk]);
 
-  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const say = (s: string) => { setUndo(null); setToast(s); setTimeout(() => setToast(""), 2500); };
+  const say = (s: string) => { setUndo(null); setToast(s); };
   const offerUndo = (lineId: string, name: string) => {
     setToast("");
     setUndo({ id: lineId, name });
-    if (undoTimer.current) clearTimeout(undoTimer.current);
-    undoTimer.current = setTimeout(() => setUndo(null), 5000);
   };
   /** Plain words for a refused change (paid, or already sent to the front desk). */
   const why = (e: unknown) => {
@@ -353,8 +350,8 @@ export default function TechTicket({ id }: { id: string }) {
         footer={<><Button onClick={() => setDup(null)} data-testid="dup-no">{t("dupNo")}</Button><Button variant="primary" onClick={() => void add(dup, true)} data-testid="dup-yes">{t("dupYes")}</Button></>}>
         <p className="cap" style={{ margin: 0 }}>{t("dupSub")}</p>
       </Dialog>}
-      {undo && <Toast action={{ label: t("undo"), onClick: () => void removeId(undo.id) }}>{t("added", { name: undo.name })}</Toast>}
-      {toast && !undo && <Toast>{toast}</Toast>}
+      {undo && <Toast key={undo.id} onDone={() => setUndo(null)} action={{ label: t("undo"), onClick: () => void removeId(undo.id) }}>{t("added", { name: undo.name })}</Toast>}
+      {toast && !undo && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </main>
   );
 }

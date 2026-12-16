@@ -36,7 +36,7 @@ export default function Payouts() {
   const f = useFormatter();
   const when = (iso: string) => f.dateTime(new Date(iso), { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
   const [toast, setToast] = useState("");
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3500); };
+  const say = (s: string) => { setToast(s); };
 
   const lastWk = addDays(weekStart(today), -7);
   const thisMo = `${today.slice(0, 7)}-01`, lastMo = lastMonth(today);
@@ -233,7 +233,7 @@ export default function Payouts() {
           ))}
         </div>
       )}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

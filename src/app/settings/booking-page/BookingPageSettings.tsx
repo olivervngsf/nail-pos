@@ -66,7 +66,7 @@ function Settings({ desk }: { desk: Desk }) {
   const [gOpen, setGOpen] = useState(false);
   // Salon address + phone for the calendar preview (same data the booking page shows).
   const [info, setInfo] = useState<{ address: string | null; phone: string | null } | null>(null);
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 2500); };
+  const say = (s: string) => { setToast(s); };
 
   const load = useCallback(async () => {
     if (demo) { const c = demoConf(desk); setConf(c); setSlug(c.slug); setRules({ ...RULES, ...c.settings }); return; }
@@ -313,7 +313,7 @@ function Settings({ desk }: { desk: Desk }) {
           </div>
         </div>)}
       {gOpen && conf && <GoogleSetup link={url("google")} count={fromGoogle} onCopy={() => void copy(url("google"))} onClose={() => setGOpen(false)} />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </>
   );
 }

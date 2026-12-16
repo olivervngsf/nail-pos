@@ -12,6 +12,7 @@ import { SMS_ON, getDevice, isSignedIn } from "@/lib/auth";
 import { DEMO_DESK } from "@/lib/desk";
 import { useMyAlerts, type StaffAlert } from "@/lib/checkinAlerts";
 import { useAutoClose } from "@/lib/autoClose";
+import { addBell } from "@/lib/bell";
 
 // Alerts close by themselves after 8 s (Dec 15, Oliver). That is NOT "Got it": the server's seen (the desk's
 // "Kim saw it") only comes from a tap. This device just stops showing it (kept 2 days).
@@ -54,16 +55,21 @@ export default function CheckinAlerts() {
 
 function One({ a, tech, onSeen, onTimeUp }: { a: StaffAlert; tech: boolean; onSeen: () => void; onTimeUp: () => void }) {
   const t = useTranslations("checkin");
-  const hold = useAutoClose(a.id, onTimeUp);
   const who = a.clientName || t("walkIn");
   const booked = a.startAt ? new Date(a.startAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
   const mins = Math.max(0, Math.round((Date.now() - new Date(a.at).getTime()) / 60000));
   const href = tech ? `/t/schedule?open=${a.apptId}` : `/calendar?view=day&appt=${a.apptId}`;
+  const title = a.kind === "checkin_mine" ? t("mineTitle", { name: who }) : t("anyTitle", { name: who, tech: a.techName || t("anyone") });
+  // In the Bell the moment it shows (Dec 16, Oliver); timing out = hidden here only, the desk's "seen" still needs a tap.
+  useEffect(() => {
+    addBell({ id: `checkin:${a.id}`, kind: "checkin", title, sub: [a.services, booked && t("booked", { time: booked })].filter(Boolean).join(" · "), href, at: a.at });
+  }, [a.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hold = useAutoClose(a.id, onTimeUp);
   return (
     <div className="ci-one" role="status" data-testid="checkin-alert" {...hold}>
       <span className="ci-ic" aria-hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zM10 19a2 2 0 004 0" /></svg></span>
       <span className="ci-txt">
-        <b>{a.kind === "checkin_mine" ? t("mineTitle", { name: who }) : t("anyTitle", { name: who, tech: a.techName || t("anyone") })}</b>
+        <b>{title}</b>
         <span className="ci-sub">{[a.services, booked && t("booked", { time: booked }), mins ? t("ago", { n: mins }) : t("justNow")].filter(Boolean).join(" · ")}</span>
       </span>
       <span className="ci-acts">

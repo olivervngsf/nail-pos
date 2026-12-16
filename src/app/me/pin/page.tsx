@@ -34,7 +34,7 @@ export default function Page() {
     if (pin !== first) { setErr(t("pinMismatch")); setStep("one"); return; }
     try {
       if (SMS_ON) await rpc("set_my_pin", { p_salon: me.salonId, p_pin: pin });
-      setStep(""); setToast(t("pinSaved")); setTimeout(() => setToast(""), 3000);
+      setStep(""); setToast(t("pinSaved"));
     } catch (e) { setErr((e as Error).message.includes("weak") ? t("pinBad.run", { n: rules.length }) : (e as Error).message); setStep("one"); }
   };
   const canRules = isAdminRole(isDevice ? (acting?.role ?? "tech") : (me?.role ?? "tech"));
@@ -66,7 +66,7 @@ export default function Page() {
           <Button variant="ghost" onClick={() => setStep("")}>{t("cancel")}</Button>
         </section>
       )}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </MeSub>
   );
 }

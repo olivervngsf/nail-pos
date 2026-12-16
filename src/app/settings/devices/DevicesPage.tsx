@@ -96,7 +96,7 @@ function Devices({ a }: { a: Access }) {
   const [newKind, setNewKind] = useState<Kind>("front_desk");
   const [err, setErr] = useState("");
   const [toast, setToast] = useState("");
-  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 3000); };
+  const say = (m: string) => { setToast(m); };
 
   const load = useCallback(async () => {
     if (a.demo) {
@@ -188,7 +188,7 @@ function Devices({ a }: { a: Access }) {
           if (signedOut && thisOne?.id === edit.id) { forgetDevice(); setHere(null); }
           if (a.demo) setList((cur) => signedOut ? (cur ?? []).filter((x) => x.id !== edit.id) : cur); else void load();
         }} />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </>
   );
 }

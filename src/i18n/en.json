@@ -38,7 +38,11 @@
     "offlineTest": "Offline test",
     "offlineLead": "Save a test write, go offline, come back: it sends once.",
     "saveTest": "Save a test write",
-    "sent": "Sent to server: {count}"
+    "sent": "Sent to server: {count}",
+    "bell": "Alerts",
+    "bellNow": "Now",
+    "bellEarlier": "Earlier",
+    "bellEmpty": "Nothing new. Alerts that close by themselves wait here."
   },
   "checkout": {
     "title": "Checkout",

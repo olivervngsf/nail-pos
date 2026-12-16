@@ -7,7 +7,7 @@ import { ONLINE_SOURCES, SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceT
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, Drawer, LeftMenu, OfflineBanner, Swap, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Bell, Button, Drawer, LeftMenu, OfflineBanner, Swap, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { useStored } from "@/lib/useStored";
 import { useDesk, type Desk } from "@/lib/desk";
@@ -50,8 +50,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
   const day = sp.get("d") || dayKey(new Date());
   const go = useCallback((v: View, d: string) => router.replace(`/calendar?view=${v}&d=${d}`), [router]);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const say = useCallback((text: string, undo?: () => void) => { setToast({ text, undo }); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 5000); }, []);
+  const say = useCallback((text: string, undo?: () => void) => setToast({ text, undo }), []);
   const [draft, setDraft] = useState<BookDraft | null>(null);
   const [open, setOpen] = useState<string | null>(sp.get("appt")); // ?appt= = opened from a check-in alert
   const ws = useWeekStart();
@@ -81,7 +80,6 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
   const [seatFor, setSeatFor] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
-  const [alertsOpen, setAlertsOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const [walkIn, setWalkIn] = useState(false);
   useLivePull(desk.salonId, desk.mode === "live", () => void pullAppts(desk.salonId, range.from, range.to).catch(() => { /* offline: device copy */ }),
@@ -164,7 +162,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
     <div className="app cal-app">
       <LeftMenu active="Calendar" salonInitials={desk.salonName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()} me={desk.me.display_name[0]} />
       <div className="col">
-        <TopBar title={<span className="cal-top">
+        <TopBar bell={false} title={<span className="cal-top">
           <span className="cal-nav">
             <Button size="sm" variant="ghost" aria-label={t("prev")} onClick={() => step(-1)}>‹</Button>
             <Button size="sm" onClick={() => go(view, dayKey(new Date()))}>{t("today")}</Button>
@@ -179,17 +177,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
             <button type="button" className="cal-scan" onClick={() => setScanOpen(true)} aria-label={t("scanBtn")} title={t("scanBtn")} data-testid="scan-btn">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" /></svg>
               <span className="cal-scanl">{t("scanShort")}</span></button></OmniSearch>
-          <span className="cal-alertwrap">
-            <button type="button" className={`cal-alertbtn ${alerts.length ? "on" : ""}`} onClick={() => setAlertsOpen((x) => !x)} aria-expanded={alertsOpen}
-              aria-label={`${t("alerts")} ${alerts.length}`} title={t("alerts")} data-testid="alerts">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" /></svg>
-              {alerts.length > 0 && <span className="cal-acount">{alerts.length}</span>}</button>
-            {alertsOpen && <div className="cal-alp card" role="dialog" aria-label={t("alerts")}>
-              {alerts.length === 0 ? <div className="cap" style={{ padding: "8px 16px" }}>{t("noAlerts")}</div> : alerts.map((x) => (
-                <button key={x.id} type="button" className="cal-alr" onClick={() => { setAlertsOpen(false); if (x.kind === "overlap") { go("day", today); setFilter("overlap"); } else if (x.open) setOpen(x.open); else if (x.kind === "wait") go("day", today); }}>
-                  <b>{x.text}</b>{x.sub && <span className="cap">{x.sub}</span>}</button>))}
-            </div>}
-          </span>
+          <Bell live={alerts.map((x) => ({ id: x.id, text: x.text, sub: x.sub, tone: x.kind === "overlap" || x.kind === "cover" ? "bad" : x.kind === "here" ? "ok" : "watch", onClick: () => { if (x.kind === "overlap") { go("day", today); setFilter("overlap"); } else if (x.open) setOpen(x.open); else if (x.kind === "wait") go("day", today); } }))} />
           <SyncPill />
           <Button variant="primary" onClick={() => setDraft({ day, start: snap(clamp(nowMin(), H0, H1 - 60), 15), minutes: 45 })} data-testid="book-new">{t("book")} <span className="kbd cal-kbd">N</span></Button>
         </TopBar>
@@ -212,7 +200,7 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
           onLater={() => { setSeatFor(null); setDraft({ day: today, start: Math.min(20 * 60, Math.ceil((nowM + 30) / 15) * 15), minutes: a.services.reduce((x, s) => x + s.minutes, 0) || 45,
             client: { name: a.client?.name ?? "", phone: a.client?.phone ?? "" }, services: a.services, replaces: a }); }} />; })()}
       {scanOpen && <ScanDialog onCode={(x) => void handleScan(x)} onClose={() => setScanOpen(false)} />}
-      {toast && <Toast action={toast.undo ? { label: t("undo"), onClick: () => { toast.undo?.(); setToast(null); } } : undefined}>{toast.text}</Toast>}
+      {toast && <Toast key={toast.text} onDone={() => setToast(null)} action={toast.undo ? { label: t("undo"), onClick: () => { toast.undo?.(); setToast(null); } } : undefined}>{toast.text}</Toast>}
     </div>
   );
 }

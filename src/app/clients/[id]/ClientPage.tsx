@@ -31,7 +31,7 @@ export default function ClientPage({ id }: { id: string }) {
   const [edit, setEdit] = useState(false);
   const [toast, setToast] = useState("");
   const [loadErr, setLoadErr] = useState("");
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
+  const say = (s: string) => { setToast(s); };
   const load = useCallback(async () => {
     if (!who) return;
     try { setP(await getProfile(who, id)); setLoadErr(""); } catch (e) { setLoadErr(navigator.onLine ? (e as Error).message : tc("needNet")); }
@@ -66,7 +66,7 @@ export default function ClientPage({ id }: { id: string }) {
         </div>}
       </div>
       {edit && p && <EditDrawer who={who} p={p} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); say(tc("saved")); void load(); }} />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

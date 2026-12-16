@@ -48,7 +48,7 @@ export default function CloseDay() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ diff: number; tomorrow: number } | null>(null);
   const [toast, setToast] = useState("");
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3500); };
+  const say = (s: string) => { setToast(s); };
 
   const load = useCallback(async () => {
     if (!desk) return;
@@ -329,7 +329,7 @@ export default function CloseDay() {
           {sum.tips.map((r) => <div className="rl" key={r.id}><span>{r.name} · {t("tips")}</span><span>{$(r.total_cents)}</span></div>)}
         </div>
       )}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

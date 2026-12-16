@@ -39,7 +39,7 @@ function Team({ a, edit, setEdit }: { a: Access; edit: Member | null; setEdit: (
   const [sort, setSort] = useStored<TeamSort>("nailpos.teamSort", () => "role");
   const [err, setErr] = useState("");
   const [toast, setToast] = useState("");
-  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 3500); };
+  const say = (m: string) => { setToast(m); };
 
   const load = useCallback(async () => {
     if (a.demo) { setTeam((cur) => cur ?? DEMO_TEAM); return; }
@@ -144,7 +144,7 @@ function Team({ a, edit, setEdit }: { a: Access; edit: Member | null; setEdit: (
           } else say(invite ? t("team.addedInvite", { name: x.name }) : t("team.saved"));
         }}
         onChanged={(msg) => { setEdit(null); say(msg); if (!a.demo) void load(); }} />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </>
   );
 }

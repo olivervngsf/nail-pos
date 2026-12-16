@@ -103,7 +103,7 @@ function Board({ desk }: { desk: Desk }) {
   const [walkIn, setWalkIn] = useState(false);
   const [more, setMore] = useState(false);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
-  const say = (text: string, undo?: () => void) => { setToast({ text, undo }); setTimeout(() => setToast((x) => (x?.text === text ? null : x)), 4000); };
+  const say = (text: string, undo?: () => void) => setToast({ text, undo });
   const staffName = (id?: string | null) => desk.staff.find((s) => s.id === id)?.name ?? "";
   const nameOf = (c: BoardCard) => c.name || (c.walkIn ? t("walkInName") : t("noName"));
 
@@ -257,7 +257,7 @@ function Board({ desk }: { desk: Desk }) {
       {seat && <SeatDrawer desk={desk} a={seat} order={turnOrder(staff, appts, Math.floor(nowSec / 60))} onClose={() => setSeat(null)}
         say={(s, undo) => say(s, undo)} />}
       {walkIn && <WalkInDrawer desk={desk} today={day} all={appts} onClose={() => setWalkIn(false)} say={(s) => say(s)} />}
-      {toast && <Toast action={toast.undo ? { label: t("undo"), onClick: () => { toast.undo!(); setToast(null); } } : undefined}>{toast.text}</Toast>}
+      {toast && <Toast key={toast.text} onDone={() => setToast(null)} action={toast.undo ? { label: t("undo"), onClick: () => { toast.undo!(); setToast(null); } } : undefined}>{toast.text}</Toast>}
     </div>
   );
 }

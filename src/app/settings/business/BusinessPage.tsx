@@ -61,7 +61,7 @@ function Form({ a }: { a: Access }) {
     try {
       if (a.demo) { setB({ ...b, ...d, einLast4: d.ein ? d.ein.replace(/\D/g, "").slice(-4) : b.einLast4, confirmedAt: d.confirm ? new Date().toISOString() : null, missing }); setD({ ...d, ein: "" }); }
       else load(await rpc<Business>("business_save", { p_salon: a.salonId, p: { ...d, ein: d.ein.replace(/\D/g, "") } }));
-      setToast(T("Saved", "Đã lưu")); setTimeout(() => setToast(""), 2400);
+      setToast(T("Saved", "Đã lưu"));
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
 
@@ -144,7 +144,7 @@ function Form({ a }: { a: Access }) {
         {problem === "area_code" && <span className="hint err" style={{ margin: 0 }}>{T("Area code has 3 digits.", "Mã vùng có 3 số.")}</span>}
       </SettingSection>
       {edit && <SaveCheck dirty={dirty} busy={busy} disabled={!!problem} onSave={() => void save()} onUndo={() => setD(toDraft(b))} testId="biz-save" />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

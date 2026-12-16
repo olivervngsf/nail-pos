@@ -27,7 +27,7 @@ export function useAdmin(): Admin {
   const [err, setErr] = useState("");
   const [hasSalon, setHasSalon] = useState(false);
   const [toast, setToast] = useState("");
-  const say = useCallback((t: string) => { setToast(t); setTimeout(() => setToast(""), 3000); }, []);
+  const say = useCallback((t: string) => { setToast(t); }, []);
 
   const reload = useCallback(async () => {
     try {
@@ -134,7 +134,7 @@ export function AdminShell({ tab, admin, title, actions, width = "contained", ch
         <AdminAccount admin={admin} onOut={() => void out()} />
       </nav>
       <div className="col">
-        <TopBar title={<span className="ad-title">
+        <TopBar bell={false} title={<span className="ad-title">
           <span className="ad-tabs">{TABS.map((t) => <Link key={t.key} href={t.href} className={`chip${t.key === tab ? " on" : ""}`}>{t.label}{t.key === "home" && open ? ` · ${open}` : ""}</Link>)}</span>
           <span className="ad-wide">{title}</span>
         </span>}>
@@ -150,7 +150,7 @@ export function AdminShell({ tab, admin, title, actions, width = "contained", ch
           <p className="cap">Health only: totals per salon. No client names, phones or staff pay. Support access needs the owner’s OK (24h, logged).</p>
         </Page>
       </div>
-      {admin.toast && <Toast>{admin.toast}</Toast>}
+      {admin.toast && <Toast onDone={() => admin.say("")}>{admin.toast}</Toast>}
     </div>
   );
 }

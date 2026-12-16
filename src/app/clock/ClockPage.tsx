@@ -80,7 +80,7 @@ export default function ClockPage() {
           }} />
         <ClockQr salonId={desk.salonId} demo={desk.mode === "demo"} vi={lang === "vi"} />
         {desk.mode === "demo" && <div className="demo clock-demo">{t("demo")}</div>}
-        {toast && <Toast><span className="toast-ck" data-testid="clock-toast"><DrawCheck size={18} />{toast}</span></Toast>}
+        {toast && <Toast key={toast} onDone={() => setToast("")}><span className="toast-ck" data-testid="clock-toast"><DrawCheck size={18} />{toast}</span></Toast>}
       </>
     );
   }
@@ -95,7 +95,6 @@ export default function ClockPage() {
     }
     setInNow(!inNow);
     setToast(kind === "in" ? t("clockedIn", { name: who.name, time: at }) : t("clockedOut", { name: who.name, time: at }));
-    setTimeout(() => setToast(""), 3500);
   };
 
   return (
@@ -138,7 +137,7 @@ export default function ClockPage() {
           </section>
         </div>
       </div>
-      {toast && <Toast><span className="toast-ck" data-testid="clock-toast"><DrawCheck size={18} />{toast}</span></Toast>}
+      {toast && <Toast key={toast} onDone={() => setToast("")}><span className="toast-ck" data-testid="clock-toast"><DrawCheck size={18} />{toast}</span></Toast>}
     </div>
   );
 }
