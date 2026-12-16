@@ -69,6 +69,9 @@ export type Ticket = {
   /** The tech who tapped Start on their phone (tech_start): the desk sees who started it and when (createdAt). */
   startedBy?: string | null;
   deviceId?: string;
+  /** Practice ticket (onboarding part 5): lives on this device only, never sent to the server, so it can never
+   *  show up in sales, Numbers, payouts or Close day. Thrown away when the desk leaves it. */
+  practice?: boolean;
   /** Server has this exact version. */
   synced?: boolean;
   receipt?: "print" | "text" | "email" | "none";

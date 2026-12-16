@@ -377,7 +377,14 @@
     "stepDone": "Xong",
     "todayClients": "Khách hẹn hôm nay · chạm để chọn",
     "chipHere": "đã đến",
-    "usualPay": "Hay dùng nhất"
+    "usualPay": "Hay dùng nhất",
+    "practiceLine": "Dịch vụ thử",
+    "practiceTitle": "Phiếu thử.",
+    "practiceNote": "Chỉ trên máy này. Không tính vào doanh thu, lương hay Đóng ngày.",
+    "practiceCashOnly": "Phiếu thử chỉ nhận tiền mặt. Thẻ dùng được khi đã cài Stripe.",
+    "practiceDone": "Đã thử xong",
+    "practiceDoneSub": "Một lần bán tiền mặt {amount}, từ đầu đến cuối.",
+    "practiceNothing": "Không lưu gì cả. Phiếu này mất khi bạn rời trang."
   },
   "pay": {
     "title": "Trả tiền cho {salon}",
@@ -1736,7 +1743,11 @@
     "giftCard": "Thẻ quà",
     "toBankShort": "Vào ngân hàng",
     "allMatch": "✓ Mọi phiếu khớp với thanh toán.",
-    "stepOf": "Bước {n}/{total}"
+    "stepOf": "Bước {n}/{total}",
+    "firstClosedTitle": "Đã đóng ngày đầu tiên",
+    "firstClosedLine": "Tiệm đã cài xong.",
+    "firstClosedSub": "Ngày mai như thường: mở phiếu, nhận tiền, tối đóng ngày.",
+    "firstClosedGo": "Về Hôm nay"
   },
   "payouts": {
     "title": "Bảng lương",
@@ -4321,7 +4332,7 @@
     "businessNone": "Còn {n} mục trước khi nhắn tin cho khách",
     "ticket": "Phiếu đầu tiên",
     "ticketSub": "Đã trả",
-    "ticketNone": "Thử một phiếu tiền mặt $1",
+    "ticketNone": "Thử một phiếu $1",
     "close": "Đóng ngày đầu tiên",
     "closeSub": "Đã đóng ngày",
     "closeNone": "Đếm tiền két cuối ngày",
@@ -4335,7 +4346,10 @@
       "business": "Thêm thông tin kinh doanh",
       "ticket": "Làm phiếu đầu tiên",
       "close": "Đóng ngày đầu tiên"
-    }
+    },
+    "openTitle": "{salon} đã mở cửa",
+    "openSub": "Thử một phiếu tiền mặt $1 để xem tính tiền từ đầu đến cuối. Chỉ là thử: không lưu gì.",
+    "openGo": "Thử một phiếu"
   },
   "flow": {
     "backTo": "Quay lại {place}",

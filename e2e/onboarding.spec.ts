@@ -73,7 +73,7 @@ test("owner sets up a salon in 3 steps, and it survives a reload", async ({ page
   await expect(list.getByTestId("check-team")).toContainText("0 of 1 joined");
   await expect(list.getByTestId("check-payments")).toHaveAttribute("href", "/settings/payments");
   await expect(list.getByTestId("check-reader")).toHaveAttribute("href", "/settings/reader");
-  await expect(list.getByTestId("check-ticket")).toHaveAttribute("href", "/checkout?new=1");
+  await expect(list.getByTestId("check-ticket")).toHaveAttribute("href", "/checkout?practice=1&from=%2Ftoday");
   await expect(list.getByTestId("checklist-next")).toHaveCount(0);
 
   await page.reload();
