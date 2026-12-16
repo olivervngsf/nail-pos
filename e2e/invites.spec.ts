@@ -29,8 +29,15 @@ test("invite carries the facts: code only, then setup starts filled in", async (
   await page.getByRole("button", { name: /verify|sign in|continue/i }).first().click();
   await expect(page).toHaveURL(/\/setup\?from=invite/);
   await expect(page.getByTestId("from-invite")).toBeVisible();
-  await expect(page.locator("#salonName")).toHaveValue("Lotus Nails");
-  await expect(page.locator("#address")).toHaveValue(/1550 S Bascom Ave/);
+  // filled facts are quiet rows; tap one to fix it
+  await expect(page.getByTestId("fact-salonName")).toContainText("Lotus Nails");
+  await expect(page.getByTestId("fact-address")).toContainText("1550 S Bascom Ave");
+  await expect(page.getByTestId("fact-hours")).toContainText("Mon–Sat 9:00 AM–7:00 PM");
+  await page.getByTestId("fact-salonName").click();
+  await expect(page.locator("#salonName")).toBeFocused();
+  await page.locator("#salonName").fill("Lotus Nails & Spa");
+  await page.locator("#salonName").press("Enter");
+  await expect(page.getByTestId("fact-salonName")).toContainText("Lotus Nails & Spa");
   await expect(page.getByRole("button", { name: /Looks right/ })).toBeEnabled();
   expect(errors).toEqual([]);
 });
