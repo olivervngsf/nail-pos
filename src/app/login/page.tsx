@@ -74,7 +74,9 @@ export default function LoginPage() {
           </button>
         </>}
         {msg && <div className="hint err" role="alert">{msg}</div>}
-        <div className="cap">New salon? <Link href="/setup">Set up your salon</Link></div>
+        {SMS_ON
+          ? <div className="cap">New salon? <Link href="/invite" data-testid="new-salon">Enter your invite code</Link></div>
+          : <div className="cap">New salon? <Link href="/setup?new=1" data-testid="new-salon">Set up your salon</Link></div>}
         <div className="cap legal-links"><Link href="/legal/terms">Terms</Link><Link href="/legal/privacy">Privacy</Link><Link href="/legal/texts">Text messages</Link></div>
       </div>
     </main>
