@@ -61,7 +61,7 @@ test("phone checkout: Charge stays on screen, More holds the extras, cash button
 // Founder Admin on a phone: health table = one card per salon, salon page tabs scroll sideways inside their bar only.
 test("phone: admin health table + salon tabs fit the screen", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "phone only");
-  for (const url of ["/admin/salons", "/admin/salons/s-bella?tab=overview", "/admin/salons/s-bella?tab=speed", "/admin/salons/s-bella?tab=texting"]) {
+  for (const url of ["/admin/salons", "/admin/salons/s-bella?tab=overview", "/admin/salons/s-bella?tab=speed", "/admin/salons/s-bella?tab=texting", "/admin/salons/s-vy?tab=setup"]) {
     await page.goto(url);
     await expect(page.locator(".ad-main"), url).toBeVisible();
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
