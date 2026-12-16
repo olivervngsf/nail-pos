@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button, Segmented } from "@/components/kit";
 import { NEW_FOR, addNote, dueBack, isDesk, last4, phoneViewed, type Profile, type Who } from "@/lib/clients";
+import { isMasked } from "@/lib/clientContact";
 import { buildTimeline } from "@/lib/clientTimeline";
 import { dayKey } from "@/lib/booking/grid";
 import { $, initials, phone, useDate } from "./ClientParts";
@@ -54,7 +55,7 @@ export function PhoneMask({ who, p, say }: { who: Who; p: Profile; say: (s: stri
   };
   return <>
     <span data-testid="client-phone">{show ? phone(p.phone) : t("phoneMasked", { last4: last4(p.phone) })}</span>
-    {p.can_edit && <Button size="sm" className="act-sm" onClick={() => void toggle()} title={t("lockShow")} data-testid="phone-show">{show ? t("hide") : t("show")}</Button>}
+    {p.can_edit && !isMasked(p.phone) && <Button size="sm" className="act-sm" onClick={() => void toggle()} title={t("lockShow")} data-testid="phone-show">{show ? t("hide") : t("show")}</Button>}
   </>;
 }
 
