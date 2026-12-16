@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newSignupEmail, notifyTo, NOTIFY_TO_DEFAULT, cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail, waitlistCsv } from "./waitlist";
+import { statusOf, newSignupEmail, notifyTo, NOTIFY_TO_DEFAULT, cleanEmail, cleanRole, cleanSrc, cleanTechs, confirmEmail, waitlistCsv } from "./waitlist";
 
 describe("waitlist rules", () => {
   it("keeps real emails, lower case + trimmed", () => {
@@ -28,7 +28,9 @@ describe("waitlist rules", () => {
   });
   it("CSV quotes commas and says yes/no for confirmed", () => {
     const csv = waitlistCsv([{ email: "a@b.co", role: "desk", techs: "5-10", src: "ig,story", confirmed_at: null, created_at: "2026-12-16T18:00:00Z" }]);
-    expect(csv.split("\n")[1]).toBe('a@b.co,Front desk,5-10,"ig,story",no,2026-12-16');
+    expect(csv.split("\n")[1]).toBe('a@b.co,Front desk,5-10,"ig,story",no,2026-12-16,New,');
+    const two = waitlistCsv([{ email: "a@b.co", role: "owner", techs: null, src: null, status: "demo", note: "Visit Fri, 2 PM", confirmed_at: "x", created_at: "2026-12-16T18:00:00Z" }]);
+    expect(two.split("\n")[1]).toBe('a@b.co,Owner,,,yes,2026-12-16,Demo booked,"Visit Fri, 2 PM"');
   });
 });
 
@@ -43,5 +45,12 @@ describe("new signup note", () => {
     expect(m.subject).toContain("a<b>@x.com");
     expect(m.html).toContain("a&lt;b&gt;@x.com");
     expect(m.text).toContain("from ig");
+  });
+});
+
+describe("status", () => {
+  it("unknown or empty = New", () => {
+    expect(statusOf(undefined).label).toBe("New");
+    expect(statusOf("demo").label).toBe("Demo booked");
   });
 });

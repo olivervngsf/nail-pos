@@ -62,10 +62,19 @@ export function newSignupEmail(s: { email: string; role: string; src: string | n
   return { subject, text, html };
 }
 
-/** CSV for Founder Admin (email, role, techs, source, confirmed, joined). */
-export type WaitRow = { email: string; role: string; techs: string | null; src: string | null; confirmed_at: string | null; created_at: string };
+/** CSV for Founder Admin (email, role, techs, source, confirmed, joined, status, note). */
+export type WaitStatus = "new" | "contacted" | "demo" | "no_fit";
+/** Where each signup stands with us (Founder Admin → Waitlist). Tone = StatusIcon: never colour alone. */
+export const STATUSES: { value: WaitStatus; label: string; tone: "watch" | "good" | "none" }[] = [
+  { value: "new", label: "New", tone: "watch" },
+  { value: "contacted", label: "Contacted", tone: "none" },
+  { value: "demo", label: "Demo booked", tone: "good" },
+  { value: "no_fit", label: "Not a fit", tone: "none" },
+];
+export const statusOf = (v: string | null | undefined) => STATUSES.find((s) => s.value === v) ?? STATUSES[0];
+export type WaitRow = { id?: string; email: string; role: string; techs: string | null; src: string | null; status?: string; note?: string | null; confirmed_at: string | null; created_at: string };
 export function waitlistCsv(rows: WaitRow[]) {
   const q = (v: string | null) => (v == null ? "" : /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  const head = "email,role,techs,source,confirmed,joined";
-  return [head, ...rows.map((r) => [r.email, roleLabel(r.role), r.techs, r.src, r.confirmed_at ? "yes" : "no", r.created_at.slice(0, 10)].map(q).join(","))].join("\n");
+  const head = "email,role,techs,source,confirmed,joined,status,note";
+  return [head, ...rows.map((r) => [r.email, roleLabel(r.role), r.techs, r.src, r.confirmed_at ? "yes" : "no", r.created_at.slice(0, 10), statusOf(r.status).label, r.note ?? null].map(q).join(","))].join("\n");
 }
