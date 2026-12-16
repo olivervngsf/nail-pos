@@ -7,15 +7,16 @@ import { reducedMotion } from "./motion";
 
 type VT = { finished: Promise<void> };
 type Doc = Document & { startViewTransition?: (cb: () => Promise<void> | void) => VT };
-const WAIT_MS = 600; // never freeze the screen longer than this while the next page draws
+const WAIT_MS = 400; // never freeze the screen longer than this while the next page draws
 
-/** Wait until the address changed and the next page painted (or give up after WAIT_MS). */
+/** Wait until the address changed (the next page or its loading shape is on screen), or give up after WAIT_MS.
+ *  Never waits for data: the waiting shape slides in and fills in place, like an iPhone app. */
 function landed(from: string): Promise<void> {
   const t0 = performance.now();
   return new Promise((done) => {
     const look = () => {
       const moved = location.pathname + location.search !== from;
-      if ((moved && !document.querySelector(".pbody[aria-busy='true']")) || performance.now() - t0 > WAIT_MS) return requestAnimationFrame(() => done());
+      if (moved || performance.now() - t0 > WAIT_MS) return requestAnimationFrame(() => done());
       requestAnimationFrame(look);
     };
     look();
