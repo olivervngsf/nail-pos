@@ -7,12 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Toast } from "@/components/kit";
+import { Toast, EventIcon } from "@/components/kit";
 import { ding } from "@/lib/checkinAlerts";
 import { dayKey } from "@/lib/booking/grid";
 import { seenOf, techNews, type News, type Seen } from "@/lib/booking/techNews";
 import { timeOf, useMyAppts } from "./data";
 import type { TechMe } from "./tech";
+import { ALERT_MS } from "@/lib/autoClose";
 
 const MINE = "nailpos.techMine";
 /** This phone booked / changed / cancelled it itself: no news about it. */
@@ -26,7 +27,7 @@ const readSeen = (me: TechMe): Seen | null => { try { const v = localStorage.get
 export default function TechNews({ me }: { me: TechMe }) {
   const t = useTranslations("tech");
   const router = useRouter();
-  const list = useMyAppts(me, dayKey(new Date()), 14);
+  const list = useMyAppts(me, dayKey(new Date()), 14, true); // with cancelled rows, so a cancel is told too
   const [news, setNews] = useState<News[]>([]);
   const first = useRef(true);
   useEffect(() => {
@@ -39,15 +40,18 @@ export default function TechNews({ me }: { me: TechMe }) {
     try { navigator.vibrate?.(40); } catch { /* no buzz */ }
     setNews(fresh.sort((a, b) => a.appt.start.localeCompare(b.appt.start)));
   }, [list, me]);
+  // Closes by itself after 8 s (Dec 15, Oliver), slides down, and stays in Activity; the booking is on My calendar anyway.
+  const k = news[0] ? `${news[0].kind}${news[0].appt.id}${news[0].appt.start}` : null;
   if (!news.length || typeof document === "undefined") return null;
   const n = news[0]; // the soonest one first
   const time = timeOf(n.appt.start).replace(" ", "\u00a0");
   const client = n.appt.client?.name || "—";
   const msg = t(n.kind === "new" ? "newsNew" : n.kind === "moved" ? "newsMoved" : "newsCancelled", { client, time });
   return createPortal(
-    <div className="tk-news" data-testid="tech-news" key={`${n.kind}${n.appt.id}${n.appt.start}`}>
-      <Toast action={{ label: t("newsOpen"), onClick: () => { setNews([]); router.push("/t/schedule"); } }}>
-        {msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
+    <div className="tk-news" data-testid="tech-news" key={k ?? ""}>
+      <Toast ms={ALERT_MS} action={{ label: t("newsOpen"), onClick: () => { setNews([]); router.push("/t/schedule"); } }}
+        onDone={() => setNews([])}>
+        <EventIcon kind={n.kind === "cancelled" ? "cxl" : "book"} size="sm" />{msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
       </Toast>
     </div>, document.body);
 }

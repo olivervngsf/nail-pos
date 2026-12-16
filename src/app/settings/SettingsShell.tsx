@@ -353,7 +353,7 @@ export function SettingsWindow({ role, title, actions, home, back, children }: {
           <SettingsNav role={role} q={q} />
           {home ? <SettingsList role={role} q={q} /> : (
             <div className="col">
-              <TopBar title={title} back={backTo}><span className="set-bar-r">{actions}<span id={SAVE_SLOT} className="set-save-slot" /><SyncPill /></span></TopBar>
+              <TopBar bell={false} title={title} back={backTo}><span className="set-bar-r">{actions}<span id={SAVE_SLOT} className="set-save-slot" /><SyncPill /></span></TopBar>
               <OfflineBanner />
               <InWindow.Provider value>{children}</InWindow.Provider>
             </div>

@@ -11,18 +11,48 @@ import { SMS_ON, isSignedIn, myMemberships, myPhoneLast4, signOut, type Membersh
 import { IC, LangRow, PmRow, SizeRow, SUPPORT_MAIL, useMyTime } from "@/components/ProfileMenu";
 import { useLang } from "@/components/AppProviders";
 import { NavIcon, PhoneBar, SyncPill } from "@/components/kit";
+import { useFeed } from "@/lib/feed";
 import { DEMO_DESK } from "@/lib/desk";
 import { setLive } from "@/lib/checkout/store";
-import TechNews from "./TechNews";
 import { can, useRolePerms } from "@/lib/roles";
 
-export type TechMe = { salonId: string; salonName: string; id: string; name: string; role: Membership["role"]; live: boolean };
+export type TechMe = { salonId: string; salonName: string; id: string; name: string; role: Membership["role"]; live: boolean; language?: string };
+
+/** Who is on this phone, kept between tabs so a tab opens at once (Dec 16, Oliver: "going between pages took like
+ *  3 seconds"). Memory first (every tab after the first), then the device copy; the sign-in check runs quietly behind
+ *  and at most once a minute, never in the way of the screen. */
+const ME_KEY = "nailpos.techMe";
+const ME_FRESH_MS = 60_000;
+let memMe: TechMe | null = null;
+let checkedAt = 0;
+let checking: Promise<{ me?: TechMe; go?: string }> | null = null;
+const readMe = (): TechMe | null => { try { const r = localStorage.getItem(ME_KEY); return r ? (JSON.parse(r) as TechMe) : null; } catch { return null; } };
+const keepMe = (m: TechMe) => { memMe = m; try { localStorage.setItem(ME_KEY, JSON.stringify(m)); } catch { /* storage blocked */ } };
+/** Forget the copy (sign out). */
+export function forgetTechMe() { memMe = null; checkedAt = 0; try { localStorage.removeItem(ME_KEY); } catch { /* blocked */ } }
+
+function checkMe(): Promise<{ me?: TechMe; go?: string }> {
+  checking ??= (async () => {
+    try {
+      if (!(await isSignedIn())) return { go: "/login" };
+      const list = await myMemberships();
+      const m = list.find((x) => x.role === "tech") ?? list[0];
+      if (!m) return { go: "/setup" };
+      const v: TechMe = { salonId: m.salon_id, salonName: m.salon_name, id: m.membership_id, name: m.display_name, role: m.role, live: true, language: m.language ?? undefined };
+      keepMe(v); checkedAt = Date.now();
+      return { me: v };
+    } finally { checking = null; }
+  })();
+  return checking;
+}
 
 /** The signed-in person on this phone (the tech membership first). Test copy = Kim at the sample salon. */
-export function useTechMe() {
+export function useTechMe(opts?: { quiet?: boolean }) {
+  const quiet = !!opts?.quiet; // quiet = the always-on alerts: never sends anyone to sign in, never changes the language
   const router = useRouter();
   const { lang, setLang } = useLang();
-  const [me, setMe] = useState<TechMe | null>(null);
+  // Memory copy only here (empty on the first page load, so the server HTML still matches).
+  const [me, setMe] = useState<TechMe | null>(() => (SMS_ON && memMe && readMe() ? memMe : null));
   const [err, setErr] = useState("");
   useEffect(() => {
     if (!SMS_ON) {
@@ -31,17 +61,19 @@ export function useTechMe() {
       setMe({ salonId: DEMO_DESK.salonId, salonName: DEMO_DESK.salonName, id: k.id, name: k.name, role: "tech", live: false });
       return;
     }
-    void (async () => {
-      try {
-        if (!(await isSignedIn())) return router.replace("/login");
-        const list = await myMemberships();
-        const m = list.find((x) => x.role === "tech") ?? list[0];
-        if (!m) return router.replace("/setup");
-        setLive(true);
-        if (m.language && m.language !== lang) setLang(m.language);
-        setMe({ salonId: m.salon_id, salonName: m.salon_name, id: m.membership_id, name: m.display_name, role: m.role, live: true });
-      } catch (e) { setErr((e as Error).message); }
-    })();
+    const saved = readMe() ? (memMe ?? readMe()) : null;
+    if (saved) { memMe = saved; setLive(true); setMe((x) => x ?? saved); }
+    if (saved && Date.now() - checkedAt < ME_FRESH_MS) return; // checked a moment ago on another tab
+    let off = false;
+    void checkMe().then((r) => {
+      if (off) return;
+      if (r.go) { if (r.go === "/login") forgetTechMe(); if (!quiet) router.replace(r.go); return; }
+      if (!r.me) return;
+      setLive(true);
+      if (!quiet && r.me.language && r.me.language !== lang) setLang(r.me.language as typeof lang);
+      setMe((x) => (x && JSON.stringify(x) === JSON.stringify(r.me) ? x : r.me!));
+    }).catch((e) => { if (!off && !saved) setErr((e as Error).message); });
+    return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
   useSyncWeekStart(me?.salonId, !!me?.live);
@@ -51,6 +83,7 @@ export function useTechMe() {
 const TABS = [
   { href: "/t", key: "home", icon: "today" },
   { href: "/t/schedule", key: "schedule", icon: "calendar" },
+  { href: "/t/activity", key: "activity", icon: "activity" },
   { href: "/t/clients", key: "clients", icon: "clients" },
   { href: "/t/earnings", key: "earnings", icon: "closeday" },
   { href: "/t/me", key: "me", icon: "me" },
@@ -68,15 +101,17 @@ export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" |
   const t = useTranslations("tech");
   const path = usePathname();
   const clientsOn = useTechClientsOn(me);
+  const feed = useFeed(me?.salonId, true);
   return (
     <nav className="ptabs" aria-label={t("menu")}>
       {TABS.filter((x) => x.key !== "clients" || clientsOn).map((x) => {
         // Booking steps belong to the calendar (the Book tab is gone, PR 3).
         const on = x.href === "/t" ? path === "/t" : path.startsWith(x.href) || (x.key === "schedule" && path.startsWith("/t/book"));
         return (
-          <Link key={x.key} href={x.href} className={`ptab${on ? " on" : ""}`} aria-current={on ? "page" : undefined} data-testid={`tab-${x.key}`}>
+          <Link key={x.key} href={x.href} onClick={() => { tabStart = performance.now(); }} className={`ptab${on ? " on" : ""}`} aria-current={on ? "page" : undefined} data-testid={`tab-${x.key}`}>
             <NavIcon name={x.icon} />
             {t(`tab_${x.key}`)}
+            {x.key === "activity" && feed.unread > 0 && <span className="rail-badge" data-testid="activity-badge">{feed.unread > 9 ? "9+" : feed.unread}</span>}
           </Link>
         );
       })}
@@ -84,15 +119,30 @@ export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" |
   );
 }
 
+/** Speed check (Dec 16): ms from a tab tap to its page showing, kept in `window.__tabMs` (last 20) + the console. */
+let tabStart = 0;
+function useTabTiming(shown: boolean) {
+  const path = usePathname();
+  useEffect(() => {
+    if (!shown || !tabStart) return;
+    const ms = Math.round(performance.now() - tabStart);
+    tabStart = 0;
+    const w = window as unknown as { __tabMs?: { to: string; ms: number }[] };
+    (w.__tabMs ??= []).push({ to: path, ms });
+    if (w.__tabMs.length > 20) w.__tabMs.shift();
+    console.info(`[tab] ${path} ${ms} ms`);
+  }, [shown, path]);
+}
+
 /** One tab's page: top bar, body, tabs. */
 export function TechShell({ title, me, err, action, children }: { title: string; me: TechMe | null; err?: string; action?: ReactNode; children: ReactNode }) {
+  useTabTiming(!!me);
   return (
     <div className="phone tk-phone">
       <PhoneBar title={title} left={me ? <TechSheet me={me} /> : null} right={<span className="tk-bar-r"><SyncPill />{action}</span>} />
       {err ? <div className="pbody"><p className="hint err">{err}</p></div>
         : !me ? <div className="pbody" aria-busy="true" />
         : <div className="pbody in">{!me.live && <TestNote />}{children}</div>}
-      {me && <TechNews me={me} />}
       <TechTabs me={me} />
     </div>
   );
@@ -147,7 +197,7 @@ export function TechSheet({ me }: { me: TechMe }) {
               <SizeRow sub={sub} setSub={setSub} inline />
               <PmRow icon={IC.help} label={t("help")} href={SUPPORT_MAIL} />
               <div className="pm-sep" />
-              <PmRow icon={IC.out} label={t("signOut")} onClick={async () => { setOpen(false); await signOut(); router.replace("/login"); }} testid="sheet-out" />
+              <PmRow icon={IC.out} label={t("signOut")} onClick={async () => { setOpen(false); forgetTechMe(); await signOut(); router.replace("/login"); }} testid="sheet-out" />
             </div>
           </div>
         </>, document.body,

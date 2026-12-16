@@ -1,68 +1,42 @@
 import { expect, test } from "@playwright/test";
 
-// Settings → Activity log (test copy = sample day): filter by kind and person, open a row, export CSV.
-test("activity log: filter, details, export", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/settings/activity");
-  const log = page.getByTestId("act-log");
-  await expect(log).toContainText("Refund");
-  await expect(log).toContainText("Clocked in");
-  await expect(page.getByTestId("nav-activity")).toHaveAttribute("aria-current", "page");
-
-  await page.getByTestId("act-kind-clock").click();
-  await expect(log).not.toContainText("Refund");
-  await expect(log).toContainText("Clock-in refused");
-
-  await page.getByTestId("act-kind-all").click();
-  await page.getByTestId("act-person").selectOption("Kim Vo");
-  await expect(page.getByTestId("act-row")).toHaveCount(2);
-
-  await page.getByTestId("act-person").selectOption("");
-  await page.getByTestId("act-row").first().click();
-  await expect(page.getByTestId("act-detail")).toContainText("Bao Tran");
-  await expect(page.getByTestId("act-detail")).toContainText("#1291");
-  await page.keyboard.press("Escape");
-
-  const download = page.waitForEvent("download");
-  await page.getByTestId("act-csv").click();
-  expect((await download).suggestedFilename()).toMatch(/^activity-.*\.csv$/);
-  expect(errors).toEqual([]);
+// Activity (Dec 15, Oliver picked C: "an activities tab like alerts… any action, all in one place").
+// Test copy = sample list on the device; real logins read `my_activity` from the server.
+test("desk Activity: menu item with a new count, filters, opening it clears the count", async ({ page }) => {
+  await page.goto("/checkout");
+  const link = page.locator(".rail a[href='/activity']");
+  await expect(link).toBeVisible();
+  await expect(link.getByTestId("activity-badge")).toHaveText("7");
+  await link.click();
+  await expect(page.getByTestId("activity-page")).toBeVisible();
+  await expect(page.getByTestId("feed-row")).toHaveCount(7);
+  // Clearer rows: "Needs you" box on top = Trang, Ready to pay, $55.00, Charge button straight to pay.
+  const need = page.getByTestId("feed-needbox").getByTestId("feed-row");
+  await expect(need).toHaveCount(1);
+  await expect(need).toContainText("Trang");
+  await expect(need).toContainText("Ready to pay");
+  await expect(need).toContainText("$55.00");
+  await expect(need).toHaveAttribute("data-kind", "fin");
+  await expect(need.getByTestId("feed-act-charge")).toHaveAttribute("href", /\/checkout\/demo-t12\?pay=1/);
+  // Each kind has its own icon: person = checked in, ticket = finished, $ = paid, calendar = booking, ✕ = cancel, ! = owner alert.
+  await expect(page.locator("[data-testid=feed-row][data-kind=here] .ev.ev-here")).toHaveCount(1);
+  await expect(page.locator("[data-testid=feed-row][data-kind=here]").getByTestId("feed-act-seat")).toBeVisible();
+  await expect(page.locator("[data-testid=feed-row][data-kind=cxl]")).toHaveCount(1);
+  await expect(page.locator("[data-testid=feed-row][data-kind=warn]")).toHaveCount(1);
+  await page.getByTestId("feed-money").click();
+  await expect(page.getByTestId("feed-row")).toHaveCount(1);
+  // Seen after a moment: the menu count goes away.
+  await expect(link.getByTestId("activity-badge")).toHaveCount(0, { timeout: 5000 });
 });
 
-
-// Nov 26 (like Claude): tap your profile → pop-up → Settings opens as a window with the menu beside the page
-// (computer), or as a list → page (phone / upright tablet: ‹ back, search on the list); X goes back to where you were.
-test("profile pop-up opens Settings as a window; search + close", async ({ page }, info) => {
-  await page.goto("/checkout");
-  if (info.project.name === "desktop") {
-    await page.getByTestId("account-menu").click();
-    await expect(page.getByTestId("account-pop")).toContainText("Activity log");
-    await page.getByTestId("go-activity").click();
-    await expect(page).toHaveURL(/\/settings\/activity/);
-    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-    await expect(page.getByTestId("nav-activity")).toBeVisible();
-    await page.getByTestId("settings-search").fill("print");
-    await expect(page.getByTestId("nav-printer")).toBeVisible();
-    await expect(page.getByTestId("nav-team")).toHaveCount(0);
-    await page.getByTestId("settings-close").click();
-    await expect(page).toHaveURL(/\/checkout/);
-    return;
-  }
-  // phones: Settings = a list; a row opens its page; ‹ goes back to the list; X closes
-  await page.goto("/settings");
-  await expect(page.getByTestId("settings-list")).toBeVisible();
-  await expect(page.getByTestId("settings-account")).toBeVisible();
-  // "Safety + records" opens its short list, then Activity log (board: 13 rows, Running the salon rows open a list)
-  await page.getByTestId("row-safety").click();
-  await expect(page).toHaveURL(/\/settings\/more\/safety$/);
-  await page.getByTestId("row-activity").click();
-  await expect(page).toHaveURL(/\/settings\/activity/);
-  await page.getByTestId("bar-back").click();
-  await expect(page).toHaveURL(/\/settings$/);
-  await page.getByTestId("settings-search").fill("print");
-  await expect(page.getByTestId("row-printer")).toBeVisible();
-  await expect(page.getByTestId("row-team")).toHaveCount(0);
-  await page.getByTestId("settings-close").click();
-  await expect(page).toHaveURL(/\/today/);
+test("tech Activity tab: own things only, no owner alerts", async ({ page }) => {
+  await page.goto("/t");
+  await page.getByTestId("tab-activity").click();
+  await expect(page.getByTestId("activity-page")).toBeVisible();
+  await expect(page.getByTestId("feed-system")).toHaveCount(0);
+  // Trang's "you finished" folds into her paid row: 4 rows.
+  await expect(page.getByTestId("feed-row")).toHaveCount(4);
+  const here = page.locator("[data-testid=feed-row][data-kind=here]");
+  await expect(here.getByTestId("feed-act-start")).toBeVisible();
+  await expect(page.locator("[data-testid=feed-row][data-kind=paid]")).toContainText("paid 25 min after finish");
 });

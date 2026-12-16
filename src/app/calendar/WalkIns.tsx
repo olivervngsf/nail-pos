@@ -2,6 +2,7 @@
 // Walk-in waitlist + turn list (M9). Booking board Cal waitlist + Up next (D1, D6): who's waiting and for how long,
 // add a walk-in at the desk, seat with a tech (turn order shown as facts — you decide, optional reason when you skip
 // the next turn), walked out. Everything saves on the device first and syncs (outbox), so it works offline.
+import { stillInChair } from "@/lib/booking/board";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button, Chip, Drawer } from "@/components/kit";
@@ -177,6 +178,6 @@ export function walkFacts(appts: Appt[], today = dayKey(new Date())) {
     longest: Math.max(0, ...waitingNow.map((a) => waitedMin(a))),
     walkedOut: mine.filter((a) => a.status === "walked_out").length,
     avgWait: waits.length ? Math.round(waits.reduce((x, y) => x + y, 0) / waits.length) : 0,
-    inChair: appts.filter((a) => a.status === "arrived" && dayKey(new Date(a.start)) === today && new Date(a.start).getTime() <= Date.now() && new Date(a.end).getTime() > Date.now()).length,
+    inChair: appts.filter((a) => stillInChair(a) && dayKey(new Date(a.start)) === today && new Date(a.start).getTime() <= Date.now() && new Date(a.end).getTime() > Date.now()).length,
   };
 }

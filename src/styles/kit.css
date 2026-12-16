@@ -149,11 +149,13 @@ b,strong{font-weight:600} /* browsers default <b> to bold: semibold is our defau
 @keyframes lvFade{to{opacity:0}}
 @keyframes lvRight{to{opacity:0;translate:28px 0}}
 @keyframes lvDown{to{opacity:0;translate:0 20px}}
+@keyframes lvUp{to{opacity:0;translate:0 -20px}}
 @keyframes lvPop{to{opacity:0;scale:var(--pop-from)}}
 .lv{pointer-events:none!important;user-select:none}
 .lv-fade{animation:lvFade var(--t-out-slow) var(--ease-exit) forwards!important}
 .lv-right{animation:lvRight var(--t-out-slow) var(--ease-exit) forwards!important}
 .lv-down{animation:lvDown var(--t-out-slow) var(--ease-exit) forwards!important}
+.lv-up{animation:lvUp var(--t-out-slow) var(--ease-exit) forwards!important}
 .lv-pop{transform-origin:var(--origin,center);animation:lvPop var(--t-out) var(--ease-exit) forwards!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -560,3 +562,20 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
   .lr.lr-stack .lr-tr{flex-basis:100%;margin-left:0}
   .lr.lr-stack.has-lead .lr-tr{padding-left:52px}
   .lr.lr-stack .lr-tr > *{flex:1;justify-content:center}}
+
+/* ===== Event icons (Dec 15, Oliver): one picture + colour per salon event, used everywhere (kit EventIcon) =====
+   here = person standing (checked in) · fin = ticket (finished, ready to pay) · paid = $ · book = calendar + · cxl = ✕ · warn = ! owner alert */
+.ev{display:inline-grid;place-items:center;flex:none;border-radius:50%;width:36px;height:36px}
+.ev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ev-sm{width:22px;height:22px}.ev-sm svg{width:13px;height:13px;stroke-width:2.2}
+.ev-glyph{width:auto;height:auto;background:none!important;border-radius:0}.ev-glyph svg{width:15px;height:15px}
+.ev-here{background:var(--jade-soft);color:var(--jade-text)}
+.ev-fin{background:var(--st-watch);color:var(--ink)}
+.ev-paid{background:var(--ink);color:var(--paper)}
+.ev-book{background:color-mix(in srgb,var(--st-good) 12%,var(--paper));color:var(--st-good)}
+.ev-cxl{background:color-mix(in srgb,var(--red) 10%,var(--paper));color:var(--red-text)}
+.ev-warn{background:var(--orange-soft);color:var(--orange-text)}
+.ev-glyph.ev-fin{color:var(--orange-text)}.ev-glyph.ev-paid{color:var(--ink)}
+.tag .ev{width:16px;height:16px;margin:0 5px 0 -5px}.tag .ev svg{width:10px;height:10px;stroke-width:2.6}
+.toast .ev{margin-right:-2px}
+.ev-glyph+*,.ev-glyph{vertical-align:-2px}

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, LeftMenu, Segmented, OfflineBanner, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Banner, Button, LeftMenu, Segmented, OfflineBanner, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { NEW_FOR, dueBack, everyWeeks, getProfile, isDesk, last4, listClients, useWho, type ClientFilter, type ClientList, type ClientRow, type Profile } from "@/lib/clients";
 import { dayKey } from "@/lib/booking/grid";
 import { $, EditDrawer, TagChip, canEditClient, initials, useDate } from "../clients/ClientParts";
@@ -32,9 +32,10 @@ export default function ClientsTable() {
   const [p, setP] = useState<Profile | null>(null);
   const [edit, setEdit] = useState<"new" | "edit" | null>(null);
   const [toast, setToast] = useState("");
+  const [errMsg, setErrMsg] = useState("");
   const [loadErr, setLoadErr] = useState("");
-  /** keep = an error: stays until X. */
-  const say = (s: string, keep?: boolean) => { setToast(s); if (!keep) setTimeout(() => setToast((c) => (c === s ? "" : c)), 3000); };
+  /** keep = an error: a Banner that stays until X (toasts always close by themselves). */
+  const say = (s: string, keep?: boolean) => { if (keep) setErrMsg(s); else setToast(s); };
 
   const load = useCallback(async () => {
     if (!who) return;
@@ -148,7 +149,8 @@ export default function ClientsTable() {
         {desk && sel && p && p.id === sel && <ProfileDrawer p={p} onClose={() => setSel(null)} onEdit={canEditClient(who) ? () => setEdit("edit") : undefined} />}
       </div>
       {edit && <EditDrawer who={who} p={edit === "edit" ? p : null} onClose={() => setEdit(null)} onSaved={(id) => { setEdit(null); say(t("saved")); void load(); setSel(id); void openOne(id); }} />}
-      {toast && <Toast>{toast}</Toast>}
+      {errMsg && <div className="toast-err"><Banner tone="bad" title={errMsg} onClose={() => setErrMsg("")} /></div>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

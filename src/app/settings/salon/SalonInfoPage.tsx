@@ -27,7 +27,7 @@ function Info({ a }: { a: Access }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
-  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2500); };
+  const say = (m: string) => { setToast(m); };
   const load = (r: SalonInfo) => { const v = { ...r, phone: r.phone ?? "", address: r.address ?? "", hours: fullWeek(r.hours ?? []) }; setSaved(v); setS(v); };
   // Week starts on (Nov 26): Monday by default; saved on its own (week_start_save) with the same Save button.
   const [ws, setWs] = useState<WeekStart>(getWeekStart());
@@ -151,7 +151,7 @@ function Info({ a }: { a: Access }) {
       {err && <Banner tone="bad" onClose={() => setErr("")}>{err}</Banner>}
       {a.demo && <div className="demo">{L("Test version: changes stay on this screen.", "Bản thử: thay đổi chỉ ở màn hình này.")}</div>}
       <SaveCheck dirty={changed} busy={busy} disabled={!!problem} onSave={() => void save()} onUndo={() => setS(saved)} testId="si-save" />
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

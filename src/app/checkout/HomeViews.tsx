@@ -4,7 +4,7 @@
 //   Cards = one big card per ticket with a big Charge button + a tech filter. For the salon iPad.
 import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, Chip } from "@/components/kit";
+import { Avatar, Button, Chip, EventIcon } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { ticketLabel, totals, type Ticket } from "@/lib/checkout/ticket";
 import { canCharge, homeFacts, hoursMins, longestFirst, openMinutes, techCounts, techsOn, type HomeLayout } from "@/lib/checkout/home";
@@ -156,5 +156,5 @@ function StartedTag({ name, at }: { name: string; at?: string }) {
 
 function ReadyTag() {
   const t = useTranslations("checkout");
-  return <span className="tag jade co-ready" data-testid="ready-tag">{t("readyTag")}</span>;
+  return <span className="tag co-ready co-pay" data-testid="ready-tag"><EventIcon kind="fin" size="sm" />{t("readyTag")}</span>;
 }

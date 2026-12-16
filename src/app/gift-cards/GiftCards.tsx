@@ -34,7 +34,7 @@ export default function GiftCards() {
   const [codes, setCodes] = useState<{ title: string; list: string[] } | null>(null);
   const [toast, setToast] = useState("");
   const [loadErr, setLoadErr] = useState("");
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3500); };
+  const say = (s: string) => { setToast(s); };
   const demo = desk?.mode === "demo";
   const admin = desk && (demo || desk.me.role === "owner" || desk.me.role === "manager");
 
@@ -125,7 +125,7 @@ export default function GiftCards() {
         <div className="cap">{t("codesOnce")}</div>
         <div className="group gift-codes" data-testid="gift-codes">{codes.list.map((c) => <div className="row" key={c} style={{ fontFamily: "ui-monospace, Menlo, monospace", letterSpacing: ".06em" }}>{c}</div>)}</div>
       </Drawer>}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

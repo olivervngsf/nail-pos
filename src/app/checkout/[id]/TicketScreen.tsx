@@ -65,7 +65,7 @@ export default function TicketScreen({ id, pay, from = "" }: { id: string; pay?:
     if (ticket.status === "open" && blockers(ticket).length === 0 && totals(ticket).toPay > 0) setStepNow("pay");
   }, [ticket]);
   const [toast, setToast] = useState("");
-  const say = useCallback((s: string) => { setToast(s); setTimeout(() => setToast(""), 3500); }, []);
+  const say = useCallback((s: string) => { setToast(s); }, []);
   // Test copy: cards sold on a paid ticket get their money (the server does this for real salons).
   useEffect(() => { if (desk?.mode === "demo" && ticket?.status === "paid") demoSettle(ticket); }, [desk?.mode, ticket]);
 
@@ -98,7 +98,7 @@ export default function TicketScreen({ id, pay, from = "" }: { id: string; pay?:
           : step === "cash" ? <Cash desk={desk} ticket={ticket} save={save} onPart={() => setStep("pay")} />
           : <Build desk={desk} ticket={ticket} save={save} onCharge={() => setStep("pay")} />}
       </div>
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

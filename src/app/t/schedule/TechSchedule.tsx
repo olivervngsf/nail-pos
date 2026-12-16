@@ -59,7 +59,6 @@ export default function TechSchedule() {
     } catch { /* private mode */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { if (!say) return; const h = setTimeout(() => setSay(null), say.undo ? 8000 : 4000); return () => clearTimeout(h); }, [say]);
   // New booking: the shared panel opens right here at the time tapped / dragged (+ Book = the next free time).
   const [draft, setDraft] = useState<TechDraft | null>(null);
   const first = (a: Appt) => (a.client?.name || t("walkIn")).split(" ")[0];
@@ -109,7 +108,7 @@ export default function TechSchedule() {
       {open && <Details a={open} me={me} onClose={() => setOpenId(null)} />}
       {draft && me && <TechBookPanel me={me} draft={draft} onClose={() => setDraft(null)}
         onBooked={(id, name, when) => { setDraft(null); setDay(draft.day); setSay({ text: tk("booked", { name, when }), undo: () => void undoBook(id) }); }} />}
-      {say && <Toast action={say.undo ? { label: tb("undo"), onClick: say.undo } : undefined}>{say.text}</Toast>}
+      {say && <Toast key={say.text} onDone={() => setSay(null)} action={say.undo ? { label: tb("undo"), onClick: say.undo } : undefined}>{say.text}</Toast>}
     </TechShell>
   );
 }

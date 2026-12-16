@@ -35,7 +35,7 @@ export default function MePage() {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [phone, setPhone] = useState("");
   const [toast, setToast] = useState("");
-  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 3000); };
+  const say = (m: string) => { setToast(m); };
 
   useEffect(() => {
     if (!me) return;
@@ -111,7 +111,7 @@ export default function MePage() {
           <SaveCheck dirty={dirty} busy={busy} onSave={() => void saveName()} onUndo={() => setName(saved)} testId="me-save" />
         </main>
       </SettingsWindow>
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

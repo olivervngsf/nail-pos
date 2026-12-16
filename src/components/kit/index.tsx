@@ -1,6 +1,8 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
+import { EventIcon, type EventKind } from "./EventIcon";
+import { useAutoClose } from "@/lib/autoClose";
 import { createContext, Fragment, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type KeyboardEvent as RKeyboardEvent, type MouseEvent as RMouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -17,7 +19,9 @@ import { useMe } from "@/lib/me";
 import { openFind, useFindOn } from "@/lib/find";
 import { SMS_ON } from "@/lib/auth";
 import { useOpenCount } from "@/lib/checkout/store";
+import { useFeed } from "@/lib/feed";
 import { IconSwap } from "./IconSwap";
+import StatusIcon from "@/components/StatusIcon";
 import { NavIcon, type NavIconName } from "./NavIcon";
 export { NavIcon, type NavIconName } from "./NavIcon";
 
@@ -484,12 +488,22 @@ export function Banner({ tone = "warn", title, children, action, id, keep = "vis
   );
 }
 /** Quick news at the bottom (+ optional Undo). X closes it now; a new message opens it again. */
-export function Toast({ children, action }: { children: ReactNode; action?: { label: string; onClick: () => void } }) {
+/** Toasts close by themselves (Dec 15, Oliver: "show a few seconds, then slide out; never wait for a tap"):
+ *  TOAST_MS plain, UNDO_MS when there is a button (time to reach it), paused while a mouse / finger / focus is on it.
+ *  `onDone(why)` = it left ("time" = timed out, "close" = X): the screen clears its own state there, never with its own timer. */
+export const TOAST_MS = 4000;
+export const UNDO_MS = 6000;
+export function Toast({ children, action, onDone, ms }: {
+  children: ReactNode; action?: { label: string; onClick: () => void };
+  onDone?: (why: "time" | "close") => void; ms?: number;
+}) {
   const [shut, setShut] = useState(false);
   const sig = typeof children === "string" ? children : "";
   useEffect(() => setShut(false), [sig]);
+  const leave = (why: "time" | "close") => { setShut(true); onDone?.(why); };
+  const hold = useAutoClose(shut ? null : `t:${sig}`, () => leave("time"), ms ?? (action ? UNDO_MS : TOAST_MS));
   if (shut) return null;
-  return <div className="toast" role="status"><span style={{ flex: 1 }}>{children}</span>{action && <button type="button" onClick={action.onClick}>{action.label}</button>}<CloseX onClick={() => setShut(true)} /></div>;
+  return <div className="toast" role="status" data-testid="toast" {...hold}><span style={{ flex: 1 }}>{children}</span>{action && <button type="button" onClick={action.onClick}>{action.label}</button>}<CloseX onClick={() => leave("close")} /></div>;
 }
 
 /* ---------- shells ---------- */
@@ -528,8 +542,62 @@ export function Page({ width, as = "main", className, children, ...rest }: HTMLA
   const Tag = as;
   return <Tag className={`page page-${width}${className ? ` ${className}` : ""}`} data-page={width} {...rest}>{children}</Tag>;
 }
-export function TopBar({ title, fact, back, find, action, children }: {
+/** One live item the screen knows about right now (calendar overlaps, a client waiting…). */
+export type BellTone = "bad" | "watch" | "ok" | "info";
+export type BellLive = { id: string; /** An event (e.g. "here" = checked in) shows its shared icon instead of the tone mark. */ kind?: EventKind; text: ReactNode; sub?: ReactNode; tone?: BellTone; onClick?: () => void; act?: ReactNode };
+// Problems already looked at (Dec 15, Oliver: "opening the bell should clear the number"). Still listed while true;
+// only a NEW one counts again. Per tab (sessionStorage), so a fresh day starts clean.
+const BELL_SEEN = "nailpos.bellSeen";
+const bellSeen = (): Set<string> => { try { return new Set(JSON.parse(sessionStorage.getItem(BELL_SEEN) ?? "[]")); } catch { return new Set(); } };
+/** Never colour alone: the app's one StatusIcon (✕ needs you · ! watch · ✓ good); plain news = a quiet dot. */
+const BellMark = ({ tone = "info" }: { tone?: BellTone }) => (
+  <span className="bell-mk">{tone === "info" ? <span className="bell-dot" aria-hidden /> : <StatusIcon tone={tone === "ok" ? "good" : tone} />}</span>);
+/** The Bell (Dec 16): every desk top bar. "Now" = what this screen sees live (`live`); "Earlier" = alerts that left by
+ *  themselves on this device (Ready to pay, Checked in, New booking), so a missed one is never lost. Opening it = read. */
+/** Live problems on THIS screen (calendar: overlaps, cover, long waits). Everything that happened lives in Activity
+ *  (Dec 15, option C: Activity replaces the stored Bell), so the pop-up ends with a link there. */
+export function Bell({ live = [] }: { live?: BellLive[] }) {
+  const t = useTranslations("kit");
+  const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useState<Set<string>>(() => new Set());
+  useEffect(() => { setSeen(bellSeen()); }, []);
+  const box = useRef<HTMLSpanElement>(null);
+  const ids = live.map((x) => x.id).join("|");
+  useEffect(() => {
+    if (!open) return;
+    const all = new Set([...bellSeen(), ...ids.split("|").filter(Boolean)]);
+    try { sessionStorage.setItem(BELL_SEEN, JSON.stringify([...all].slice(-200))); } catch { /* private mode */ }
+    setSeen(all);
+  }, [open, ids]);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", off); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const count = live.filter((x) => !seen.has(x.id)).length;
+  return (
+    <span className="cal-alertwrap bell" ref={box}>
+      <button type="button" className={`cal-alertbtn ${count ? "on" : ""}`} onClick={() => setOpen((x) => !x)} aria-expanded={open}
+        aria-label={`${t("bell")} ${count}`} data-live={live.length} title={t("bell")} data-testid="alerts">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" /></svg>
+        {count > 0 && <span className="cal-acount" data-testid="bell-count">{count}</span>}</button>
+      {open && <div className="cal-alp card" role="dialog" aria-label={t("bell")} data-testid="bell-pop">
+        {live.length === 0 && <div className="cap bell-empty">{t("bellEmpty")}</div>}
+        {live.map((x) => (
+          <button key={x.id} type="button" className="cal-alr bell-r" onClick={() => { setOpen(false); x.onClick?.(); }}>
+            {x.kind ? <EventIcon kind={x.kind} size="sm" /> : <BellMark tone={x.tone} />}<span className="bell-t"><b>{x.text}</b>{x.sub && <span className="cap">{x.sub}</span>}</span>
+            {x.act && <span className="btn sm bell-act">{x.act}</span>}</button>))}
+        <Link href="/activity" className="btn sm bell-all" onClick={() => setOpen(false)} data-testid="bell-all">{t("bellAll")}</Link>
+      </div>}
+    </span>
+  );
+}
+export function TopBar({ title, fact, back, find, action, children, bell }: {
   title: ReactNode; fact?: ReactNode; back?: { href: string; label: ReactNode }; find?: ReactNode; action?: ReactNode; children?: ReactNode;
+  /** This screen's live problems (a list = show the Bell). Off by default: what happened lives in Activity (left menu). */
+  bell?: BellLive[] | false;
 }) {
   return (
     <header className={`bar${find ? " has-find" : ""}`}>
@@ -538,6 +606,7 @@ export function TopBar({ title, fact, back, find, action, children }: {
       <span className="title" data-testid="bar-title">{title}{fact != null && fact !== "" && <span className="bar-fact"> · {fact}</span>}</span>
       {find && <div className="bar-find">{find}</div>}
       <FindButton />
+      {Array.isArray(bell) && <Bell live={bell} />}
       {children}
       {action}
     </header>
@@ -555,6 +624,7 @@ const MENU = [
   { name: "Calendar", href: "/calendar", icon: "calendar" },
   { name: "Checkout", href: "/checkout", icon: "checkout" },
   { name: "Clients", href: "/clients", icon: "clients" },
+  { name: "Activity", href: "/activity", icon: "activity" },
   { name: "Numbers", href: "/numbers", icon: "numbers" },
   { name: "Close day", href: "/close-day", icon: "closeday" },
 ] as const;
@@ -568,6 +638,8 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
   const owner = who.me?.role === "owner" && (!who.isDevice || who.acting?.role === "owner");
   // Open tickets waiting to be charged: a count on Checkout (orange when a tech already finished one).
   const open = useOpenCount(SMS_ON ? who.me?.salonId ?? "" : undefined);
+  // Activity = every notice in one place (Dec 15, option C): dot count of what this login hasn't seen yet.
+  const feed = useFeed(who.me?.salonId, false);
   // "You are here" moves the moment you tap (filled icon + pill), not when the next page has loaded.
   const [going, setGoing] = useState<MenuItem | null>(null);
   const here = going ?? active;
@@ -581,11 +653,13 @@ export function LeftMenu({ active, salonInitials = "NP", me }: { active: MenuIte
     <nav className="rail" aria-label="Menu">
       <div className="logo">{salonInitials}</div>
       {MENU.filter((m) => m.name !== "Numbers" || owner || active === "Numbers").map((m) => (
-        <a key={m.name} href={m.href} onClick={tap(m.name)} className={cx(m.name === here && "on", (m.name === "Close day" || m.name === "Numbers") && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
+        <a key={m.name} href={m.href} onClick={tap(m.name)} className={cx(m.name === here && "on", (m.name === "Close day" || m.name === "Numbers" || m.name === "Clients") && "rail-wide")} aria-current={m.name === active ? "page" : undefined}>
           <NavIcon name={m.icon} />
           {m.name}
           {m.name === "Checkout" && open.open > 0 && <span className={cx("rail-badge", open.ready > 0 && "ready")} data-testid="open-badge"
             aria-label={`${open.open} open`}>{open.open > 9 ? "9+" : open.open}</span>}
+          {m.name === "Activity" && feed.unread > 0 && <span className="rail-badge" data-testid="activity-badge"
+            aria-label={`${feed.unread} new`}>{feed.unread > 9 ? "9+" : feed.unread}</span>}
         </a>
       ))}
       {/* phones: Close day + the profile live under More (a list page), so the bar holds 5 big targets */}
@@ -667,3 +741,4 @@ export { DateField, DatePicker, DateRangePicker, MonthPicker, type RangePreset }
 export { TimePicker, timeList, fmt12 } from "./TimePicker";
 export { IconSwap } from "./IconSwap";
 export { Swap } from "./Swap";
+export { EventIcon, EVENT_PATHS, type EventKind } from "./EventIcon";

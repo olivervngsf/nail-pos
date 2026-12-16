@@ -70,11 +70,11 @@ export default function TechEarnings() {
           </section>}
           <div className="te-print">
             <Button size="sm" data-testid="tech-print" onClick={() => void printSlips([row], me!.salonName, label).then(printer.refresh)
-              .catch((e) => { setToast((e as Error).message); setTimeout(() => setToast(""), 3500); })}>{t("printMine")}</Button>
+              .catch((e) => { setToast((e as Error).message); })}>{t("printMine")}</Button>
             <PrinterSetup p={printer} inline />
           </div>
         </>}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </TechShell>
   );
 }

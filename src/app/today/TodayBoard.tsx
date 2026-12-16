@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { sourceKind } from "@/lib/booking/sourceTag";
-import { Button, Chip, DatePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Button, Chip, DatePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page, EventIcon, type EventKind } from "@/components/kit";
 import { addDaysIso } from "@/components/kit/DatePicker";
 import { useDesk, type Desk } from "@/lib/desk";
 import { formatCents } from "@/lib/money";
@@ -19,10 +19,13 @@ import { at, dayKey, fmtMin, hm, minutesOf } from "@/lib/booking/grid";
 import { liveBoard } from "@/lib/booking/board";
 import { turnCounts, turnOrder } from "@/lib/booking/turns";
 import { STAGES, canMove, colCents, forStaff, nextStage, todayBoard, type BoardCard, type Stage } from "@/lib/booking/todayBoard";
-import { pullTickets, useTickets } from "@/lib/checkout/store";
+import { getTicket, pullTickets, useTickets } from "@/lib/checkout/store";
 import { SeatDrawer, WalkInDrawer, seatAppt, useTick } from "@/app/calendar/WalkIns";
 import { ticketFor } from "@/app/calendar/BookDrawers";
 import { useLaps } from "@/lib/liveLap";
+
+/** Same event icons as Activity + the pop-ups (kit EventIcon). In the chair has none: its blue light trace says it. */
+const STAGE_ICON: Partial<Record<Stage, EventKind>> = { booked: "book", here: "here", bill: "fin", paid: "paid" };
 
 const VIEW_KEY = "nailpos.todayView";
 const $ = (c: number) => formatCents(c);
@@ -103,7 +106,7 @@ function Board({ desk }: { desk: Desk }) {
   const [walkIn, setWalkIn] = useState(false);
   const [more, setMore] = useState(false);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
-  const say = (text: string, undo?: () => void) => { setToast({ text, undo }); setTimeout(() => setToast((x) => (x?.text === text ? null : x)), 4000); };
+  const say = (text: string, undo?: () => void) => setToast({ text, undo });
   const staffName = (id?: string | null) => desk.staff.find((s) => s.id === id)?.name ?? "";
   const nameOf = (c: BoardCard) => c.name || (c.walkIn ? t("walkInName") : t("noName"));
 
@@ -112,7 +115,7 @@ function Board({ desk }: { desk: Desk }) {
   const nowSec = nowDate.getHours() * 3600 + nowDate.getMinutes() * 60 + nowDate.getSeconds();
   const turns = turnCounts(tickets, today);
   const staff = desk.staff.filter((s) => s.role === "tech" || s.clockedIn).map((s) => ({ id: s.id, name: s.name, clockedIn: s.clockedIn, turns: turns[s.id] ?? s.turns }));
-  const rows = isToday ? liveBoard(staff, appts, nowSec) : [];
+  const rows = isToday ? liveBoard(staff, appts, nowSec, getTicket) : [];
   const free = rows.find((r) => r.state === "free");
   const soonest = rows.filter((r) => r.state === "busy" && r.secs !== null).sort((a, b) => (a.secs ?? 0) - (b.secs ?? 0))[0];
   const freeHint = free ? t("freeNow", { name: free.name }) : soonest ? t("freeIn", { name: soonest.name, ...hm(Math.max(1, Math.ceil((soonest.secs ?? 0) / 60))) }) : "";
@@ -206,7 +209,7 @@ function Board({ desk }: { desk: Desk }) {
         onDragOver={(e) => { if (target) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(s); } }}
         onDragLeave={() => setOver((o) => (o === s ? null : o))}
         onDrop={(e) => { e.preventDefault(); if (drag && target) move(drag, s); setDrag(null); setOver(null); }}>
-        <header className="tb-colh"><span>{t(`s_${s}`)}</span><span className="cap">{list.length}</span><span style={{ flex: 1 }} /><span className="cap num">{$0(colCents(list))}</span></header>
+        <header className="tb-colh">{STAGE_ICON[s] && <EventIcon kind={STAGE_ICON[s]!} size="sm" />}<span>{t(`s_${s}`)}</span><span className="cap">{list.length}</span><span style={{ flex: 1 }} /><span className="cap num">{$0(colCents(list))}</span></header>
         <ul className="tb-list">
           {shown.map(card)}
           {target && <li className="tb-drop cap" aria-hidden="true">{s === "bill" ? t("dropBill") : t("drop")}</li>}
@@ -248,7 +251,7 @@ function Board({ desk }: { desk: Desk }) {
           {STAGES.map((s) => {
             const n = forStaff(board[s], tech).length;
             return <button key={s} type="button" className={`tb-stage ${s === phoneStage ? "on" : ""} ${s === "here" && n ? "warn" : ""}`} aria-pressed={s === phoneStage}
-              onClick={() => setPhoneStage(s)} data-testid={`board-stage-${s}`}><b className="num">{n}</b><span>{t(s === "here" ? "ss_here" : `s_${s}`)}</span></button>;
+              onClick={() => setPhoneStage(s)} data-testid={`board-stage-${s}`}>{STAGE_ICON[s] && <EventIcon kind={STAGE_ICON[s]!} size="glyph" />}<b className="num">{n}</b><span>{t(s === "here" ? "ss_here" : `s_${s}`)}</span></button>;
           })}
         </nav>
         <div className="tb-phonesum cap"><span>{t(`s_${phoneStage}`)} · {$0(colCents(forStaff(board[phoneStage], tech)))}</span></div>
@@ -257,7 +260,7 @@ function Board({ desk }: { desk: Desk }) {
       {seat && <SeatDrawer desk={desk} a={seat} order={turnOrder(staff, appts, Math.floor(nowSec / 60))} onClose={() => setSeat(null)}
         say={(s, undo) => say(s, undo)} />}
       {walkIn && <WalkInDrawer desk={desk} today={day} all={appts} onClose={() => setWalkIn(false)} say={(s) => say(s)} />}
-      {toast && <Toast action={toast.undo ? { label: t("undo"), onClick: () => { toast.undo!(); setToast(null); } } : undefined}>{toast.text}</Toast>}
+      {toast && <Toast key={toast.text} onDone={() => setToast(null)} action={toast.undo ? { label: t("undo"), onClick: () => { toast.undo!(); setToast(null); } } : undefined}>{toast.text}</Toast>}
     </div>
   );
 }

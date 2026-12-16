@@ -42,3 +42,16 @@ test("tech app: home, my schedule (day, week, details), earnings, me (language) 
   await expect(page.getByTestId("bk-stepper")).toBeVisible();
   await expect(page.getByTestId("tab-schedule")).toHaveAttribute("aria-current", "page");
 });
+
+test("tabs switch at once: each tab shows its page without a blank wait (Oliver, Dec 16)", async ({ page }) => {
+  await page.goto("/t");
+  await expect(page.locator(".pbody.in")).toBeVisible();
+  for (const k of ["schedule", "activity", "earnings", "me", "home"]) {
+    await page.getByTestId(`tab-${k}`).click();
+    await expect(page.locator(`[data-testid=tab-${k}].on`)).toBeVisible();
+    await expect(page.locator(".pbody.in")).toBeVisible();
+  }
+  const times = await page.evaluate(() => (window as unknown as { __tabMs?: { ms: number }[] }).__tabMs ?? []);
+  expect(times.length).toBe(5);
+  for (const t of times) expect(t.ms).toBeLessThan(1000);
+});

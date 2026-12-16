@@ -16,7 +16,7 @@ import { applyPrefill, type InviteFacts } from "@/lib/onboarding/prefill";
 import { dropQueued } from "@/lib/offline/outbox";
 import { queueSave, withIds } from "./sync";
 import { importMenu, shrinkPhoto } from "./menuImport";
-import { Banner, DataTable, Dialog, ListCard, ListRow, Segmented, SyncPill, TimePicker, useSyncState, type DtCol } from "@/components/kit";
+import { Banner, DataTable, Dialog, ListCard, ListRow, Segmented, SyncPill, TimePicker, Toast, useSyncState, type DtCol } from "@/components/kit";
 import { useLang } from "@/components/AppProviders";
 import { useStored } from "@/lib/useStored";
 import { addressOk, parseAddress } from "@/lib/stripe/address";
@@ -35,12 +35,7 @@ export default function SetupWizard() {
   const [s, setS, { ready, reset }] = useStored<SetupState>(SETUP_KEY, initialSetup);
   const set: Set = (fn) => setS((prev) => fn(prev));
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const say = (text: string, undo?: () => void) => {
-    setToast({ text, undo });
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast(null), 3500);
-  };
+  const say = (text: string, undo?: () => void) => setToast({ text, undo });
 
   // Stable ids for the database, and skip sign-in when this device is already signed in.
   useEffect(() => {
@@ -251,12 +246,8 @@ function Wizard({ s, set, say, toast, setToast, reset }: WizProps) {
           {body}
         </div>
       </div>
-      {toast && (
-        <div className="toast" role="status">
-          <span style={{ flex: 1 }}>{toast.text}</span>
-          {toast.undo && <button type="button" onClick={() => { toast.undo?.(); setToast(null); }}>{t("undo")}</button>}
-        </div>
-      )}
+      {toast && <Toast key={toast.text} onDone={() => setToast(null)}
+        action={toast.undo ? { label: t("undo"), onClick: () => { toast.undo?.(); setToast(null); } } : undefined}>{toast.text}</Toast>}
       {askReset && (
         <Dialog title={t("reset.title")} onClose={() => setAskReset(false)} footer={<>
           <button type="button" className="btn" onClick={() => setAskReset(false)}>{t("reset.keep")}</button>

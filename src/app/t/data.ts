@@ -38,20 +38,24 @@ export async function undoTechBooking(me: TechMe | null, id: string) {
 }
 
 /** My bookings from `fromDay` for `days` days (YYYY-MM-DD), newest server copy merged in. */
-export function useMyAppts(me: TechMe | null, fromDay: string, days: number) {
+/** `withGone` keeps cancelled / no-show rows (the alerts need them to say "cancelled"); screens leave it off. */
+export function useMyAppts(me: TechMe | null, fromDay: string, days: number, withGone = false) {
   const from = useMemo(() => at(fromDay, 0), [fromDay]);
   const to = useMemo(() => at(dayKey(addDays(new Date(`${fromDay}T12:00:00`), days)), 0), [fromDay, days]);
   const all = useAppts(me?.salonId ?? "", from, to);
   // Live: the desk moving, changing or charging one of my bookings reaches the phone within a second.
   useLivePull(me?.salonId, !!me?.live, () => { if (me) void pullMyAppts(me.salonId, from, to, me.id).catch(() => { /* offline: device copy */ }); },
     ["appointments", "tickets", "payments"]);
-  return useMemo(() => all.filter((a) => a.staffId === me?.id && !["canceled", "no_show", "walked_out"].includes(a.status)), [all, me]);
+  return useMemo(() => all.filter((a) => a.staffId === me?.id && (withGone || !["canceled", "no_show", "walked_out"].includes(a.status))), [all, me, withGone]);
 }
 
 /** My own money for any dates (Dec 14, tech phone 5/5). Test copy = the sample slip scaled to the days picked. */
+/** Last answer per person + dates, kept while the app is open: going back to a tab shows it at once, then refreshes. */
+const earnMem = new Map<string, PayoutRow | null>();
 export function useMyEarnings(me: TechMe | null, r: EarnRange) {
-  const [row, setRow] = useState<PayoutRow | null | undefined>(undefined);
   const { from, to } = r;
+  const key = me?.live ? `${me.salonId}|${me.id}|${from}|${to}` : "";
+  const [row, setRow] = useState<PayoutRow | null | undefined>(() => (key && earnMem.has(key) ? earnMem.get(key) : undefined));
   useEffect(() => {
     if (!me) return;
     if (!me.live) {
@@ -66,8 +70,13 @@ export function useMyEarnings(me: TechMe | null, r: EarnRange) {
         tip_fee_cents: 0, total_cents: total, check_cents: check, cash_cents: total - check, minutes: base.minutes * days, lines });
       return;
     }
-    setRow(undefined);
-    void rpc<PayoutRow | null>("my_earnings", { p_salon: me.salonId, p_from: from, p_to: to }).then((x) => setRow(x ? nums(x) : null)).catch(() => setRow(null));
+    const k = `${me.salonId}|${me.id}|${from}|${to}`;
+    setRow(earnMem.has(k) ? earnMem.get(k) : undefined); // known dates: show the last answer, no blank box
+    let off = false;
+    void rpc<PayoutRow | null>("my_earnings", { p_salon: me.salonId, p_from: from, p_to: to })
+      .then((x) => { const v = x ? nums(x) : null; earnMem.set(k, v); if (!off) setRow(v); })
+      .catch(() => { if (!off) setRow((v) => (v === undefined ? null : v)); });
+    return () => { off = true; };
   }, [me, from, to]);
   return row;
 }
@@ -138,6 +147,8 @@ export function useMyClients(me: TechMe | null, q: string) {
       return;
     }
     const key = `nailpos.myClients.${me.salonId}`;
+    // No search yet: the device copy first (the tab opens at once), the server's answer replaces it.
+    if (!q.trim()) try { const c = localStorage.getItem(key); if (c) setList((x) => x ?? JSON.parse(c)); } catch { /* blocked */ }
     let gone = false;
     const t = setTimeout(() => {
       rpc<MyClient[]>("my_clients", { p_salon: me.salonId, p_q: q.trim() })
