@@ -805,6 +805,8 @@
     "clearAll": "Bỏ hết lọc"
   },
   "calendar": {
+    "bellFix": "Sửa",
+    "bellOpen": "Mở",
     "prev": "Trước",
     "next": "Kế tiếp",
     "today": "Hôm nay",
@@ -4322,6 +4324,12 @@
     }
   },
   "feed": {
+    "afterFinish": "trả {n} phút sau khi xong",
+    "act_charge": "Tính tiền",
+    "act_seat": "Xếp chỗ",
+    "act_start": "Bắt đầu",
+    "act_open": "Mở",
+    "act_receipt": "Hóa đơn",
     "title": "Hoạt động",
     "fact": "30 ngày qua",
     "filter": "Hiện",
@@ -4358,6 +4366,17 @@
     "emptyTitle": "Chưa có gì",
     "empty": "Phiếu xong, khách đến, lịch hẹn và thanh toán sẽ hiện ở đây.",
     "openCalendar": "Mở lịch",
-    "seeAll": "Xem tất cả hoạt động"
+    "seeAll": "Xem tất cả hoạt động",
+    "w_fin": "Xong",
+    "w_here": "Đã đến",
+    "w_book": "Lịch mới",
+    "w_cxl": "Đã hủy",
+    "w_refund": "Đã hoàn tiền",
+    "w_alert": "Cảnh báo",
+    "youFinished": "bạn làm xong",
+    "techFinished": "{tech} làm xong",
+    "for": "cho {tech}",
+    "needsYou": "Cần bạn",
+    "dayPaid": "Đã thu {amt}"
   }
 }

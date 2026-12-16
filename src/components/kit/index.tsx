@@ -1,6 +1,7 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
+import { EventIcon, type EventKind } from "./EventIcon";
 import { useAutoClose } from "@/lib/autoClose";
 import { createContext, Fragment, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type KeyboardEvent as RKeyboardEvent, type MouseEvent as RMouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -543,7 +544,11 @@ export function Page({ width, as = "main", className, children, ...rest }: HTMLA
 }
 /** One live item the screen knows about right now (calendar overlaps, a client waiting…). */
 export type BellTone = "bad" | "watch" | "ok" | "info";
-export type BellLive = { id: string; text: ReactNode; sub?: ReactNode; tone?: BellTone; onClick?: () => void };
+export type BellLive = { id: string; /** An event (e.g. "here" = checked in) shows its shared icon instead of the tone mark. */ kind?: EventKind; text: ReactNode; sub?: ReactNode; tone?: BellTone; onClick?: () => void; act?: ReactNode };
+// Problems already looked at (Dec 15, Oliver: "opening the bell should clear the number"). Still listed while true;
+// only a NEW one counts again. Per tab (sessionStorage), so a fresh day starts clean.
+const BELL_SEEN = "nailpos.bellSeen";
+const bellSeen = (): Set<string> => { try { return new Set(JSON.parse(sessionStorage.getItem(BELL_SEEN) ?? "[]")); } catch { return new Set(); } };
 /** Never colour alone: the app's one StatusIcon (✕ needs you · ! watch · ✓ good); plain news = a quiet dot. */
 const BellMark = ({ tone = "info" }: { tone?: BellTone }) => (
   <span className="bell-mk">{tone === "info" ? <span className="bell-dot" aria-hidden /> : <StatusIcon tone={tone === "ok" ? "good" : tone} />}</span>);
@@ -554,7 +559,16 @@ const BellMark = ({ tone = "info" }: { tone?: BellTone }) => (
 export function Bell({ live = [] }: { live?: BellLive[] }) {
   const t = useTranslations("kit");
   const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useState<Set<string>>(() => new Set());
+  useEffect(() => { setSeen(bellSeen()); }, []);
   const box = useRef<HTMLSpanElement>(null);
+  const ids = live.map((x) => x.id).join("|");
+  useEffect(() => {
+    if (!open) return;
+    const all = new Set([...bellSeen(), ...ids.split("|").filter(Boolean)]);
+    try { sessionStorage.setItem(BELL_SEEN, JSON.stringify([...all].slice(-200))); } catch { /* private mode */ }
+    setSeen(all);
+  }, [open, ids]);
   useEffect(() => {
     if (!open) return;
     const off = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
@@ -562,18 +576,19 @@ export function Bell({ live = [] }: { live?: BellLive[] }) {
     document.addEventListener("mousedown", off); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", esc); };
   }, [open]);
-  const count = live.length;
+  const count = live.filter((x) => !seen.has(x.id)).length;
   return (
     <span className="cal-alertwrap bell" ref={box}>
       <button type="button" className={`cal-alertbtn ${count ? "on" : ""}`} onClick={() => setOpen((x) => !x)} aria-expanded={open}
-        aria-label={`${t("bell")} ${count}`} title={t("bell")} data-testid="alerts">
+        aria-label={`${t("bell")} ${count}`} data-live={live.length} title={t("bell")} data-testid="alerts">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" /></svg>
         {count > 0 && <span className="cal-acount" data-testid="bell-count">{count}</span>}</button>
       {open && <div className="cal-alp card" role="dialog" aria-label={t("bell")} data-testid="bell-pop">
         {live.length === 0 && <div className="cap bell-empty">{t("bellEmpty")}</div>}
         {live.map((x) => (
           <button key={x.id} type="button" className="cal-alr bell-r" onClick={() => { setOpen(false); x.onClick?.(); }}>
-            <BellMark tone={x.tone} /><span className="bell-t"><b>{x.text}</b>{x.sub && <span className="cap">{x.sub}</span>}</span></button>))}
+            {x.kind ? <EventIcon kind={x.kind} size="sm" /> : <BellMark tone={x.tone} />}<span className="bell-t"><b>{x.text}</b>{x.sub && <span className="cap">{x.sub}</span>}</span>
+            {x.act && <span className="btn sm bell-act">{x.act}</span>}</button>))}
         <Link href="/activity" className="btn sm bell-all" onClick={() => setOpen(false)} data-testid="bell-all">{t("bellAll")}</Link>
       </div>}
     </span>
@@ -726,3 +741,4 @@ export { DateField, DatePicker, DateRangePicker, MonthPicker, type RangePreset }
 export { TimePicker, timeList, fmt12 } from "./TimePicker";
 export { IconSwap } from "./IconSwap";
 export { Swap } from "./Swap";
+export { EventIcon, EVENT_PATHS, type EventKind } from "./EventIcon";

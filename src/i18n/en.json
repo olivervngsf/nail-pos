@@ -805,6 +805,8 @@
     "clearAll": "Clear filters"
   },
   "calendar": {
+    "bellFix": "Fix",
+    "bellOpen": "Open",
     "prev": "Previous",
     "next": "Next up",
     "today": "Today",
@@ -4322,6 +4324,12 @@
     }
   },
   "feed": {
+    "afterFinish": "paid {n} min after finish",
+    "act_charge": "Charge",
+    "act_seat": "Seat",
+    "act_start": "Start",
+    "act_open": "Open",
+    "act_receipt": "Receipt",
     "title": "Activity",
     "fact": "Last 30 days",
     "filter": "Show",
@@ -4358,6 +4366,17 @@
     "emptyTitle": "Nothing here yet",
     "empty": "Finished tickets, check-ins, bookings and payments show up here.",
     "openCalendar": "Open calendar",
-    "seeAll": "See all activity"
+    "seeAll": "See all activity",
+    "w_fin": "Finished",
+    "w_here": "Checked in",
+    "w_book": "New booking",
+    "w_cxl": "Cancelled",
+    "w_refund": "Refunded",
+    "w_alert": "Alert",
+    "youFinished": "you finished",
+    "techFinished": "{tech} finished",
+    "for": "for {tech}",
+    "needsYou": "Needs you",
+    "dayPaid": "{amt} paid"
   }
 }

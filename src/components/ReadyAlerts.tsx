@@ -11,7 +11,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/kit";
+import { Button, EventIcon } from "@/components/kit";
 import { SMS_ON, rpc } from "@/lib/auth";
 import { ding } from "@/lib/checkinAlerts";
 import { getTicket, patchLocal, useTickets } from "@/lib/checkout/store";
@@ -96,7 +96,7 @@ function One({ r, onGot, onCharge }: { r: ReadyRow; onGot: () => void; onCharge:
   const hold = useAutoClose(keyOf(r), onGot);
   return (
     <div className="rd-one" role="status" data-testid="ready-alert" {...hold}>
-      <span className="rd-ic" aria-hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
+      <EventIcon kind="fin" />
       <span className="rd-txt">
         <b>{title}</b>
         <span className="cap">{[r.number ? t("ticket", { n: r.number }) : "", time].filter(Boolean).join(" · ")}</span>
