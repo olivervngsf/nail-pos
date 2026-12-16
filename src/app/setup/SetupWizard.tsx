@@ -435,7 +435,7 @@ const Services: StepView = ({ s, set, say, next, t }) => {
         title={t("menu.fromTip")} onClick={() => upd(i, { priceFrom: !m.priceFrom })}>+</button>
     );
     return [{ label: t("next.team", { n: kept }), need: kept === 0 ? t("need.service") : undefined, onNext: next, title: t("menu.checkTitle") }, <>
-      <p className="sset-lead" style={{ margin: 0 }}>{look ? t("menu.keptLook", { n: kept, look }) : t("menu.keptOk", { n: kept })} {t("menu.checkHelp")}</p>
+      <p className="sset-lead" style={{ margin: 0 }}><b style={{ fontWeight: 500 }}>{look ? t("menu.keptLook", { n: kept, look }) : t("menu.keptOk", { n: kept })}</b><br />{t("menu.checkHelp")}</p>
       {/* Computers + tablets: one table. Phones: one row per service (no table cut off at the side). */}
       <div className="group svc-wide" style={{ overflow: "auto", maxHeight: "55dvh" }}>
         <DataTable<Service> className="dt-flat dt-sm svc-dt" rows={s.menu} rowKey={(m) => m.id ?? `i${s.menu.indexOf(m)}`}
