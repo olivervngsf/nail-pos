@@ -12,7 +12,7 @@ import PhoneCodeLogin from "@/components/PhoneCodeLogin";
 import SetupChecklist from "@/components/SetupChecklist";
 import { factsFromSetup } from "@/lib/onboarding/checklist";
 import { SMS_ON, amPlatformAdmin, homeFor, isSignedIn, myMemberships, rpc } from "@/lib/auth";
-import { applyPrefill, type InviteFacts } from "@/lib/onboarding/prefill";
+import { applyAdminPrefill, applyPrefill, type InviteFacts } from "@/lib/onboarding/prefill";
 import { dropQueued } from "@/lib/offline/outbox";
 import { queueSave, withIds } from "./sync";
 import { importMenu, shrinkPhoto } from "./menuImport";
@@ -93,16 +93,19 @@ export default function SetupWizard() {
         const { state, filled } = applyPrefill(p, facts);
         const staff = state.staff.map((m) => (m.role === "Owner" && (!m.name.trim() || m.name === "Owner")
           ? { ...m, name: state.ownerName || m.name, phone: m.phone || state.ownerPhone } : m));
-        return { ...state, staff, fromInvite: filled };
+        // Part 5: hours, menu + team Founder Admin filled before the invite.
+        const admin = applyAdminPrefill({ ...state, staff }, facts);
+        return { ...admin.state, fromInvite: [...filled, ...admin.filled] };
       });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, s.stage, s.salonId, noInvite]);
   // Save to the database (through the offline queue) every time the step changes.
   useEffect(() => {
-    if (ready && s.stage === "wizard" && !noInvite) queueSave(withIds(s));
+    // Wait for what PolishOS filled in first: an early save would replace the admin's hours, menu + team with the defaults.
+    if (ready && s.stage === "wizard" && !noInvite && s.fromInvite) queueSave(withIds(s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, s.stage, s.step, s.salonId, noInvite]);
+  }, [ready, s.stage, s.step, s.salonId, noInvite, !!s.fromInvite]);
 
   if (!ready) return <div className="wiz" aria-busy="true" />;
   if (s.stage !== "wizard") return <SignIn s={s} set={set} />;

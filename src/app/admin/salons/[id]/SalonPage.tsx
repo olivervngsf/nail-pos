@@ -17,14 +17,15 @@ import StatusIcon from "@/components/StatusIcon";
 import { deviceState } from "@/lib/devices";
 import { AdminShell, useAdmin, type Admin } from "../../shell";
 import { CheckIn, TAB_OF } from "../SalonsPage";
+import SetupTab from "./SetupTab";
 
 const $0 = (c: number) => formatCents(Math.round(c / 100) * 100).replace(/\.00$/, "");
 const stamp = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-const TABS = ["overview", "stripe", "devices", "speed", "checkins", "plan", "texting", "activity"] as const;
+const TABS = ["overview", "setup", "stripe", "devices", "speed", "checkins", "plan", "texting", "activity"] as const;
 type TabKey = (typeof TABS)[number];
-const TAB_LABEL: Record<TabKey, string> = { overview: "Overview", stripe: "Stripe", devices: "Devices", speed: "Speed", checkins: "Check-ins", plan: "Plan", texting: "Texting", activity: "Activity" };
+const TAB_LABEL: Record<TabKey, string> = { overview: "Overview", setup: "Setup", stripe: "Stripe", devices: "Devices", speed: "Speed", checkins: "Check-ins", plan: "Plan", texting: "Texting", activity: "Activity" };
 const COL_OF: Partial<Record<TabKey, Column>> = { stripe: "stripe", devices: "devices", speed: "speed", checkins: "talks", plan: "bills", texting: "texting" };
 
 export default function SalonPage({ id }: { id: string }) {
@@ -212,6 +213,7 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
         </section>
       )}
 
+      {tab === "setup" && <SetupTab s={s} admin={admin} />}
       {tab === "texting" && <TextingTab s={s} sig={sig.d} admin={admin} tone={row.cells.texting.tone} word={row.cells.texting.word} />}
 
       {tab === "activity" && <ActivityLog d={d} />}

@@ -3591,3 +3591,29 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 .ckp-card .btn { margin-top: 8px; }
 .cd-first { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 420px; text-align: center; line-height: var(--lh); }
 @media (max-width: 599px) { .sc-open .btn { align-self: stretch; justify-content: center; } }
+
+/* ---------- Onboarding part 5 (Dec 16): Founder Admin fills setup before the invite (admin salon page → Setup) ---------- */
+.su-card { display: flex; flex-direction: column; gap: 24px; }
+.su-read > .btn { align-self: flex-start; }
+.su-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.su-state { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; font-size: 14px; white-space: nowrap; }
+.su-body { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+.su-part { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.su-h { margin: 0; font-size: 15px; font-weight: 600; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.su-h .cap { font-weight: 400; }
+.su-hours { display: flex; flex-direction: column; gap: 6px; }
+.su-day { display: flex; gap: 12px; align-items: center; min-height: 44px; flex-wrap: wrap; }
+.su-day.off .su-dname { color: var(--ink-soft); }
+.su-dname { width: 40px; font-weight: 500; }
+.su-times { display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
+@media (max-width: 599px) { .su-day { display: grid; grid-template-columns: 40px auto; row-gap: 6px; } .su-day .su-times, .su-day > .cap { grid-column: 1 / -1; } }
+.su-read { display: flex; flex-direction: column; gap: 8px; }
+.su-read-row { display: flex; gap: 8px; }
+.su-read-row .inp { flex: 1; min-width: 0; }
+.su-add { display: flex; flex-direction: column; gap: 12px; max-width: 520px; }
+@media (max-width: 599px) {
+  .su-read-row { flex-direction: column; }
+  .su-read-row .inp { flex: none; }
+  .su-hours { gap: 16px; }
+  .su-head .btn.primary { width: 100%; }
+}
