@@ -40,6 +40,10 @@ export default function SetupWizard() {
   // Stable ids for the database, and skip sign-in when this device is already signed in.
   useEffect(() => {
     if (!ready) return;
+    // "Set up your salon" from sign-in (?new=1) = a fresh start, never the salon this browser set up before (Dec 16, Oliver saw "Lotus is set up").
+    if (new URLSearchParams(location.search).get("new") === "1" && s.stage === "wizard") { setS(withIds(initialSetup())); router.replace("/setup"); return; }
+    // Real sign-in: the device copy belongs to whoever was signed in. Signed out now = start over at sign-in.
+    if (SMS_ON && s.stage === "wizard") void isSignedIn().then((yes) => { if (!yes) setS(withIds(initialSetup())); });
     // A device that was halfway through the old 10-step setup: steps 4–9 are Settings now, so it lands on "set up".
     if (s.step > DONE) setS((p) => ({ ...p, step: DONE }));
     if (!s.salonId || s.menu.some((m) => !m.id) || s.staff.some((p) => !p.id)) setS((p) => withIds(p));

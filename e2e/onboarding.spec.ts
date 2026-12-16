@@ -169,3 +169,14 @@ test("menu check on a phone = one row per service, nothing scrolls sideways", as
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(wide).toBeLessThanOrEqual(1);
 });
+
+// Dec 16, Oliver: "Set up your salon" on sign-in opened "Lotus is set up" (this browser's old setup copy).
+test("set up your salon from sign-in starts fresh, never an old salon", async ({ page }) => {
+  await page.goto("/setup");
+  await page.evaluate(() => localStorage.setItem("nailpos.setup.v1", JSON.stringify({ stage: "wizard", step: 3, salonName: "Lotus", menu: [], staff: [] })));
+  await page.goto("/login");
+  await page.getByTestId("new-salon").click();
+  await expect(page).toHaveURL(/\/setup/);
+  await expect(page.locator("#on")).toBeVisible(); // owner name = the first sign-up field
+  await expect(page.getByText("Lotus is set up")).toHaveCount(0);
+});

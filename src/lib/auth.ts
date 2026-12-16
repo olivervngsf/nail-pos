@@ -305,6 +305,7 @@ export async function signOut() {
   try {
     localStorage.removeItem("nailpos.acting");
     localStorage.removeItem("nailpos.techMe"); // tech phone's "who am I" copy (src/app/t/tech.tsx)
+    localStorage.removeItem("nailpos.setup.v1"); // setup wizard copy (src/app/setup/state.ts SETUP_KEY): never shown to the next person
   } catch {
     /* ignore */
   }
