@@ -117,7 +117,7 @@ export default function WaitlistPage() {
       <div className="wl-in">
         <header className="wl-bar">
           <span className="wl-logo"><i aria-hidden="true" />PolishOS</span>
-          <span className="wl-tiny">Made by salon people</span>
+          <Link className="wl-signin" href="/login" data-testid="wl-signin">Sign in</Link>
         </header>
 
         {token && <Confirm token={token} />}

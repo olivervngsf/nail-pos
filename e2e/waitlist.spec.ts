@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 // Test copy (no Supabase env): the route answers ok + demo, nothing is saved. Runs on desktop + phone.
+test("waitlist has a Sign in link to /login", async ({ page }) => {
+  await page.goto("/waitlist");
+  await expect(page.getByTestId("wl-signin")).toHaveAttribute("href", "/login");
+});
+
 test("waitlist: bad email says why, join shows on the list + techs question, no sideways scroll", async ({ page }) => {
   await page.goto("/waitlist?src=instagram");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("made by salon people");
