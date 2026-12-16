@@ -43,7 +43,7 @@ function BillingView({ a }: { a: Access }) {
   const [err, setErr] = useState("");
   const [cancel, setCancel] = useState(false);
   const [toast, setToast] = useState("");
-  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2500); };
+  const say = (m: string) => { setToast(m); };
   const dis = !a.owner || !!busy;
   // Text battery = the salon's text credit (one balance, shared with the menu ring + Texting & credit).
   const { credit, add } = useCredit(a.demo ? undefined : a.salonId);
@@ -184,7 +184,7 @@ function BillingView({ a }: { a: Access }) {
           <ul className="bill-list"><li>{t("keep1")}</li><li>{t("keep2")}</li><li>{t("keep3")}</li></ul>
         </Drawer>
       )}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

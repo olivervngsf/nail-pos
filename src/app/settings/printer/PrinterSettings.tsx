@@ -36,7 +36,7 @@ function Printer() {
   const [draft, setDraft] = useState<PrintSettings>(PRINT_DEFAULTS);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
+  const say = (s: string) => { setToast(s); };
   useEffect(() => setDraft(settings), [settings]);
   const changed = JSON.stringify(draft) !== JSON.stringify(settings);
   const salon = desk?.salonName ?? "Cosmo Nails";
@@ -126,7 +126,7 @@ function Printer() {
               </div>
             </section>
           </div>
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </>
   );
 }

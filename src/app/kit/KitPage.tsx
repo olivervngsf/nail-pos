@@ -129,7 +129,7 @@ export default function KitPage() {
           </Sec>
 
           <Sec title="Drawer · sheet · toast">
-            <div className="kit-row"><Button onClick={() => setDrawer(true)}>Open drawer</Button><Button onClick={() => setSheet(true)}>Open sheet</Button><Button onClick={() => { setToast(true); setTimeout(() => setToast(false), 3000); }}>Show toast</Button></div>
+            <div className="kit-row"><Button onClick={() => setDrawer(true)}>Open drawer</Button><Button onClick={() => setSheet(true)}>Open sheet</Button><Button onClick={() => setToast(true)}>Show toast</Button></div>
           </Sec>
 
           <Sec title="Settings rows · dialog (Settings like Claude)">
@@ -157,7 +157,7 @@ export default function KitPage() {
       {drawer && <Drawer title="Add staff" onClose={() => setDrawer(false)} footer={<><Button variant="ghost" onClick={() => setDrawer(false)}>Cancel</Button><Button variant="primary" style={{ flex: 1 }}>Send invite</Button></>}><Field id="d1" label="Name" /></Drawer>}
       {dlg && <Dialog title="Set up two-step login" onClose={() => setDlg(false)} help="We text a code to this number." footer={<Button variant="primary" block onClick={() => setDlg(false)}>Text me a code</Button>}><Field id="dl1" label="Phone number" /></Dialog>}
       {sheet && <Sheet label="Tip" onClose={() => setSheet(false)}><div className="h2">Add a tip</div><Button variant="primary" block onClick={() => setSheet(false)}>Done</Button></Sheet>}
-      {toast && <Toast action={{ label: "Undo", onClick: () => setToast(false) }}>Booked · Lan with Kim at 2:00 PM</Toast>}
+      {toast && <Toast onDone={() => setToast(false)} action={{ label: "Undo", onClick: () => setToast(false) }}>Booked · Lan with Kim at 2:00 PM</Toast>}
     </div>
   );
 }

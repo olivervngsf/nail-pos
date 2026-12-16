@@ -13,7 +13,8 @@ import { dayKey } from "@/lib/booking/grid";
 import { seenOf, techNews, type News, type Seen } from "@/lib/booking/techNews";
 import { timeOf, useMyAppts } from "./data";
 import type { TechMe } from "./tech";
-import { useAutoClose } from "@/lib/autoClose";
+import { ALERT_MS } from "@/lib/autoClose";
+import { addBell } from "@/lib/bell";
 
 const MINE = "nailpos.techMine";
 /** This phone booked / changed / cancelled it itself: no news about it. */
@@ -39,18 +40,23 @@ export default function TechNews({ me }: { me: TechMe }) {
     ding();
     try { navigator.vibrate?.(40); } catch { /* no buzz */ }
     setNews(fresh.sort((a, b) => a.appt.start.localeCompare(b.appt.start)));
-  }, [list, me]);
-  // Closes by itself after 8 s (Dec 15, Oliver), slides down; the booking is on My calendar anyway.
+    // Every one lands in the Bell right away (Dec 16, Oliver: "any notification should show in the bell").
+    const now = new Date().toISOString();
+    fresh.forEach((x) => addBell({ id: `booking:${x.kind}${x.appt.id}${x.appt.start}`, kind: "booking",
+      title: t(x.kind === "new" ? "newsNew" : x.kind === "moved" ? "newsMoved" : "newsCancelled", { client: x.appt.client?.name || "—", time: timeOf(x.appt.start) }),
+      href: "/t/schedule", at: now }));
+  }, [list, me]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Closes by itself after 8 s (Dec 15, Oliver), slides down, and lands in the Bell; the booking is on My calendar anyway.
   const k = news[0] ? `${news[0].kind}${news[0].appt.id}${news[0].appt.start}` : null;
-  const hold = useAutoClose(k, () => setNews([]));
   if (!news.length || typeof document === "undefined") return null;
   const n = news[0]; // the soonest one first
   const time = timeOf(n.appt.start).replace(" ", "\u00a0");
   const client = n.appt.client?.name || "—";
   const msg = t(n.kind === "new" ? "newsNew" : n.kind === "moved" ? "newsMoved" : "newsCancelled", { client, time });
   return createPortal(
-    <div className="tk-news" data-testid="tech-news" key={k ?? ""} {...hold}>
-      <Toast action={{ label: t("newsOpen"), onClick: () => { setNews([]); router.push("/t/schedule"); } }}>
+    <div className="tk-news" data-testid="tech-news" key={k ?? ""}>
+      <Toast ms={ALERT_MS} action={{ label: t("newsOpen"), onClick: () => { setNews([]); router.push("/t/schedule"); } }}
+        onDone={() => setNews([])}>
         {msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
       </Toast>
     </div>, document.body);

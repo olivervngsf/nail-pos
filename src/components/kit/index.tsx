@@ -1,6 +1,8 @@
 "use client";
 // One React component per Design System piece. They only put kit classes (design/kit/kit.css) on real elements:
 // never add a look here; change the kit, then `npm run kit:sync`.
+import { useAutoClose } from "@/lib/autoClose";
+import { markBellRead, useBell } from "@/lib/bell";
 import { createContext, Fragment, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type KeyboardEvent as RKeyboardEvent, type MouseEvent as RMouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -18,6 +20,7 @@ import { openFind, useFindOn } from "@/lib/find";
 import { SMS_ON } from "@/lib/auth";
 import { useOpenCount } from "@/lib/checkout/store";
 import { IconSwap } from "./IconSwap";
+import StatusIcon from "@/components/StatusIcon";
 import { NavIcon, type NavIconName } from "./NavIcon";
 export { NavIcon, type NavIconName } from "./NavIcon";
 
@@ -484,12 +487,22 @@ export function Banner({ tone = "warn", title, children, action, id, keep = "vis
   );
 }
 /** Quick news at the bottom (+ optional Undo). X closes it now; a new message opens it again. */
-export function Toast({ children, action }: { children: ReactNode; action?: { label: string; onClick: () => void } }) {
+/** Toasts close by themselves (Dec 15, Oliver: "show a few seconds, then slide out; never wait for a tap"):
+ *  TOAST_MS plain, UNDO_MS when there is a button (time to reach it), paused while a mouse / finger / focus is on it.
+ *  `onDone(why)` = it left ("time" = timed out, "close" = X): the screen clears its own state there, never with its own timer. */
+export const TOAST_MS = 4000;
+export const UNDO_MS = 6000;
+export function Toast({ children, action, onDone, ms }: {
+  children: ReactNode; action?: { label: string; onClick: () => void };
+  onDone?: (why: "time" | "close") => void; ms?: number;
+}) {
   const [shut, setShut] = useState(false);
   const sig = typeof children === "string" ? children : "";
   useEffect(() => setShut(false), [sig]);
+  const leave = (why: "time" | "close") => { setShut(true); onDone?.(why); };
+  const hold = useAutoClose(shut ? null : `t:${sig}`, () => leave("time"), ms ?? (action ? UNDO_MS : TOAST_MS));
   if (shut) return null;
-  return <div className="toast" role="status"><span style={{ flex: 1 }}>{children}</span>{action && <button type="button" onClick={action.onClick}>{action.label}</button>}<CloseX onClick={() => setShut(true)} /></div>;
+  return <div className="toast" role="status" data-testid="toast" {...hold}><span style={{ flex: 1 }}>{children}</span>{action && <button type="button" onClick={action.onClick}>{action.label}</button>}<CloseX onClick={() => leave("close")} /></div>;
 }
 
 /* ---------- shells ---------- */
@@ -528,8 +541,57 @@ export function Page({ width, as = "main", className, children, ...rest }: HTMLA
   const Tag = as;
   return <Tag className={`page page-${width}${className ? ` ${className}` : ""}`} data-page={width} {...rest}>{children}</Tag>;
 }
-export function TopBar({ title, fact, back, find, action, children }: {
+/** One live item the screen knows about right now (calendar overlaps, a client waiting…). */
+export type BellTone = "bad" | "watch" | "ok" | "info";
+export type BellLive = { id: string; text: ReactNode; sub?: ReactNode; tone?: BellTone; onClick?: () => void };
+const BELL_TONE: Record<string, BellTone> = { ready: "watch", checkin: "ok", booking: "info" };
+/** Never colour alone: the app's one StatusIcon (✕ needs you · ! watch · ✓ good); plain news = a quiet dot. */
+const BellMark = ({ tone = "info" }: { tone?: BellTone }) => (
+  <span className="bell-mk">{tone === "info" ? <span className="bell-dot" aria-hidden /> : <StatusIcon tone={tone === "ok" ? "good" : tone} />}</span>);
+/** The Bell (Dec 16): every desk top bar. "Now" = what this screen sees live (`live`); "Earlier" = alerts that left by
+ *  themselves on this device (Ready to pay, Checked in, New booking), so a missed one is never lost. Opening it = read. */
+export function Bell({ live = [] }: { live?: BellLive[] }) {
+  const t = useTranslations("kit");
+  const { items, unread } = useBell();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    markBellRead();
+    const off = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", off); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const count = live.length + (open ? 0 : unread);
+  const when = (at: string) => new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return (
+    <span className="cal-alertwrap bell" ref={box}>
+      <button type="button" className={`cal-alertbtn ${count ? "on" : ""}`} onClick={() => setOpen((x) => !x)} aria-expanded={open}
+        aria-label={`${t("bell")} ${count}`} title={t("bell")} data-testid="alerts">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" /></svg>
+        {count > 0 && <span className="cal-acount" data-testid="bell-count">{count}</span>}</button>
+      {open && <div className="cal-alp card" role="dialog" aria-label={t("bell")} data-testid="bell-pop">
+        {live.length === 0 && items.length === 0 && <div className="cap bell-empty">{t("bellEmpty")}</div>}
+        {live.length > 0 && items.length > 0 && <div className="cap bell-h">{t("bellNow")}</div>}
+        {live.map((x) => (
+          <button key={x.id} type="button" className="cal-alr bell-r" onClick={() => { setOpen(false); x.onClick?.(); }}>
+            <BellMark tone={x.tone} /><span className="bell-t"><b>{x.text}</b>{x.sub && <span className="cap">{x.sub}</span>}</span></button>))}
+        {items.length > 0 && <div className="cap bell-h">{t("bellEarlier")}</div>}
+        {items.map((x) => {
+          const body = <><BellMark tone={BELL_TONE[x.kind]} /><span className="bell-t"><b>{x.title}</b><span className="cap">{x.sub ? `${x.sub} · ` : ""}{when(x.at)}</span></span></>;
+          return x.href
+            ? <Link key={x.id} href={x.href} className="cal-alr bell-r" onClick={() => setOpen(false)} data-testid="bell-item">{body}</Link>
+            : <div key={x.id} className="cal-alr bell-r" data-testid="bell-item">{body}</div>;
+        })}
+      </div>}
+    </span>
+  );
+}
+export function TopBar({ title, fact, back, find, action, children, bell }: {
   title: ReactNode; fact?: ReactNode; back?: { href: string; label: ReactNode }; find?: ReactNode; action?: ReactNode; children?: ReactNode;
+  /** The Bell: on by default (stored alerts); pass this screen's live items, or false where alerts don't belong (Settings, Founder Admin). */
+  bell?: BellLive[] | false;
 }) {
   return (
     <header className={`bar${find ? " has-find" : ""}`}>
@@ -538,6 +600,7 @@ export function TopBar({ title, fact, back, find, action, children }: {
       <span className="title" data-testid="bar-title">{title}{fact != null && fact !== "" && <span className="bar-fact"> · {fact}</span>}</span>
       {find && <div className="bar-find">{find}</div>}
       <FindButton />
+      {bell !== false && <Bell live={bell || []} />}
       {children}
       {action}
     </header>

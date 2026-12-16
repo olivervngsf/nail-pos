@@ -10,7 +10,7 @@ import { useTranslations } from "next-intl";
 import { SMS_ON, isSignedIn, myMemberships, myPhoneLast4, signOut, type Membership } from "@/lib/auth";
 import { IC, LangRow, PmRow, SizeRow, SUPPORT_MAIL, useMyTime } from "@/components/ProfileMenu";
 import { useLang } from "@/components/AppProviders";
-import { NavIcon, PhoneBar, SyncPill } from "@/components/kit";
+import { Bell, NavIcon, PhoneBar, SyncPill } from "@/components/kit";
 import { DEMO_DESK } from "@/lib/desk";
 import { setLive } from "@/lib/checkout/store";
 import TechNews from "./TechNews";
@@ -88,7 +88,7 @@ export function TechTabs({ me }: { me?: Pick<TechMe, "salonId" | "id" | "role" |
 export function TechShell({ title, me, err, action, children }: { title: string; me: TechMe | null; err?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <div className="phone tk-phone">
-      <PhoneBar title={title} left={me ? <TechSheet me={me} /> : null} right={<span className="tk-bar-r"><SyncPill />{action}</span>} />
+      <PhoneBar title={title} left={me ? <TechSheet me={me} /> : null} right={<span className="tk-bar-r"><Bell /><SyncPill />{action}</span>} />
       {err ? <div className="pbody"><p className="hint err">{err}</p></div>
         : !me ? <div className="pbody" aria-busy="true" />
         : <div className="pbody in">{!me.live && <TestNote />}{children}</div>}

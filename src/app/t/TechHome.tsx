@@ -27,7 +27,7 @@ export default function TechHome() {
   const [toast, setToast] = useState("");
   const [why, setWhy] = useState("");
   const { lang } = useLang();
-  const say = (s: string) => { setToast(s); setTimeout(() => setToast(""), 3000); };
+  const say = (s: string) => { setToast(s); };
   const [openId, setOpenId] = useState<string | null>(null);
   // Back from Change / Cancel opened on Home: show the result line here too.
   useEffect(() => {
@@ -118,7 +118,7 @@ export default function TechHome() {
         {/* Calendar, Clients and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
       </>}
       {openAppt && <Details a={openAppt} me={me} from="home" onClose={() => setOpenId(null)} />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </TechShell>
   );
 }

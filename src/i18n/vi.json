@@ -38,7 +38,11 @@
     "offlineTest": "Thử mất mạng",
     "offlineLead": "Lưu một thay đổi thử, tắt mạng, bật lại: nó gửi đúng một lần.",
     "saveTest": "Lưu thay đổi thử",
-    "sent": "Đã gửi lên máy chủ: {count}"
+    "sent": "Đã gửi lên máy chủ: {count}",
+    "bell": "Thông báo",
+    "bellNow": "Bây giờ",
+    "bellEarlier": "Trước đó",
+    "bellEmpty": "Chưa có gì mới. Thông báo tự đóng sẽ nằm ở đây."
   },
   "checkout": {
     "title": "Thanh toán",

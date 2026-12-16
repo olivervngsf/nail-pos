@@ -33,7 +33,7 @@ function Body({ a, sendOpen, setSendOpen }: { a: Access; sendOpen: boolean; setS
   const [toast, setToast] = useState("");
   const [msg, setMsg] = useState("");
   const owner = demo || a.owner;
-  const flash = (s: string) => { setToast(s); setTimeout(() => setToast(""), 2600); };
+  const flash = (s: string) => { setToast(s); };
 
   const doAdd = async () => {
     setBusy(true); setMsg("");
@@ -118,7 +118,7 @@ function Body({ a, sendOpen, setSendOpen }: { a: Access; sendOpen: boolean; setS
       {sendOpen && <PromoSend credit={credit} loadAudience={audience} send={send} onClose={() => setSendOpen(false)}
         onAddCredit={() => { setSendOpen(false); setMsg(owner ? tp("addFirst") : t("ownerAdds")); }}
         onSent={(n, cents) => { setSendOpen(false); flash(tp("sent", { n, money: formatCents(cents) })); }} />}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </>
   );
 }

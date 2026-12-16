@@ -48,7 +48,7 @@ export default function TodayDesk() {
   const [err, setErr] = useState("");
   const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const say = (t: string) => { setToast(t); setTimeout(() => setToast(""), 3500); };
+  const say = (t: string) => { setToast(t); };
 
   useEffect(() => {
     if (!SMS_ON) return;
@@ -116,7 +116,7 @@ export default function TodayDesk() {
         <FacesLock salonName={me.salon_name} rules={rules} deviceId={device?.id} device={device} lastId={lastId}
           faces={staff.map((s) => ({ id: s.membership_id, name: s.display_name, role: s.role, clockedIn: s.clocked_in, hasPin: s.has_pin, pinLen: s.pin_len, locked: s.locked }))}
           onUnlock={(u) => { setActing({ membership_id: u.id, name: u.name, role: u.role, at: Date.now() }); say(`Hi ${u.name}`); void load(); }} />
-        {toast && <Toast>{toast}</Toast>}
+        {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
       </>
     );
   }
@@ -215,7 +215,7 @@ export default function TodayDesk() {
           <PinKeypad length={pinLenFor(pinFor.s.membership_id)} error={pinErr} onDone={(p) => void submitPin(p)} />
         </Drawer>
       )}
-      {toast && <Toast>{toast}</Toast>}
+      {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </div>
   );
 }

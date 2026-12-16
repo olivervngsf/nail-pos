@@ -3419,3 +3419,21 @@ html[data-slide="in"]::view-transition-new(root) { animation-name: slInFromR; bo
 html[data-slide="out"]::view-transition-old(root) { animation-name: slOutToR; z-index: 2; box-shadow: -8px 0 24px rgba(0,0,0,.08); }
 html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 @media (prefers-reduced-motion: reduce) { html[data-slide]::view-transition-old(root), html[data-slide]::view-transition-new(root) { animation: none !important; } }
+
+/* Toast errors (Dec 16): toasts always close by themselves; an error that must stay is a Banner pinned where the toast sits. */
+.toast-err { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100% - 24px)); }
+
+/* The Bell (Dec 16): kit Bell on every desk top bar, reuses the calendar bell look. */
+.bell .cal-alp { max-width: calc(100vw - 24px); max-height: min(70vh, 560px); overflow-y: auto; }
+.bell .bell-h { padding: 12px 16px 4px; font-weight: 500; }
+.bell .bell-h + .cal-alr { border-top: 0; }
+.bell .bell-empty { padding: 12px 16px; }
+.bell a.cal-alr { text-decoration: none; }
+.bell .bell-r { flex-direction: row; align-items: flex-start; gap: 12px; }
+.bell .bell-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bell .bell-t b { font-weight: 500; }
+.bell-mk { flex: none; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.bell-dot { width: 8px; height: 8px; border-radius: 4px; background: var(--ink-soft); }
+.bell .cal-alp { z-index: 70; }
+@media (max-width: 599px) { .bell .cal-alp { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 60px); width: auto; max-width: none; } }
+.bar:has(.bell .cal-alp) { z-index: 80; }
