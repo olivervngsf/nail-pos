@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveBoard, mmss, waitLabel } from "./board";
+import { liveBoard, mmss, stillInChair, waitLabel } from "./board";
 import type { Appt } from "./appts";
 
 const day = "2026-11-18";
@@ -49,5 +49,19 @@ describe("live board", () => {
     expect(mmss(3725)).toBe("1:02:05");
     expect(waitLabel(36)).toBe("36m");
     expect(waitLabel(65)).toBe("1h 05m");
+  });
+  it("a paid or finished ticket never shows as busy (Dec 15: Paid ticket still showed a running timer)", () => {
+    const appts = [
+      ap("paid", "kim", 11, 30, 13, 0, { status: "arrived", ticketId: "t1", ticketStatus: "paid", readyAt: null }),
+      ap("fin", "vy", 11, 30, 13, 0, { status: "arrived", ticketId: "t2", ticketStatus: "open", readyAt: iso(11, 50) }),
+      ap("run", "linh", 11, 30, 13, 0, { status: "arrived", ticketId: "t3", ticketStatus: "open" }),
+    ];
+    const rows = liveBoard(staff.slice(0, 3), appts, now);
+    expect(Object.fromEntries(rows.map((r) => [r.name, r.state]))).toEqual({ Kim: "free", Vy: "free", Linh: "busy" });
+    // this device's copy wins: paid here before the server knows, or Finish tapped here
+    const peek = (id: string) => (id === "t3" ? { status: "paid" } : undefined);
+    expect(liveBoard(staff.slice(2, 3), [appts[2]], now, peek)[0].state).toBe("free");
+    expect(stillInChair(appts[2], () => ({ status: "open", readyAt: iso(11, 55) }))).toBe(false);
+    expect(stillInChair(appts[2])).toBe(true);
   });
 });

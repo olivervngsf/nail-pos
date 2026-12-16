@@ -21,14 +21,27 @@ export type BoardRow = {
 const secOf = (iso: string) => { const d = new Date(iso); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); };
 const SOON = 15 * 60;
 
-export function liveBoard(staff: { id: string; name: string; clockedIn: boolean; turns: number }[], dayAppts: Appt[], nowSec: number): BoardRow[] {
+/** This device's copy of a ticket (status + Finish time), when it has one. */
+export type TicketPeek = (id: string) => { status: string; readyAt?: string | null } | undefined;
+
+/** Still in the chair = checked in, ticket not paid / refunded / voided, and the tech hasn't tapped Finish.
+ *  The session ends when the tech taps Finish; a paid ticket never runs (Oliver, Dec 15). This device's ticket wins. */
+export function stillInChair(a: Appt, peek?: TicketPeek): boolean {
+  if (a.status !== "arrived") return false;
+  const tk = a.ticketId && peek ? peek(a.ticketId) : undefined;
+  const status = tk ? tk.status : a.ticketStatus;
+  if (status && status !== "open") return false;
+  return !(tk ? tk.readyAt : a.readyAt);
+}
+
+export function liveBoard(staff: { id: string; name: string; clockedIn: boolean; turns: number }[], dayAppts: Appt[], nowSec: number, peek?: TicketPeek): BoardRow[] {
   const live = dayAppts.filter((a) => onGrid(a) && a.status !== "canceled" && a.status !== "no_show" && a.status !== "done");
   const rows = staff.map((s): BoardRow => {
     const mine = live.filter((a) => a.staffId === s.id).sort((a, b) => a.start.localeCompare(b.start));
     const base = { id: s.id, name: s.name, turns: s.turns, appt: null, secs: null, pct: 0, nextAt: null, here: false };
     if (!s.clockedIn) return { ...base, state: "out" };
     // In the chair until the booked end (or until the tech tapped Finish = ready to pay, Dec 14); after that it's "ready for bill" on the grid and the tech counts as free (same as turns).
-    const cur = mine.find((a) => secOf(a.start) <= nowSec && secOf(a.end) > nowSec && (a.status === "arrived" || isBlocked(a)) && !a.readyAt);
+    const cur = mine.find((a) => secOf(a.start) <= nowSec && secOf(a.end) > nowSec && (isBlocked(a) || stillInChair(a, peek)));
     if (cur) {
       const st = secOf(cur.start), en = secOf(cur.end);
       return { ...base, state: isBlocked(cur) ? "break" : "busy", appt: cur, secs: en - nowSec, pct: Math.min(100, Math.max(0, Math.round(((nowSec - st) / Math.max(1, en - st)) * 100))) };

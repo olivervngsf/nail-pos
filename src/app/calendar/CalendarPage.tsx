@@ -246,7 +246,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
   const next = isToday ? order.find((f) => f.clockedIn && f.busyUntil === null) : undefined;
   // Tech filter (design: All · Busy · Free · Next up · Not in) = the Live board's states; other days: clocked in = free.
   const nowSec = nowM * 60 + new Date().getSeconds();
-  const stateOf = useMemo(() => new Map(liveBoard(isToday ? techs : techs.map((x) => ({ ...x, clockedIn: true })), isToday ? dayList : [], isToday ? nowSec : -1).map((r) => [r.id,
+  const stateOf = useMemo(() => new Map(liveBoard(isToday ? techs : techs.map((x) => ({ ...x, clockedIn: true })), isToday ? dayList : [], isToday ? nowSec : -1, getTicket).map((r) => [r.id,
     r.state === "busy" || r.state === "break" ? "busy" : r.state === "soon" ? "next" : r.state] as const)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [techs, dayList, isToday, nowM]);
