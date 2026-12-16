@@ -10,9 +10,19 @@ test("desk Activity: menu item with a new count, filters, opening it clears the 
   await link.click();
   await expect(page.getByTestId("activity-page")).toBeVisible();
   await expect(page.getByTestId("feed-row")).toHaveCount(7);
-  await expect(page.getByTestId("feed-row").first()).toContainText("Kim finished Trang");
-  await page.getByTestId("feed-needs").click();
-  await expect(page.getByTestId("feed-row").first()).toHaveAttribute("href", /\/checkout\/demo-t12\?pay=1/);
+  // Clearer rows: "Needs you" box on top = Trang, Ready to pay, $55.00, Charge button straight to pay.
+  const need = page.getByTestId("feed-needbox").getByTestId("feed-row");
+  await expect(need).toHaveCount(1);
+  await expect(need).toContainText("Trang");
+  await expect(need).toContainText("Ready to pay");
+  await expect(need).toContainText("$55.00");
+  await expect(need).toHaveAttribute("data-kind", "fin");
+  await expect(need.getByTestId("feed-act-charge")).toHaveAttribute("href", /\/checkout\/demo-t12\?pay=1/);
+  // Each kind has its own icon: person = checked in, ticket = finished, $ = paid, calendar = booking, ✕ = cancel, ! = owner alert.
+  await expect(page.locator("[data-testid=feed-row][data-kind=here] .ev.ev-here")).toHaveCount(1);
+  await expect(page.locator("[data-testid=feed-row][data-kind=here]").getByTestId("feed-act-seat")).toBeVisible();
+  await expect(page.locator("[data-testid=feed-row][data-kind=cxl]")).toHaveCount(1);
+  await expect(page.locator("[data-testid=feed-row][data-kind=warn]")).toHaveCount(1);
   await page.getByTestId("feed-money").click();
   await expect(page.getByTestId("feed-row")).toHaveCount(1);
   // Seen after a moment: the menu count goes away.
@@ -24,6 +34,9 @@ test("tech Activity tab: own things only, no owner alerts", async ({ page }) => 
   await page.getByTestId("tab-activity").click();
   await expect(page.getByTestId("activity-page")).toBeVisible();
   await expect(page.getByTestId("feed-system")).toHaveCount(0);
-  await expect(page.getByTestId("feed-row")).toHaveCount(5);
-  await expect(page.getByTestId("feed-row").first()).toHaveAttribute("href", /\/t\/schedule\?open=/);
+  // Trang's "you finished" folds into her paid row: 4 rows.
+  await expect(page.getByTestId("feed-row")).toHaveCount(4);
+  const here = page.locator("[data-testid=feed-row][data-kind=here]");
+  await expect(here.getByTestId("feed-act-start")).toBeVisible();
+  await expect(page.locator("[data-testid=feed-row][data-kind=paid]")).toContainText("paid 25 min after finish");
 });

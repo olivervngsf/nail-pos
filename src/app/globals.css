@@ -2977,7 +2977,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ci-stack{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;translate:-50% 0;width:min(560px,calc(100vw - 20px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .ci-stack>*{pointer-events:auto}
 .ci-one{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--paper);box-shadow:var(--shadow-lg);border-left:4px solid var(--jade);animation:fadeUp var(--t-mid) var(--ease) both}
-.ci-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--jade-soft);color:var(--jade-text)}
 .ci-txt{flex:1;min-width:0}
 .ci-txt b{display:block;font-size:15px;font-weight:600}
 .ci-acts{display:inline-flex;gap:8px;align-items:center}
@@ -3194,7 +3193,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rd-stack > * { pointer-events: auto; }
 .rd-one { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow-lg), inset 4px 0 0 var(--orange);
   animation: fadeUp var(--t-mid) var(--ease) both; }
-.rd-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--orange-text); color: var(--paper); }
 .rd-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.5; }
 .rd-txt b { font-size: 15px; font-weight: 600; }
 .rd-acts { display: inline-flex; gap: 8px; align-items: center; flex: none; }
@@ -3442,14 +3440,25 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 .feed { display: flex; flex-direction: column; gap: 20px; padding-block: 8px 32px; }
 .feed-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .feed-n { margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--orange); color: var(--paper); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
-.feed-dot { display: inline-block; width: 8px; height: 8px; margin: 0 6px; border-radius: 50%; background: var(--ink-soft); }
-.feed-time { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .feed-unread { width: 8px; height: 8px; border-radius: 50%; background: var(--jade); }
-.feed .lr-t { font-weight: 500; }
-.feed-new .lr-t { font-weight: 600; }
+/* Clearer rows (Dec 15, Oliver): who · coloured word · money right · one grey line. */
+.feed-t { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.feed-who { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 3em; flex: 0 1 auto; }
+.feed-w { flex: none; font-size: 12px; font-weight: 600; line-height: 20px; padding: 0 8px; border-radius: 999px; white-space: nowrap; }
+.feed .lr-m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed .lr-vv { font-weight: 700; }
+.feed-time { font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+.feed-sum { margin-left: auto; font-weight: 500; }
+.feed .lr-h { display: flex; align-items: baseline; gap: 8px; }
+/* Phones: shortcut rows use kit .lr-stack (the button drops under the row), so the name never gets squeezed. */
+.feed-needs .lr-list { box-shadow: inset 0 0 0 2px var(--st-watch); }
 .ptab { position: relative; }
 .ptab .rail-badge { top: 2px; left: calc(50% + 4px); }
 .bell-all { margin: 8px 8px 4px; justify-content: center; }
 .tk-phone .feed { padding: 12px 16px 24px; }
 .feed-page { padding: 16px var(--page-pad) 0; }
 @media (max-width: 599px) { .feed-page { padding: 12px 16px 0; } }
+/* Activity icons (Dec 15, Oliver picked A): one shape + colour per kind, calendar colours. */
+.feed-lead { position: relative; display: inline-flex; }
+.feed-lead .feed-unread { position: absolute; top: -1px; right: -1px; border: 2px solid var(--paper); width: 12px; height: 12px; }
+.bell-act { margin-left: auto; flex: none; pointer-events: none; }

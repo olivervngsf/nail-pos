@@ -7,7 +7,7 @@ import { ONLINE_SOURCES, SOURCE_TAG_KEY, sourceTag } from "@/lib/booking/sourceT
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Bell, Button, Drawer, LeftMenu, OfflineBanner, Swap, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Bell, Button, Drawer, LeftMenu, OfflineBanner, Swap, SyncPill, Toast, TopBar, Page, EventIcon } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { useStored } from "@/lib/useStored";
 import { useDesk, type Desk } from "@/lib/desk";
@@ -177,7 +177,8 @@ function Calendar({ desk, refresh }: { desk: Desk; refresh: () => Promise<void> 
             <button type="button" className="cal-scan" onClick={() => setScanOpen(true)} aria-label={t("scanBtn")} title={t("scanBtn")} data-testid="scan-btn">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" /></svg>
               <span className="cal-scanl">{t("scanShort")}</span></button></OmniSearch>
-          <Bell live={alerts.map((x) => ({ id: x.id, text: x.text, sub: x.sub, tone: x.kind === "overlap" || x.kind === "cover" ? "bad" : x.kind === "here" ? "ok" : "watch", onClick: () => { if (x.kind === "overlap") { go("day", today); setFilter("overlap"); } else if (x.open) setOpen(x.open); else if (x.kind === "wait") go("day", today); } }))} />
+          <Bell live={alerts.map((x) => ({ id: x.id, text: x.text, sub: x.sub, tone: x.kind === "overlap" || x.kind === "cover" ? "bad" : x.kind === "here" ? "ok" : "watch", kind: x.kind === "here" ? "here" : undefined,
+            act: x.kind === "overlap" || x.kind === "cover" ? t("bellFix") : t("bellOpen"), onClick: () => { if (x.kind === "overlap") { go("day", today); setFilter("overlap"); } else if (x.open) setOpen(x.open); else if (x.kind === "wait") go("day", today); } }))} />
           <SyncPill />
           <Button variant="primary" onClick={() => setDraft({ day, start: snap(clamp(nowMin(), H0, H1 - 60), 15), minutes: 45 })} data-testid="book-new">{t("book")} <span className="kbd cal-kbd">N</span></Button>
         </TopBar>
@@ -539,7 +540,7 @@ function DayView({ desk, day, list, onBook, onOpen, say, waiting, onSeat, onWalk
           {COUNTS.map(([k, , color]) => (<span key={k} style={{ display: "contents" }}>
             <button type="button" className={`cal-cnt ${filter === k ? "on" : ""}`} aria-pressed={filter === k} title={t(`ct_${k}`)} data-testid={`count-${k}`}
               onClick={() => setFilter(filter === k || k === "all" ? "all" : k)}>
-              {color && <i className="cal-cdot" style={{ background: color }} />}{t(`p_${k}`)}<span className="cal-cn">{counts[k]}</span></button></span>))}
+              {color && <i className="cal-cdot" style={{ background: color }} />}{k === "here" ? <EventIcon kind="here" size="glyph" /> : k === "ready" ? <EventIcon kind="fin" size="glyph" /> : k === "cancel" ? <EventIcon kind="cxl" size="glyph" /> : null}{t(`p_${k}`)}<span className="cal-cn">{counts[k]}</span></button></span>))}
           {isToday && <button type="button" className={`cal-cnt cal-waitpill ${waiting.length ? "on" : ""}`} onClick={() => setWaitOpen(true)} data-testid="wait-pill">
             {t("waitingN", { n: waiting.length })}</button>}
           {isToday && <span className="cal-sep cal-wsep" aria-hidden />}

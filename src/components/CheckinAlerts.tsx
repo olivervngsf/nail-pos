@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/kit";
+import { Button, EventIcon } from "@/components/kit";
 import { SMS_ON, getDevice, isSignedIn } from "@/lib/auth";
 import { DEMO_DESK } from "@/lib/desk";
 import { useMyAlerts, type StaffAlert } from "@/lib/checkinAlerts";
@@ -63,7 +63,7 @@ function One({ a, tech, onSeen, onTimeUp }: { a: StaffAlert; tech: boolean; onSe
   const hold = useAutoClose(a.id, onTimeUp);
   return (
     <div className="ci-one" role="status" data-testid="checkin-alert" {...hold}>
-      <span className="ci-ic" aria-hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zM10 19a2 2 0 004 0" /></svg></span>
+      <EventIcon kind="here" />
       <span className="ci-txt">
         <b>{title}</b>
         <span className="ci-sub">{[a.services, booked && t("booked", { time: booked }), mins ? t("ago", { n: mins }) : t("justNow")].filter(Boolean).join(" · ")}</span>

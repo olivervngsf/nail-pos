@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Toast } from "@/components/kit";
+import { Toast, EventIcon } from "@/components/kit";
 import { ding } from "@/lib/checkinAlerts";
 import { dayKey } from "@/lib/booking/grid";
 import { seenOf, techNews, type News, type Seen } from "@/lib/booking/techNews";
@@ -51,7 +51,7 @@ export default function TechNews({ me }: { me: TechMe }) {
     <div className="tk-news" data-testid="tech-news" key={k ?? ""}>
       <Toast ms={ALERT_MS} action={{ label: t("newsOpen"), onClick: () => { setNews([]); router.push("/t/schedule"); } }}
         onDone={() => setNews([])}>
-        {msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
+        <EventIcon kind={n.kind === "cancelled" ? "cxl" : "book"} size="sm" />{msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
       </Toast>
     </div>, document.body);
 }
