@@ -3464,3 +3464,12 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 .feed-lead { position: relative; display: inline-flex; }
 .feed-lead .feed-unread { position: absolute; top: -1px; right: -1px; border: 2px solid var(--paper); width: 12px; height: 12px; }
 .bell-act { margin-left: auto; flex: none; pointer-events: none; }
+
+/* Tech tabs open at once, 2 (Dec 16): ONE tab bar pinned in the /t layout (`TechDock`), pages keep room for it
+   (`.tk-dock-space`), and a tab tap skips the page fade-up + list settle (`html[data-tabnav]`, set by the tap). */
+.ptabs.tk-dock { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; box-sizing: content-box; }
+.tk-dock-space { flex: none; margin-top: auto; height: calc(64px + env(safe-area-inset-bottom)); }
+@media (min-width: 600px) { .ptabs.tk-dock { justify-content: center; } .ptabs.tk-dock .ptab { flex: 0 1 152px; } }
+html[data-tabnav] .tk-phone .pbody.in,
+html[data-tabnav] .tk-phone .pbody :is(.in, .in2),
+html[data-tabnav] .tk-phone .pbody :is(.stagger, .group, .cl-rows, .t-tiles, .g:has(> .tile)) > * { animation: none; }
