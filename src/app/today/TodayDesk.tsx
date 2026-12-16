@@ -141,7 +141,7 @@ export default function TodayDesk() {
         </TopBar>
         <OfflineBanner />
         <Page width="contained" style={{ padding: "24px var(--page-pad)", display: "flex", flexDirection: "column", gap: 20 }}>
-          {salonId && canAdmin && me.setup_step >= 9 && <SetupChecklist salonId={salonId} hideWhenDone />}
+          {salonId && canAdmin && me.setup_step >= 9 && <SetupChecklist salonId={salonId} salonName={me.salon_name} hideWhenDone />}
           {salonId && me.role === "owner" && <OwnerKpis salonId={salonId} />}
           {salonId && <WalkInStrip salonId={salonId} />}
           {salonId && <NeedsAttention salonId={salonId} staff={staff} />}

@@ -9,12 +9,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, Button, DataTable, Drawer, DtPerson, Field, LeftMenu, ListCard, ListGroup, ListRow, OfflineBanner, PinKeypad, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Avatar, Button, DataTable, DrawCheck, Drawer, DtPerson, Field, LeftMenu, ListCard, ListGroup, ListRow, OfflineBanner, PinKeypad, SyncPill, Toast, TopBar, Page } from "@/components/kit";
 import { pinMessage, rpc, type PinResult } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { formatCents, parseDollars } from "@/lib/money";
 import { useDesk } from "@/lib/desk";
 import { BILLS, countCents, demoDay, isoDay, nums, type Counts, type DaySummary } from "@/lib/closeday";
+import { firstClose, SAMPLE_FACTS, type SetupFacts } from "@/lib/onboarding/checklist";
 
 const $ = formatCents;
 const STEPS = ["open", "count", "card", "tips", "done"] as const;
@@ -49,6 +50,19 @@ export default function CloseDay() {
   const [done, setDone] = useState<{ diff: number; tomorrow: number } | null>(null);
   const [toast, setToast] = useState("");
   const say = (s: string) => { setToast(s); };
+  // Onboarding part 5 (peak-end): the salon's FIRST close gets one warm "you're set up" moment. Read before closing
+  // (the Today checklist's device copy, or the sample salon in the test copy), so a re-opened closed day never cheers.
+  const [first, setFirst] = useState(false);
+  useEffect(() => {
+    if (!desk) return;
+    if (desk.mode === "demo") { setFirst(firstClose(SAMPLE_FACTS)); return; }
+    try { setFirst(firstClose(JSON.parse(localStorage.getItem(`nailpos.setupChecks.${desk.salonId}`) ?? "null") as SetupFacts | null)); } catch { /* */ }
+  }, [desk]);
+  const cheer = first && !!done; // only right after closing here, never on a day that was closed before
+  useEffect(() => {
+    if (!done || !desk || desk.mode === "demo") return;
+    try { const k = `nailpos.setupChecks.${desk.salonId}`; const c = JSON.parse(localStorage.getItem(k) ?? "null"); if (c) localStorage.setItem(k, JSON.stringify({ ...c, closedDays: (c.closedDays ?? 0) + 1 })); } catch { /* */ }
+  }, [done, desk]);
 
   const load = useCallback(async () => {
     if (!desk) return;
@@ -260,8 +274,10 @@ export default function CloseDay() {
 
               {step === "done" && (
                 <div className="fade cd-done" data-testid="cd-done">
-                  <div className="pop cd-check">✓</div>
-                  <div className="h1" style={{ fontSize: 30 }}>{t("closedTitle")}</div>
+                  {cheer ? <div className="okmark pop glow" aria-hidden><DrawCheck size={30} /></div> : <div className="pop cd-check">✓</div>}
+                  <div className="h1" style={{ fontSize: 30 }}>{cheer ? t("firstClosedTitle") : t("closedTitle")}</div>
+                  {cheer && <div className="cd-first" data-testid="cd-first"><b>{t("firstClosedLine")}</b> {t("firstClosedSub")}
+                    <Link className="btn primary" href="/today" data-testid="cd-first-today">{t("firstClosedGo")}</Link></div>}
                   <div className="cap" style={{ fontSize: 15 }}>
                     {closed ? t("closedAt", { time: f.dateTime(new Date(closed.closed_at), { hour: "numeric", minute: "2-digit" }) }) : t("closedSaved")}
                   </div>

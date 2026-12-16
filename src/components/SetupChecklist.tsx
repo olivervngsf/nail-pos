@@ -10,7 +10,8 @@ import StatusIcon from "@/components/StatusIcon";
 import { rpc } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/client";
 import { savedPrinter } from "@/lib/print/bluetooth";
-import { allDone, checklist, doneCount, nextStep, SAMPLE_FACTS, type CheckRow, type SetupFacts } from "@/lib/onboarding/checklist";
+import { allDone, checklist, doneCount, nextStep, SAMPLE_FACTS, showOpenCard, type CheckRow, type SetupFacts } from "@/lib/onboarding/checklist";
+import { practiceDoneHere } from "@/lib/checkout/store";
 
 const KEY = (salon: string) => `nailpos.setupChecks.${salon}`;
 
@@ -41,18 +42,28 @@ function sub(t: ReturnType<typeof useTranslations>, r: CheckRow) {
   }
 }
 
-export default function SetupChecklist({ salonId, facts, hideWhenDone, noNext }: { salonId?: string | null; facts?: SetupFacts; hideWhenDone?: boolean; noNext?: boolean }) {
+export default function SetupChecklist({ salonId, salonName, facts, hideWhenDone, noNext }: { salonId?: string | null; salonName?: string; facts?: SetupFacts; hideWhenDone?: boolean; noNext?: boolean }) {
   const t = useTranslations("checklist");
-  const f = useSetupFacts(salonId, facts);
+  const raw = useSetupFacts(salonId, facts);
   const [printer, setPrinter] = useState(false);
-  useEffect(() => { setPrinter(!!savedPrinter()); }, []);
-  if (!f) return <section className="sc" aria-busy="true" />;
+  const [practiced, setPracticed] = useState(false); // done on this device, server not told yet (offline)
+  useEffect(() => { setPrinter(!!savedPrinter()); setPracticed(practiceDoneHere(salonId ?? "demo")); }, [salonId]);
+  if (!raw) return <section className="sc" aria-busy="true" />;
+  const f = practiced ? { ...raw, practiceDone: true } : raw;
   const rows = checklist(f, printer);
   if (hideWhenDone && allDone(rows)) return null;
   const done = doneCount(rows);
   const next = nextStep(rows);
+  // "You're open" (peak-end, the plan's one warm card): setup done, nothing sold yet → try a $1 cash ticket.
+  // While it shows it owns the one dark button (P4); the checklist's next step turns plain.
+  const open = !!salonName && !noNext && showOpenCard(f);
   return (
     <section className="sc" data-testid="setup-checklist">
+      {open && <div className="card lux sc-open" data-testid="open-card">
+        <h2 className="h2">{t("openTitle", { salon: salonName })}</h2>
+        <p>{t("openSub")}</p>
+        <Link className="btn primary" href="/checkout?practice=1&from=%2Ftoday" data-testid="practice-start">{t("openGo")}</Link>
+      </div>}
       <div className="sc-head">
         <h2 className="h2">{t("title")}</h2>
         <span className="cap" data-testid="checklist-count">{t("count", { done, total: rows.length })}</span>
@@ -60,7 +71,7 @@ export default function SetupChecklist({ salonId, facts, hideWhenDone, noNext }:
       <div className="sc-bar" role="progressbar" aria-label={t("bar")} aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={done}>
         <span style={{ width: `${(done / rows.length) * 100}%` }} />
       </div>
-      {next && !noNext && <Link className="btn primary sc-next" href={next.href} data-testid="checklist-next">{t(`go.${next.key}`)}</Link>}
+      {next && !noNext && <Link className={`btn ${open ? "" : "primary "}sc-next`} href={next.href} data-testid="checklist-next">{t(`go.${next.key}`)}</Link>}
       <div className="group">
         {rows.map((r) => (
           <Link key={r.key} className={`row m sc-row${r.done ? " is-done" : ""}`} href={r.href} data-testid={`check-${r.key}`} data-done={r.done ? "1" : "0"}>
