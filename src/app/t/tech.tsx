@@ -14,13 +14,13 @@ import { NavIcon, PhoneBar, SyncPill } from "@/components/kit";
 import { useFeed } from "@/lib/feed";
 import { DEMO_DESK } from "@/lib/desk";
 import { setLive } from "@/lib/checkout/store";
-import TechNews from "./TechNews";
 import { can, useRolePerms } from "@/lib/roles";
 
 export type TechMe = { salonId: string; salonName: string; id: string; name: string; role: Membership["role"]; live: boolean };
 
 /** The signed-in person on this phone (the tech membership first). Test copy = Kim at the sample salon. */
-export function useTechMe() {
+export function useTechMe(opts?: { quiet?: boolean }) {
+  const quiet = !!opts?.quiet; // quiet = the always-on alerts: never sends anyone to sign in, never changes the language
   const router = useRouter();
   const { lang, setLang } = useLang();
   const [me, setMe] = useState<TechMe | null>(null);
@@ -34,12 +34,12 @@ export function useTechMe() {
     }
     void (async () => {
       try {
-        if (!(await isSignedIn())) return router.replace("/login");
+        if (!(await isSignedIn())) return quiet ? undefined : router.replace("/login");
         const list = await myMemberships();
         const m = list.find((x) => x.role === "tech") ?? list[0];
-        if (!m) return router.replace("/setup");
+        if (!m) return quiet ? undefined : router.replace("/setup");
         setLive(true);
-        if (m.language && m.language !== lang) setLang(m.language);
+        if (!quiet && m.language && m.language !== lang) setLang(m.language);
         setMe({ salonId: m.salon_id, salonName: m.salon_name, id: m.membership_id, name: m.display_name, role: m.role, live: true });
       } catch (e) { setErr((e as Error).message); }
     })();
@@ -96,7 +96,6 @@ export function TechShell({ title, me, err, action, children }: { title: string;
       {err ? <div className="pbody"><p className="hint err">{err}</p></div>
         : !me ? <div className="pbody" aria-busy="true" />
         : <div className="pbody in">{!me.live && <TestNote />}{children}</div>}
-      {me && <TechNews me={me} />}
       <TechTabs me={me} />
     </div>
   );

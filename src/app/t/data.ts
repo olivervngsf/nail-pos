@@ -38,14 +38,15 @@ export async function undoTechBooking(me: TechMe | null, id: string) {
 }
 
 /** My bookings from `fromDay` for `days` days (YYYY-MM-DD), newest server copy merged in. */
-export function useMyAppts(me: TechMe | null, fromDay: string, days: number) {
+/** `withGone` keeps cancelled / no-show rows (the alerts need them to say "cancelled"); screens leave it off. */
+export function useMyAppts(me: TechMe | null, fromDay: string, days: number, withGone = false) {
   const from = useMemo(() => at(fromDay, 0), [fromDay]);
   const to = useMemo(() => at(dayKey(addDays(new Date(`${fromDay}T12:00:00`), days)), 0), [fromDay, days]);
   const all = useAppts(me?.salonId ?? "", from, to);
   // Live: the desk moving, changing or charging one of my bookings reaches the phone within a second.
   useLivePull(me?.salonId, !!me?.live, () => { if (me) void pullMyAppts(me.salonId, from, to, me.id).catch(() => { /* offline: device copy */ }); },
     ["appointments", "tickets", "payments"]);
-  return useMemo(() => all.filter((a) => a.staffId === me?.id && !["canceled", "no_show", "walked_out"].includes(a.status)), [all, me]);
+  return useMemo(() => all.filter((a) => a.staffId === me?.id && (withGone || !["canceled", "no_show", "walked_out"].includes(a.status))), [all, me, withGone]);
 }
 
 /** My own money for any dates (Dec 14, tech phone 5/5). Test copy = the sample slip scaled to the days picked. */

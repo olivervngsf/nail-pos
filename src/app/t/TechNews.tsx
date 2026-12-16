@@ -27,7 +27,7 @@ const readSeen = (me: TechMe): Seen | null => { try { const v = localStorage.get
 export default function TechNews({ me }: { me: TechMe }) {
   const t = useTranslations("tech");
   const router = useRouter();
-  const list = useMyAppts(me, dayKey(new Date()), 14);
+  const list = useMyAppts(me, dayKey(new Date()), 14, true); // with cancelled rows, so a cancel is told too
   const [news, setNews] = useState<News[]>([]);
   const first = useRef(true);
   useEffect(() => {
