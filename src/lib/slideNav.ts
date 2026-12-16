@@ -16,8 +16,10 @@ function landed(from: string): Promise<void> {
   return new Promise((done) => {
     const look = () => {
       const moved = location.pathname + location.search !== from;
-      if (moved || performance.now() - t0 > WAIT_MS) return requestAnimationFrame(() => done());
-      requestAnimationFrame(look);
+      // setTimeout, never requestAnimationFrame: the browser pauses frames while a view transition waits for
+      // this callback, so a frame-based wait never ran and Chrome gave up after 4 s (Dec 16, Oliver's video).
+      if (moved || performance.now() - t0 > WAIT_MS) return done();
+      setTimeout(look, 16);
     };
     look();
   });
