@@ -1,6 +1,7 @@
 "use client";
 // Calendar left panel = Live board (design: Calendar · Live). Waitlist (longest wait first, numbered, drag onto a tech)
 // + every tech's state right now with a live countdown and progress bar. Facts only: the desk decides who's next.
+import { getTicket } from "@/lib/checkout/store";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Appt } from "@/lib/booking/appts";
@@ -26,7 +27,7 @@ export function LiveBoard({ waiting, dayList, order, nextId, onSeat, onWalkIn, o
   const tc = useTranslations("checkin");
   const nowMs = useSecond();
   const d = new Date(nowMs), nowSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
-  const rows = liveBoard(order, dayList, nowSec);
+  const rows = liveBoard(order, dayList, nowSec, getTicket);
   // Live sessions (Dec 14, Oliver): a busy tech row gets the blue light trace (kit .trace-over), always on.
   const busy = rows.filter((r) => r.state === "busy").length, free = rows.filter((r) => r.state === "free").length;
   const sorted = [...waiting].sort((a, b) => (a.arrivedAt || a.start).localeCompare(b.arrivedAt || b.start));

@@ -19,7 +19,7 @@ import { at, dayKey, fmtMin, hm, minutesOf } from "@/lib/booking/grid";
 import { liveBoard } from "@/lib/booking/board";
 import { turnCounts, turnOrder } from "@/lib/booking/turns";
 import { STAGES, canMove, colCents, forStaff, nextStage, todayBoard, type BoardCard, type Stage } from "@/lib/booking/todayBoard";
-import { pullTickets, useTickets } from "@/lib/checkout/store";
+import { getTicket, pullTickets, useTickets } from "@/lib/checkout/store";
 import { SeatDrawer, WalkInDrawer, seatAppt, useTick } from "@/app/calendar/WalkIns";
 import { ticketFor } from "@/app/calendar/BookDrawers";
 import { useLaps } from "@/lib/liveLap";
@@ -112,7 +112,7 @@ function Board({ desk }: { desk: Desk }) {
   const nowSec = nowDate.getHours() * 3600 + nowDate.getMinutes() * 60 + nowDate.getSeconds();
   const turns = turnCounts(tickets, today);
   const staff = desk.staff.filter((s) => s.role === "tech" || s.clockedIn).map((s) => ({ id: s.id, name: s.name, clockedIn: s.clockedIn, turns: turns[s.id] ?? s.turns }));
-  const rows = isToday ? liveBoard(staff, appts, nowSec) : [];
+  const rows = isToday ? liveBoard(staff, appts, nowSec, getTicket) : [];
   const free = rows.find((r) => r.state === "free");
   const soonest = rows.filter((r) => r.state === "busy" && r.secs !== null).sort((a, b) => (a.secs ?? 0) - (b.secs ?? 0))[0];
   const freeHint = free ? t("freeNow", { name: free.name }) : soonest ? t("freeIn", { name: soonest.name, ...hm(Math.max(1, Math.ceil((soonest.secs ?? 0) / 60))) }) : "";
