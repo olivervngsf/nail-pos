@@ -13,13 +13,15 @@ export function useWeekStart(): WeekStart {
 }
 
 /** Read the salon's pick once per screen load and keep the device copy in step. */
+const synced = new Set<string>();
 export function useSyncWeekStart(salonId: string | null | undefined, live: boolean) {
   useEffect(() => {
-    if (!salonId || !live) return;
+    if (!salonId || !live || synced.has(salonId)) return; // once per salon per page load, not on every tab
+    synced.add(salonId);
     let off = false;
     void import("@/lib/auth").then(({ rpc }) => rpc<number>("week_start_get", { p_salon: salonId }))
       .then((v) => { if (!off && (v === 0 || v === 1) && v !== getWeekStart()) setWeekStartLocal(v); })
-      .catch(() => { /* offline: keep the device copy */ });
+      .catch(() => { synced.delete(salonId); /* offline: keep the device copy, try again next screen */ });
     return () => { off = true; };
   }, [salonId, live]);
 }

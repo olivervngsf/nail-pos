@@ -19,10 +19,18 @@ import { StartButton } from "./StartButton";
 type Staff = { membership_id: string; clocked_in: boolean; last_clock: string | null };
 const $ = formatCents;
 
+/** Clock in/out state, kept while the app is open so Home opens with it (refreshed behind). */
+const clockMem = new Map<string, Staff | null>();
+
 export default function TechHome() {
   const t = useTranslations("tech");
   const { me, err } = useTechMe();
-  const [clock, setClock] = useState<Staff | null>(null);
+  const [clock, setClockState] = useState<Staff | null>(() => (me?.live && clockMem.get(me.id)) || null);
+  const setClock = useCallback((v: Staff | null | ((c: Staff | null) => Staff | null)) => setClockState((c) => {
+    const n = typeof v === "function" ? v(c) : v;
+    if (me?.live) clockMem.set(me.id, n);
+    return n;
+  }), [me]);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
   const [why, setWhy] = useState("");
@@ -38,9 +46,10 @@ export default function TechHome() {
   const loadClock = useCallback(async () => {
     if (!me) return;
     if (!me.live) { setClock((c) => c ?? { membership_id: me.id, clocked_in: true, last_clock: new Date(new Date().setHours(9, 2, 0, 0)).toISOString() }); return; }
+    if (clockMem.has(me.id)) setClock(clockMem.get(me.id) ?? null);
     const list = await rpc<Staff[]>("today_staff", { p_salon: me.salonId });
     setClock(list.find((s) => s.membership_id === me.id) ?? null);
-  }, [me]);
+  }, [me, setClock]);
   useEffect(() => { void loadClock().catch(() => {}); }, [loadClock]);
 
   const today = isoDay();

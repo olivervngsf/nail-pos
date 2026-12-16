@@ -84,10 +84,18 @@ const DEMO_READ = "nailpos.feedRead";
 /** The list + read state for this person in this salon, live (salon bell) + every 60 s. */
 const READ_EVT = "nailpos:feedread";
 
+/** Last feed per salon + side, kept while the app is open: the menu badge and Activity show at once on every tab. */
+const feedMem = new Map<string, { items: FeedItem[]; readAt: string | null }>();
 export function useFeed(salonId: string | null | undefined, tech: boolean) {
-  const [items, setItems] = useState<FeedItem[]>([]);
-  const [readAt, setReadAt] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const memKey = `${salonId ?? ""}|${tech ? "t" : "d"}`;
+  const hit = SMS_ON && salonId ? feedMem.get(memKey) : undefined;
+  const [items, setItems] = useState<FeedItem[]>(() => hit?.items ?? []);
+  const [readAt, setReadAt] = useState<string | null>(() => hit?.readAt ?? null);
+  const [loaded, setLoaded] = useState(!!hit);
+  useEffect(() => { // salon known only after the first render: pick up the kept copy then
+    const h = SMS_ON && salonId ? feedMem.get(memKey) : undefined;
+    if (h) { setItems(h.items); setReadAt(h.readAt); setLoaded(true); }
+  }, [memKey, salonId]);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
@@ -99,6 +107,7 @@ export function useFeed(salonId: string | null | undefined, tech: boolean) {
   useLivePull(salonId, SMS_ON && !!salonId, () => {
     if (!navigator.onLine || !salonId) return;
     void rpc<{ items: FeedItem[]; readAt: string | null }>("my_activity", { p_salon: salonId }).then((r) => {
+      feedMem.set(`${salonId}|${tech ? "t" : "d"}`, { items: r?.items ?? [], readAt: r?.readAt ?? null });
       if (!alive.current) return;
       setItems(r?.items ?? []); setReadAt(r?.readAt ?? null); setLoaded(true);
     }).catch(() => setLoaded(true));
@@ -111,6 +120,7 @@ export function useFeed(salonId: string | null | undefined, tech: boolean) {
   const markRead = useCallback(() => {
     const now = new Date().toISOString();
     setReadAt(now);
+    for (const [k, v] of feedMem) if (k.startsWith(`${salonId ?? ""}|`)) feedMem.set(k, { ...v, readAt: now });
     window.dispatchEvent(new CustomEvent(READ_EVT, { detail: now })); // the menu badge clears at once
     if (!SMS_ON) { try { localStorage.setItem(`${DEMO_READ}.${tech ? "t" : "d"}`, now); } catch { /* blocked */ } return; }
     if (salonId) void rpc("my_activity_read", { p_salon: salonId }).catch(() => { /* offline: next open marks it */ });
