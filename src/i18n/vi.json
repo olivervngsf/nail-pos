@@ -4224,9 +4224,18 @@
       "fromTip": "Giá từ: quầy tính giá cuối lúc thanh toán",
       "remove": "Xóa {name}",
       "removed": "Đã xóa {name}",
-      "add": "Thêm dịch vụ",
-      "later": "Số phút màu cam = vui lòng kiểm tra lại. Sửa sau trong Cài đặt · Dịch vụ.",
-      "howTitle": "Bạn muốn thêm menu bằng cách nào?"
+      "add": "+ Thêm dịch vụ",
+      "later": "Bạn có thể đổi mọi thứ sau trong Cài đặt · Menu dịch vụ.",
+      "howTitle": "Bạn muốn thêm menu bằng cách nào?",
+      "addTitle": "Thêm dịch vụ",
+      "addName": "Thêm {name}",
+      "added": "Đã thêm {name} vào {cat}",
+      "newGroup": "Tên nhóm mới",
+      "newGroupOpt": "+ Nhóm mới…",
+      "needGroup": "Chọn nhóm",
+      "needName": "Nhập tên dịch vụ",
+      "needPrice": "Nhập giá",
+      "minLong": "Số phút"
     },
     "team": {
       "title": "Nhân viên",

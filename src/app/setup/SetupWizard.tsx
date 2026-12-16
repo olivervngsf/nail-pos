@@ -423,6 +423,8 @@ const Services: StepView = ({ s, set, say, next, t }) => {
   )];
   if (s.svcStage === "review") {
     const kept = s.menu.filter((m) => m.on && m.name.trim()).length;
+    // Groups the menu already has, in menu order: picked from a list, never typed again (recognition over recall).
+    const groups = Array.from(new Set(s.menu.map((m) => m.cat.trim()).filter(Boolean)));
     const look = s.menu.filter((m) => m.on && m.flag).length;
     const upd = (i: number, v: Partial<Service>) => set((p) => ({ ...p, menu: p.menu.map((m, j) => (j === i ? { ...m, ...v } : m)) }));
     const remove = (i: number) => {
@@ -442,7 +444,7 @@ const Services: StepView = ({ s, set, say, next, t }) => {
           rowAttrs={(m) => ({ className: m.on ? undefined : "svc-off" })}
           cols={(() => { const at = (m: Service) => s.menu.indexOf(m); return [
             { key: "on", type: "text", cls: "svc-c-on", cell: (m) => <input type="checkbox" checked={m.on} aria-label={t("menu.keep", { name: m.name })} onChange={(e) => upd(at(m), { on: e.target.checked })} style={{ width: 20, height: 20 }} /> },
-            { key: "cat", head: t("menu.cat"), type: "text", cls: "cat svc-c-cat", cell: (m) => <input className="ed" value={m.cat} aria-label={t("menu.cat")} onChange={(e) => upd(at(m), { cat: e.target.value })} /> },
+            { key: "cat", head: t("menu.cat"), type: "text", cls: "cat svc-c-cat", cell: (m) => <GroupPick value={m.cat} groups={groups} t={t} onChange={(cat) => upd(at(m), { cat })} /> },
             { key: "name", head: t("menu.service"), type: "text", cls: "svc-c-name", cell: (m) => <input className="ed" style={{ fontWeight: 500 }} value={m.name} aria-label={t("menu.service")} onChange={(e) => upd(at(m), { name: e.target.value })} /> },
             { key: "min", head: t("menu.min"), cls: "svc-c-min", cell: (m) => <input className={`ed r ${m.flag ? "flag" : ""}`} inputMode="numeric" value={m.minutes} aria-label={t("menu.min")}
               onChange={(e) => upd(at(m), { minutes: Number(e.target.value.replace(/\D/g, "")) || 0, flag: false })} /> },
@@ -468,10 +470,7 @@ const Services: StepView = ({ s, set, say, next, t }) => {
           </div>
         ))}
       </div>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <button className="btn" type="button" onClick={() => set((p) => ({ ...p, menu: [...p.menu, { id: crypto.randomUUID(), cat: "Add-ons", name: "", minutes: 15, priceCents: 0, on: true }] }))}>{t("menu.add")}</button>
-        <span className="cap">{t("menu.later")}</span>
-      </div>
+      <MenuAdd key="add" groups={groups} set={set} say={say} t={t} />
     </>];
   }
   const ways = [["photo", "wayPhoto"], ["link", "wayLink"], ["tpl", "wayTpl"]] as const;
@@ -532,6 +531,80 @@ function PhotoPick({ t, onPick }: { t: T; onPick: () => void }) {
         onPick();
       }} />
     </label>
+  );
+}
+
+/* "+ Add a service" under the menu check + its box. Remembers the last group used, so adding three gel services in a row
+   needs no group pick after the first. */
+function MenuAdd({ groups, set, say, t }: { groups: string[]; set: (f: (p: SetupState) => SetupState) => void; say: (text: string, undo?: () => void) => void; t: T }) {
+  const [adding, setAdding] = useState(false);
+  const [lastCat, setLastCat] = useState("");
+  return (
+    <div className="svc-foot">
+      <button className="btn" type="button" data-testid="svc-add" onClick={() => setAdding(true)}>{t("menu.add")}</button>
+      <p className="cap">{t("menu.later")}</p>
+      {adding && <AddService groups={groups} last={lastCat} t={t} onClose={() => setAdding(false)} onAdd={(svc) => {
+        // Goes in with its group (after the group's last row), not at the bottom of the list.
+        set((p) => {
+          const at = p.menu.map((m) => m.cat).lastIndexOf(svc.cat);
+          const menu = at < 0 ? [...p.menu, svc] : [...p.menu.slice(0, at + 1), svc, ...p.menu.slice(at + 1)];
+          return { ...p, menu };
+        });
+        setLastCat(svc.cat);
+        setAdding(false);
+        say(t("menu.added", { name: svc.name, cat: svc.cat }), () => set((p) => ({ ...p, menu: p.menu.filter((m) => m.id !== svc.id) })));
+      }} />}
+    </div>
+  );
+}
+
+/* Group: a list of the groups the menu already has + "New group…" (then a text box). */
+function GroupPick({ value, groups, onChange, t, id, cls = "ed" }: { value: string; groups: string[]; onChange: (g: string) => void; t: T; id?: string; cls?: string }) {
+  const [typing, setTyping] = useState(false);
+  const list = groups.includes(value) || !value ? groups : [value, ...groups];
+  if (typing) return <input className={cls} id={id} autoFocus value={value} placeholder="" aria-label={t("menu.newGroup")}
+    onChange={(e) => onChange(e.target.value)} onBlur={() => { if (!value.trim()) setTyping(false); }} />;
+  return (
+    <select className={cls === "ed" ? "sel svc-sel" : "inp"} id={id} value={value} aria-label={t("menu.cat")}
+      onChange={(e) => { if (e.target.value === "\u0000new") { onChange(""); setTyping(true); } else onChange(e.target.value); }}>
+      {list.map((g) => <option key={g} value={g}>{g}</option>)}
+      <option value={"\u0000new"}>{t("menu.newGroupOpt")}</option>
+    </select>
+  );
+}
+
+/* Add a service = small box (kit Dialog, like Settings → Service menu): group picked from the list (defaults to the last
+   one used), name, minutes as chips (15 · 30 · 45 · 60 · 90) or typed, price. The button says what's missing. */
+function AddService({ groups, last, t, onClose, onAdd }: { groups: string[]; last: string; t: T; onClose: () => void; onAdd: (s: Service) => void }) {
+  const [cat, setCat] = useState(last && groups.includes(last) ? last : groups[groups.length - 1] ?? "");
+  const [name, setName] = useState("");
+  const [min, setMin] = useState(30);
+  const [price, setPrice] = useState("");
+  const cents = Math.round(parseFloat(price || "0") * 100);
+  const need = !cat.trim() ? t("menu.needGroup") : !name.trim() ? t("menu.needName") : !price.trim() ? t("menu.needPrice") : undefined;
+  const add = () => { if (!need) onAdd({ id: crypto.randomUUID(), cat: cat.trim(), name: name.trim(), minutes: min || 15, priceCents: Number.isFinite(cents) ? cents : 0, on: true }); };
+  return (
+    <Dialog title={t("menu.addTitle")} onClose={onClose} testId="svc-add-box" footer={<>
+      <button type="button" className="btn" onClick={onClose}>{t("team.cancel")}</button>
+      <button type="button" className="btn primary" data-testid="svc-add-save" disabled={!!need} onClick={add}>{need ?? t("menu.addName", { name: name.trim() })}</button>
+    </>}>
+      <form className="svc-form" onSubmit={(e) => { e.preventDefault(); add(); }}>
+        <div><label className="lbl" htmlFor="sg">{t("menu.cat")}</label><GroupPick id="sg" cls="inp" value={cat} groups={groups} t={t} onChange={setCat} /></div>
+        <div><label className="lbl" htmlFor="sn">{t("menu.service")}</label><input className="inp" id="sn" autoFocus autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="svc-form-2">
+          <div>
+            <span className="lbl" id="sm">{t("menu.minLong")}</span>
+            <div className="chips" role="radiogroup" aria-labelledby="sm">
+              {[15, 30, 45, 60, 90].map((m) => <button key={m} type="button" role="radio" aria-checked={min === m} className={`chip ${min === m ? "on" : ""}`} onClick={() => setMin(m)}>{m}</button>)}
+            </div>
+          </div>
+          <div><label className="lbl" htmlFor="sp">{t("menu.price")}</label>
+            <div className="svc-money"><span aria-hidden="true">$</span><input className="inp" id="sp" inputMode="decimal" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))} /></div>
+          </div>
+        </div>
+        <button type="submit" hidden />
+      </form>
+    </Dialog>
   );
 }
 

@@ -3521,3 +3521,15 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 }
 .sw-menu .mi.mi-x .mi-t { flex: none; white-space: nowrap; }
 .sw-menu .mi.mi-x .mi-v { flex: 1; min-width: 0; text-align: right; white-space: normal; font-size: 12px; }
+/* Menu check: group = a list (not typed again), "+ Add a service" opens a small box (Oliver, Dec 15). */
+.svc-sel { width: 100%; max-width: 180px; }
+.svc-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; }
+.svc-foot .cap { margin: 0; }
+.svc-form { display: flex; flex-direction: column; gap: 16px; }
+.svc-form .lbl { display: block; margin-bottom: 6px; }
+.svc-form .inp { width: 100%; }
+.svc-form-2 { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 16px; align-items: end; }
+.svc-money { position: relative; }
+.svc-money span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); }
+.svc-money .inp { padding-left: 24px; text-align: right; }
+@media (max-width: 599px) { .svc-form-2 { grid-template-columns: 1fr; } }

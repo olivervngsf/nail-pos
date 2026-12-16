@@ -28,6 +28,16 @@ test("owner sets up a salon in 3 steps, and it survives a reload", async ({ page
   await next.click();
   await expect(page.getByText("Check your menu")).toBeVisible();
   await expect(next).toHaveText(/Next: team · \d+ services/);
+  // Add a service: small box, group picked from the list, button says what's missing, lands in its group
+  await page.getByTestId("svc-add").click();
+  const box = page.getByTestId("svc-add-box");
+  await expect(box.getByTestId("svc-add-save")).toHaveText("Add the service name");
+  await box.locator("#sg").selectOption("Pedicures");
+  await box.locator("#sn").fill("Jelly Pedicure");
+  await box.getByRole("radio", { name: "45" }).click();
+  await box.locator("#sp").fill("55");
+  await box.getByTestId("svc-add-save").click();
+  await expect(page.getByText("Jelly Pedicure added to Pedicures")).toBeVisible();
   await next.click();
 
   // Team: name + mobile → Add → a chip

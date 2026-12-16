@@ -4224,9 +4224,18 @@
       "fromTip": "Starting price: the front desk sets the final price at checkout",
       "remove": "Remove {name}",
       "removed": "Removed {name}",
-      "add": "Add a service",
-      "later": "Orange minutes = please double-check. Change anything later in Settings · Service menu.",
-      "howTitle": "How do you want to add your menu?"
+      "add": "+ Add a service",
+      "later": "You can change anything later in Settings · Service menu.",
+      "howTitle": "How do you want to add your menu?",
+      "addTitle": "Add a service",
+      "addName": "Add {name}",
+      "added": "{name} added to {cat}",
+      "newGroup": "New group name",
+      "newGroupOpt": "+ New group…",
+      "needGroup": "Pick a group",
+      "needName": "Add the service name",
+      "needPrice": "Add the price",
+      "minLong": "Minutes"
     },
     "team": {
       "title": "Your team",
