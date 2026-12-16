@@ -2977,7 +2977,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ci-stack{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;translate:-50% 0;width:min(560px,calc(100vw - 20px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .ci-stack>*{pointer-events:auto}
 .ci-one{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--paper);box-shadow:var(--shadow-lg);border-left:4px solid var(--jade);animation:fadeUp var(--t-mid) var(--ease) both}
-.ci-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--jade-soft);color:var(--jade-text)}
 .ci-txt{flex:1;min-width:0}
 .ci-txt b{display:block;font-size:15px;font-weight:600}
 .ci-acts{display:inline-flex;gap:8px;align-items:center}
@@ -3194,7 +3193,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rd-stack > * { pointer-events: auto; }
 .rd-one { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow-lg), inset 4px 0 0 var(--orange);
   animation: fadeUp var(--t-mid) var(--ease) both; }
-.rd-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--orange-text); color: var(--paper); }
 .rd-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.5; }
 .rd-txt b { font-size: 15px; font-weight: 600; }
 .rd-acts { display: inline-flex; gap: 8px; align-items: center; flex: none; }
@@ -3217,6 +3215,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Tech phone news (Dec 14): new / moved / cancelled booking toast, above the bottom tabs, clear of the safe area. */
 .tk-news{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;display:flex;justify-content:center;pointer-events:none}
 .tk-news .toast{position:relative;left:auto;bottom:auto;transform:none;min-width:0;width:min(560px,calc(100% - 32px));pointer-events:auto}
+/* A page toast (Undo, Saved) is showing too: the news sits above it, never on top of its button. */
+body:has(.toast:not(.tk-news .toast)) .tk-news{bottom:calc(152px + env(safe-area-inset-bottom))}
 /* Tech phone · In chair card (Dec 14, tech phone plan PR 1): the desk's look for a live session (motion = meaning).
    Blue fill = time used vs the usual time (--used), blue light trace while in the chair, orange trace over time,
    still amber once Finished. Kit .trace-over is the last child. One dark button: Finish. */
@@ -3420,6 +3420,120 @@ html[data-slide="out"]::view-transition-old(root) { animation-name: slOutToR; z-
 html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 @media (prefers-reduced-motion: reduce) { html[data-slide]::view-transition-old(root), html[data-slide]::view-transition-new(root) { animation: none !important; } }
 
+/* Setup step 1 = record view (Dec 15, Twenty + design laws): a filled fact is one quiet row, tap to fix it.
+   Setup menu: the picked way shows a check too (status never by border alone). */
+.sf-card { margin-top: 4px; }
+.sf-card .lr { min-height: 56px; }
+.sf-card .lr-t { color: var(--muted); font-weight: 400; }
+.sf-val { color: var(--ink); font-weight: 500; text-align: right; white-space: normal; max-width: min(420px, 60vw); line-height: var(--lh, 1.5); }
+.sf-chev { color: var(--muted); font-size: 20px; line-height: 1; }
+.sf-val-m { display: none; color: var(--ink); font-weight: 500; font-size: 16px; }
+.sf-meta { display: block; }
+.sf-edit { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+.sf-edit .sf-edit { padding: 0; }
+.sf-edit + .sf-edit, .lr + .sf-edit, .sf-edit + .lr { border-top: 1px solid var(--line); }
+@media (max-width: 599px) {
+  /* phones: label, then the value, then its grey note; the chevron stays on the right */
+  .sf-card .sf-val { display: none; }
+  .sf-val-m { display: block; margin-top: 2px; }
+}
+.pick { position: relative; }
+.pick-ck { position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+
+/* Setup = the Settings window (Oliver, Dec 15, picked A): same window, menu rows, one dark button top right,
+   kit SettingSection / SettingRow inside. Behind it a quiet ghost of the app (menu + bar + cards), so the owner
+   sees setup as part of PolishOS, not a separate site. Computers 900+: window with menu column (250px) like Settings.
+   Under 900: a sheet, steps as a strip on top, the main button pinned at the bottom (48px, thumb reach). */
+.sw-app { position: fixed; inset: 0; background: var(--surface); overflow: hidden; }
+.sw-ghost { position: absolute; inset: 0; pointer-events: none; }
+.sw-ghost i { position: absolute; display: block; background: var(--paper); border-radius: 14px; opacity: .7; }
+.sw-ghost .g-rail { left: 0; top: 0; bottom: 0; width: 76px; border-radius: 0; border-right: 1px solid var(--line); }
+.sw-ghost .g-bar { left: 76px; right: 0; top: 0; height: 60px; border-radius: 0; border-bottom: 1px solid var(--line); }
+.sw-ghost .g-a { left: 100px; top: 84px; width: 30%; height: 140px; }
+.sw-ghost .g-b { left: calc(100px + 30% + 16px); top: 84px; right: 24px; height: 140px; }
+.sw-ghost .g-c { left: 100px; right: 24px; top: 240px; bottom: 24px; }
+.sw-scrim { position: absolute; inset: 0; background: rgba(28, 28, 30, .28); }
+.sw-win { position: absolute; display: flex; flex-direction: column; min-width: 0; background: var(--paper); border-radius: 18px;
+  box-shadow: 0 30px 90px rgba(28, 28, 30, .30); overflow: hidden; animation: fadeIn var(--t-mid) var(--ease) both; }
+.sw-h { display: flex; align-items: center; gap: 8px; height: 52px; flex: none; padding: 0 16px 0 20px; border-bottom: 1px solid var(--line); }
+.sw-ht { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sw-step { color: var(--ink-soft); white-space: nowrap; }
+.sw-h .sp { flex: 1; }
+.sw-menu { display: flex; flex-direction: column; gap: 2px; padding: 12px; overflow: auto; scrollbar-width: none; }
+.sw-menu hr { border: 0; border-top: 1px solid var(--line); margin: 10px 4px; }
+.sw-menu .mi { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 10px;
+  background: transparent; font: inherit; font-size: 15px; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
+.sw-menu .mi:hover { background: var(--surface); }
+.sw-menu .mi.on { background: var(--fill); font-weight: 500; }
+.sw-menu .mi .n { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 1.5px solid var(--line-strong, var(--line)); font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.sw-menu .mi.on .n { border-color: var(--ink); color: var(--ink); }
+.sw-menu .mi.done .n { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.sw-menu .mi-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.sw-menu .mi-t small { font-size: 12px; font-weight: 400; color: var(--ink-soft); line-height: 1.4; }
+.sw-menu .mi-v { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.sw-menu .mi.mi-x { font-size: 14px; color: var(--ink-soft); }
+.sw-menu .mi.mi-lang { flex-wrap: wrap; cursor: default; }
+.sw-menu .mi.mi-lang:hover { background: transparent; }
+.sw-menu .mi.mi-lang .seg { width: 100%; }
+.sw-body { flex: 1; min-height: 0; min-width: 0; overflow: auto; padding: 0 32px 32px; }
+.sw-ph { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 20px 0 12px; background: var(--paper); }
+.sw-t { flex: 1; min-width: 0; margin: 0; font-size: 22px; font-weight: 600; line-height: 1.3; outline: none; }
+.sw-go { flex: none; min-height: 44px; }
+.sw-saved { font-size: 13px; color: var(--jade-text); opacity: 0; transition: opacity var(--t-mid) var(--ease-exit); white-space: nowrap; }
+.sw-saved.on { opacity: 1; transition-timing-function: var(--ease); }
+.sw-body .sset { max-width: 680px; }
+.sw-body .sset + .sset { margin-top: 28px; }
+.srow-tap { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.srow-tap:hover { background: var(--surface); }
+.sw-radio { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line-strong, var(--line)); font-size: 12px; font-weight: 600; }
+.sw-radio.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.srow .av { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--fill); font-size: 13px; font-weight: 600; margin-right: 12px; }
+.sw-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 0; color: var(--ink-soft); }
+.sw-empty p { margin: 0; }
+.sw-lang { display: none; }
+@media (min-width: 900px) {
+  .sw-win { top: max(24px, calc((var(--vh) - 820px) / 2)); bottom: max(24px, calc((var(--vh) - 820px) / 2));
+    left: calc(76px + max(24px, (100vw - 76px - 1120px) / 2)); right: max(24px, (100vw - 76px - 1120px) / 2);
+    display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto 1fr;
+    background: linear-gradient(to right, transparent 249px, var(--line) 249px, var(--line) 250px, transparent 250px), var(--paper); }
+  .sw-h { grid-column: 1 / -1; background: var(--paper); }
+  .sw-menu { grid-row: 2; }
+  .sw-body { grid-row: 2; }
+}
+@media (max-width: 899px) {
+  .sw-ghost .g-a, .sw-ghost .g-b { display: none; }
+  .sw-win { inset: 24px; max-width: 720px; margin: 0 auto; }
+  .sw-lang { display: block; }
+  .sw-menu { flex-direction: row; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--line); overflow-x: auto; flex: none; }
+  .sw-menu hr, .sw-menu .mi.mi-x { display: none; }
+  .sw-menu .mi { flex: none; min-height: 44px; padding: 6px 12px 6px 8px; }
+  .sw-menu .mi-t small { display: none; }
+  .sw-body { padding: 0 20px calc(88px + env(safe-area-inset-bottom)); }
+  .sw-ph { position: static; min-height: 64px; padding: 16px 0 8px; } /* static: the pinned button below sits on the window */
+  .sw-t { font-size: 20px; }
+  .sw-go { position: absolute; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); min-height: 48px; z-index: 3; }
+}
+@media (max-width: 599px) {
+  .sw-ghost { display: none; }
+  .sw-win { inset: 0; border-radius: 0; max-width: none; box-shadow: none; }
+  .sw-step { display: none; }
+}
+.sw-menu .mi.mi-x .mi-t { flex: none; white-space: nowrap; }
+.sw-menu .mi.mi-x .mi-v { flex: 1; min-width: 0; text-align: right; white-space: normal; font-size: 12px; }
+/* Menu check: group = a list (not typed again), "+ Add a service" opens a small box (Oliver, Dec 15). */
+.svc-sel { width: 100%; max-width: 180px; }
+.svc-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; }
+.svc-foot .cap { margin: 0; }
+.svc-form { display: flex; flex-direction: column; gap: 16px; }
+.svc-form .lbl { display: block; margin-bottom: 6px; }
+.svc-form .inp { width: 100%; }
+.svc-form-2 { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 16px; align-items: end; }
+.svc-money { position: relative; }
+.svc-money span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); }
+.svc-money .inp { padding-left: 24px; text-align: right; }
+@media (max-width: 599px) { .svc-form-2 { grid-template-columns: 1fr; } }
+
 /* Toast errors (Dec 16): toasts always close by themselves; an error that must stay is a Banner pinned where the toast sits. */
 .toast-err { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100% - 24px)); }
 
@@ -3451,14 +3565,25 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: slInFromL; }
 .feed { display: flex; flex-direction: column; gap: 20px; padding-block: 8px 32px; }
 .feed-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .feed-n { margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--orange); color: var(--paper); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
-.feed-dot { display: inline-block; width: 8px; height: 8px; margin: 0 6px; border-radius: 50%; background: var(--ink-soft); }
-.feed-time { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .feed-unread { width: 8px; height: 8px; border-radius: 50%; background: var(--jade); }
-.feed .lr-t { font-weight: 500; }
-.feed-new .lr-t { font-weight: 600; }
+/* Clearer rows (Dec 15, Oliver): who · coloured word · money right · one grey line. */
+.feed-t { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.feed-who { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 3em; flex: 0 1 auto; }
+.feed-w { flex: none; font-size: 12px; font-weight: 600; line-height: 20px; padding: 0 8px; border-radius: 999px; white-space: nowrap; }
+.feed .lr-m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed .lr-vv { font-weight: 700; }
+.feed-time { font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+.feed-sum { margin-left: auto; font-weight: 500; }
+.feed .lr-h { display: flex; align-items: baseline; gap: 8px; }
+/* Phones: shortcut rows use kit .lr-stack (the button drops under the row), so the name never gets squeezed. */
+.feed-needs .lr-list { box-shadow: inset 0 0 0 2px var(--st-watch); }
 .ptab { position: relative; }
 .ptab .rail-badge { top: 2px; left: calc(50% + 4px); }
 .bell-all { margin: 8px 8px 4px; justify-content: center; }
 .tk-phone .feed { padding: 12px 16px 24px; }
 .feed-page { padding: 16px var(--page-pad) 0; }
 @media (max-width: 599px) { .feed-page { padding: 12px 16px 0; } }
+/* Activity icons (Dec 15, Oliver picked A): one shape + colour per kind, calendar colours. */
+.feed-lead { position: relative; display: inline-flex; }
+.feed-lead .feed-unread { position: absolute; top: -1px; right: -1px; border: 2px solid var(--paper); width: 12px; height: 12px; }
+.bell-act { margin-left: auto; flex: none; pointer-events: none; }

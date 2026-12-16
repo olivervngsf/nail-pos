@@ -96,14 +96,15 @@ export function SizeRow({ sub, setSub, inline }: SubProps) {
 export function LangAndSize(p: SubProps) { return <><LangRow {...p} /><SizeRow {...p} /></>; }
 
 /** Minutes clocked in today for one person (own login: yourself; salon device: who unlocked). Test copy = sample number. */
+const timeMem = new Map<string, number>(); // kept while the app is open: the profile chip shows at once on every tab
 export function useMyTime(salonId: string | undefined, membershipId: string | undefined, demo: number) {
-  const [min, setMin] = useState<number | null>(null);
+  const [min, setMin] = useState<number | null>(() => (SMS_ON && salonId ? timeMem.get(`${salonId}|${membershipId}`) ?? null : null));
   useEffect(() => {
     if (!SMS_ON) { setMin(demo); return; }
     if (!salonId || salonId === "demo") return;
     let off = false;
     rpc<{ minutes: number }[]>("my_time_today", { p_salon: salonId, p_membership: membershipId ?? null })
-      .then((r) => { if (!off) setMin(r?.[0]?.minutes ?? 0); }).catch(() => { /* offline: leave it blank */ });
+      .then((r) => { const v = r?.[0]?.minutes ?? 0; timeMem.set(`${salonId}|${membershipId}`, v); if (!off) setMin(v); }).catch(() => { /* offline: leave it blank */ });
     return () => { off = true; };
   }, [salonId, membershipId, demo]);
   return min == null ? "" : fmtMin(min);

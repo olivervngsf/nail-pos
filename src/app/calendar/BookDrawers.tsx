@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
-import { Button, Chip, Dialog, Drawer, ListCard, ListRow } from "@/components/kit";
+import { Button, Chip, Dialog, Drawer, ListCard, ListRow, EventIcon } from "@/components/kit";
 import { e164, rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
 import { totals } from "@/lib/checkout/ticket";
@@ -341,7 +341,7 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
         <div className="ad-time num">{fmtMin(sm)}</div>
         <div className="cap ad-sub">{t("adUntil", { date: new Date(a.start).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), len: lenTxt, end: fmtMin(em) })} · {staff?.name ?? t("anyone")}</div>
         {here && <ToldLine a={a} live={desk.mode !== "demo"} salonId={desk.salonId} />}
-        {fin && <div className="ad-fin" data-testid="ready-line"><StatusIcon tone="good" /><span>{t("finLine", { name: fin.by || t("theTech"), time: finTime })}</span></div>}
+        {fin && <div className="ad-fin" data-testid="ready-line"><EventIcon kind="fin" size="sm" /><span>{t("finLine", { name: fin.by || t("theTech"), time: finTime })}</span></div>}
         {step >= 0 && <ol className="ad-steps" aria-label={t(`st_${st}`)}>
           {STEPS.map((k, i) => <li key={k} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}><i />{t(`adStep_${k}`)}</li>)}
         </ol>}

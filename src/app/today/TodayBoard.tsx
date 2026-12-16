@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { sourceKind } from "@/lib/booking/sourceTag";
-import { Button, Chip, DatePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page } from "@/components/kit";
+import { Button, Chip, DatePicker, LeftMenu, OfflineBanner, Segmented, SyncPill, Toast, TopBar, Page, EventIcon, type EventKind } from "@/components/kit";
 import { addDaysIso } from "@/components/kit/DatePicker";
 import { useDesk, type Desk } from "@/lib/desk";
 import { formatCents } from "@/lib/money";
@@ -23,6 +23,9 @@ import { getTicket, pullTickets, useTickets } from "@/lib/checkout/store";
 import { SeatDrawer, WalkInDrawer, seatAppt, useTick } from "@/app/calendar/WalkIns";
 import { ticketFor } from "@/app/calendar/BookDrawers";
 import { useLaps } from "@/lib/liveLap";
+
+/** Same event icons as Activity + the pop-ups (kit EventIcon). In the chair has none: its blue light trace says it. */
+const STAGE_ICON: Partial<Record<Stage, EventKind>> = { booked: "book", here: "here", bill: "fin", paid: "paid" };
 
 const VIEW_KEY = "nailpos.todayView";
 const $ = (c: number) => formatCents(c);
@@ -206,7 +209,7 @@ function Board({ desk }: { desk: Desk }) {
         onDragOver={(e) => { if (target) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(s); } }}
         onDragLeave={() => setOver((o) => (o === s ? null : o))}
         onDrop={(e) => { e.preventDefault(); if (drag && target) move(drag, s); setDrag(null); setOver(null); }}>
-        <header className="tb-colh"><span>{t(`s_${s}`)}</span><span className="cap">{list.length}</span><span style={{ flex: 1 }} /><span className="cap num">{$0(colCents(list))}</span></header>
+        <header className="tb-colh">{STAGE_ICON[s] && <EventIcon kind={STAGE_ICON[s]!} size="sm" />}<span>{t(`s_${s}`)}</span><span className="cap">{list.length}</span><span style={{ flex: 1 }} /><span className="cap num">{$0(colCents(list))}</span></header>
         <ul className="tb-list">
           {shown.map(card)}
           {target && <li className="tb-drop cap" aria-hidden="true">{s === "bill" ? t("dropBill") : t("drop")}</li>}
@@ -248,7 +251,7 @@ function Board({ desk }: { desk: Desk }) {
           {STAGES.map((s) => {
             const n = forStaff(board[s], tech).length;
             return <button key={s} type="button" className={`tb-stage ${s === phoneStage ? "on" : ""} ${s === "here" && n ? "warn" : ""}`} aria-pressed={s === phoneStage}
-              onClick={() => setPhoneStage(s)} data-testid={`board-stage-${s}`}><b className="num">{n}</b><span>{t(s === "here" ? "ss_here" : `s_${s}`)}</span></button>;
+              onClick={() => setPhoneStage(s)} data-testid={`board-stage-${s}`}>{STAGE_ICON[s] && <EventIcon kind={STAGE_ICON[s]!} size="glyph" />}<b className="num">{n}</b><span>{t(s === "here" ? "ss_here" : `s_${s}`)}</span></button>;
           })}
         </nav>
         <div className="tb-phonesum cap"><span>{t(`s_${phoneStage}`)} · {$0(colCents(forStaff(board[phoneStage], tech)))}</span></div>

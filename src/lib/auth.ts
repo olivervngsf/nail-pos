@@ -304,6 +304,7 @@ export async function signOut() {
   await c?.auth.signOut({ scope: "local" });
   try {
     localStorage.removeItem("nailpos.acting");
+    localStorage.removeItem("nailpos.techMe"); // tech phone's "who am I" copy (src/app/t/tech.tsx)
   } catch {
     /* ignore */
   }
