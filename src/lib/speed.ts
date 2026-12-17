@@ -44,7 +44,7 @@ export const JOBS: { key: string; label: string; goalMs: number; fns: string[] }
   { key: "search", label: "Client search", goalMs: 500, fns: ["client_list", "client_lookup", "my_clients"] },
   { key: "client", label: "Open a client", goalMs: 500, fns: ["client_profile"] },
   { key: "today", label: "Today: needs attention", goalMs: 1000, fns: ["today_attention", "today_staff"] },
-  { key: "calendar", label: "Calendar + bookings", goalMs: 1000, fns: ["appt_list", "my_appts"] },
+  { key: "calendar", label: "Calendar + bookings", goalMs: 1000, fns: ["appt_list", "appt_changes", "my_appts"] },
   { key: "save", label: "Save a ticket / booking", goalMs: 1000, fns: ["save_ticket", "appt_save", "staff_book", "book_create"] },
   { key: "tech", label: "Tech adds a service", goalMs: 1000, fns: ["tech_ticket", "tech_add_service", "tech_add_custom", "tech_ready", "tech_start"] },
   { key: "pin", label: "PIN unlock + clock in", goalMs: 1000, fns: ["pin_unlock", "pin_clock"] },

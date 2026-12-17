@@ -55,18 +55,27 @@ async function timed(name, fn) {
 
 // ---------- one screen ----------
 const dayWindow = () => ({ p_from: new Date(Date.now() - 12 * 3600e3).toISOString(), p_to: new Date(Date.now() + 12 * 3600e3).toISOString() });
+// Calendar refresh like the app (speed fix B1): first a full read, then only what changed since the last answer
+// (30 s overlap), a full re-read every 5 minutes. Same window for the life of the screen, like an open calendar.
+async function apptPull(sb, sid, scr) {
+  scr.win ??= dayWindow();
+  const now = Date.now();
+  const since = scr.cur && now - scr.cur.full < 300_000 ? new Date(Date.parse(scr.cur.at) - 30_000).toISOString() : null;
+  const r = await timed("appt_changes", () => sb.rpc("appt_changes", { p_salon: sid, ...scr.win, p_since: since }));
+  if (r?.at) scr.cur = { at: r.at, full: since ? scr.cur.full : now };
+}
 const PULLS = {
-  desk: (sb, sid) => [
-    timed("appt_list", () => sb.rpc("appt_list", { p_salon: sid, ...dayWindow() })),
+  desk: (sb, sid, scr) => [
+    apptPull(sb, sid, scr),
     timed("tickets_select", () => sb.from("tickets").select("id,number,status,created_at,client:clients(id,name),ticket_lines(id,kind,service_id,staff_id,name,minutes,amount_cents),payments(id,method,status,amount_cents,at)").eq("salon_id", sid).gte("created_at", new Date(Date.now() - 16 * 3600e3).toISOString())),
     timed("today_staff", () => sb.rpc("today_staff", { p_salon: sid })),
     timed("ready_tickets", () => sb.rpc("ready_tickets", { p_salon: sid })),
     timed("my_alerts", () => sb.rpc("my_alerts")),
   ],
-  owner: (sb, sid) => [
+  owner: (sb, sid, scr) => [
     timed("today_attention", () => sb.rpc("today_attention", { p_salon: sid })),
     timed("today_staff", () => sb.rpc("today_staff", { p_salon: sid })),
-    timed("appt_list", () => sb.rpc("appt_list", { p_salon: sid, ...dayWindow() })),
+    apptPull(sb, sid, scr),
   ],
   tech: (sb, sid) => [
     timed("my_appts", () => sb.rpc("my_appts", { p_salon: sid, ...dayWindow() })),
@@ -118,7 +127,7 @@ class Screen {
     if (this.stop) return;
     if (this.pulling) { this.again = true; return; }
     this.pulling = true;
-    await Promise.all(PULLS[this.kind](this.sb, this.salon.id));
+    await Promise.all(PULLS[this.kind](this.sb, this.salon.id, this));
     this.pulling = false;
     if (this.again) { this.again = false; void this.pull(); }
   }
