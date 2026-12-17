@@ -1,5 +1,7 @@
 # Buyer panel: PolishOS: POS + tech payout app for Vietnamese-run nail salons
 
+> Kept as a record of the Nov 20 run. The pitch tested here still had the "Founding Salon" $39 price, which was dropped Dec 12 2026 (one price for every salon). Briefs and answers in this folder are unchanged on purpose.
+
 **8 buy · 12 pass** (40% buy) out of 20 simulated buyers. Seed 500646, so the same cards can be dealt again.
 
 These are simulated buyers, not customers. Use this to find objections and weak spots, then confirm the big ones with real people before you spend.

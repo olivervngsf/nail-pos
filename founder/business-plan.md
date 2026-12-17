@@ -1,5 +1,7 @@
 # PolishOS (by EO Collective) · Business plan
 
+> **Dec 12 2026 (Oliver + Elang): the Founding Salon offer is dropped.** One price for every salon ($49/mo). No $39 founding price, no "first 10" countdown. The setup help (run-alongside, loaner reader, we switch you, fee check, guarantee) stays as the **switch-over offer**. The simulated panel was run on the old pitch, which still had the $39 price; year 1 at one $49 price = -$4,149 (CFO line 3).
+
 **Verdict: Not yet**
 
 - ✓ Each salon-month earns $28.24 before fixed costs (63% contribution).
@@ -30,9 +32,9 @@
 
 **PolishOS** is a checkout + tech-pay app for Vietnamese-run nail salons (1–20 techs, California first). Its one thing: **techs can see their own pay, and owners see every fee**.
 
-**Verdict: Not yet.** The unit works (each salon leaves $28.24/mo, 63%), break-even is 23 paying salons, and 40% of simulated buyers say yes to the new offer. But **year 1 loses $4,593** on operations (real costs added: CA LLC tax $800/yr, insurance ~$160/mo) because salons arrive slowly (~3 setups a month). Fix: Claude plan to $20 after the build + 4–5 setups a month + price $59 → break-even (-$1).
+**Verdict: Not yet.** The unit works (each salon leaves $28.24/mo, 63%), break-even is 23 paying salons, and 40% of simulated buyers say yes to the switch-over offer. But **year 1 loses $4,593** on operations (real costs added: CA LLC tax $800/yr, insurance ~$160/mo) because salons arrive slowly (~3 setups a month). Fix: Claude plan to $20 after the build + 4–5 setups a month + price $59 → break-even (-$1).
 
-**Board + panel agree:** proof beats price. 3 of 3 board members said "fund if" you get real pilot salons; 9 of 19 panel no's were "I don't trust a new company", only 1 was price. The Founding Salon offer (60-day run-alongside, loaner reader, we switch you, free fee check, guarantee) moved buyers from **5% → 40%**.
+**Board + panel agree:** proof beats price. 3 of 3 board members said "fund if" you get real pilot salons; 9 of 19 panel no's were "I don't trust a new company", only 1 was price. The switch-over offer (60-day run-alongside, loaner reader, we switch you, free fee check, guarantee) moved buyers from **5% → 40%**.
 **They disagree on:** Product lens likes the craft; Monopoly lens fears no moat and thin money (no card margin).
 
 **Biggest risk:** no salon has run a real Saturday on it. Plan: old POS stays on, Elang at the desk, fix list before salon #4.
@@ -205,8 +207,8 @@ Buyers say they would buy **1.0 times** in the first month on average.
 | Salon Plus (test) | $99–149/mo | 11–20 techs / 2 locations | 2-location view, priority Vietnamese phone line, included promo texts |
 - Big-salon buyers gave the highest "too expensive" answers ($160–300). Room for Plus; test it with real owners first.
 
-### 3. Opening offer (real end date)
-- **Founding Salon**: first 10 salons lock **$39/mo for 12 months** (then $49). Real limit: Elang can set up ~3 salons a month in person. Ends when 10 are signed or **Mar 31 2027**, whichever is first.
+### 3. Opening offer
+- **One price for every salon: $49/mo.** No founding or early-bird discount (dropped Dec 12). Real limit on pace: Elang can set up ~3 salons a month in person.
 - No "was $X" prices. $49 is the real price.
 
 ### 4. What to test with real buyers
@@ -249,7 +251,7 @@ After
 ### 2. Solutions, scored (value 1–5 / cost 1–5)
 | # | Solution | Value | Cost | Keep? |
 |---|---|---|---|---|
-| 1,2,18 | Founding salon reference list: call or visit a live salon (after salon #1) | 5 | 1 | ✅ |
+| 1,2,18 | Reference salon list: call or visit a live salon (after salon #1) | 5 | 1 | ✅ |
 | 3,4,13 | 60-day run-alongside: keep old POS + terminal until techs are ready | 5 | 1 | ✅ |
 | 7 | Loaner S710 reader during trial (pool of 3 readers ≈ $900 once) | 4 | 2 | ✅ |
 | 12,14 | We move clients/menu/staff + in-person setup (already planned) | 5 | 2 | ✅ |
@@ -257,7 +259,7 @@ After
 | 5,6,8 | Free fee check on 3 months of statements, exit fee included | 5 | 1 | ✅ |
 | 5,8 | Guarantee: after 90 days, if plan + card fees aren't lower than before, plan free until they are | 4 | 1–2 | ✅ |
 | 17 | Data export any time, in writing | 4 | 1 | ✅ (built) |
-| 16 | Founding price locked $39 for 12 months | 3 | 2 | ✅ |
+| 16 | Price promise: $49, same for every salon, no promo that jumps later | 3 | 1 | ✅ (no founding discount, dropped Dec 12) |
 | 6 | Pay their exit fee | 4 | 5 ($200–1,000+) | ❌ (wait for contract end instead; note end date) |
 | 9 | Reserve with Google | 3 | 5 (partner approval) | ❌ for now (V1.1) |
 | 9 | Marketing posts/SEO | 2 | 5 | ❌ (don't compete with agencies) |
@@ -268,15 +270,14 @@ After
 - **Bonus 2 – We switch you over**: clients, menu, staff, PINs moved; loaner card reader (kills: setup work, $299 upfront).
 - **Bonus 3 – Free fee check** on your own statements (kills: "is it really cheaper").
 - **Guarantee:** after 90 days, if plan + card fees are not lower than your old bill, the plan is free until they are. Plus: data export any time, no contract.
-- **Real scarcity:** 10 Founding Salons; Elang sets up ~3 a month in person. Ends at 10 or Mar 31 2027.
-- **Name:** **Founding Salon** ("Tiệm Sáng Lập" — have a native speaker check).
+- **Real limit:** Elang sets up ~3 salons a month in person (no "first 10" countdown; dropped Dec 12).
 
 ### 4. Guarantee cost (CFO check)
-- Worst realistic case: 3 of 10 founding salons claim, 3 free months each at $39 = **$351**. Cheap.
+- Worst realistic case: 3 of the first 10 salons claim, 3 free months each at $49 = **$441**. Cheap.
 - Bigger hidden cost: Elang's Saturdays + travel; and the loaner readers ($900 once, reused).
 
 ### 5. Value equation (1–10), before → after
-| | v1 pitch | Founding Salon | moved by |
+| | v1 pitch | Switch-over offer | moved by |
 |---|---:|---:|---|
 | Dream outcome | 6 | 7 | outcome headline (trusted pay) |
 | Perceived likelihood | 3 | 6 | reference salon, fee check, guarantee |
@@ -285,7 +286,7 @@ After
 
 ### 6. Re-test (same 20 simulated buyers, same seed)
 (filled after the run)
-- **Before (v1 pitch): 1 buy · 19 pass (5%).** After (Founding Salon): **8 buy · 12 pass (40%)**. Same 20 cards, seed 500646. v1 kept in `panel-v1/`, new run in `panel/`.
+- **Before (v1 pitch): 1 buy · 19 pass (5%).** After (switch-over offer, tested with the old $39 founding price): **8 buy · 12 pass (40%)**. Same 20 cards, seed 500646. v1 kept in `panel-v1/`, new run in `panel/`.
 - Moved most: small salons 0% → 71%, mid 11% → 33%, Square users 0% → 67%, "happy enough" 0% → 40%, deal hunters 0% → 100%.
 - Did NOT move: big salons (0 of 4), locked processor contracts (0 of 3), paper-and-calculator (0 of 3), word-of-mouth-only (0 of 2). They need a named salon they know, not a better offer.
 - Objection that grew: **"what if the internet drops?"** The new pitch forgot to say it works offline (v1 had it). Put it back: "Keeps taking tickets with no internet; syncs when it's back."
@@ -302,14 +303,14 @@ After
 - **Ways to improve it (tool-run):**
   1. Claude $150 → $20/mo after the build: **-$3,033**, break-even 19.
   2. Faster setups (4–5/month, 28 by month 12; needs a 2nd setup person): **-$3,605**.
-  3. Price $59: **-$3,039**, break-even 16. ($49 for all, no founding discount: -$4,149.)
+  3. Price $59: **-$3,039**, break-even 16. ($49 for all = the plan since Dec 12: **-$4,149**.)
   - 1 + 2 + $49 for all: -$1,461. 1 + 2 + **$59**: **-$1 (break-even)**.
   - 1 + 2 + $49 + insurance kept to general liability + cyber (~$60, skip tech E&O until revenue): -$261.
 - **Board money conditions:** "test a higher price" → now matters more: $59 is the cleanest single lever. Test $49 vs $59 with real owners (pricing.md). "Plan for year 3" → open (card margin 0.2% parked).
 - Revenue is before tax; SaaS is generally not taxed in California, but hardware resale may be — ask.
 - Not financial, tax or legal advice: an accountant should check the LLC, payroll and tax before money moves.
 
-## Unit economics: PolishOS (1 unit = 1 paying salon for 1 month; 'per day' fields = paying salons, days_per_month = 1). Price $45 = blended year 1: first 10 Founding Salons at $39, rest at $49.
+## Unit economics: PolishOS (1 unit = 1 paying salon for 1 month; 'per day' fields = paying salons, days_per_month = 1). Price $45 = blended year 1 from the Nov 20 run (old $39 founding price). Since Dec 12 it is ONE price, $49: year 1 = -$4,149 (re-run /founder-cfo to refresh).
 
 Every number below comes from the input file. Nothing is looked up or guessed.
 
@@ -392,11 +393,11 @@ Three versions:
 | ❌ Trade shows | too costly now | | after 10 salons |
 | ❌ Agency-style marketing | not our game | | never |
 
-### 3. 30-day campaign (launch = first Founding Salon live; target Jan 12 2027 Mon)
+### 3. 30-day campaign (launch = first salon live; target Jan 12 2027 Mon)
 | Date | Channel | What |
 |---|---|---|
 | Dec 29 | Elang list | Write 30 owner names (family, friends, old coworkers); mark contract end dates |
-| Dec 30 | Zalo | Create "PolishOS Founding Salons" group |
+| Dec 30 | Zalo | Create "PolishOS salon owners" group |
 | Jan 2 | FB groups | Post: "We are Vietnamese salon people building a POS. Looking for 10 salons. Free fee check." (no claims) |
 | Jan 5 | Elang calls | 10 calls/day; offer the free fee check (no sign-up needed) |
 | Jan 7 | Video 1 | 30-s: tech checks own pay by PIN |
@@ -422,7 +423,7 @@ Nothing new to say → behind the scenes: Oliver building, Elang's salon-family 
 7. "Your data is yours. Export everything any time, in writing." (company closes)
 8. "Made by a salon family. Answers in Vietnamese on Zalo." (who are you)
 9. "No contract. No lease. You own the reader." (lock-in)
-10. "10 Founding Salons. $39 for 12 months." (real scarcity)
+10. "One price. Every salon. No contract." (no surprise price jumps)
 
 ### 5. Budget + numbers
 - Budget first 90 days: **~$1,000** (flyers $150, boosting $300, travel $550) — same as CFO launch line.
@@ -565,7 +566,7 @@ Today: Nov 20 2026 (Fri). Owners: **O** = Oliver, **E** = Elang, **L** = Laura.
 | Dec 7 | ★ LLC/EIN; Twilio → business | O | Dec 11 |
 | Dec 14 | ★ Stripe live + webhooks button (§5); order 3 loaner S710 | O | Dec 18 |
 | Dec 14 | Lawyer reads terms/privacy/texts (§7) | E | Dec 31 |
-| Dec 14 | **Decide final price** (pricing.md: $49, Founding $39 ×12) — tell Claude before any owner opens Billing | O+E | Dec 16 |
+| Dec 14 | **Decide final price** (pricing.md: one price $49 for every salon; decided Dec 12) — tell Claude before any owner opens Billing | O+E | Dec 16 |
 | Dec 21 | Sentry + alerts (§8); proof-of-consent build (texting 4c) | O | Dec 23 |
 | Dec 21 | **Hide non-core features for pilots** (board: one thing = checkout + pay) | O | Dec 23 |
 | Dec 28 | ★ Soft open: run a full fake day at a friendly salon after hours | O+E | Jan 3 |

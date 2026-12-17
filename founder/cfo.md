@@ -8,14 +8,14 @@
 - **Ways to improve it (tool-run):**
   1. Claude $150 → $20/mo after the build: **-$3,033**, break-even 19.
   2. Faster setups (4–5/month, 28 by month 12; needs a 2nd setup person): **-$3,605**.
-  3. Price $59: **-$3,039**, break-even 16. ($49 for all, no founding discount: -$4,149.)
+  3. Price $59: **-$3,039**, break-even 16. ($49 for all = the plan since Dec 12: **-$4,149**.)
   - 1 + 2 + $49 for all: -$1,461. 1 + 2 + **$59**: **-$1 (break-even)**.
   - 1 + 2 + $49 + insurance kept to general liability + cyber (~$60, skip tech E&O until revenue): -$261.
 - **Board money conditions:** "test a higher price" → now matters more: $59 is the cleanest single lever. Test $49 vs $59 with real owners (pricing.md). "Plan for year 3" → open (card margin 0.2% parked).
 - Revenue is before tax; SaaS is generally not taxed in California, but hardware resale may be — ask.
 - Not financial, tax or legal advice: an accountant should check the LLC, payroll and tax before money moves.
 
-# Unit economics: PolishOS (1 unit = 1 paying salon for 1 month; 'per day' fields = paying salons, days_per_month = 1). Price $45 = blended year 1: first 10 Founding Salons at $39, rest at $49.
+# Unit economics: PolishOS (1 unit = 1 paying salon for 1 month; 'per day' fields = paying salons, days_per_month = 1). Price $45 = blended year 1 from the Nov 20 run (old $39 founding price). Since Dec 12 it is ONE price, $49: year 1 = -$4,149 (re-run /founder-cfo to refresh).
 
 Every number below comes from the input file. Nothing is looked up or guessed.
 

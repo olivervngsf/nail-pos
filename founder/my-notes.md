@@ -12,7 +12,7 @@ Write after each `→`. Leave blank if you don't know yet.
 
 ## Decisions
 - Price: $49 or $59? →
-- Founding price $39 for first 10: yes / no →
+- Founding price $39 for first 10: NO (dropped Dec 12; one price for every salon)
 - First salon live date (plan says Jan 12 2027) →
 
 ## Fee checks (Elang)
