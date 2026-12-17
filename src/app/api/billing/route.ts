@@ -1,11 +1,11 @@
 // Salon plan (Stripe Billing on our platform account). One route, one action per call:
 //   status          owner/manager: read Stripe, save the copy, return the page view
-//   start {cycle}   owner: Stripe Checkout for a new plan (30-day free pilot the first time, card on file)
+//   start {cycle}   owner: Stripe Checkout for a new plan (billed from day 1, no free pilot; card on file)
 //   cycle {cycle}   owner: switch monthly ↔ yearly on the current plan (prorated)
 //   cancel / resume owner: cancel at period end / undo that
 //   portal          owner: Stripe's billing page (card, invoices, address)
 import { asServer, asUser, fail, getStripe, originOf, testMode } from "@/lib/server/pay";
-import { currentSub, customerFor, isLive, portalConfig, prices, sync, TRIAL_DAYS, type Cycle } from "@/lib/server/billing";
+import { currentSub, customerFor, isLive, portalConfig, prices, sync, type Cycle } from "@/lib/server/billing";
 
 export const runtime = "nodejs";
 
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
         client_reference_id: salonId,
         line_items: [{ price: p[cycle!].id, quantity: 1 }],
         payment_method_collection: "always",
-        subscription_data: { metadata: { salon_id: salonId }, ...(sub ? {} : { trial_period_days: TRIAL_DAYS }) },
+        subscription_data: { metadata: { salon_id: salonId } }, // no free pilot (Oliver, Dec 17): billed from day 1
         metadata: { salon_id: salonId, kind: "plan" },
         customer_update: { address: "auto", name: "auto" },
         billing_address_collection: "auto",

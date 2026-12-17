@@ -1,5 +1,7 @@
 # Launch: PolishOS first salons
 
+> **Dec 17 2026 (Oliver): the free 30-day pilot is dropped too.** A salon pays from day 1 (Billing starts the plan at once). Lines below that say "free 30-day pilot" or "first 30 days free" are the old plan.
+
 Today: Nov 20 2026 (Fri). Owners: **O** = Oliver, **E** = Elang, **L** = Laura.
 
 ## 1. Test before spending (the cheapest real test)

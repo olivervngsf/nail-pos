@@ -1,5 +1,7 @@
 # PolishOS — one page (Nov 20 2026)
 
+> **Dec 17 2026 (Oliver): the free 30-day pilot is dropped too.** A salon pays from day 1 (Billing starts the plan at once). Lines below that say "free 30-day pilot" or "first 30 days free" are the old plan.
+
 **Problem:** In Vietnamese-run nail salons, techs can't check their own pay and tips, and owners pay hidden card fees, leases and contracts. The top rival's own reviews: tips "mysteriously disappeared".
 **Customer:** owners of Vietnamese-run walk-in salons, 1–20 techs, California first (~80% of CA salons are Vietnamese-run).
 **Offer + price:** switch-over offer — 60 days next to your old POS, loaner card reader, we move your data and stand at your desk on the first Saturday, free fee check on your own statements, plan free if not cheaper after 90 days, export any time, no contract. **$49/month** all staff, one price for every salon.

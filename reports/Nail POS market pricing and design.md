@@ -61,7 +61,7 @@
 | Item | Price | Why |
 |---|---|---|
 | **Salon** (main plan) | **$49/month per location**, all staff, all devices, all V1 features incl. payout sheet, payroll insights, Gusto/QuickBooks export | Matches Square Plus ($49) and GlossGenius mid ($48), well under nail tools and per-seat tools. Fastboy charges extra for payroll, so we include it. |
-| Pilot offer | Free 30 days, then $39/month for 3 months | Already decided; lowers risk for first salons |
+| Pilot offer | (Dropped Dec 2026: one $49 price, billed from day 1.) Was: free 30 days, then $39/month for 3 months | lowers risk for first salons |
 | Yearly (after pilot) | $490/year (2 months free) | Cash flow and keeps salons; don't lead with it |
 | **Salon Plus** (plan 2) | **$79/month** | Multi-location view, 1,000 texts included, priority phone support in Vietnamese. **Don't** put tech pay or payroll export here; that is the core promise. |
 | Texting add-on (Salon plan) | $15/month for 1,000 texts, then 2¢ each | Our cost ~$10–18 on Telnyx ([Telnyx](https://telnyx.com/pricing/messaging/us); [Twilio 10DLC fees](https://support.twilio.com/hc/en-us/articles/1260803965530)) |

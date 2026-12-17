@@ -1,5 +1,7 @@
 # Pricing: PolishOS
 
+> **Dec 17 2026 (Oliver): the free 30-day pilot is dropped too.** A salon pays from day 1 (Billing starts the plan at once). Lines below that say "free 30-day pilot" or "first 30 days free" are the old plan.
+
 All prices in one place: `docs/costs.md` (page https://claude.ai/artifact/MqrEjYoRYhdmaCTCZK1osU); 4-tier plan + $100k goal = its § 1b (Nov 24). Running Costs doc: https://claude.ai/artifact/UioTSft9RRanZRPN9j7qom
 
 ## 1. The price: keep **$49/month per salon**

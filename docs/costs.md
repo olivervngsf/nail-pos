@@ -9,7 +9,6 @@ Deeper math: `founder/cfo.md` (inputs in `founder/numbers.json`). Price reasonin
 | Item | Price | Status |
 |---|---|---|
 | Salon plan (all staff, everything) | **$49/mo**, or **$468/yr** (= $39/mo) | ONE price for every salon (Dec 12, no founding discount); amount $49 vs $59 = Oliver + Elang |
-| Free pilot | first 30 days $0 | In the app (Billing) |
 | Salon Plus (bigger salons) | $99–149/mo | Idea, test with owners first |
 | Service texts (confirm, reminders, receipts, login codes) | included, never stop | Decided |
 | Promo texts | prepaid credit, **2¢ per text part** (160 letters; Vietnamese accents = 70, so ~2×) | Built (test mode until texting approved) |

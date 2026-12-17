@@ -19,7 +19,7 @@ type View = {
   invoices: { id: string; date: string; cents: number; status: string; url: string | null }[];
   prices: Record<Cycle, number>; hadPlan: boolean; test?: boolean;
 };
-type Demo = { cycle: Cycle; status: "trialing" | "canceling"; renews: string };
+type Demo = { cycle: Cycle; status: "active" | "canceling"; renews: string };
 
 const PRICE: Record<Cycle, number> = { monthly: 4900, yearly: 3900 };
 const TEXT_PACK = { texts: 500, cents: 1000 }; // = text credit $10 (2¢ a text), same balance as Settings → Texting & credit
@@ -38,7 +38,7 @@ function BillingView({ a }: { a: Access }) {
   const t = useTranslations("settings.bill");
   const [v, setV] = useState<View | null>(null);
   const [off, setOff] = useState(a.demo);
-  const [demo, setDemo] = useStored<Demo>(`nailpos.billing.${a.salonId}`, () => ({ cycle: "monthly", status: "trialing", renews: plus(30) }));
+  const [demo, setDemo] = useStored<Demo>(`nailpos.billing.${a.salonId}`, () => ({ cycle: "monthly", status: "active", renews: plus(30) }));
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [cancel, setCancel] = useState(false);
@@ -66,15 +66,15 @@ function BillingView({ a }: { a: Access }) {
 
   // One shape for real + sample plan.
   const view: View | null = off
-    ? { status: demo.status === "canceling" ? "trialing" : demo.status, cycle: demo.cycle, periodEnd: demo.renews, trialEnd: demo.renews, cancelAtPeriodEnd: demo.status === "canceling", card: { brand: "visa", last4: "4242", exp: "08/2028" }, invoices: [], prices: PRICE, hadPlan: true }
+    ? { status: demo.status === "canceling" ? "active" : demo.status, cycle: demo.cycle, periodEnd: demo.renews, trialEnd: null, cancelAtPeriodEnd: demo.status === "canceling", card: { brand: "visa", last4: "4242", exp: "08/2028" }, invoices: [], prices: PRICE, hadPlan: true }
     : v;
 
   const act = async (action: "start" | "cycle" | "cancel" | "resume" | "portal", cycle?: Cycle) => {
     setErr("");
     if (off) {
-      if (action === "cycle" && cycle) { setDemo({ ...demo, cycle, status: "trialing" }); say(t("switched", { plan: t(cycle) })); }
+      if (action === "cycle" && cycle) { setDemo({ ...demo, cycle, status: "active" }); say(t("switched", { plan: t(cycle) })); }
       else if (action === "cancel") { setDemo({ ...demo, status: "canceling" }); say(t("canceled", { d: fmtDate(demo.renews) })); }
-      else if (action === "resume") { setDemo({ ...demo, status: "trialing" }); say(t("resumed")); }
+      else if (action === "resume") { setDemo({ ...demo, status: "active" }); say(t("resumed")); }
       else say(t("manageSoon"));
       return;
     }
@@ -127,7 +127,7 @@ function BillingView({ a }: { a: Access }) {
                 ))}
               </ul>
               <div className="bill-plan-f">
-                {!live ? <Button variant={c === "monthly" ? "primary" : "default"} disabled={dis} data-testid={`start-${c}`} onClick={() => void act("start", c)}>{busy === `start${c}` ? t("opening") : view.hadPlan ? t("choose", { plan: t(c) }) : t("startTrial")}</Button>
+                {!live ? <Button variant={c === "monthly" ? "primary" : "default"} disabled={dis} data-testid={`start-${c}`} onClick={() => void act("start", c)}>{busy === `start${c}` ? t("opening") : t("choose", { plan: t(c) })}</Button>
                   : on ? (view.cancelAtPeriodEnd
                     ? <Button variant="primary" disabled={dis} onClick={() => void act("resume")}>{t("resume")}</Button>
                     : <Button disabled={dis} data-testid="manage" onClick={() => void act("portal")}>{busy === "portal" ? t("opening") : t("manage")}</Button>)
