@@ -890,15 +890,14 @@ function Done({ desk, ticket, say, back, backWord, fromQs }: { desk: Desk; ticke
         </div>
         {/* Peak-end + Von Restorff: the one thing to do now with cash = hand back the change. */}
         {!isCard && !giftOnly && ticket.status === "paid" && given > sum.left && <div className="ck-give" data-testid="give-change"><span>{t("giveChange")}</span><b className="money num">{$(given - sum.left)}</b></div>}
-        <div style={{ overflowX: "auto" }}>
-          <table className="num svc">
-            <thead><tr><th>{t("staff")}</th><th className="r">{t("service")}</th><th className="r">{isCard ? t("cardTip") : t("cashTip")}</th></tr></thead>
-            <tbody>{staff.map((s) => (
-              <tr key={s.id}><td><span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}><Avatar name={s.name} />{s.name} · {ticket.lines.filter((l) => l.staffId === s.id).map((l) => l.name).join(", ")}</span></td>
-                <td className="r">{$(s.cents)}</td><td className="r">{$(ticket.tips[s.id] ?? 0)}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
+        {/* Who did what + their own tip: kit ListRow (was a hand-made table whose headings sat off their columns). */}
+        <ListCard data-testid="paid-staff">
+          {staff.map((s) => (
+            <ListRow key={s.id} data-testid="paid-staff-row" lead={<Avatar name={s.name} />} title={s.name}
+              meta={ticket.lines.filter((l) => l.staffId === s.id).map((l) => l.name).join(", ")}
+              value={$(s.cents)} valueSub={`${isCard ? t("cardTip") : t("cashTip")} ${$(ticket.tips[s.id] ?? 0)}`} />
+          ))}
+        </ListCard>
         {(ticket.gifts ?? []).map((g) => (
           <div key={g.id} className="note" data-testid="gift-sold" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <b>{g.kind === "reload" ? t("giftReloaded", { last4: g.last4, amount: $(g.cents) }) : t("giftActive", { last4: g.last4, amount: $(g.cents) })}</b>
