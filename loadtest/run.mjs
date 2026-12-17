@@ -82,6 +82,7 @@ class Screen {
     for (let i = 0; i < 6; i++) {
       res = await timed("sign_in", () => this.sb.auth.signInWithPassword({ email: this.email, password: PASSWORD }));
       if (res?.session) break;
+      if (String(Object.keys(errors).find((k) => k.startsWith("sign_in")) ?? "").includes("Invalid login")) break; // not seeded
       await sleep(5000 * (i + 1)); // rate limited: back off
     }
     if (!res?.session) { log("sign-in failed", this.email); return false; }
@@ -199,6 +200,11 @@ const started = [];
 for (const sc of screens) { started.push(sc.start()); await sleep(gap); }
 const ok = (await Promise.all(started)).filter(Boolean).length;
 log(`signed in ${ok}/${screens.length}, bell up ${bell.up}`);
+if (!ok) {
+  writeFileSync(OUT, JSON.stringify({ salons: [FROM, TO], screens: screens.length, signedIn: 0, bellUpAtWarm: 0, bell, errors, samples, settings: { PH, WRITE_NORMAL, WRITE_BUSY }, ms: Date.now() - t0 }));
+  log("nobody could sign in: is loadtest/seed_50_salons.sql run on the test database?");
+  process.exit(1);
+}
 const loops = salons.map(salonLoop);
 const pages = bookingPage(salons);
 

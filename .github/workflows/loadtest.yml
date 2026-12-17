@@ -37,11 +37,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Run 5 salons
         env:
-          SALON_FROM: ${{ matrix.r * 5 + 1 }}
-          SALON_TO: ${{ matrix.r * 5 + 5 }}
+          R: ${{ matrix.r }}
           WRITE_BUSY: ${{ github.event.inputs.busy || '30' }}
           OUT: result-${{ matrix.r }}.json
-        run: node loadtest/run.mjs
+        run: SALON_FROM=$((R * 5 + 1)) SALON_TO=$((R * 5 + 5)) node loadtest/run.mjs
       - uses: actions/upload-artifact@v4
         with: { name: "result-${{ matrix.r }}", path: "result-${{ matrix.r }}.json", retention-days: 30 }
   report:
