@@ -6,7 +6,8 @@
 // Texting the tech is shown to the owner with its price but never sent yet.
 // Test copy: alerts come from this device's bookings (a booking with "Client is here" for this tech), seen = device list.
 import { useEffect, useRef, useState } from "react";
-import { SMS_ON, rpc } from "@/lib/auth";
+import { SMS_ON, myMemberships, rpc } from "@/lib/auth";
+import { useLivePull } from "@/lib/live";
 import { useAppts, type Appt } from "@/lib/booking/appts";
 import { isHere } from "@/lib/booking/turns";
 import { DEMO_DESK } from "@/lib/desk";
@@ -59,10 +60,20 @@ export function ding() {
   } catch { /* no sound on this device */ }
 }
 
-const POLL_MS = 15000;
+// Speed (Dec 17, Oliver: "the tech waited a few seconds for the check-in alert"): before, phones asked every 15 s, so an
+// alert could land up to 15 s late. Now they listen to the salon's live bell (src/lib/live.ts): the check-in saves the
+// booking + the alert row in one go, the bell rings for both, and the phone pulls my_alerts at once (~0.5 s). The timer
+// stays only as a safety net (60 s with the bell, 5 s without).
+let mySalons: string[] | null = null;
+const salonsFor = async (): Promise<string[]> => {
+  if (mySalons) return mySalons;
+  const ms = await myMemberships();
+  mySalons = Array.from(new Set(ms.filter((m) => m.membership_id && !m.support_until).map((m) => m.salon_id)));
+  return mySalons;
+};
 const dayRange = () => { const d = new Date(); d.setHours(0, 0, 0, 0); const e = new Date(d); e.setDate(e.getDate() + 1); return [d.toISOString(), e.toISOString()] as const; };
 
-/** My check-in alerts on this device: checks every 15 s while the screen is on (and when it comes back), rings + buzzes
+/** My check-in alerts on this device: pulled the moment the salon's live bell rings (and when the screen comes back), rings + buzzes
  *  once for each new one (if I said so), and `seen()` marks them "Got it". `staffId` = who I am in the test copy. */
 export function useMyAlerts(staffId: string | null, enabled = true) {
   const [list, setList] = useState<StaffAlert[]>([]);
@@ -77,18 +88,28 @@ export function useMyAlerts(staffId: string | null, enabled = true) {
     setList(demoAlerts(staffId, appts));
   }, [enabled, staffId, appts, tick]);
 
+  const [salons, setSalons] = useState<string[]>(mySalons ?? []);
   useEffect(() => {
     if (!enabled || !SMS_ON) return;
     let dead = false;
-    const pull = () => {
-      if (document.visibilityState === "hidden") return;
-      void rpc<Row[]>("my_alerts").then((r) => { if (!dead) setList((r ?? []).map(fromRow)); }).catch(() => { /* offline: keep what we have */ });
-    };
-    pull();
-    const i = setInterval(pull, POLL_MS);
-    document.addEventListener("visibilitychange", pull);
-    return () => { dead = true; clearInterval(i); document.removeEventListener("visibilitychange", pull); };
-  }, [enabled, tick]);
+    void salonsFor().then((ids) => { if (!dead) setSalons(ids); }).catch(() => { /* offline: the bell waits, the timer still pulls */ });
+    return () => { dead = true; };
+  }, [enabled]);
+  const live = enabled && SMS_ON;
+  const pull = () => {
+    void rpc<Row[]>("my_alerts").then((r) => setList((r ?? []).map(fromRow))).catch(() => { /* offline: keep what we have */ });
+  };
+  useLivePull(salons, live && salons.length > 0, pull, ["appointments", "staff_alerts"]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (live && salons.length && tick) pull(); }, [tick]);
+  // Before the salon list is known (first open, offline): one pull now + the old 15 s timer, so nothing is ever missed.
+  useEffect(() => {
+    if (!live || salons.length) return;
+    const run = () => { if (document.visibilityState !== "hidden") pull(); };
+    run();
+    const i = setInterval(run, 15000);
+    return () => clearInterval(i);
+  }, [live, salons.length, tick]);
 
   // Ring + buzz only for alerts that are new since this screen opened (never for the ones already there).
   useEffect(() => {
@@ -133,23 +154,15 @@ export function useTold(salonId: string, live: boolean): Record<string, Told[]> 
     }
     setMap(out);
   }, [live, appts, tick]);
-  useEffect(() => {
-    if (!live || !salonId) return;
-    let dead = false;
-    const pull = () => {
-      if (document.visibilityState === "hidden") return;
-      void rpc<{ appt_id: string; membership_id: string; name: string; kind: StaffAlert["kind"]; at: string; seen_at: string | null }[]>("checkin_alerts_day", { p_salon: salonId, p_from: from, p_to: to })
-        .then((r) => {
-          if (dead) return;
-          const out: Record<string, Told[]> = {};
-          for (const x of r ?? []) (out[x.appt_id] ??= []).push({ name: x.name, kind: x.kind, at: x.at, seenAt: x.seen_at, staffId: x.membership_id });
-          setMap(out);
-        }).catch(() => { /* older database or offline: nothing shown */ });
-    };
-    pull();
-    const i = setInterval(pull, POLL_MS);
-    return () => { dead = true; clearInterval(i); };
-  }, [live, salonId, from, to]);
+  // Desk: "Kim was told · seen" updates the moment the tech taps Got it (bell on staff_alerts), not 15 s later.
+  useLivePull(salonId, live, () => {
+    void rpc<{ appt_id: string; membership_id: string; name: string; kind: StaffAlert["kind"]; at: string; seen_at: string | null }[]>("checkin_alerts_day", { p_salon: salonId, p_from: from, p_to: to })
+      .then((r) => {
+        const out: Record<string, Told[]> = {};
+        for (const x of r ?? []) (out[x.appt_id] ??= []).push({ name: x.name, kind: x.kind, at: x.at, seenAt: x.seen_at, staffId: x.membership_id });
+        setMap(out);
+      }).catch(() => { /* older database or offline: nothing shown */ });
+  }, ["appointments", "staff_alerts"]);
   return map;
 }
 
