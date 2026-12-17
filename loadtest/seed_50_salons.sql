@@ -38,6 +38,9 @@ begin
   delete from auth.users where email like '%@load.polishos.test';
 end $$;
 
+-- Work tables (plain tables: the SQL editor does not keep temp tables between statements). Dropped at the end.
+drop table if exists public.lt_menu, public.lt_who, public.lt_v;
+
 -- Bulk insert without the per-row side effects (live bell, loyalty, ticket numbers…). Turned back on at the end.
 alter table public.salons disable trigger user;
 alter table public.clients disable trigger user;
@@ -56,7 +59,7 @@ from generate_series(1, 50) s;
 insert into public.salon_hours (salon_id, weekday, is_open, opens, closes)
 select md5('lt-salon-' || s)::uuid, d, true, '09:00', '19:00' from generate_series(1, 50) s, generate_series(0, 6) d;
 
-create temp table lt_menu (n int, category text, name text, minutes int, cents int) on commit drop;
+create table public.lt_menu (n int, category text, name text, minutes int, cents int);
 insert into lt_menu values
  (1,'Pedicures','Regular spa pedicure',45,3800),(2,'Pedicures','Deluxe spa pedicure',50,4800),(3,'Pedicures','Collagen spa pedicure',60,6800),
  (4,'Manicures','Regular manicure',30,3000),(5,'Manicures','Manicure & pedicure',75,6500),(6,'Gel color','Gel color change - hands',30,3000),
@@ -70,7 +73,7 @@ select md5('lt-svc-' || s || '-' || m.n)::uuid, md5('lt-salon-' || s)::uuid, m.c
 from generate_series(1, 50) s, lt_menu m;
 
 -- 2. People: auth sign-in (email + password) → people → membership
-create temp table lt_who (s int, k int, tag text, role text, uid uuid, pid uuid, mid uuid, email text, name text, phone text) on commit drop;
+create table public.lt_who (s int, k int, tag text, role text, uid uuid, pid uuid, mid uuid, email text, name text, phone text);
 insert into lt_who
 select s, k, case k when 1 then 'owner' when 2 then 'desk' else 'tech' || (k - 2) end,
        case k when 1 then 'owner' when 2 then 'front_desk' else 'tech' end,
@@ -108,7 +111,7 @@ select md5('lt-c-' || s || '-' || n)::uuid, md5('lt-salon-' || s)::uuid, '+1555'
 from generate_series(1, 50) s, generate_series(1, 600) n;
 
 -- 4. 90 days of visits: ticket + service line + tip + payment + its booking
-create temp table lt_v on commit drop as
+create table public.lt_v as
 select s, d, j, cnt,
        ((current_date - d)::timestamp + time '09:00' + make_interval(mins => (j - 1) * 600 / cnt)) at time zone 'America/Los_Angeles' as at,
        3 + (j + d) % 6 as tech, 1 + (s * 7 + j * 13 + d) % 20 as svc, 1 + (j * 37 + d * 11 + s) % 600 as cli, (j + d) % 3 = 0 as cash
@@ -175,6 +178,7 @@ alter table public.ticket_lines enable trigger user;
 alter table public.payments enable trigger user;
 alter table public.appointments enable trigger user;
 
+drop table if exists public.lt_menu, public.lt_who, public.lt_v;
 analyze public.tickets; analyze public.ticket_lines; analyze public.payments; analyze public.appointments; analyze public.clients;
 commit;
 
