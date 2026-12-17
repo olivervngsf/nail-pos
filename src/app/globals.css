@@ -3666,6 +3666,10 @@ html[data-tabnav] .tk-phone .pbody :is(.stagger, .group, .cl-rows, .t-tiles, .g:
 .spd-panel { display: flex; flex-direction: column; gap: 8px; padding: 18px; min-width: 0; }
 .spd-panel .cap, .spd-panel h2 { margin: 0; }
 .spd-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.spd-db { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.spd-db li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--r-md, 10px); background: var(--fill); }
+.spd-db b { font-size: 20px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.spd-link { font-size: 13px; color: var(--ink); white-space: nowrap; }
 .spd-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
 .spd-legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; background: var(--ink); }
 .spd-legend .l95::before { background: var(--live); }

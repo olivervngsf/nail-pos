@@ -93,3 +93,53 @@ export function sampleSpeed(now = new Date()): SpeedData {
     ],
   };
 }
+
+// ── Database health (Dec 17): disk, connections, growth → plain alerts ──
+export type DbHealth = {
+  db_bytes: number; connections: number; max_connections: number; salons: number; logins: number;
+  tables: { name: string; bytes: number }[]; history: { day: string; bytes: number }[];
+};
+export const DISK_INCLUDED_GB = 8; // Pro plan: 8 GB per project, then $0.125/GB
+const GB = 1024 ** 3;
+// Supabase compute sizes by their direct connection limit (supabase.com/pricing, checked Dec 17 2026).
+export const COMPUTE = [
+  { name: "Micro", ram: "1 GB", conns: 60, usd: 10 }, { name: "Small", ram: "2 GB", conns: 90, usd: 15 },
+  { name: "Medium", ram: "4 GB", conns: 120, usd: 60 }, { name: "Large", ram: "8 GB · 2 CPUs", conns: 160, usd: 110 },
+  { name: "XL", ram: "16 GB · 4 CPUs", conns: 240, usd: 210 },
+] as const;
+export function computeOf(maxConnections: number) {
+  return [...COMPUTE].reverse().find((c) => maxConnections >= c.conns) ?? COMPUTE[0];
+}
+/** Bytes added per day over the saved history (needs 2+ days 3+ days apart), else null. */
+export function growthPerDay(h: DbHealth["history"]): number | null {
+  if (h.length < 2) return null;
+  const a = h[0], b = h[h.length - 1];
+  const days = (Date.parse(b.day) - Date.parse(a.day)) / 86_400_000;
+  return days >= 3 ? Math.max(0, (b.bytes - a.bytes) / days) : null;
+}
+export type DbAlert = { key: "disk" | "conns" | "growth"; label: string; value: string; note: string; status: Status };
+export function dbAlerts(h: DbHealth): DbAlert[] {
+  const diskPct = h.db_bytes / (DISK_INCLUDED_GB * GB);
+  const connPct = h.max_connections ? h.connections / h.max_connections : 0;
+  const g = growthPerDay(h.history);
+  const daysLeft = g && g > 0 ? Math.max(0, (DISK_INCLUDED_GB * GB - h.db_bytes) / g) : null;
+  const lvl = (x: number, watch: number, bad: number): Status => (x >= bad ? "bad" : x >= watch ? "watch" : "ok");
+  return [
+    { key: "disk", label: "Disk used", value: `${fmtBytes(h.db_bytes)} of ${DISK_INCLUDED_GB} GB`, status: lvl(diskPct, 0.75, 0.9),
+      note: diskPct >= 0.9 ? "Supabase grows the disk by 50% at 90% (billed $0.125/GB) only if the spend cap is off" : `${Math.round(diskPct * 100)}% · included in Pro` },
+    { key: "conns", label: "Connections", value: `${h.connections} of ${h.max_connections}`, status: lvl(connPct, 0.7, 0.85),
+      note: `${computeOf(h.max_connections).name} compute · ${connPct >= 0.7 ? "next size up adds room" : "room to spare"}` },
+    { key: "growth", label: "Disk full in", value: daysLeft == null ? "—" : daysLeft > 3650 ? "10+ years" : `${Math.round(daysLeft)} days`,
+      status: daysLeft == null ? "wait" : daysLeft < 30 ? "bad" : daysLeft < 90 ? "watch" : "ok",
+      note: g == null ? "Needs 3 days of history" : `+${fmtBytes(g * 30)} a month` },
+  ];
+}
+export function fmtBytes(b: number) {
+  return b >= GB ? `${(b / GB).toFixed(1)} GB` : b >= 1024 ** 2 ? `${Math.round(b / 1024 ** 2)} MB` : `${Math.round(b / 1024)} KB`;
+}
+export function sampleDbHealth(now = new Date()): DbHealth {
+  const day = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString().slice(0, 10);
+  return { db_bytes: 49_723_059, connections: 19, max_connections: 60, salons: 4, logins: 13,
+    tables: [{ name: "audit_log", bytes: 9e6 }, { name: "tickets", bytes: 6e6 }, { name: "ticket_lines", bytes: 5e6 }],
+    history: [{ day: day(30), bytes: 41_000_000 }, { day: day(0), bytes: 49_723_059 }] };
+}

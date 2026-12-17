@@ -7,7 +7,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { rpc } from "@/lib/auth";
 import { secs, statusOf, type Status } from "@/lib/speed";
-import { CAPACITY_GOAL, TAP_GOAL_MS, capacityUsed, errorRate, jobLines, lastCapacity, otherCalls, rangeOf, regressions, sampleSpeed, type RangeKey, type SpeedData } from "@/lib/admin/speed";
+import { CAPACITY_GOAL, TAP_GOAL_MS, capacityUsed, errorRate, jobLines, lastCapacity, otherCalls, rangeOf, regressions, sampleSpeed, type RangeKey, type SpeedData,
+  COMPUTE, computeOf, dbAlerts, fmtBytes, sampleDbHealth, type DbHealth } from "@/lib/admin/speed";
 import { DateRangePicker, Empty, Segmented, Skeleton } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
 import type { Tone } from "@/lib/admin/signals";
@@ -29,10 +30,12 @@ export default function SpeedPage() {
   const [custom, setCustom] = useState({ from: iso(new Date(Date.now() - 6 * 86_400_000)), to: today });
   const [d, setD] = useState<SpeedData | null>(null);
   const [err, setErr] = useState("");
+  const [db, setDb] = useState<DbHealth | null>(null);
 
   const load = useCallback(async () => {
-    if (admin.gate === "demo") { setD(sampleSpeed()); return; }
+    if (admin.gate === "demo") { setD(sampleSpeed()); setDb(sampleDbHealth()); return; }
     if (admin.gate !== "live") return;
+    void rpc<DbHealth>("admin_db_health").then(setDb).catch(() => setDb(null));
     const r = rangeOf(range, new Date(), custom);
     try { setD(await rpc<SpeedData>("admin_speed", { p_from: r.from.toISOString(), p_to: r.to.toISOString() })); setErr(""); }
     catch (e) { setErr((e as Error).message); }
@@ -54,12 +57,12 @@ export default function SpeedPage() {
         </>}
       </div>
       {err && <div className="hint err" role="alert">{err}</div>}
-      {!d ? <Skeleton lines={6} /> : view === "live" ? <Live d={d} demo={admin.gate === "demo"} /> : <Tests d={d} />}
+      {!d ? <Skeleton lines={6} /> : view === "live" ? <Live d={d} db={db} demo={admin.gate === "demo"} /> : <Tests d={d} />}
     </AdminShell>
   );
 }
 
-function Live({ d, demo }: { d: SpeedData; demo: boolean }) {
+function Live({ d, db, demo }: { d: SpeedData; db: DbHealth | null; demo: boolean }) {
   const lines = useMemo(() => jobLines(d.jobs), [d.jobs]);
   const regs = regressions(lines);
   const other = otherCalls(d.jobs);
@@ -77,6 +80,7 @@ function Live({ d, demo }: { d: SpeedData; demo: boolean }) {
         <div className="spd-k" data-testid="capacity-used"><span className="cap">Capacity used</span><b>{used == null ? "—" : `${used}%`}</b>
           <span className="cap">{d.busiest ? `Busiest hour ${d.busiest.salons} salons` : "No salons yet"}{cap ? ` · test carries ${cap.capacity}` : " · no load test yet"}</span></div>
       </div>
+      {db && <DbCard h={db} />}
       <section className="card spd-panel">
         <div className="spd-h"><div><h2 className="h3">Speed trend</h2><p className="cap">{d.step_min >= 1440 ? "Per day" : d.step_min >= 60 ? "Per hour" : `Every ${d.step_min} min`} · log scale</p></div>
           <div className="spd-legend"><span className="l50">Typical</span><span className="l95">Slow 1 in 20</span><span className="l99">Slowest 1 in 100</span><span className="lgoal">Goal 1 s</span></div></div>
@@ -101,6 +105,22 @@ function Live({ d, demo }: { d: SpeedData; demo: boolean }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// Database health: disk, connections, growth. CPU + the bill live in Supabase's own usage alerts.
+function DbCard({ h }: { h: DbHealth }) {
+  const alerts = dbAlerts(h);
+  const c = computeOf(h.max_connections);
+  const next = COMPUTE[COMPUTE.findIndex((x) => x.name === c.name) + 1];
+  return (
+    <section className="card spd-panel" data-testid="db-health">
+      <div className="spd-h"><div><h2 className="h3">Database health</h2>
+        <p className="cap">{c.name} compute ({c.ram}) · {h.salons} salons · {num(h.logins)} sign-ins{next ? ` · next size ${next.name} $${next.usd}/mo` : ""}</p></div>
+        <a className="spd-link" href="https://claude.ai/artifact/UTcpdzPU2JeqHjq1Pysvai" target="_blank" rel="noreferrer">Cost forecast ↗</a></div>
+      <ul className="spd-db">{alerts.map((a) => <li key={a.key} data-testid={`db-${a.key}`}><span className="cap">{a.label}</span><b>{a.value}</b><St s={a.status} /><span className="cap">{a.note}</span></li>)}</ul>
+      {h.tables.length > 0 && <p className="cap">Biggest tables: {h.tables.slice(0, 4).map((t) => `${t.name} ${fmtBytes(t.bytes)}`).join(" · ")}</p>}
+    </section>
   );
 }
 

@@ -25,3 +25,25 @@ describe("admin speed", () => {
     expect(c.to.getTime() - c.from.getTime()).toBe(11 * 86_400_000);
   });
 });
+
+import { computeOf, dbAlerts, growthPerDay, type DbHealth } from "./speed";
+describe("database health", () => {
+  const base: DbHealth = { db_bytes: 50e6, connections: 19, max_connections: 60, salons: 4, logins: 13, tables: [], history: [] };
+  it("names the compute size from its connection limit", () => {
+    expect(computeOf(60).name).toBe("Micro"); expect(computeOf(120).name).toBe("Medium"); expect(computeOf(240).name).toBe("XL");
+  });
+  it("disk and connections turn watch then bad", () => {
+    const gb = 1024 ** 3;
+    expect(dbAlerts(base).map((a) => a.status)).toEqual(["ok", "ok", "wait"]);
+    expect(dbAlerts({ ...base, db_bytes: 6.2 * gb })[0].status).toBe("watch");
+    expect(dbAlerts({ ...base, db_bytes: 7.4 * gb })[0].status).toBe("bad");
+    expect(dbAlerts({ ...base, connections: 45 })[1].status).toBe("watch");
+    expect(dbAlerts({ ...base, connections: 55 })[1].status).toBe("bad");
+  });
+  it("growth needs 3+ days and predicts days until 8 GB", () => {
+    expect(growthPerDay([{ day: "2026-12-16", bytes: 1 }, { day: "2026-12-17", bytes: 2 }])).toBeNull();
+    const h = [{ day: "2026-11-17", bytes: 0 }, { day: "2026-12-17", bytes: 30 * 100 * 1024 ** 2 }]; // 100 MB a day
+    const a = dbAlerts({ ...base, db_bytes: 3000 * 1024 ** 2, history: h })[2];
+    expect(a.status).toBe("watch"); expect(a.value).toMatch(/days/);
+  });
+});
