@@ -3060,7 +3060,8 @@
     "todayShort": "Your pay {pay} + tips {tips}",
     "noTicketsYet": "No finished tickets yet",
     "openEarnings": "Open Earnings",
-    "seeAllEarnings": "See all {n} in Earnings"
+    "seeAllEarnings": "See all {n} in Earnings",
+    "totalToday": "Total"
   },
   "go": {
     "title": "Set up this device",

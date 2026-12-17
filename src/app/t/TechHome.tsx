@@ -140,7 +140,7 @@ export default function TechHome() {
   );
 }
 
-/** Today so far (Dec 17, Oliver): total big on the right, one short line (my pay + tips = the total), my last 3 tickets
+/** Today so far (Dec 17, Oliver): laid out like Later today, heading + ticket count "(3)"; Total row big on the right, one short line (my pay + tips = the total), my last 3 tickets
  * (tap = the paid ticket), then one button to Earnings for the rest + card/cash detail. $0 day = one quiet line. */
 function TodayMoney({ earn }: { earn: PayoutRow | null | undefined }) {
   const t = useTranslations("tech");
@@ -149,10 +149,11 @@ function TodayMoney({ earn }: { earn: PayoutRow | null | undefined }) {
   const { rows, more } = latestTickets(earn?.lines);
   const none = !!earn && earn.tickets === 0;
   return (
-    <ListCard className="t-money" data-testid="today-money">
-      <ListRow title={t("todaySoFar")}
+    <ListCard className="t-money" data-testid="today-money"
+      title={<>{t("todaySoFar")}{earn && <> <span className="t-count num" data-testid="today-count">({earn.tickets})</span></>}</>}>
+      <ListRow title={none ? t("noTicketsYet") : t("totalToday")}
         value={<span data-testid="today-total" className={none ? "t-zero" : undefined}>{earn ? $(earn.total_cents) : "—"}</span>}
-        meta={earn ? <span className="num">{none ? t("noTicketsYet") : t("todayShort", { pay: $(earn.pay_cents), tips: $(tips) })}</span> : undefined} />
+        meta={earn && !none ? <span className="num">{t("todayShort", { pay: $(earn.pay_cents), tips: $(tips) })}</span> : undefined} />
       {rows.map((l) => {
         const tip = l.tip_card_cents + l.tip_cash_cents;
         return <ListRow key={`${l.number}-${l.at}`} data-testid="today-ticket" lead={<span className="t-later-time num">{timeOf(l.at)}</span>}
@@ -181,7 +182,7 @@ function LaterToday({ rows, more, mayBook, today, onOpen }: { rows: ReturnType<t
   const t = useTranslations("tech");
   if (!rows.length) return null;
   return (
-    <ListCard title={t("laterToday")} className="t-later" data-testid="later-today">
+    <ListCard title={<>{t("laterToday")} <span className="t-count num" data-testid="later-count">({rows.filter((r) => r.kind === "appt").length + more})</span></>} className="t-later" data-testid="later-today">
       {rows.map((r) => r.kind === "appt"
         ? <LaterRow key={r.a.id} a={r.a} onOpen={onOpen} />
         : <ListRow key={`gap-${r.from}`} className="t-gap" data-testid="later-gap"

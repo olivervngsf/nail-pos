@@ -9,6 +9,7 @@ test("tech home: later today list, free time to book, details, money under the l
   const later = page.getByTestId("later-today");
   await expect(later).toBeVisible();
   await expect(later.getByText("Later today")).toBeVisible();
+  await expect(page.getByTestId("later-count")).toHaveText(/^\(\d+\)$/);
   const rows = page.getByTestId("later-appt");
   expect(await rows.count()).toBeGreaterThan(0);
   expect(await rows.count()).toBeLessThanOrEqual(3);
@@ -39,6 +40,7 @@ test("tech home: today's tickets + Earnings button", async ({ page }) => {
   await page.goto("/t");
   const card = page.getByTestId("today-money");
   await expect(card).toBeVisible();
+  await expect(card.getByTestId("today-count")).toHaveText(/^\(\d+\)$/);
   const rows = card.getByTestId("today-ticket");
   const n = await rows.count();
   expect(n).toBeLessThanOrEqual(3);
