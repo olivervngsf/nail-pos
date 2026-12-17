@@ -493,8 +493,10 @@ export function Banner({ tone = "warn", title, children, action, id, keep = "vis
  *  `onDone(why)` = it left ("time" = timed out, "close" = X): the screen clears its own state there, never with its own timer. */
 export const TOAST_MS = 4000;
 export const UNDO_MS = 6000;
-export function Toast({ children, action, onDone, ms }: {
-  children: ReactNode; action?: { label: string; onClick: () => void };
+/** `icon` (Dec 17, Oliver: "icon and text touched") = kit EventIcon / DrawCheck before the words; the kit keeps the gap,
+ *  so no screen puts an icon inside `children` by hand. */
+export function Toast({ children, icon, action, onDone, ms }: {
+  children: ReactNode; icon?: ReactNode; action?: { label: string; onClick: () => void };
   onDone?: (why: "time" | "close") => void; ms?: number;
 }) {
   const [shut, setShut] = useState(false);
@@ -503,7 +505,7 @@ export function Toast({ children, action, onDone, ms }: {
   const leave = (why: "time" | "close") => { setShut(true); onDone?.(why); };
   const hold = useAutoClose(shut ? null : `t:${sig}`, () => leave("time"), ms ?? (action ? UNDO_MS : TOAST_MS));
   if (shut) return null;
-  return <div className="toast" role="status" data-testid="toast" {...hold}><span style={{ flex: 1 }}>{children}</span>{action && <button type="button" onClick={action.onClick}>{action.label}</button>}<CloseX onClick={() => leave("close")} /></div>;
+  return <div className="toast" role="status" data-testid="toast" {...hold}><span className="toast-t">{icon && <span className="toast-ic" aria-hidden="true">{icon}</span>}<span>{children}</span></span>{action && <button type="button" onClick={action.onClick}>{action.label}</button>}<CloseX onClick={() => leave("close")} /></div>;
 }
 
 /* ---------- shells ---------- */
