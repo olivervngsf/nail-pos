@@ -6,8 +6,10 @@ import { useEffect } from "react";
 import { SMS_ON, getDevice, rpc } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/client";
 import { giveBack, startVitals, takeVitals } from "@/lib/vitals";
+import { giveBackSpeed, takeSpeed } from "@/lib/speed";
 
-export const BEAT_MS = 4 * 60_000; // "on now" in Founder Admin = seen in the last 10 minutes
+export const BEAT_MS = 4 * 60_000;
+export const SPEED_MS = 5 * 60_000; // one speed report per screen every 5 minutes
 
 export default function DeviceBeat() {
   useEffect(() => {
@@ -22,11 +24,22 @@ export default function DeviceBeat() {
       if (v) void rpc("vitals_report", { p_device: d.id, p_loads: v.loads, p_load_ms: v.loadMs, p_slow: v.slow, p_errors: v.errors, p_last_error: v.lastError })
         .catch(() => giveBack(v));
     };
+    // Tap speed for Founder Admin → Speed: every signed-in screen (salon devices, owner logins, tech phones) sends the
+    // timings of its own server calls (src/lib/speed.ts). Signed out = speed_report refuses; samples are dropped.
+    const speed = () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      const jobs = takeSpeed();
+      if (!jobs) return;
+      let salon: string | null = getDevice()?.salonId ?? null;
+      if (!salon) try { salon = localStorage.getItem("nailpos.salon"); } catch { /* private mode */ }
+      void getSupabase()?.rpc("speed_report", { p_salon: salon, p_jobs: jobs }).then(({ error }) => { if (error && !/permission|JWT|not signed/i.test(error.message)) giveBackSpeed(jobs); });
+    };
     beat();
     const h = setInterval(beat, BEAT_MS);
+    const hs = setInterval(speed, SPEED_MS);
     document.addEventListener("visibilitychange", beat);
     window.addEventListener("online", beat);
-    return () => { clearInterval(h); document.removeEventListener("visibilitychange", beat); window.removeEventListener("online", beat); };
+    return () => { clearInterval(h); clearInterval(hs); document.removeEventListener("visibilitychange", beat); window.removeEventListener("online", beat); };
   }, []);
   return null;
 }

@@ -1,6 +1,7 @@
 "use client";
 // Sign in by phone + text code (Supabase phone auth via Twilio Verify) or by email code (an email added to the same account), and who-am-I helpers.
 import { getSupabase } from "@/lib/supabase/client";
+import { timeCall } from "@/lib/speed";
 
 /** Real text codes on (NEXT_PUBLIC_SMS_LOGIN=on). Off = test version: any 6 digits, nothing saved to the server. */
 export const SMS_ON = process.env.NEXT_PUBLIC_SMS_LOGIN === "on";
@@ -321,7 +322,9 @@ export const SIGNED_OUT_MSG = "You're signed out on this device. Opening Sign in
 const noRights = (e: { code?: string; message?: string }) => e.code === "42501" || /permission denied for function/i.test(e.message ?? "");
 
 export async function rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  const t0 = performance.now();
   const first = await sb().rpc(fn, args);
+  timeCall(fn, performance.now() - t0, !first.error);   // Founder Admin → Speed (name + time only)
   if (!first.error) return first.data as T;
   if (!noRights(first.error)) throw new Error(first.error.message);
   // "permission denied for function …" = the call went out without a sign-in (this device's session ran out).

@@ -8,6 +8,7 @@ on:
     inputs:
       runners: { description: "Runners (5 salons each, 10 = 50 salons)", default: "10" }
       busy: { description: "Busy phase: seconds between visits per salon", default: "30" }
+      name: { description: "Run name for the Speed dashboard (e.g. Run 2 · after fixes)", default: "" }
   push:
     paths: ["loadtest/go.txt"]
 permissions:
@@ -53,6 +54,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "result-*", merge-multiple: true }
       - name: Report
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_NAME: ${{ inputs.name }}
         run: |
           node loadtest/summary.mjs result-*.json > report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
@@ -65,3 +69,11 @@ jobs:
             report.md
             loadtest-summary.json
           retention-days: 90
+      # Save the run in Founder Admin → Speed → Load tests (needs repo secret CRON_SECRET, same value as Vercel's).
+      - name: Save to the Speed dashboard
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SPEED_URL: ${{ vars.SPEED_REPORT_URL || 'https://polishosapp.com/api/admin/speed-runs' }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ ! -f speed-run.json ]; then echo "Skipped: no CRON_SECRET or no result"; exit 0; fi
+          curl -sS -f -X POST "$SPEED_URL" -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" --data @speed-run.json || echo "::warning::Could not save to the Speed dashboard"

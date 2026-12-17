@@ -36,3 +36,23 @@ for (const r of runs) for (const [k, v] of Object.entries(r.errors)) errs[k] = (
 md += `## Errors\n\n` + (Object.keys(errs).length ? Object.entries(errs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `- ${v} × ${k}`).join("\n") : "- none") + "\n";
 process.stdout.write(md);
 writeFileSync("loadtest-summary.json", JSON.stringify({ errs, byPhase: Object.fromEntries([...by].map(([k, v]) => { const a = sorted(v.ms); return [k, { n: a.length, p50: q(a, .5), p95: q(a, .95), p99: q(a, .99), max: q(a, 1), bad: v.bad }]; })) }));
+
+// For Founder Admin → Speed → Load tests (POSTed by the workflow to /api/admin/speed-runs).
+// Capacity = salons whose screens all got in, at busy-Saturday ("normal") pace, when the slowest 1 in 20 calls is
+// under 1 s and under 1% fail. Missed = the real capacity is below this number (the note says so).
+{
+  const norm = sorted(samples.filter((s) => s[1] === "normal").map((s) => s[2]));
+  const normBad = samples.filter((s) => s[1] === "normal" && !s[3]).length;
+  const screens = sum("signedIn"), wanted = sum("screens");
+  const salons = Math.floor(screens / Math.max(1, (wanted / Math.max(1, runs.reduce((a, r) => a + (r.salons[1] - r.salons[0] + 1), 0)))));
+  const pass = norm.length > 0 && q(norm, 0.95) <= 1000 && normBad / Math.max(1, norm.length) < 0.01;
+  const errors = Object.values(errs).reduce((a, b) => a + b, 0);
+  const minutes = Math.round(Object.values(set.PH ?? {}).reduce((a, b) => a + b, 0) / 60);
+  const url = process.env.RUN_URL;
+  writeFileSync("speed-run.json", JSON.stringify({
+    name: process.env.RUN_NAME || `Load test ${new Date().toISOString().slice(0, 10)}`,
+    capacity: salons,
+    summary: { p50: q(norm, 0.5), p95: q(norm, 0.95), errors, screens, screensWanted: wanted, salons: runs.reduce((a, r) => a + (r.salons[1] - r.salons[0] + 1), 0), minutes, url,
+      note: pass ? `Passed at busy-Saturday pace with ${salons} salons.` : `Missed the goals at busy-Saturday pace: capacity is under ${salons}.` },
+  }));
+}
