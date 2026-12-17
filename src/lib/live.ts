@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase/client";
 
-export type LiveTable = "tickets" | "ticket_lines" | "payments" | "appointments";
+export type LiveTable = "tickets" | "ticket_lines" | "payments" | "appointments" | "staff_alerts";
 type Listener = (tables: Set<LiveTable>) => void;
 type Hub = { ch: RealtimeChannel | null; up: boolean; listeners: Set<Listener>; status: Set<(up: boolean) => void>; retry?: ReturnType<typeof setTimeout>; tries: number };
 
@@ -29,7 +29,7 @@ function open(salonId: string, hub: Hub) {
     hub.ch = ch;
     ch.on("broadcast", { event: "change" }, (m) => {
       const t = (m.payload as { t?: string } | undefined)?.t as LiveTable | undefined;
-      const set = new Set<LiveTable>(t ? [t] : ["tickets", "ticket_lines", "payments", "appointments"]);
+      const set = new Set<LiveTable>(t ? [t] : ["tickets", "ticket_lines", "payments", "appointments", "staff_alerts"]);
       hub.listeners.forEach((f) => f(set));
     });
     ch.subscribe((s) => {
@@ -68,15 +68,21 @@ export function listenSalon(salonId: string, fn: Listener, onStatus?: (up: boole
 /**
  * Keep a screen fresh: runs `pull` now, right after the salon's bell rings for one of `tables`, when the screen comes
  * back into view or the internet comes back, and on a timer (60 s while the bell works, 5 s while it doesn't).
+ * `salonId` may be a list (a person in 2 salons, e.g. check-in alerts): it listens to every one; "works" = all connected.
  * `active` false (test copy, no salon yet) = nothing runs. `pull` may change every render; the latest one is used.
  */
-export function useLivePull(salonId: string | null | undefined, active: boolean, pull: () => void, tables: LiveTable[] = ["tickets", "ticket_lines", "payments", "appointments"]) {
+export function useLivePull(salonId: string | string[] | null | undefined, active: boolean, pull: () => void, tables: LiveTable[] = ["tickets", "ticket_lines", "payments", "appointments"]) {
   const latest = useRef(pull);
   latest.current = pull;
   const key = tables.join(",");
+  const salons = (Array.isArray(salonId) ? salonId : salonId ? [salonId] : []).filter(Boolean);
+  const salonKey = Array.from(new Set(salons)).sort().join(",");
   useEffect(() => {
-    if (!active || !salonId) return;
+    if (!active || !salonKey) return;
     const want = new Set(key.split(",") as LiveTable[]);
+    const ids = salonKey.split(",");
+    const ups = new Map<string, boolean>(ids.map((id) => [id, false]));
+    const allUp = () => [...ups.values()].every(Boolean);
     let up = false, timer: ReturnType<typeof setInterval> | undefined, soon: ReturnType<typeof setTimeout> | undefined;
     const run = () => { if (document.visibilityState !== "hidden") latest.current(); };
     const arm = () => { clearInterval(timer); timer = setInterval(run, pollEvery(up)); };
@@ -86,15 +92,16 @@ export function useLivePull(salonId: string | null | undefined, active: boolean,
       soon = setTimeout(run, liveTiming.debounceMs);
     };
     const back = () => run();
-    let first = true;
-    const stop = listenSalon(salonId, ring, (u) => {
-      const was = up; up = u; arm();
-      if (!first && u && !was) run(); // bell back: catch up on what we missed
-      first = false;
-    });
+    let ready = false;
+    const stops = ids.map((id) => listenSalon(id, ring, (u) => {
+      ups.set(id, u);
+      const was = up; up = allUp(); arm();
+      if (ready && u && !was && up) run(); // bell back: catch up on what we missed
+    }));
+    ready = true;
     run(); arm();
     document.addEventListener("visibilitychange", back);
     window.addEventListener("online", back);
-    return () => { stop(); clearInterval(timer); clearTimeout(soon); document.removeEventListener("visibilitychange", back); window.removeEventListener("online", back); };
-  }, [salonId, active, key]);
+    return () => { stops.forEach((f) => f()); clearInterval(timer); clearTimeout(soon); document.removeEventListener("visibilitychange", back); window.removeEventListener("online", back); };
+  }, [salonKey, active, key]);
 }
