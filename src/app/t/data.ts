@@ -11,6 +11,7 @@ import { demoLines, rangeDays, type EarnRange } from "@/lib/techEarnings";
 import type { TechMe } from "./tech";
 import { DEMO_DESK } from "@/lib/desk";
 import type { MyClient, MyClientSvc } from "@/lib/booking/myClients";
+import { markMine } from "@/lib/booking/techNews";
 
 /** The time now, ticking every `everyMs` (screens that show "in 12 min" / timers). */
 export function useNow(everyMs = 30000) {
@@ -90,6 +91,7 @@ export const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-US",
  * Test copy: the booking moves to "in the chair" on this device and the sample ticket shows its services. */
 export async function startAppt(me: TechMe, a: Appt): Promise<string> {
   const ticket = crypto.randomUUID();
+  markMine(a.id); // Start moves the booking to now: my own tap, never "moved" news on this phone
   if (!me.live) {
     const id = a.ticketId || `demo-start-${a.id}`;
     try { sessionStorage.setItem(`nailpos.demoStart.${id}`, JSON.stringify({ client: a.client?.name ?? "", services: a.services })); } catch { /* private mode */ }

@@ -80,7 +80,7 @@ export default function ClockPage() {
           }} />
         <ClockQr salonId={desk.salonId} demo={desk.mode === "demo"} vi={lang === "vi"} />
         {desk.mode === "demo" && <div className="demo clock-demo">{t("demo")}</div>}
-        {toast && <Toast key={toast} onDone={() => setToast("")}><span className="toast-ck" data-testid="clock-toast"><DrawCheck size={18} />{toast}</span></Toast>}
+        {toast && <Toast key={toast} onDone={() => setToast("")} icon={<span className="toast-ck"><DrawCheck size={18} /></span>}><span data-testid="clock-toast">{toast}</span></Toast>}
       </>
     );
   }
@@ -137,7 +137,7 @@ export default function ClockPage() {
           </section>
         </div>
       </div>
-      {toast && <Toast key={toast} onDone={() => setToast("")}><span className="toast-ck" data-testid="clock-toast"><DrawCheck size={18} />{toast}</span></Toast>}
+      {toast && <Toast key={toast} onDone={() => setToast("")} icon={<span className="toast-ck"><DrawCheck size={18} /></span>}><span data-testid="clock-toast">{toast}</span></Toast>}
     </div>
   );
 }

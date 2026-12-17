@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// Founder Admin (test copy = sample salons): Home = alerts inbox, Handled hides one; Salons tab = table + filters + add-salon drawer.
-test("admin: inbox, handled, salons table, filters, add salon drawer", async ({ page }) => {
+// Founder Admin (test copy = sample salons): Home = alerts inbox, Handled hides one; Salons tab = Today to-dos + table views + side panel + add-salon drawer.
+test("admin: inbox, handled, salons table, filters, add salon drawer", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "table columns are desktop; phone.spec checks the phone list + panel");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/admin");
@@ -19,33 +20,50 @@ test("admin: inbox, handled, salons table, filters, add salon drawer", async ({ 
   await expect(page.getByTestId("done-today").locator(".row")).toHaveCount(2);
 
   await page.goto("/admin/salons");
-  // Health table (Oliver Nov 20): one row per salon, worst first; one word + icon per check; a card per check on top.
+  // A + H (Dec 17): Today = one summary line + one to-do per salon with one verb button; tick = struck until tomorrow.
+  await expect(page.getByTestId("brief")).toContainText("2 need you now, 3 to look at");
+  const todos = page.getByTestId("todo");
+  await expect(todos).toHaveCount(5);
+  await expect(todos.first()).toContainText("Happy Nails · Stripe paused payouts");
+  await expect(todos.first().getByTestId("todo-act")).toHaveText("Call Minh");
+  await expect(todos.first().getByTestId("todo-act")).toHaveClass(/primary/);
+  await expect(page.getByTestId("todo-done").filter({ hasText: "Lotus Nails" })).toContainText("Oliver");
+  const doneBefore = await page.getByTestId("todo-done").count();
+  await todos.filter({ hasText: "Bella Nails" }).getByTestId("todo-tick").click();
+  await expect(todos).toHaveCount(4);
+  await expect(page.getByTestId("todo-done")).toHaveCount(doneBefore + 1);
+  await expect(page.getByTestId("setting-up")).toContainText("Kim’s Nails");
+
+  // K: one table, preset views, totals row, one short health reason, setting up ≠ broken.
   const rows = page.getByTestId("salon-row");
   await expect(rows).toHaveCount(6);
   await expect(rows.first()).toHaveAttribute("data-tone", "bad");
-  await expect(page.getByTestId("card-stripe")).toContainText("3 off");
-  const bella = rows.filter({ hasText: "Bella Nails" });
-  await expect(bella.getByTestId("c-stripe")).toContainText("Quiet 3h");
-  await expect(bella.getByTestId("c-speed")).toContainText("3.8s");
-  await expect(bella.getByTestId("c-stripe")).toHaveAttribute("href", /\?tab=stripe$/);
-  await expect(rows.filter({ hasText: "Cosmo Nails" }).getByTestId("c-devices")).toContainText("4 of 4");
-  await expect(rows.filter({ hasText: "Lotus Nails" }).getByTestId("c-devices")).toContainText("0 of 3");
-  await expect(rows.filter({ hasText: "Happy Nails" }).getByTestId("c-bills")).toContainText("Late");
+  await expect(rows.filter({ hasText: "Happy Nails" }).getByTestId("why")).toHaveText("Stripe paused payouts");
+  await expect(rows.filter({ hasText: "Kim’s Nails" })).toContainText("Setting up");
+  await expect(page.getByTestId("totals")).toContainText("6 salons · 42 people");
+  await expect(page.getByTestId("total-money")).toHaveText("$49/mo");
   await expect(page.getByTestId("salon-list")).not.toContainText("$3,410");
-  const kim = rows.filter({ hasText: "Kim’s Nails" });
-  await expect(kim.getByTestId("c-talks")).toContainText("9 days");
-  await expect(kim.getByTestId("need")).toContainText("Overdue 2 days");
-  await page.getByTestId("f-bad").click();
-  await expect(rows).toHaveCount(4);
-  await page.getByTestId("f-watch").click();
+  await page.getByTestId("v-setup").click();
+  await expect(rows).toHaveCount(2);
+  await page.getByTestId("v-paying").click();
+  await expect(rows).toHaveCount(2);
+  await page.getByTestId("v-checkin").click();
   await expect(rows).toHaveCount(1);
-  await page.getByTestId("f-good").click();
-  await expect(rows).toHaveCount(1);
-  await page.getByTestId("card-speed").click();
-  await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText("Bella Nails");
-  await page.getByTestId("f-all").click();
+  await expect(rows.first()).toContainText("Lotus Nails");
+  await page.getByTestId("v-all").click();
   await expect(rows).toHaveCount(6);
+  const kim = rows.filter({ hasText: "Kim’s Nails" });
+  await expect(kim.getByTestId("need")).toContainText("Overdue 2 days");
+
+  // Row → side panel: ‹ › next salon, a check opens its tab, Esc closes.
+  await rows.filter({ hasText: "Bella Nails" }).click();
+  await expect(page.getByTestId("panel-name")).toHaveText("Bella Nails & Spa");
+  await expect(page.getByTestId("p-stripe")).toContainText("Quiet 3h");
+  await expect(page.getByTestId("p-stripe")).toHaveAttribute("href", /\?tab=stripe$/);
+  await page.getByTestId("panel-next").click();
+  await expect(page.getByTestId("panel-name")).toHaveText("Happy Nails");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("salon-panel")).toHaveCount(0);
 
   // 3 dots → log a check-in (test version keeps it on the screen)
   await kim.getByTestId("row-menu").click();
@@ -57,8 +75,7 @@ test("admin: inbox, handled, salons table, filters, add salon drawer", async ({ 
   await page.getByLabel("What did we see or hear?").fill("Printer works now.");
   await page.getByLabel("What do they need from us?").fill("Send the gift card guide");
   await page.getByTestId("checkin-save").click();
-  await expect(kim.getByTestId("c-talks")).toContainText("Today");
-  await expect(kim.getByTestId("c-talks")).toHaveAttribute("title", /Printer works now\./);
+  await expect(kim.getByTestId("last-checkin")).toContainText("Today");
   await expect(kim.getByTestId("need")).toContainText("Send the gift card guide");
 
   // 3 dots → edit details (owner joined = owner fields are theirs), archive asks for the name
@@ -81,11 +98,49 @@ test("admin: inbox, handled, salons table, filters, add salon drawer", async ({ 
 });
 
 // Salon page (board A2 + A8): totals, health rows, open alerts + Handled, activity filters, call note.
+// Follow-ups (Dec 17): Ctrl K finds a salon and opens its panel; Home money tiles open Salons on a view; phones show a totals line.
+test("admin: ctrl k, money tiles, phone totals", async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/admin");
+  await expect(page.getByTestId("our-money")).toBeVisible();
+  await expect(page.getByTestId("money-paid")).toContainText("$");
+  await expect(page.getByTestId("money-pilots")).toContainText("Pilots ending soon");
+  await page.getByTestId("money-pilots").click();
+  await expect(page).toHaveURL(/\/admin\/salons\?view=pilot/);
+  await expect(page.getByTestId("v-pilot")).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByTestId("admin-find-open").click();
+  await expect(page.getByTestId("admin-find")).toBeVisible();
+  const first = page.getByTestId("admin-find-item").first();
+  const name = ((await first.locator(".fa-t").textContent()) ?? "").trim().split(" ")[0];
+  await page.getByTestId("admin-find-input").fill(name);
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("admin-find")).toHaveCount(0);
+  await expect(page.getByTestId("panel-name")).toContainText(name);
+
+  if (info.project.name !== "phone") {
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Control+k");
+    await expect(page.getByTestId("admin-find")).toBeVisible();
+    await page.getByTestId("admin-find-input").fill("wait");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/admin\/waitlist/);
+    await page.goto("/admin/salons"); await expect(page.getByTestId("totals-phone")).toBeHidden();
+  } else {
+    await page.goto("/admin/salons");
+    await expect(page.getByTestId("totals-phone")).toBeVisible();
+    await expect(page.getByTestId("totals-phone")).toContainText("paying");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("admin: salon page", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/admin/salons");
-  await page.getByTestId("salon-link").filter({ hasText: "Happy Nails" }).click();
+  await page.getByTestId("salon-row").filter({ hasText: "Happy Nails" }).click();
+  await page.getByTestId("open-full").click();
   await expect(page.getByTestId("salon-name")).toHaveText("Happy Nails");
   await expect(page.getByTestId("salon-health")).toHaveText("Needs us now");
   await expect(page.getByTestId("salon-today")).toContainText("$1,550");
@@ -113,7 +168,8 @@ test("admin: salon page", async ({ page }) => {
 
   // Straight from the table to a tab
   await page.goto("/admin/salons");
-  await page.getByTestId("salon-row").filter({ hasText: "Bella Nails" }).getByTestId("c-texting").click();
+  await page.getByTestId("salon-row").filter({ hasText: "Bella Nails" }).click();
+  await page.getByTestId("p-texting").click();
   await expect(page.getByTestId("tab-body-texting")).toContainText("Texting");
   expect(errors).toEqual([]);
 });

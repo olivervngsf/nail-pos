@@ -3710,3 +3710,97 @@ html[data-tabnav] .tk-phone .pbody :is(.stagger, .group, .cl-rows, .t-tiles, .g:
   .spd-t td { border: 0; padding: 0; }
   .spd-t td:first-child { grid-column: 1 / -1; font-weight: var(--fw-semibold); }
 }
+
+/* Tech ticket · her money first (Dec 17, Oliver: "what's mine more than others"):
+   tip big on top, her services next, paid line quiet, other techs folded into one grey line. */
+.tk-phone .tk-paid { background: none; padding: 4px 0; margin-top: 12px; gap: 10px; }
+.tk-phone .tk-paid-ic { width: 22px; height: 22px; font-size: 12px; }
+.tk-phone .tk-paid b { font-size: 15px; }
+.tk-mine { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding: 20px; border-radius: var(--r-lg); background: var(--jade-soft); }
+.tk-mine-l { font-size: 15px; font-weight: 500; color: var(--ink); }
+.tk-mine-v { font-size: 44px; line-height: 1.1; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+.tk-mine-rows { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.tk-mine-row { display: flex; gap: 12px; font-size: 15px; color: var(--ink-soft); }
+.tk-mine-row .g { flex: 1; }
+.tk-mine-tip { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(22,22,26,.08); }
+.tk-mine-tip .g { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.tk-mine-tip b { font-size: 28px; font-weight: 700; color: var(--ink); }
+.tk-others { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); }
+.tk-others summary { display: flex; align-items: baseline; gap: 8px; min-height: 44px; align-items: center; cursor: pointer; list-style: none; font-size: 14px; }
+.tk-others summary::-webkit-details-marker { display: none; }
+.tk-others summary .g { flex: none; font-weight: 500; color: var(--ink-soft); }
+.tk-others summary .cap { flex: 1; text-align: right; }
+.tk-others summary::after { content: "›"; font-size: 18px; transition: transform var(--t-fast) var(--ease); }
+.tk-others[open] summary::after { transform: rotate(90deg); }
+.tk-others-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px; }
+.tk-other { display: flex; align-items: baseline; gap: 12px; font-size: 14px; }
+.tk-other .g { flex: 1; display: flex; flex-direction: column; color: var(--ink-soft); }
+
+/* Founder Admin · Salons = A + H + K (Dec 17): Today to-dos on top, one table with views, a side panel per salon. */
+.ap-today { padding: 20px; gap: 12px; }
+.ap-today-h { display: flex; flex-direction: column; gap: 4px; }
+.ap-today-h .h2 { margin: 0; }
+.ap-brief { margin: 0; color: var(--ink-soft); line-height: var(--lh); }
+.ap-todos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ap-todo { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.ap-todo:first-child { border-top: 0; }
+.ap-tick { width: 22px; height: 22px; flex: none; border-radius: 6px; border: 1.5px solid var(--line-strong); background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: var(--paper); transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.ap-tick:hover { border-color: var(--ink); }
+.ap-tick.on { background: var(--ink); border-color: var(--ink); cursor: default; }
+.ap-todo-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+span.ap-todo-t { cursor: default; }
+.ap-todo-l { font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.ap-todo-l b { font-weight: 500; }
+.ap-todo .cap { line-height: 18px; }
+.ap-todo.is-done .ap-todo-l { color: var(--ink-soft); }
+.ap-todo > .btn { flex: none; }
+.ap-setup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ap-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ap-views { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; }
+.ap-find { width: 220px; }
+.ap-who-in { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ap-who-in b { font-weight: 500; white-space: nowrap; }
+.ap-stage { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.ap-health { display: inline-flex; align-items: center; gap: 8px; }
+.ap-health-c { min-width: 220px; }
+.ap-due { color: var(--orange-text); }
+.ap-next.is-dim { color: var(--ink-soft); }
+.ap-archived { padding: 0 4px; }
+.ap-archived summary { cursor: pointer; padding: 8px 0; list-style: none; }
+.ap-archived summary::-webkit-details-marker { display: none; }
+.ap-checks { list-style: none; margin: 0; padding: 0; }
+.ap-check { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.ap-check:hover { background: var(--fill); }
+.ap-check-l { width: 80px; flex: none; font-size: 14px; }
+.ap-check-w { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
+.ap-chev { color: var(--ink-soft); }
+@media (max-width: 599px) {
+  .ap-today { padding: 16px; }
+  .ap-todo { flex-wrap: wrap; }
+  .ap-todo > .btn { margin-left: 34px; }
+  .ap-find { width: 100%; }
+}
+.ap-table, .ap-today { min-width: 0; max-width: 100%; }
+.ap-table { overflow: hidden; }
+.ap-table .dt-wrap, .ap-table .dt-scroll { max-width: 100%; overflow-x: auto; }
+@media (max-width: 1100px) { .ap-health-c { min-width: 0; } }
+@media (max-width: 599px) { .ap-todo-t { flex-basis: calc(100% - 80px); } }
+@media (max-width: 599px) { .cpx.ap-panel { bottom: 0; padding-bottom: env(safe-area-inset-bottom); } }
+
+/* Founder Admin follow-ups (Dec 17): Ctrl K button, Home money tiles, phone totals line */
+.ad-find-btn { gap: 6px; }
+.ad-kbd { font-size: 11px; font-weight: 500; line-height: 1; color: var(--ink-soft); background: var(--fill); border-radius: 4px; padding: 3px 5px; }
+.ad-money { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.ad-mtile { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--paper); color: inherit; text-decoration: none; }
+.ad-mtile:hover { background: var(--fill); }
+.ad-mtile .num { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.ad-mtile.warn .num { color: var(--orange-text); }
+.ad-mtile.bad .num { color: var(--red-text); }
+.ap-totline { display: none; margin: 0; padding: 12px 16px; border-top: 1px solid var(--line); }
+@media (max-width: 599px) {
+  .ap-totline { display: block; }
+  .ad-find-word, .ad-kbd { display: none; }
+  .ad-money { grid-template-columns: 1fr 1fr; }
+  .ad-money .ad-mtile:first-child { grid-column: 1 / -1; }
+}
+@media (pointer: coarse) { .ad-kbd { display: none; } }

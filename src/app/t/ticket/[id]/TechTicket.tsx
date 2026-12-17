@@ -344,7 +344,22 @@ export default function TechTicket({ id }: { id: string }) {
           </span>}
         </div>}
 
-        <ListCard title={t("yours")} data-testid="my-lines">
+        {/* Her money first (Oliver, Dec 17): her services total big, her tip a strong second line; other techs fold away below. */}
+        {!open && <div className="tk-mine" data-testid="my-part">
+          <span className="tk-mine-l">{t("yours")}</span>
+          <span className="tk-mine-v num" data-testid="my-svc-total">{$(mine.reduce((x, l) => x + Number(l.cents), 0))}</span>
+          <div className="tk-mine-rows">{groups.map((g) => <div key={g.key} className="tk-mine-row" data-testid="my-line"><span className="g">{g.name}{g.count > 1 && <span className="tk-x"> ×{g.count}</span>}</span><span className="num">{$(g.cents)}</span></div>)}</div>
+          {tk.my_tip && <div className="tk-mine-tip" data-testid="my-tip">
+            <span className="g"><span>{t("yourTip")}</span><span className="cap">{tip > 0 ? [
+              Number(tk.my_tip.cash_cents) > 0 && t("tipCash", { amount: $(Number(tk.my_tip.cash_cents)) }),
+              Number(tk.my_tip.card_cents) > 0 && t("tipCard", { amount: $(Number(tk.my_tip.card_cents)) }),
+              Number(tk.my_tip.fee_cents) > 0 && t("tipFee", { amount: $(Number(tk.my_tip.fee_cents)) }),
+            ].filter(Boolean).join(" · ") : t("noTip")}</span></span>
+            <b className="num" data-testid="my-tip-amt">{$(tip)}</b>
+          </div>}
+        </div>}
+
+        {open && <ListCard title={t("yours")} data-testid="my-lines">
           {groups.length ? groups.map((g) => (
             <ListRow key={g.key} data-testid="my-line"
               title={<>{g.name}{g.count > 1 && <span className="tk-x"> ×{g.count}</span>}</>}
@@ -352,21 +367,12 @@ export default function TechTicket({ id }: { id: string }) {
               value={$(g.cents)}
               trail={canEdit ? <Button size="sm" variant="ghost" aria-label={t("remove", { name: g.name })} disabled={busy} onClick={() => void removeId(g.ids[0])}>✕</Button> : undefined} />
           )) : <ListRow title={<span className="cap">{t("noneYet")}</span>} />}
-        </ListCard>
-
-        {others.length > 0 && <ListCard title={t("others")}>
-          {others.map((l) => <ListRow key={l.id} title={l.name} meta={l.staff ?? t("noTech")} value={$(Number(l.cents))} />)}
         </ListCard>}
 
-        {!open && tk.my_tip && <ListCard data-testid="my-tip">
-          {tip > 0
-            ? <ListRow kind="hero" title={t("yourTip")} value={$(tip)} meta={[
-                Number(tk.my_tip.cash_cents) > 0 && t("tipCash", { amount: $(Number(tk.my_tip.cash_cents)) }),
-                Number(tk.my_tip.card_cents) > 0 && t("tipCard", { amount: $(Number(tk.my_tip.card_cents)) }),
-                Number(tk.my_tip.fee_cents) > 0 && t("tipFee", { amount: $(Number(tk.my_tip.fee_cents)) }),
-              ].filter(Boolean).join(" · ")} />
-            : <ListRow title={t("yourTip")} meta={t("noTip")} />}
-        </ListCard>}
+        {others.length > 0 && <details className="tk-others" data-testid="other-lines">
+          <summary><span className="g">{t("others")}</span><span className="cap">{[...new Set(others.map((l) => l.staff ?? t("noTech")))].join(", ")} · {$(others.reduce((x, l) => x + Number(l.cents), 0))}</span></summary>
+          <div className="tk-others-list">{others.map((l) => <div key={l.id} className="tk-other"><span className="g">{l.name}<span className="cap">{l.staff ?? t("noTech")}</span></span><span className="num">{$(Number(l.cents))}</span></div>)}</div>
+        </details>}
 
         {canEdit && <>
           <h3 className="tk-h">{t("addH")}</h3>
