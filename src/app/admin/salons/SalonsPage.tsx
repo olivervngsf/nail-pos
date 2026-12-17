@@ -42,6 +42,7 @@ function needCell(s: SalonFacts, now: string): { text: string; due: string; hot:
 }
 
 /** "1 person" / "6 people": everyone on the salon team (owner, managers, desk, techs). */
+const pick = (v: string | null): View => ((VIEWS as readonly string[]).includes(v ?? "") ? (v as View) : "all");
 const people = (n: number | null | undefined) => (n === 1 ? "1 person" : `${n ?? 0} people`);
 
 export default function SalonsPage() {
@@ -49,9 +50,13 @@ export default function SalonsPage() {
   const router = useRouter();
   const q = useSearchParams();
   const [adding, setAdding] = useState(q.get("add") === "1");
-  const [view, setView] = useState<View>("all");
+  const [view, setView] = useState<View>(pick(q.get("view")));
   const [find, setFind] = useState("");
   const [sel, setSel] = useState<string | null>(q.get("s"));
+  // Ctrl K / Home tiles land here with ?s= (open that salon's panel) or ?view= (a preset view), even when already on Salons.
+  const qs = q.get("s"), qv = q.get("view");
+  useEffect(() => { if (qs) { setView("all"); setFind(""); setSel(qs); } }, [qs]);
+  useEffect(() => { if (qv) setView(pick(qv)); }, [qv]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [menu, setMenu] = useState<string | null>(null);
   const [open, setOpen] = useState<Open>(null);
@@ -131,6 +136,8 @@ export default function SalonsPage() {
                   onNeedDone={() => void run("admin_need_done", { p_salon: r.s.salon_id }, "Marked done")} />;
               } },
             ]} />
+          {shown.length > 0 && <p className="cap ap-totline" data-testid="totals-phone">
+            {tot.salons === 1 ? "1 salon" : `${tot.salons} salons`} · {people(tot.people)} · {tot.paying} paying · ${Math.round(tot.cents / 100)}/mo</p>}
         </section>
         {(o.archived?.length ?? 0) > 0 && (
           <details className="ap-archived" data-testid="archived">
