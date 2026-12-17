@@ -47,7 +47,7 @@ Deeper math: `founder/cfo.md` (inputs in `founder/numbers.json`). Price reasonin
 | **Google Workspace** Business Starter | work email `oliver@polishosapp.com` (+ `support@` as a free alias), calendar, Drive | **$8.40/user/mo** (monthly, cancel any time) | **Real**: live Nov 23 (mail on Google), free until Dec 7, billed to Viet Nguyen. Elang + Laura = +$8.40 each |
 | ImprovMX | forwarded support@ to Gmail until Nov 23 | $0 | Replaced by Workspace; cancel |
 | Resend | app emails (sign-in codes, booking confirms) from `no-reply@mail.polishosapp.com` | $0 now (100/day), $20/mo later | Free plan |
-| Supabase | database (test + live) | $25 + ~$10 = **$35/mo** | est.; Pro needed before the first real salon |
+| Supabase | database (test + live) | Pro $25 + test Micro $10 = **$35/mo** (live Micro covered by the $10 credit) | **Real** (Dec 17). Forecast: 10 salons $35 · 50 $40–85 · 100 $135 · 200 ~$235–255 (Speed fix list → Database cost; Founder Admin → Speed → Database health). Turn the Spend Cap off before the first paying salon |
 | Vercel | hosting polishosapp.com | **$20/mo** | est. (Pro) |
 | Twilio | PolishOS number + campaign, login codes | number $1.15/mo + ~$12/mo; login code ~6¢ each | Real: $20 prepaid, auto-recharge |
 | Claude | building the app | $150/mo (→ $20 after the build) | est. |
