@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/kit";
 import { api } from "@/lib/api";
 import { followText, textLine, type SendReply } from "@/lib/texting/client";
+import { AdminTile } from "./AdminParts";
 import { AdminShell, useAdmin } from "./shell";
 
 const $0 = (c: number) => formatCents(Math.round(c / 100) * 100).replace(/\.00$/, "");
@@ -108,19 +109,13 @@ function OurMoney({ o }: { o: Overview }) {
   const ending = o.salons.filter((s) => { const l = pilotDaysLeft(s, o.now); return l !== null && l <= PILOT_ENDS_SOON_DAYS; }).length;
   const late = o.salons.filter((s) => planOf(s) === "late").length;
   const tiles = [
-    { k: "paid", n: `$${Math.round(inc.cents / 100)}`, label: "Paid us this month", sub: inc.paid ? `${inc.paid} paying salon${inc.paid === 1 ? "" : "s"}` : "No paying salons yet", href: "/admin/salons?view=paying", tone: "" },
-    { k: "pilots", n: String(ending), label: "Pilots ending soon", sub: `In ${PILOT_ENDS_SOON_DAYS} days or less · ${inc.pilot} in pilot`, href: "/admin/salons?view=pilot", tone: ending ? "warn" : "" },
-    { k: "late", n: String(late), label: "Payment late", sub: late ? "Call them today" : "Everyone paid", href: "/admin/salons?view=paying", tone: late ? "bad" : "" },
+    { k: "paid", n: `$${Math.round(inc.cents / 100)}`, label: "Paid us this month", sub: inc.paid ? `${inc.paid} paying salon${inc.paid === 1 ? "" : "s"}` : "No paying salons yet", href: "/admin/salons?view=paying", tone: "" as "" | "warn" | "bad" },
+    { k: "pilots", n: String(ending), label: "Pilots ending soon", sub: `In ${PILOT_ENDS_SOON_DAYS} days or less · ${inc.pilot} in pilot`, href: "/admin/salons?view=pilot", tone: (ending ? "warn" : "") as "" | "warn" | "bad" },
+    { k: "late", n: String(late), label: "Payment late", sub: late ? "Call them today" : "Everyone paid", href: "/admin/salons?view=paying", tone: (late ? "bad" : "") as "" | "warn" | "bad" },
   ];
   return (
     <section className="ad-money" aria-label="Our money" data-testid="our-money">
-      {tiles.map((t) => (
-        <Link key={t.k} href={t.href} className={`ad-mtile${t.tone ? ` ${t.tone}` : ""}`} data-testid={`money-${t.k}`}>
-          <span className="cap">{t.label}</span>
-          <b className="num" data-count>{t.n}</b>
-          <span className="cap">{t.sub}</span>
-        </Link>
-      ))}
+      {tiles.map((t) => <AdminTile key={t.k} label={t.label} value={t.n} sub={t.sub} href={t.href} tone={t.tone || undefined} testId={`money-${t.k}`} />)}
     </section>
   );
 }
