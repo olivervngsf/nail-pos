@@ -11,10 +11,11 @@ import { fmtPhone, setupLabel } from "@/lib/onboarding/data";
 import { MOOD, TEXTING, USE, alertsFor, daysSinceCheckin, isLive, pilotDay, pilotDaysLeft, planOf, PLAN_CENTS, stripeState, usageOf, type SalonFacts, type Texting } from "@/lib/admin/health";
 import { COLUMN_LABEL, TONE_LABEL, ago, healthRow, type Column, type Tone } from "@/lib/admin/signals";
 import { GROUPS, TEXT_KIND, dayIn, describe, lastDays, sampleSalon, sampleSignals, stripeEvent, whoLabel, type Group, type SalonDetail, type Signals } from "@/lib/admin/salon";
-import { Button, Chip, DataTable, Skeleton } from "@/components/kit";
+import { Button, Chip, DataTable, ListCard, ListRow, Skeleton } from "@/components/kit";
 import DeviceMark from "@/components/DeviceMark";
 import StatusIcon from "@/components/StatusIcon";
 import { deviceState } from "@/lib/devices";
+import { StatusWord } from "../../AdminParts";
 import { AdminShell, useAdmin, type Admin } from "../../shell";
 import { CheckIn, TAB_OF } from "../SalonsPage";
 import SetupTab from "./SetupTab";
@@ -87,7 +88,7 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <StatusIcon tone={row.tone} size={24} />
               <h1 className="h1" style={{ margin: 0 }} data-testid="salon-name">{s.salon_name}</h1>
-              <span className={`ad-pill ${row.tone === "bad" ? "bad" : row.tone === "watch" ? "warn" : row.tone === "good" ? "good" : ""}`} data-testid="salon-health">{TONE_LABEL[row.tone]}</span>
+              <StatusWord tone={row.tone} testId="salon-health">{TONE_LABEL[row.tone]}</StatusWord>
             </div>
             <div className="cap" style={{ fontSize: 14 }}>{s.owner_name ?? "No owner"}{phone ? ` · ${phone}` : ""} · {s.state} · {s.staff} staff · added {new Date(s.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div>
             <div style={{ fontSize: 14, fontWeight: 500 }} data-testid="salon-why">{row.why}</div>
@@ -120,14 +121,12 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
       {tab === "overview" && (
         <div className="sp-grid">
           <div className="sp-col">
-            <section className="group" style={{ padding: 0 }} data-testid="health-rows">
-              <div className="row s"><b style={{ fontWeight: 600 }}>Health · tap a check to see more</b></div>
+            <ListCard look="card" title="Health · tap a check to see more" data-testid="health-rows">
               {(Object.keys(TAB_OF) as Column[]).map((c) => (
-                <Link key={c} href={`?tab=${TAB_OF[c]}`} replace scroll={false} className="sp-check" data-testid={`h-${c}`}>
-                  <StatusIcon tone={row.cells[c].tone} /><span className="lbl2">{COLUMN_LABEL[c]}</span><span>{row.cells[c].tip}</span><span className="cap">{row.cells[c].word} ›</span>
-                </Link>
+                <ListRow key={c} href={`?tab=${TAB_OF[c]}`} data-testid={`h-${c}`} lead={<StatusIcon tone={row.cells[c].tone} />}
+                  title={COLUMN_LABEL[c]} meta={row.cells[c].tip} trail={<span className="cap">{row.cells[c].word} ›</span>} />
               ))}
-            </section>
+            </ListCard>
             <Totals s={s} d={d} />
           </div>
           <div className="sp-col">
@@ -157,31 +156,27 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
                 { key: "t", head: "Ticket", cell: (e) => e.ticket ? `#${e.ticket}` : "—", zero: (e) => !e.ticket },
               ]} />
           </section>
-          <section className="group" style={{ padding: 0 }}>
-            <div className="row s"><b style={{ fontWeight: 600 }}>Account</b></div>
+          <ListCard look="card" title="Account">
             <Line label="Stripe" value={{ none: "Not linked yet", needs_info: "Needs more info from the owner", charges_off: "Card payments off", payouts_paused: "Payouts paused", live: "Cards + payouts on" }[stripeState(s)]} tone={row.cells.stripe.tone} testid="h-stripe" />
             <Line label="Card reader" value={d ? (d.readers.length ? d.readers.map((r) => r.label + (r.simulated && !/\(test\)\s*$/i.test(r.label) ? " (test)" : "")).join(", ") : "None paired") : "…"} tone={d ? (d.readers.length ? "good" : isLive(s) ? "watch" : "none") : "none"} />
-            <p className="cap" style={{ margin: 0, padding: "10px 16px" }}>Quiet = the salon rang up tickets for 3h+ but Stripe sent nothing. Check the Devices tab first (a tablet off or on bad Wi‑Fi), then Stripe’s status page.</p>
-          </section>
+            <p className="cap ad-foot">Quiet = the salon rang up tickets for 3h+ but Stripe sent nothing. Check the Devices tab first (a tablet off or on bad Wi‑Fi), then Stripe’s status page.</p>
+          </ListCard>
         </div>
       )}
 
       {tab === "devices" && (
-        <section className="group" style={{ padding: 0 }} data-testid="tab-body-devices">
-          <div className="row s"><Head title={`Devices · ${s.devices_online} of ${s.devices} on now`} tone={row.cells.devices.tone} word={row.cells.devices.word} /></div>
+        <ListCard look="card" data-testid="tab-body-devices" title={<Head title={`Devices · ${s.devices_online} of ${s.devices} on now`} tone={row.cells.devices.tone} word={row.cells.devices.word} />}>
           {(d?.devices ?? []).map((x) => {
             const st = deviceState(x.last_seen, now);
             return (
-              <div key={x.name + x.kind} className="row s" data-testid="h-device">
-                <span className="dv-lead"><DeviceMark state={st} size={18} /></span>
-                <span className="g"><b style={{ fontWeight: 600 }}>{x.name}</b><span className="cap" style={{ display: "block" }}>{x.kind === "clock" ? "Time clock" : x.kind === "kiosk" ? "Kiosk" : "Front desk"}</span></span>
-                <span className={`ad-pill ${st === "on" ? "good" : st === "off" ? "warn" : ""}`}>{st === "on" ? "On now" : st === "off" ? `Off · ${ago(x.last_seen, now)}` : "Never on"}</span>
-              </div>
+              <ListRow key={x.name + x.kind} data-testid="h-device" lead={<DeviceMark state={st} size={18} />} title={x.name}
+                meta={x.kind === "clock" ? "Time clock" : x.kind === "kiosk" ? "Kiosk" : "Front desk"}
+                trail={<StatusWord tone={st === "on" ? "good" : st === "off" ? "watch" : "none"}>{st === "on" ? "On now" : st === "off" ? `Off · ${ago(x.last_seen, now)}` : "Never on"}</StatusWord>} />
             );
           })}
-          {d && !d.devices.length && <div className="row s cap">No salon device set up yet.</div>}
-          <p className="cap" style={{ margin: 0, padding: "10px 16px" }}>On = the screen said “I’m on” in the last 10 minutes. Off at night is normal; off during opening hours = call.</p>
-        </section>
+          {d && !d.devices.length && <p className="cap ad-foot">No salon device set up yet.</p>}
+          <p className="cap ad-foot">On = the screen said “I’m on” in the last 10 minutes. Off at night is normal; off during opening hours = call.</p>
+        </ListCard>
       )}
 
       {tab === "speed" && <Speed sig={sig.d} s={s} tone={row.cells.speed.tone} word={row.cells.speed.word} />}
@@ -225,28 +220,24 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
 }
 
 function Head({ title, tone, word }: { title: string; tone: Tone; word: string }) {
-  return <div style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}><h2 className="h2" style={{ margin: 0, flex: 1, fontSize: 16 }}>{title}</h2><span style={{ display: "inline-flex", gap: 6, alignItems: "center", fontWeight: 600 }}><StatusIcon tone={tone} size={16} />{word}</span></div>;
+  return <div style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}><h2 className="h2" style={{ margin: 0, flex: 1, fontSize: 16 }}>{title}</h2><StatusWord tone={tone}>{word}</StatusWord></div>;
 }
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return <div><div className="cap">{label}</div><div className="sp-big">{value}</div>{sub ? <div className="cap">{sub}</div> : null}</div>;
 }
 function Line({ label, value, tone, testid }: { label: string; value: string; tone: Tone; testid?: string }) {
-  return <div className="row s" data-testid={testid}><StatusIcon tone={tone} size={16} /><span style={{ width: 110, color: "var(--ink-soft)" }}>{label}</span><span className="g">{value}</span></div>;
+  return <ListRow data-testid={testid} lead={<StatusIcon tone={tone} size={16} />} title={label} meta={value} />;
 }
 
 function Alerts({ open, admin, s, reload }: { open: ReturnType<typeof alertsFor>; admin: Admin; s: SalonFacts; reload: () => Promise<void> }) {
   return (
-    <div className="card pad" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <div className="h2">Open alerts</div>
-      {open.length === 0 && <p className="cap" style={{ margin: 0 }}>Nothing open.</p>}
+    <ListCard look="card" title="Open alerts">
+      {open.length === 0 && <p className="cap ad-foot">Nothing open.</p>}
       {open.map((a) => (
-        <div key={a.kind} className="ad-alert" style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 12 }} data-testid="salon-alert">
-          <span style={{ display: "inline-flex", gap: 6, alignItems: "center", fontWeight: 600 }}><StatusIcon tone={a.level === "bad" ? "bad" : "watch"} size={16} />{a.title}</span>
-          <span className="cap">{a.why}</span>
-          <div><Button size="sm" onClick={() => void admin.handle(s.salon_id, a.kind).then(reload)}>Handled</Button></div>
-        </div>
+        <ListRow key={a.kind} data-testid="salon-alert" lead={<StatusIcon tone={a.level === "bad" ? "bad" : "watch"} size={16} />}
+          title={a.title} meta={a.why} trail={<Button size="sm" onClick={() => void admin.handle(s.salon_id, a.kind).then(reload)}>Handled</Button>} />
       ))}
-    </div>
+    </ListCard>
   );
 }
 
@@ -304,13 +295,12 @@ function TextingTab({ s, sig, admin, tone, word }: { s: SalonFacts; sig: Signals
             { key: "failed", head: "Failed", cell: (x) => x.failed, zero: (x) => !x.failed },
           ]} />
       </section>
-      <section className="group" style={{ padding: 0 }} data-testid="h-texting">
-        <div className="row s"><b style={{ fontWeight: 600 }}>Carrier paperwork (10DLC)</b></div>
-        <div className="row s ad-texting" role="group" aria-label="Texting status" style={{ flexWrap: "wrap" }}>
+      <ListCard look="card" title="Carrier paperwork (10DLC)" data-testid="h-texting">
+        <div className="ad-chips" role="group" aria-label="Texting status">
           {(Object.keys(TEXTING) as Texting[]).map((t) => <Chip key={t} on={t === texting} aria-pressed={t === texting} onClick={() => void setTexting(t)}>{TEXTING[t][0]}</Chip>)}
         </div>
-        <p className="cap" style={{ margin: 0, padding: "10px 16px" }}>We register each salon’s own number by hand, so we set where it stands. Usual wait 1–3 weeks; 7+ days shows an alert.</p>
-      </section>
+        <p className="cap ad-foot">We register each salon’s own number by hand, so we set where it stands. Usual wait 1–3 weeks; 7+ days shows an alert.</p>
+      </ListCard>
     </div>
   );
 }
@@ -341,28 +331,24 @@ function Totals({ s, d }: { s: SalonFacts; d: SalonDetail | null }) {
   );
 }
 
+const GROUP_WORD: Record<string, string> = Object.fromEntries(GROUPS.map((x) => [x.key, x.label]));
+
 export function ActivityLog({ d, start = "all" }: { d: SalonDetail | null; start?: Group | "all" }) {
   const [g, setG] = useState<Group | "all">(start);
   const rows = useMemo(() => (d?.activity ?? []).map((a) => ({ a, ...describe(a) })).filter((x) => g === "all" || x.group === g), [d, g]);
   return (
-    <section className="group" style={{ padding: 0 }} data-testid="activity">
-      <div className="ad-tablehead">
-        <h2 className="h2" style={{ margin: "0 auto 0 0" }}>Activity</h2>
-        {GROUPS.map((x) => <Chip key={x.key} on={g === x.key} aria-pressed={g === x.key} onClick={() => setG(x.key)} data-testid={`act-${x.key}`}>{x.label}</Chip>)}
-      </div>
-      {!d && <div className="row s"><Skeleton lines={2} /></div>}
-      {d && !rows.length && <div className="row s cap">Nothing here yet.</div>}
+    <ListCard look="card" data-testid="activity" title={<span className="ad-lh"><span>Activity</span><span className="ad-lh-r">
+      {GROUPS.map((x) => <Chip key={x.key} on={g === x.key} aria-pressed={g === x.key} onClick={() => setG(x.key)} data-testid={`act-${x.key}`}>{x.label}</Chip>)}
+    </span></span>}>
+      {!d && <div className="ad-foot"><Skeleton lines={2} /></div>}
+      {d && !rows.length && <p className="cap ad-foot">Nothing here yet.</p>}
       {rows.map(({ a, label, group, tone }, i) => (
-        <div key={i} className="row m" style={{ alignItems: "flex-start", paddingTop: 10, paddingBottom: 10 }}>
-          <span className={`ad-pill ${tone ?? ""}`} style={{ minWidth: 64, justifyContent: "center", textTransform: "capitalize" }}>{group}</span>
-          <span className="g">
-            <span style={{ fontWeight: 500 }}>{label}</span>
-            {a.note && <span className="cap" style={{ display: "block", whiteSpace: "pre-wrap" }}>“{a.note}”</span>}
-          </span>
-          <span className="cap" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{whoLabel(a.who)}<br />{stamp(a.at)}</span>
-        </div>
+        <ListRow key={i} data-testid="act-row" title={label}
+          meta={<>{GROUP_WORD[group] ?? group}{a.note ? <span className="ad-mline" style={{ whiteSpace: "pre-wrap" }}>“{a.note}”</span> : null}</>}
+          tone={tone === "bad" ? "bad" : tone === "warn" ? "wait" : undefined}
+          value={stamp(a.at)} valueSub={whoLabel(a.who)} />
       ))}
-    </section>
+    </ListCard>
   );
 }
 

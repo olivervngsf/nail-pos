@@ -16,7 +16,7 @@ import { TONE_LABEL, healthRows, type Column, type HealthRow } from "@/lib/admin
 import { VIEWS, VIEW_LABEL, healthReason, inView, lastCheckin, needIds, stageMeta, tableTotals, viewCounts, type View } from "@/lib/admin/today";
 import { SalonPanel } from "./SalonPanel";
 import { TodayList } from "./TodayList";
-import { Button, Chip, DataTable, DateField, Drawer, Field } from "@/components/kit";
+import { Button, Chip, DataTable, DateField, Drawer, Field, ListRow } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
 import { AdminShell, useAdmin, type Admin } from "../shell";
 
@@ -143,8 +143,8 @@ export default function SalonsPage() {
           <details className="ap-archived" data-testid="archived">
             <summary className="cap">{o.archived!.length} archived ›</summary>
             {o.archived!.map((a) => (
-              <div key={a.salon_id} className="row s"><span className="g">{a.salon_name}</span><span className="cap">Archived {dayMonth(a.archived_at)} · nothing deleted</span>
-                <Button size="sm" onClick={() => void run("admin_salon_archive", { p_salon: a.salon_id, p_on: false }, `${a.salon_name} is back`)}>Restore</Button></div>
+              <ListRow key={a.salon_id} title={a.salon_name} meta={`Archived ${dayMonth(a.archived_at)} · nothing deleted`}
+                trail={<Button size="sm" onClick={() => void run("admin_salon_archive", { p_salon: a.salon_id, p_on: false }, `${a.salon_name} is back`)}>Restore</Button>} />
             ))}
           </details>
         )}

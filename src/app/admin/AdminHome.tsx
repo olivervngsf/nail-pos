@@ -6,11 +6,15 @@ import { formatCents } from "@/lib/money";
 import { fmtPhone } from "@/lib/onboarding/data";
 import { PILOT_ENDS_SOON_DAYS, USE, alertsFor, healthOf, income, openAlerts, pilotDaysLeft, planOf, totals, usageOf, vsWeekAgo, type Alert, type Overview } from "@/lib/admin/health";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/kit";
+import { Button, ListCard, ListRow } from "@/components/kit";
+import StatusIcon from "@/components/StatusIcon";
+import type { Tone } from "@/lib/admin/signals";
 import { api } from "@/lib/api";
 import { followText, textLine, type SendReply } from "@/lib/texting/client";
-import { AdminTile } from "./AdminParts";
+import { AdminTile, StatusWord } from "./AdminParts";
 import { AdminShell, useAdmin } from "./shell";
+
+const HEALTH_TONE: Record<string, Tone> = { bad: "bad", warn: "watch", good: "good", setup: "none" };
 
 const $0 = (c: number) => formatCents(Math.round(c / 100) * 100).replace(/\.00$/, "");
 const hello = (now: Date) => (now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening");
@@ -65,11 +69,11 @@ function Inbox({ o, onHandle }: { o: Overview; onHandle: (salon: string, kind: s
 
         {o.handled.length > 0 && <>
           <div className="eyebrow">Done today</div>
-          <div className="group" data-testid="done-today">
+          <ListCard look="card" data-testid="done-today">
             {o.handled.map((h) => (
-              <div key={h.salon_id + h.kind} className="row s"><span className="g">{name(h.salon_id)}: {kindTitle(h.salon_id, h.kind)}</span><span className="cap">{h.by} · {time(h.at)}</span></div>
+              <ListRow key={h.salon_id + h.kind} lead={<StatusIcon tone="good" size={16} />} title={`${name(h.salon_id)}: ${kindTitle(h.salon_id, h.kind)}`} meta={`${h.by} · ${time(h.at)}`} />
             ))}
-          </div>
+          </ListCard>
         </>}
       </section>
 
@@ -85,19 +89,15 @@ function Inbox({ o, onHandle }: { o: Overview; onHandle: (salon: string, kind: s
             <div><b className="num" style={{ fontSize: 18 }}>{t.settingUp}</b><div className="cap">setting up</div></div>
           </div>
         </div>
-        <div className="group">
-          <div className="row s" style={{ justifyContent: "space-between" }}><b style={{ fontWeight: 600 }}>Salons</b><Link className="btn sm" href="/admin/salons?add=1">+ Invite</Link></div>
+        <ListCard look="card" title={<span className="ad-lh"><span>Salons</span><Link className="btn sm" href="/admin/salons?add=1">+ Invite</Link></span>}>
           {o.salons.map((s) => {
             const h = healthOf(s, alertsFor(s, o.now));
             return (
-              <Link key={s.salon_id} href={`/admin/salons/${s.salon_id}`} className="row s ad-link">
-                <span className={`ad-dot ${h}`} aria-hidden />
-                <span className="g">{s.salon_name}</span>
-                <span className="cap" data-testid="home-use">{USE[usageOf(s)]}</span>
-              </Link>
+              <ListRow key={s.salon_id} href={`/admin/salons/${s.salon_id}`} lead={<StatusIcon tone={HEALTH_TONE[h] ?? "none"} size={16} />}
+                title={s.salon_name} trail={<span className="cap" data-testid="home-use">{USE[usageOf(s)]}</span>} />
             );
           })}
-        </div>
+        </ListCard>
       </aside>
     </div>
   );
@@ -125,7 +125,7 @@ function AlertCard({ a, big, now, onHandle }: { a: Alert; big?: boolean; now: nu
   return (
     <article className={`card pad ad-alert${big ? " bad" : ""}`} data-testid="alert">
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <span className={`ad-pill ${a.level}`}>{a.level === "bad" ? "Problem" : "Needs action"}</span>
+        <StatusWord tone={a.level === "bad" ? "bad" : "watch"}>{a.level === "bad" ? "Problem" : "Needs action"}</StatusWord>
         {a.since && <span className="cap">{ago(a.since, now)}</span>}
       </div>
       <h2 className={big ? "h2" : ""} style={{ margin: 0, fontSize: big ? undefined : 16, fontWeight: 600 }}>{a.salon}: {a.title}</h2>
