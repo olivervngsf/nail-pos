@@ -273,7 +273,7 @@ export function DataTable<R>(props: { head: string[]; rows: ReactNode[][] } | Dt
           const k = rowKey(r), p = phone(r), isOpen = open === k;
           return (
             <div key={k} className={cx("dt-prow", isOpen && "open")} {...rowAttrs?.(r)}>
-              <ListRow {...p} onClick={detail ? () => toggle(r) : undefined} trail={detail ? <span className="dt-chev" aria-hidden>{isOpen ? "⌃" : "›"}</span> : undefined}
+              <ListRow {...p} onClick={detail ? () => toggle(r) : onRow ? () => onRow(r) : undefined} trail={detail ? <span className="dt-chev" aria-hidden>{isOpen ? "⌃" : "›"}</span> : undefined}
                 aria-expanded={detail ? isOpen : undefined} {...toggleAttrs?.(r)} />
               {isOpen && detail && <div className="dt-pdetail">{detail(r)}</div>}
             </div>

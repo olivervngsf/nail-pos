@@ -41,7 +41,7 @@ export default function SalonPage({ id }: { id: string }) {
 }
 
 /** Admin data for one salon, cached on the device (works offline with the last copy). */
-function useCached<T>(admin: Admin, key: string, fn: string, id: string, sample: () => T) {
+export function useCached<T>(admin: Admin, key: string, fn: string, id: string, sample: () => T) {
   const [d, setD] = useState<T | null>(null);
   const load = useCallback(async () => {
     if (admin.gate === "demo") { setD(sample()); return; }
@@ -353,7 +353,7 @@ function Totals({ s, d }: { s: SalonFacts; d: SalonDetail | null }) {
   );
 }
 
-function ActivityLog({ d, start = "all" }: { d: SalonDetail | null; start?: Group | "all" }) {
+export function ActivityLog({ d, start = "all" }: { d: SalonDetail | null; start?: Group | "all" }) {
   const [g, setG] = useState<Group | "all">(start);
   const rows = useMemo(() => (d?.activity ?? []).map((a) => ({ a, ...describe(a) })).filter((x) => g === "all" || x.group === g), [d, g]);
   return (

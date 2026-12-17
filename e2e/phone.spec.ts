@@ -68,6 +68,8 @@ test("phone: admin health table + salon tabs fit the screen", async ({ page }, i
     expect(wide, `${url} sideways scroll`).toBeLessThanOrEqual(0);
   }
   await page.goto("/admin/salons");
-  const cell = page.getByTestId("salon-row").first().getByTestId("c-stripe");
-  expect((await cell.boundingBox())!.height, "check cells big enough to tap").toBeGreaterThanOrEqual(44);
+  const row = page.locator("[data-testid=salon-table] .lr").first();
+  expect((await row.boundingBox())!.height, "salon rows big enough to tap").toBeGreaterThanOrEqual(44);
+  await row.click();
+  await expect(page.getByTestId("salon-panel")).toBeVisible();
 });
