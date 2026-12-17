@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Avatar, Banner, LeftMenu, Toast } from "@/components/kit";
-import { rpc, SMS_ON } from "@/lib/auth";
+import { useRouter } from "next/navigation";
+import { amPlatformAdmin, rpc, SMS_ON } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/client";
 import { removeMyPhoto, setMyPhoto, useMyPhoto } from "@/lib/photo";
 import { fmtPhone } from "@/lib/onboarding/data";
@@ -26,7 +27,8 @@ const MeIco = ({ d }: { d: string }) => <svg className="me-ico" viewBox="0 0 24 
 export default function MePage() {
   const t = useTranslations("me");
   const ta = useTranslations("account");
-  const { me, isDevice, acting } = useMe();
+  const { me, isDevice, acting, ready } = useMe();
+  const router = useRouter();
   const photo = useMyPhoto();
   const file = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
@@ -44,6 +46,12 @@ export default function MePage() {
       void getSupabase()?.auth.getUser().then(({ data }) => setPhone(data.user?.phone ? fmtPhone(data.user.phone.replace(/^1/, "")) : "")).catch(() => {});
     }
   }, [me]);
+
+  // Signed in with no salon (a PolishOS admin): their profile lives in Founder Admin, never a salon page.
+  useEffect(() => {
+    if (!ready || me) return;
+    void amPlatformAdmin().then((a) => router.replace(a ? "/admin/profile" : "/login"));
+  }, [ready, me, router]);
 
   if (!me) return <div className="app" aria-busy="true" />;
   const someoneElse = isDevice && acting && acting.name !== me.name;
