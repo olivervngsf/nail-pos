@@ -8,6 +8,7 @@ import { SMS_ON, isSignedIn, myMemberships, rpc, signOut } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/client";
 import { openAlerts, sampleOverview, type Mood, type Overview } from "@/lib/admin/health";
 import { Button, OfflineBanner, Toast, TopBar, Page, type PageWidth } from "@/components/kit";
+import { AdminFind, FindButton, useAdminFind } from "./AdminFind";
 
 const CACHE = "nailpos.admin";
 type Gate = "loading" | "no" | "live" | "demo";
@@ -109,6 +110,7 @@ export type Tab = (typeof TABS)[number]["key"];
 export function AdminShell({ tab, admin, title, actions, width = "contained", children }: { tab: Tab; admin: Admin; title: string; actions?: ReactNode; width?: PageWidth; children: ReactNode }) {
   const router = useRouter();
   const open = admin.data ? openAlerts(admin.data).length : 0;
+  const [finding, setFinding] = useAdminFind();
   const out = async () => { try { localStorage.removeItem(CACHE); } catch { /* ignore */ } await signOut(); router.replace("/login"); };
 
   if (admin.gate === "loading") return <div className="app" aria-busy="true" />;
@@ -140,6 +142,7 @@ export function AdminShell({ tab, admin, title, actions, width = "contained", ch
           <span className="ad-tabs">{TABS.map((t) => <Link key={t.key} href={t.href} className={`chip${t.key === tab ? " on" : ""}`}>{t.label}{t.key === "home" && open ? ` · ${open}` : ""}</Link>)}</span>
           <span className="ad-wide">{title}</span>
         </span>}>
+          <FindButton />
           {actions}
           <span className="ad-acct-top"><AdminAccount admin={admin} onOut={() => void out()} below /></span>
         </TopBar>
@@ -152,6 +155,7 @@ export function AdminShell({ tab, admin, title, actions, width = "contained", ch
           <p className="cap">Health only: totals per salon. No client names, phones or staff pay. Support access needs the owner’s OK (24h, logged).</p>
         </Page>
       </div>
+      {finding && admin.data && <AdminFind salons={admin.data.salons} onClose={() => setFinding(false)} />}
       {admin.toast && <Toast onDone={() => admin.say("")}>{admin.toast}</Toast>}
     </div>
   );

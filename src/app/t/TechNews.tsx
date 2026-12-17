@@ -10,17 +10,12 @@ import { useTranslations } from "next-intl";
 import { Toast, EventIcon } from "@/components/kit";
 import { ding } from "@/lib/checkinAlerts";
 import { dayKey } from "@/lib/booking/grid";
-import { seenOf, techNews, type News, type Seen } from "@/lib/booking/techNews";
+import { mine, seenOf, techNews, type News, type Seen } from "@/lib/booking/techNews";
+export { markMine } from "@/lib/booking/techNews";
 import { timeOf, useMyAppts } from "./data";
 import type { TechMe } from "./tech";
 import { ALERT_MS } from "@/lib/autoClose";
 
-const MINE = "nailpos.techMine";
-/** This phone booked / changed / cancelled it itself: no news about it. */
-export function markMine(id: string) {
-  try { const s = new Set<string>(JSON.parse(sessionStorage.getItem(MINE) ?? "[]")); s.add(id); sessionStorage.setItem(MINE, JSON.stringify([...s])); } catch { /* private mode */ }
-}
-const mine = () => { try { return new Set<string>(JSON.parse(sessionStorage.getItem(MINE) ?? "[]")); } catch { return new Set<string>(); } };
 const key = (me: TechMe) => `nailpos.techSeen.${me.salonId}.${me.id}`;
 const readSeen = (me: TechMe): Seen | null => { try { const v = localStorage.getItem(key(me)); return v ? JSON.parse(v) : null; } catch { return null; } };
 
@@ -50,8 +45,8 @@ export default function TechNews({ me }: { me: TechMe }) {
   return createPortal(
     <div className="tk-news" data-testid="tech-news" key={k ?? ""}>
       <Toast ms={ALERT_MS} action={{ label: t("newsOpen"), onClick: () => { setNews([]); router.push("/t/schedule"); } }}
-        onDone={() => setNews([])}>
-        <EventIcon kind={n.kind === "cancelled" ? "cxl" : n.kind === "moved" ? "move" : "book"} size="sm" />{msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
+        onDone={() => setNews([])} icon={<EventIcon kind={n.kind === "cancelled" ? "cxl" : n.kind === "moved" ? "move" : "book"} size="sm" />}>
+        {msg}{news.length > 1 ? ` · ${t("newsMore", { n: news.length - 1 })}` : ""}
       </Toast>
     </div>, document.body);
 }

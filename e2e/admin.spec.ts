@@ -98,6 +98,43 @@ test("admin: inbox, handled, salons table, filters, add salon drawer", async ({ 
 });
 
 // Salon page (board A2 + A8): totals, health rows, open alerts + Handled, activity filters, call note.
+// Follow-ups (Dec 17): Ctrl K finds a salon and opens its panel; Home money tiles open Salons on a view; phones show a totals line.
+test("admin: ctrl k, money tiles, phone totals", async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/admin");
+  await expect(page.getByTestId("our-money")).toBeVisible();
+  await expect(page.getByTestId("money-paid")).toContainText("$");
+  await expect(page.getByTestId("money-pilots")).toContainText("Pilots ending soon");
+  await page.getByTestId("money-pilots").click();
+  await expect(page).toHaveURL(/\/admin\/salons\?view=pilot/);
+  await expect(page.getByTestId("v-pilot")).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByTestId("admin-find-open").click();
+  await expect(page.getByTestId("admin-find")).toBeVisible();
+  const first = page.getByTestId("admin-find-item").first();
+  const name = ((await first.locator(".fa-t").textContent()) ?? "").trim().split(" ")[0];
+  await page.getByTestId("admin-find-input").fill(name);
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("admin-find")).toHaveCount(0);
+  await expect(page.getByTestId("panel-name")).toContainText(name);
+
+  if (info.project.name !== "phone") {
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Control+k");
+    await expect(page.getByTestId("admin-find")).toBeVisible();
+    await page.getByTestId("admin-find-input").fill("wait");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/admin\/waitlist/);
+    await page.goto("/admin/salons"); await expect(page.getByTestId("totals-phone")).toBeHidden();
+  } else {
+    await page.goto("/admin/salons");
+    await expect(page.getByTestId("totals-phone")).toBeVisible();
+    await expect(page.getByTestId("totals-phone")).toContainText("paying");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("admin: salon page", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

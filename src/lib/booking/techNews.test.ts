@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seenOf, techNews } from "./techNews";
+import { markMine, mine, seenOf, techNews } from "./techNews";
 import type { Appt } from "./appts";
 
 const now = new Date("2026-12-14T22:00:00Z").getTime();
@@ -21,5 +21,12 @@ describe("tech phone news", () => {
   it("skips past bookings and ones this phone made", () => {
     const seen = seenOf([]);
     expect(techNews(seen, [a("p", "2026-12-14T19:00:00Z"), a("m", "2026-12-14T23:00:00Z")], now, new Set(["m"]))).toEqual([]);
+  });
+  it("my own Start (booking moved to now) is never news", () => {
+    const seen = seenOf([a("s", "2026-12-14T23:00:00Z")]);
+    const box = new Map<string, string>();
+    globalThis.sessionStorage ??= { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v) } as Storage;
+    markMine("s");
+    expect(techNews(seen, [a("s", "2026-12-14T22:13:00Z")], now, mine())).toEqual([]);
   });
 });

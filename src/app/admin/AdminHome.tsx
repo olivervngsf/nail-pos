@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { formatCents } from "@/lib/money";
 import { fmtPhone } from "@/lib/onboarding/data";
-import { USE, alertsFor, healthOf, openAlerts, totals, usageOf, vsWeekAgo, type Alert, type Overview } from "@/lib/admin/health";
+import { PILOT_ENDS_SOON_DAYS, USE, alertsFor, healthOf, income, openAlerts, pilotDaysLeft, planOf, totals, usageOf, vsWeekAgo, type Alert, type Overview } from "@/lib/admin/health";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/kit";
 import { api } from "@/lib/api";
@@ -73,6 +73,7 @@ function Inbox({ o, onHandle }: { o: Overview; onHandle: (salon: string, kind: s
       </section>
 
       <aside className="ad-side" aria-label="All salons today">
+        <OurMoney o={o} />
         <div className="card pad">
           <div className="eyebrow">Today, all salons</div>
           <div className="money" style={{ marginTop: 6 }} data-count="hero" data-testid="today-total">{$0(t.centsToday)}</div>
@@ -98,6 +99,29 @@ function Inbox({ o, onHandle }: { o: Overview; onHandle: (salon: string, kind: s
         </div>
       </aside>
     </div>
+  );
+}
+
+/** Our money (variation J): what salons pay us, pilots about to end, late payments. Each tile opens Salons on that view. */
+function OurMoney({ o }: { o: Overview }) {
+  const inc = income(o);
+  const ending = o.salons.filter((s) => { const l = pilotDaysLeft(s, o.now); return l !== null && l <= PILOT_ENDS_SOON_DAYS; }).length;
+  const late = o.salons.filter((s) => planOf(s) === "late").length;
+  const tiles = [
+    { k: "paid", n: `$${Math.round(inc.cents / 100)}`, label: "Paid us this month", sub: inc.paid ? `${inc.paid} paying salon${inc.paid === 1 ? "" : "s"}` : "No paying salons yet", href: "/admin/salons?view=paying", tone: "" },
+    { k: "pilots", n: String(ending), label: "Pilots ending soon", sub: `In ${PILOT_ENDS_SOON_DAYS} days or less · ${inc.pilot} in pilot`, href: "/admin/salons?view=pilot", tone: ending ? "warn" : "" },
+    { k: "late", n: String(late), label: "Payment late", sub: late ? "Call them today" : "Everyone paid", href: "/admin/salons?view=paying", tone: late ? "bad" : "" },
+  ];
+  return (
+    <section className="ad-money" aria-label="Our money" data-testid="our-money">
+      {tiles.map((t) => (
+        <Link key={t.k} href={t.href} className={`ad-mtile${t.tone ? ` ${t.tone}` : ""}`} data-testid={`money-${t.k}`}>
+          <span className="cap">{t.label}</span>
+          <b className="num" data-count>{t.n}</b>
+          <span className="cap">{t.sub}</span>
+        </Link>
+      ))}
+    </section>
   );
 }
 
