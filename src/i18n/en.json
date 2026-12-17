@@ -4387,6 +4387,12 @@
     }
   },
   "feed": {
+    "started": "Started",
+    "notStarted": "Didn't start",
+    "s_book": "Booked",
+    "s_here": "Here",
+    "s_fin": "Finished",
+    "s_paid": "Paid",
     "afterFinish": "paid {n} min after finish",
     "act_charge": "Charge",
     "act_seat": "Seat",

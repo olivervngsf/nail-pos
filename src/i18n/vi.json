@@ -4387,6 +4387,12 @@
     }
   },
   "feed": {
+    "started": "Đã bắt đầu",
+    "notStarted": "Không bắt đầu",
+    "s_book": "Đặt",
+    "s_here": "Đến",
+    "s_fin": "Xong",
+    "s_paid": "Trả",
     "afterFinish": "trả {n} phút sau khi xong",
     "act_charge": "Tính tiền",
     "act_seat": "Xếp chỗ",

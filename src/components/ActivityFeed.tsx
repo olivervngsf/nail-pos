@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ListCard, ListRow, Empty, Skeleton, EventIcon } from "@/components/kit";
 import { formatCents } from "@/lib/money";
-import { actionOf, byDay, FILTERS, foldFeed, hrefOf, iconOf, inFilter, isOpenNeed, type FeedFilter, type FeedIcon, type FeedItem } from "@/lib/feed";
+import { actionOf, byDay, FILTERS, foldFeed, hrefOf, iconOf, inFilter, isOpenCheckin, isOpenNeed, type FeedFilter, type FeedIcon, type FeedItem } from "@/lib/feed";
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
@@ -22,12 +22,15 @@ export function useFeedWords(tech: boolean) {
   /** Clearer rows (Oliver, Dec 15): WHO first · one coloured WORD for what happened · MONEY on the right · one grey line of details. */
   return (x: FeedItem): { who: string; word: string; sub: string; cents?: number } => {
     const who = x.client || t("walkIn");
+    // One visit = one row: "Booked Mon 2:00 PM → Here 11:11 AM → Paid 11:26 AM" (same day = time only).
+    const steps = (v: FeedItem) => (v.steps ?? []).map((s) =>
+      `${t(`s_${s.k}`)} ${new Date(s.at).toDateString() === new Date(v.at).toDateString() ? time(s.at) : when(s.at)}`).join(" → ");
     const tk = x.number ? t("ticket", { n: x.number }) : "";
     switch (x.type) {
       case "ready": return { who, word: x.open ? t("toPay") : t("paidNow"), cents: x.cents,
-        sub: [tk, x.byMe ? t("youFinished") : t("techFinished", { tech: x.by || t("aTech") })].filter(Boolean).join(" · ") };
+        sub: [tk, steps(x), x.steps ? "" : x.byMe ? t("youFinished") : t("techFinished", { tech: x.by || t("aTech") })].filter(Boolean).join(" · ") };
       case "checkin": return { who, word: t("w_here"),
-        sub: [x.services, x.start ? t("booked", { time: time(x.start) }) : "", !tech && !x.mine ? t("for", { tech: x.tech || t("anyone") }) : ""].filter(Boolean).join(" · ") };
+        sub: [steps(x) || (isOpenCheckin(x) ? "" : x.handled ? t("started") : t("notStarted")), x.services, x.start ? t("booked", { time: time(x.start) }) : "", !tech && !x.mine ? t("for", { tech: x.tech || t("anyone") }) : ""].filter(Boolean).join(" · ") };
       case "booking": return { who, word: t("w_book"),
         sub: [x.start ? when(x.start) : "", !tech && x.tech ? t("with", { tech: x.tech }) : "", x.source === "web" || x.source === "google" ? t("online") : x.source === "staff" ? t("fromPhone") : t("fromDesk")].filter(Boolean).join(" · ") };
       case "moved": return { who, word: t("w_moved"),
@@ -37,8 +40,8 @@ export function useFeedWords(tech: boolean) {
       case "cancel": return { who, word: t("w_cxl"),
         sub: [x.start ? when(x.start) : "", !tech && x.tech ? t("with", { tech: x.tech }) : ""].filter(Boolean).join(" · ") };
       case "paid": return { who, word: x.refunded ? t("w_refund") : t("paidNow"), cents: x.refunded ? undefined : x.cents,
-        sub: [tk, x.tip ? t(tech ? "myTip" : "tip", { amt: formatCents(x.tip) }) : "",
-          x.finishedAt && !x.refunded ? t("afterFinish", { n: Math.max(0, Math.round((new Date(x.at).getTime() - new Date(x.finishedAt).getTime()) / 60000)) }) : ""].filter(Boolean).join(" · ") };
+        sub: [tk, x.tip ? t(tech ? "myTip" : "tip", { amt: formatCents(x.tip) }) : "", steps(x),
+          !x.steps && x.finishedAt && !x.refunded ? t("afterFinish", { n: Math.max(0, Math.round((new Date(x.at).getTime() - new Date(x.finishedAt).getTime()) / 60000)) }) : ""].filter(Boolean).join(" · ") };
       case "system": return { who: x.title || t("system"), word: t("w_alert"), sub: x.body || "" };
     }
   };
@@ -58,10 +61,10 @@ export default function ActivityFeed({ items, readAt, loaded, tech, onSeen }: {
   const shown = useMemo(() => {
     const l = foldFeed(items).filter((x) => inFilter(x, f) && (tech ? x.group !== "system" : true));
     // Under "Needs me" the open ones come first.
-    return f === "needs" ? [...l.filter(isOpenNeed), ...l.filter((x) => !isOpenNeed(x))] : l;
+    return f === "needs" ? [...l.filter((x) => isOpenNeed(x)), ...l.filter((x) => !isOpenNeed(x))] : l;
   }, [items, f, tech]);
   // "Needs you" sits on top in its own box (finished not paid, here not seated); it leaves once it's done.
-  const needs = shown.filter(isOpenNeed);
+  const needs = shown.filter((x) => isOpenNeed(x));
   const groups = byDay(shown.filter((x) => !isOpenNeed(x)));
   const row = (x: FeedItem) => {
     const w = words(x);
@@ -74,7 +77,7 @@ export default function ActivityFeed({ items, readAt, loaded, tech, onSeen }: {
     // Money on the right when there is some; else the time sits there. Details = one grey line, never wraps.
     const meta = [w.sub, money ? time(x.at) : ""].filter(Boolean).join(" · ");
     const value = money ?? <span className="feed-time">{time(x.at)}</span>;
-    const common = { "data-testid": "feed-row", "data-kind": icon, className: fresh ? "feed-new" : undefined, lead: mark, title, meta, value } as const;
+    const common = { "data-testid": "feed-row", "data-kind": icon, className: [fresh ? "feed-new" : "", x.steps ? "feed-visit" : ""].filter(Boolean).join(" ") || undefined, lead: mark, title, meta, value } as const;
     // A row with a shortcut: the button is the tap (no link inside a link); without one, the whole row opens it.
     return act
       ? <ListRow key={x.id} {...common} className={[common.className, "lr-stack"].filter(Boolean).join(" ")} trail={<Link href={act.href} className={`btn sm${act.main ? " primary" : ""}`} data-testid={`feed-act-${act.key}`}>{t(`act_${act.key}`)}</Link>} />
@@ -89,7 +92,7 @@ export default function ActivityFeed({ items, readAt, loaded, tech, onSeen }: {
     <div className="feed" data-testid="activity">
       <div className="feed-chips" role="group" aria-label={t("filter")}>
         {filters.map((x) => {
-          const n = x === "needs" ? items.filter(isOpenNeed).length : 0;
+          const n = x === "needs" ? foldFeed(items).filter((x) => isOpenNeed(x)).length : 0;
           return <button key={x} type="button" className={`chip ${f === x ? "on" : ""}`} aria-pressed={f === x} onClick={() => setF(x)} data-testid={`feed-${x}`}>
             {t(`f_${x}`)}{n > 0 && <span className="feed-n">{n}</span>}</button>;
         })}

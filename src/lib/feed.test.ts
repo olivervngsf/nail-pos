@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionOf, byDay, foldFeed, hrefOf, iconOf, inFilter, isOpenNeed, sampleFeed, toneOf, unreadOf, type FeedItem } from "./feed";
+import { actionOf, byDay, foldFeed, hrefOf, iconOf, inFilter, isOpenCheckin, isOpenNeed, sampleFeed, toneOf, unreadOf, type FeedItem } from "./feed";
 
 const at = (iso: string) => new Date(iso).toISOString();
 const ready: FeedItem = { id: "r", type: "ready", group: "needs", at: at("2026-12-15T18:00:00"), ticketId: "t1", open: true };
@@ -27,7 +27,8 @@ describe("activity feed rules", () => {
     const list = sampleFeed(false);
     expect(list.filter((x) => inFilter(x, "all"))).toHaveLength(list.length);
     expect(list.filter((x) => inFilter(x, "money")).every((x) => x.group === "money")).toBe(true);
-    expect(list.filter(isOpenNeed).map((x) => x.id)).toEqual(["s1"]);
+    expect(list.filter((x) => isOpenNeed(x)).map((x) => x.id)).toEqual(["s1", "s2"]);
+    expect(list.filter((x) => inFilter(x, "needs")).map((x) => x.id)).toEqual(["s1", "s2"]); // yesterday's Ngoc is history
     expect(unreadOf(list, null)).toBe(list.length);
     const mid = list[3]!.at;
     expect(unreadOf(list, mid)).toBe(4);
@@ -65,9 +66,40 @@ describe("activity feed rules", () => {
     expect(actionOf(ready, false)).toMatchObject({ key: "charge", main: true });
     expect(actionOf(ready, true)).toBeNull();
     const here: FeedItem = { id: "h", type: "checkin", group: "bookings", at: ready.at, apptId: "a1", start: ready.at };
-    expect(actionOf(here, false)?.key).toBe("seat");
-    expect(actionOf(here, true)?.key).toBe("start");
+    const now = new Date(ready.at).getTime();
+    expect(actionOf(here, false, now)?.key).toBe("seat");
+    expect(actionOf(here, true, now)?.key).toBe("start");
     expect(actionOf({ id: "p", type: "paid", group: "money", at: ready.at, ticketId: "t1" }, false)?.key).toBe("receipt");
     expect(actionOf({ id: "b", type: "booking", group: "bookings", at: ready.at, apptId: "a1", start: ready.at }, false)).toBeNull();
+  });
+  it("old or handled check-ins never ask for Start and never count as Needs me", () => {
+    const now = new Date("2026-12-17T12:00:00").getTime();
+    const here: FeedItem = { id: "h", type: "checkin", group: "needs", at: at("2026-12-17T10:00:00"), apptId: "a1", start: at("2026-12-17T10:05:00") };
+    expect(isOpenCheckin(here, now)).toBe(true);
+    const old = { ...here, at: at("2026-12-16T10:00:00"), start: at("2026-12-16T10:05:00") };
+    expect(isOpenCheckin(old, now)).toBe(false);
+    expect(actionOf(old, true, now)).toBeNull();
+    expect(isOpenNeed(old, now)).toBe(false);
+    expect(inFilter(old, "needs", now)).toBe(false);
+    expect(inFilter(old, "bookings", now)).toBe(true);
+    const started = { ...here, handled: true, ticketId: "t9" };
+    expect(actionOf(started, true, now)).toBeNull();
+    expect(isOpenNeed(started, now)).toBe(false);
+    expect(isOpenCheckin({ ...here, status: "no_show" }, now)).toBe(false);
+  });
+  it("fold visits: booked + here + finished + paid of one booking = ONE row with its steps", () => {
+    const b: FeedItem = { id: "b", type: "booking", group: "bookings", at: at("2026-12-14T09:00:00"), apptId: "a1" };
+    const h: FeedItem = { id: "h", type: "checkin", group: "bookings", at: at("2026-12-15T11:11:00"), apptId: "a1", handled: true, ticketId: "t1" };
+    const f: FeedItem = { ...ready, id: "f", open: false, apptId: "a1", at: at("2026-12-15T11:25:00") };
+    const p: FeedItem = { id: "p", type: "paid", group: "money", at: at("2026-12-15T11:26:00"), ticketId: "t1", apptId: "a1", cents: 4500 };
+    const mv: FeedItem = { id: "m", type: "moved", group: "bookings", at: at("2026-12-14T10:00:00"), apptId: "a1" };
+    const lone: FeedItem = { id: "l", type: "booking", group: "bookings", at: at("2026-12-14T08:00:00"), apptId: "a2" };
+    const out = foldFeed([p, f, h, mv, b, lone]);
+    expect(out.map((x) => x.id)).toEqual(["p", "m", "l"]);
+    expect(out[0].steps?.map((s) => s.k)).toEqual(["book", "here", "fin", "paid"]);
+    // still here, not started: the check-in row is the visit and keeps its Start
+    const open = foldFeed([{ ...h, handled: false, ticketId: undefined, group: "needs" }, b]);
+    expect(open.map((x) => x.id)).toEqual(["h"]);
+    expect(open[0].steps?.map((s) => s.k)).toEqual(["book", "here"]);
   });
 });
