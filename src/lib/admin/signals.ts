@@ -11,7 +11,7 @@ export type Tone = "good" | "watch" | "bad" | "none";
 export type Cell = { tone: Tone; word: string; tip: string };
 export const COLUMNS = ["stripe", "devices", "speed", "talks", "bills", "texting"] as const;
 export type Column = (typeof COLUMNS)[number];
-export const COLUMN_LABEL: Record<Column, string> = { stripe: "Stripe", devices: "Devices", speed: "Speed", talks: "Talks", bills: "Bills", texting: "Texting" };
+export const COLUMN_LABEL: Record<Column, string> = { stripe: "Stripe", devices: "Devices", speed: "Speed", talks: "Check-ins", bills: "Bills", texting: "Texting" };
 export const TONE_LABEL: Record<Tone, string> = { bad: "Needs us now", watch: "Watch", good: "Good", none: "Not set up" };
 
 const H = 3600_000, D = 24 * H;

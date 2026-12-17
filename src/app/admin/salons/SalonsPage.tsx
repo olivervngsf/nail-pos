@@ -1,6 +1,7 @@
 "use client";
-// Founder Admin · Salons tab = design E "Salon care" (board Founder Admin Variations): is every salon OK, when did we last
-// talk to them, what do they need from us, did they pay us. No sales up front (a word: busy / normal / quiet).
+// Founder Admin · Salons (Dec 17, Oliver picked A + H + K): "Today" on top = one to-do per salon with one verb button,
+// tick = done (struck until tomorrow); under it ONE table with preset views (All / Needs you / Setting up / Pilot / Paying /
+// Check-in due), columns Salon · Stage · Health · Last check-in · Next step, a totals row, and a side panel per salon.
 // 3 dots on each row: log a check-in, call, text, open, edit details, texting status, ask for support access, archive.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -8,17 +9,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { e164, rpc, showCode } from "@/lib/auth";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import {
-  MOOD, PILOT_ENDS_SOON_DAYS, TEXTING, checkinDue, daysSinceCheckin, income, needDueIn,
+  MOOD, PILOT_ENDS_SOON_DAYS, TEXTING, checkinDue, daysSinceCheckin, needDueIn,
   pilotDaysLeft, planOf, type Mood, type SalonFacts, type Texting,
 } from "@/lib/admin/health";
-import { COLUMNS, COLUMN_LABEL, TONE_LABEL, columnSummary, healthRows, isOff, type Column, type HealthRow, type Tone } from "@/lib/admin/signals";
-import { Button, Chip, DateField, Drawer, Field } from "@/components/kit";
+import { TONE_LABEL, healthRows, type Column, type HealthRow } from "@/lib/admin/signals";
+import { VIEWS, VIEW_LABEL, healthReason, inView, lastCheckin, stageMeta, tableTotals, viewCounts, type View } from "@/lib/admin/today";
+import { SalonPanel } from "./SalonPanel";
+import { TodayList } from "./TodayList";
+import { Button, Chip, DataTable, DateField, Drawer, Field } from "@/components/kit";
 import StatusIcon from "@/components/StatusIcon";
 import { AdminShell, useAdmin, type Admin } from "../shell";
 
 type Invite = { salon_id: string; code: string | null; owner_name: string | null };
-// Filter: everyone, by overall tone, or by one check (a card on top).
-type Filter = "all" | "bad" | "watch" | "good" | Column;
 type Open = { kind: "checkin" | "edit" | "texting" | "archive"; s: SalonFacts } | null;
 /** Tab on the salon page each check opens. */
 export const TAB_OF: Record<Column, string> = { stripe: "stripe", devices: "devices", speed: "speed", talks: "checkins", bills: "plan", texting: "texting" };
@@ -47,7 +49,9 @@ export default function SalonsPage() {
   const router = useRouter();
   const q = useSearchParams();
   const [adding, setAdding] = useState(q.get("add") === "1");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [view, setView] = useState<View>("all");
+  const [find, setFind] = useState("");
+  const [sel, setSel] = useState<string | null>(q.get("s"));
   const [invites, setInvites] = useState<Invite[]>([]);
   const [menu, setMenu] = useState<string | null>(null);
   const [open, setOpen] = useState<Open>(null);
@@ -60,11 +64,12 @@ export default function SalonsPage() {
 
   const o = admin.data;
   const rows = useMemo(() => (o ? healthRows(o.salons, o.now) : []), [o]);
-  const fits = (f: Filter, r: HealthRow) =>
-    f === "all" || (f === "bad" || f === "watch" ? r.tone === f : f === "good" ? !isOff(r.tone) : isOff(r.cells[f].tone));
-  const shown = rows.filter((r) => fits(filter, r));
-  const count = (f: Filter) => rows.filter((r) => fits(f, r)).length;
-  const pick = (f: Filter) => setFilter((x) => (x === f && f !== "all" ? "all" : f));
+  const counts = useMemo(() => (o ? viewCounts(o) : null), [o]) ?? ({} as Record<View, number>);
+  const needle = find.trim().toLowerCase();
+  const shown = rows.filter((r) => o && inView(view, r, o.now) && (!needle || `${r.s.salon_name} ${r.s.owner_name ?? ""}`.toLowerCase().includes(needle)));
+  const tot = tableTotals(shown);
+  const selIdx = shown.findIndex((r) => r.s.salon_id === sel);
+  const selRow = rows.find((r) => r.s.salon_id === sel) ?? null;
 
   const copy = (t: string) => { void navigator.clipboard?.writeText(t).then(() => admin.say("Copied")); };
   const inviteText = (owner: string, salon: string, code: string) =>
@@ -80,70 +85,65 @@ export default function SalonsPage() {
   return (
     <AdminShell tab="salons" width="full" admin={admin} title="Salons" actions={<Button variant="primary" onClick={() => setAdding(true)} data-testid="add-salon-open">+ Add salon by invite</Button>}>
       {o && <>
-        <section className="hl-cards" aria-label="Checks at a glance">
-          {COLUMNS.map((c) => {
-            const k = columnSummary(rows, c);
-            const names = k.off.map((r) => r.s.salon_name.split(" ")[0].replace(/[’']s$/, ""));
-            return (
-              <button key={c} type="button" className={`card hl-card${filter === c ? " is-on" : ""}`} aria-pressed={filter === c} onClick={() => pick(c)} data-testid={`card-${c}`}>
-                <span className="hl-card-t">{COLUMN_LABEL[c]}</span>
-                <span className="hl-card-v"><StatusIcon tone={k.tone} size={20} />{k.off.length ? `${k.off.length} off` : "All OK"}</span>
-                <span className="cap">{[...names.slice(0, 3), names.length > 3 ? `+${names.length - 3}` : "", `${k.ok} OK`].filter(Boolean).join(" · ")}</span>
-              </button>
-            );
-          })}
-        </section>
-        <section className="group hl-table" style={{ padding: 0, gap: 0 }} data-testid="salon-list">
+        <TodayList admin={admin} invites={invites} copy={copy} inviteText={inviteText} run={run} newCode={newCode}
+          onCheckin={(s) => setOpen({ kind: "checkin", s })} onOpen={(id) => { setView("all"); setSel(id); }} />
+        <section className="group ap-table" style={{ padding: 0, gap: 0 }} data-testid="salon-list">
           <div className="ad-tablehead">
-            <h2 className="h2" style={{ margin: "0 auto 0 0" }}>{filter === "all" ? "All salons · worst first" : filter in COLUMN_LABEL ? `${COLUMN_LABEL[filter as Column]} · needs a look` : TONE_LABEL[filter as Tone]}
-              <span className="cap" style={{ fontWeight: 400, marginLeft: 8 }} data-testid="people-total">{people(shown.reduce((n, r) => n + (r.s.staff ?? 0), 0))} in {shown.length === 1 ? "1 salon" : `${shown.length} salons`}</span></h2>
-            {(["all", "bad", "watch", "good"] as Filter[]).map((f) => (
-              <Chip key={f} on={filter === f} aria-pressed={filter === f} onClick={() => pick(f)} data-testid={`f-${f}`}>
-                {{ all: "All", bad: "Needs us", watch: "Watch", good: "Good" }[f as "all"]} {f === "all" ? rows.length : count(f)}
-              </Chip>
+            <h2 className="h2" style={{ margin: "0 auto 0 0" }}>All salons</h2>
+            {rows.length >= 8 && <input className="inp ap-find" type="search" aria-label="Find a salon" placeholder="Salon or owner" value={find} onChange={(e) => setFind(e.target.value)} data-testid="salon-find" />}
+          </div>
+          <div className="ap-views" role="group" aria-label="Views">
+            {VIEWS.filter((v) => v === "all" || counts[v] > 0 || view === v).map((v) => (
+              <Chip key={v} on={view === v} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`v-${v}`}>{VIEW_LABEL[v]} {counts[v] ?? 0}</Chip>
             ))}
           </div>
-          <div className="hl-row hl-head" aria-hidden="true"><span>Salon</span>{COLUMNS.map((c) => <span key={c}>{COLUMN_LABEL[c]}</span>)}<span>Next step</span><span /></div>
-          {shown.map((r) => {
-            const { s } = r;
-            const inv = invites.find((i) => i.salon_id === s.salon_id);
-            const need = needCell(s, o.now);
-            const href = (tab?: string) => `/admin/salons/${s.salon_id}${tab ? `?tab=${tab}` : ""}`;
-            return (
-              <div key={s.salon_id} className="hl-row" id={`s-${s.salon_id}`} data-testid="salon-row" data-tone={r.tone}>
-                <Link href={href()} className="hl-who" data-testid="salon-link">
-                  <StatusIcon tone={r.tone} size={20} label={TONE_LABEL[r.tone]} />
-                  <span className="hl-who-t"><b>{s.salon_name}</b><span className="cap"><span data-testid="people">{people(s.staff)}</span> · <span data-testid="why">{r.why}</span></span></span>
-                </Link>
-                {COLUMNS.map((c) => (
-                  <Link key={c} href={href(TAB_OF[c])} className={`hl-cell${r.cells[c].tone === "none" ? " is-dim" : ""}`} title={r.cells[c].tip} data-testid={`c-${c}`}>
-                    <StatusIcon tone={r.cells[c].tone} size={16} /><span className="hl-lbl">{COLUMN_LABEL[c]}</span><span className="hl-w">{r.cells[c].word}</span>
-                  </Link>
-                ))}
-                <span className={`hl-next${need.hot ? "" : " is-dim"}`} data-testid="need">{need.text}{need.due ? <span className="cap"> · {need.due}</span> : null}</span>
-                <span className="hl-dots">
-                  <RowMenu s={s} open={menu === s.salon_id} onToggle={(v) => setMenu(v ? s.salon_id : null)} invite={inv?.code ?? null} live={admin.gate === "live"}
-                    onPick={(kind) => setOpen({ kind, s })} onCopyInvite={(code) => copy(inviteText(s.owner_name ?? "", s.salon_name, code))} onNewCode={() => void newCode(s)}
-                    onNeedDone={() => void run("admin_need_done", { p_salon: s.salon_id }, "Marked done")} />
-                </span>
-              </div>
-            );
-          })}
-          {!shown.length && <p className="cap" style={{ margin: 0, padding: 16 }}>No salons here.</p>}
-          <div className="hl-legend cap">
-            {(["bad", "watch", "good", "none"] as Tone[]).map((t) => <span key={t}><StatusIcon tone={t} size={14} />{TONE_LABEL[t]}</span>)}
-            <span className="hl-legend-tip">Tap a salon or any check to open that tab · {Math.round(income(o).cents / 100) ? `paid us $${Math.round(income(o).cents / 100)}/mo` : "no paid plans yet"}</span>
-          </div>
+          <DataTable<HealthRow> className="dt-flat ap-dt" testId="salon-table" rows={shown} rowKey={(r) => r.s.salon_id}
+            selected={sel} onRow={(r) => setSel(r.s.salon_id)} rowAttrs={(r) => ({ "data-testid": "salon-row", "data-tone": r.tone, id: `s-${r.s.salon_id}` })}
+            totalLabel={<span data-testid="totals">{tot.salons === 1 ? "1 salon" : `${tot.salons} salons`} · {people(tot.people)}</span>}
+            empty={<span className="ap-empty">No salons in this view. <Button size="sm" onClick={() => { setView("all"); setFind(""); }}>Show all</Button></span>}
+            phone={(r) => {
+              const st = stageMeta(r.s, o.now);
+              return { lead: <StatusIcon tone={r.tone} size={20} label={TONE_LABEL[r.tone]} />, title: r.s.salon_name,
+                meta: <span data-testid="why">{healthReason(r, o.now)}</span>, value: st.label, valueSub: st.sub };
+            }}
+            cols={[
+              { key: "salon", head: "Salon", type: "text", cls: "ap-who", cell: (r) => (
+                <span className="ap-who-in"><b>{r.s.salon_name}</b><span className="cap"><span data-testid="people">{people(r.s.staff)}</span>{r.s.owner_name ? ` · ${r.s.owner_name}` : ""}</span></span>) },
+              { key: "stage", head: "Stage", type: "text", total: <span data-testid="total-paying">{tot.paying} paying</span>, cell: (r) => {
+                const st = stageMeta(r.s, o.now);
+                return <span className="ap-stage" data-testid="stage"><span>{st.label}</span>{st.sub && <span className="cap">{st.sub}</span>}</span>;
+              } },
+              { key: "health", head: "Health", type: "text", cls: "ap-health-c", cell: (r) => (
+                <span className="ap-health"><StatusIcon tone={r.tone} size={16} label={TONE_LABEL[r.tone]} /><span data-testid="why" title={r.why}>{healthReason(r, o.now)}</span></span>) },
+              { key: "checkin", head: "Last check-in", type: "text", cell: (r) => {
+                const lc = lastCheckin(r.s, o.now);
+                return <span className={lc.due ? "ap-due" : undefined} data-testid="last-checkin">{lc.text}{lc.due && <span className="cap"> · due</span>}</span>;
+              } },
+              { key: "next", head: "Next step", type: "text", total: <span data-testid="total-money">{`$${Math.round(tot.cents / 100)}/mo`}</span>, cell: (r) => {
+                const need = needCell(r.s, o.now);
+                return <span className={`ap-next${need.hot ? "" : " is-dim"}`} data-testid="need">{need.text}{need.due ? <span className="cap"> · {need.due}</span> : null}</span>;
+              } },
+              { key: "menu", type: "action", cell: (r) => {
+                const inv = invites.find((i) => i.salon_id === r.s.salon_id);
+                return <RowMenu s={r.s} open={menu === r.s.salon_id} onToggle={(v) => setMenu(v ? r.s.salon_id : null)} invite={inv?.code ?? null} live={admin.gate === "live"}
+                  onPick={(kind) => setOpen({ kind, s: r.s })} onCopyInvite={(code) => copy(inviteText(r.s.owner_name ?? "", r.s.salon_name, code))} onNewCode={() => void newCode(r.s)}
+                  onNeedDone={() => void run("admin_need_done", { p_salon: r.s.salon_id }, "Marked done")} />;
+              } },
+            ]} />
         </section>
         {(o.archived?.length ?? 0) > 0 && (
-          <section className="group" data-testid="archived">
-            <div className="row s"><b style={{ fontWeight: 600 }}>Archived salons</b><span className="cap">Closed to their staff. Nothing is deleted.</span></div>
+          <details className="ap-archived" data-testid="archived">
+            <summary className="cap">{o.archived!.length} archived ›</summary>
             {o.archived!.map((a) => (
-              <div key={a.salon_id} className="row s"><span className="g">{a.salon_name}</span><span className="cap">Archived {dayMonth(a.archived_at)}</span>
+              <div key={a.salon_id} className="row s"><span className="g">{a.salon_name}</span><span className="cap">Archived {dayMonth(a.archived_at)} · nothing deleted</span>
                 <Button size="sm" onClick={() => void run("admin_salon_archive", { p_salon: a.salon_id, p_on: false }, `${a.salon_name} is back`)}>Restore</Button></div>
             ))}
-          </section>
+          </details>
         )}
+        {selRow && <SalonPanel key={selRow.s.salon_id} admin={admin} r={selRow} next={needCell(selRow.s, o.now)} onClose={() => setSel(null)}
+          onPrev={selIdx > 0 ? () => setSel(shown[selIdx - 1].s.salon_id) : undefined}
+          onNext={selIdx >= 0 && selIdx < shown.length - 1 ? () => setSel(shown[selIdx + 1].s.salon_id) : undefined}
+          onCheckin={() => setOpen({ kind: "checkin", s: selRow.s })} />}
       </>}
       {adding && <AddSalon live={admin.gate === "live"} onClose={closeAdd} onMade={() => { void admin.reload(); void loadInvites(); }} copy={copy} inviteText={inviteText} />}
       {open?.kind === "checkin" && <CheckIn s={open.s} admin={admin} onClose={() => setOpen(null)} />}
