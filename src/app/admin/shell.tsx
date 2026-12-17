@@ -106,7 +106,7 @@ const TABS = [{ key: "home", label: "Home", href: "/admin" }, { key: "salons", l
   { key: "waitlist", label: "Waitlist", href: "/admin/waitlist" },
   { key: "speed", label: "Speed", href: "/admin/speed" },
   { key: "system", label: "System", href: "/admin/system" }] as const;
-export type Tab = (typeof TABS)[number]["key"];
+export type Tab = (typeof TABS)[number]["key"] | "profile";
 
 // Page width (DESIGN.md L1): admin pages read down (contained) except the Salons table (full).
 export function AdminShell({ tab, admin, title, actions, width = "contained", children }: { tab: Tab; admin: Admin; title: string; actions?: ReactNode; width?: PageWidth; children: ReactNode }) {
@@ -188,7 +188,7 @@ function AdminAccount({ admin, onOut, below }: { admin: Admin; onOut: () => void
           <div className="rail-pop-h"><span className="av lg" aria-hidden>{ini}</span>
             <span style={{ minWidth: 0 }}><b style={{ display: "block" }}>{name}</b><span className="cap">PolishOS admin</span></span></div>
           <div className="rail-pop-list">
-            <button type="button" role="menuitem" className="opt" onClick={() => { setOpen(false); router.push("/me"); }}>Profile<span className="cap">Name, 2-step login, password</span></button>
+            <button type="button" role="menuitem" className="opt" onClick={() => { setOpen(false); router.push(admin.hasSalon ? "/me" : "/admin/profile"); }}>Profile<span className="cap">Name, 2-step login, password</span></button>
             {admin.hasSalon && <button type="button" role="menuitem" className="opt" onClick={() => { setOpen(false); router.push("/today"); }}>Open Today<span className="cap">Your salon</span></button>}
           </div>
           {admin.gate === "live"

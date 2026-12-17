@@ -197,3 +197,16 @@ test("admin: support access in the side panel + salon page", async ({ page }) =>
   await expect(page.getByTestId("support-ask")).toHaveAttribute("href", /^sms:/);
   expect(errors).toEqual([]);
 });
+
+// Dec 17 (Oliver: "admin → Settings opened Lan's account"): an admin with no salon gets their OWN profile in Founder
+// Admin, never a salon profile a past login left on this browser.
+test("admin: Profile opens the admin's own profile", async ({ page }) => {
+  await page.goto("/admin");
+  await page.evaluate(() => localStorage.setItem("nailpos.me", JSON.stringify({ name: "Lan Nguyen", role: "owner", salonId: "x", salonName: "Lotus Test Nails", salons: [] })));
+  const acct = page.getByTestId("admin-account").filter({ visible: true }).first();
+  await acct.click();
+  await page.getByRole("menuitem", { name: /Profile/ }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/admin\/profile$/);
+  await expect(page.getByTestId("admin-profile")).toContainText("PolishOS admin");
+  await expect(page.getByTestId("admin-profile")).not.toContainText("Lan Nguyen");
+});
