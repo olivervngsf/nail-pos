@@ -7,11 +7,15 @@ import { useTranslations } from "next-intl";
 import { rpc } from "@/lib/auth";
 import { useLang } from "@/components/AppProviders";
 import { phoneClock, refusal } from "@/lib/clockrule";
-import { Avatar, Button, Card, Toast } from "@/components/kit";
+import { Avatar, Button, ListCard, ListRow, Toast } from "@/components/kit";
+import Link from "next/link";
+import { useRolePerms } from "@/lib/roles";
+import { bookPowers } from "@/lib/booking/bookPowers";
+import type { Appt } from "@/lib/booking/appts";
 import { formatCents } from "@/lib/money";
 import { isoDay } from "@/lib/closeday";
 import { TechShell, useTechMe } from "./tech";
-import { fmtMins, minsSince, minsUntil } from "@/lib/booking/techday";
+import { fmtMins, laterToday, minsSince, minsUntil } from "@/lib/booking/techday";
 import { SAY_KEY, canStart, svcCents, svcNames, timeOf, useMyAppts, useMyEarnings, useNow } from "./data";
 import { Details } from "./schedule/TechSchedule";
 import { StartButton } from "./StartButton";
@@ -60,6 +64,10 @@ export default function TechHome() {
   const inChair = useMemo(() => day.find((a) => a.status === "arrived" && a.ticketStatus !== "paid"), [day]);
   const openAppt = openId ? day.find((a) => a.id === openId) ?? null : null;
   const next = useMemo(() => day.find((a) => (a.status === "booked" || a.status === "confirmed") && new Date(a.end).getTime() > now), [day, now]);
+  // The rest of my day under the hero (Dec 17): next 3, free time between, "+N more".
+  const later = useMemo(() => laterToday(day, next ?? null, now), [day, next, now]);
+  const perms = useRolePerms(me?.live ? me.salonId : "demo", !me?.live);
+  const mayBook = !!me && bookPowers(me.role ?? "tech", perms, me.id).book;
 
   const doClock = async () => {
     if (!me) return;
@@ -114,21 +122,70 @@ export default function TechHome() {
             </button>
             {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} quiet={!!inChair && !inChair.ticketReady} />}
           </div>
-        ) : <div className="cap">{t("noNext")}</div>}
+        ) : <NoMore mayBook={mayBook} today={today} now={now} quiet={!!inChair && !inChair.ticketReady} />}
 
         {inChair?.ticketReady && <SentToDesk name={inChair.client?.name?.trim() || t("walkIn")} cents={svcCents(inChair)} ticketId={inChair.ticketId} />}
 
-        <Card pad>
-          <div className="cap">{t("todaySoFar")}</div>
-          <div className="money" data-testid="today-total">{todayEarn ? $(todayEarn.total_cents) : "—"}</div>
-          {todayEarn && <div className="cap num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</div>}
-        </Card>
+        {next && <LaterToday rows={later.rows} more={later.more} mayBook={mayBook} today={today} onOpen={setOpenId} />}
+
+        {/* My money comes after my schedule (Dec 17): one quiet row, so $0 never takes more room than my day. */}
+        <ListCard className="t-money">
+          <ListRow title={t("todaySoFar")} value={<span data-testid="today-total">{todayEarn ? $(todayEarn.total_cents) : "—"}</span>}
+            meta={todayEarn ? <span className="num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</span> : undefined} />
+        </ListCard>
 
         {/* Calendar, Clients and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
       </>}
       {openAppt && <Details a={openAppt} me={me} from="home" onClose={() => setOpenId(null)} />}
       {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </TechShell>
+  );
+}
+
+/** Book link at a time on today, back to Home after (F3). */
+const bookAt = (day: string, at: number) => {
+  const d = new Date(at);
+  return `/t/book?d=${day}&m=${d.getHours() * 60 + d.getMinutes()}&from=home`;
+};
+
+/** Later today (Dec 17, Oliver): the next 3 of my bookings after the hero card, quiet rows (shared ListRow), free time
+ * * between them (tap = book that time), then "+N more · See calendar". Tap a booking = the same details sheet as the hero. */
+function LaterToday({ rows, more, mayBook, today, onOpen }: { rows: ReturnType<typeof laterToday>["rows"]; more: number; mayBook: boolean; today: string; onOpen: (id: string) => void }) {
+  const t = useTranslations("tech");
+  if (!rows.length) return null;
+  return (
+    <ListCard title={t("laterToday")} className="t-later" data-testid="later-today">
+      {rows.map((r) => r.kind === "appt"
+        ? <LaterRow key={r.a.id} a={r.a} onOpen={onOpen} />
+        : <ListRow key={`gap-${r.from}`} className="t-gap" data-testid="later-gap"
+            lead={<span className="t-later-time num">{timeOf(new Date(r.from).toISOString())}</span>}
+            title={t("freeFor", { time: fmtMins((r.to - r.from) / 60000, t("minUnit")) })}
+            href={mayBook ? bookAt(today, r.from) : undefined}
+            trail={mayBook ? <span className="btn sm">{t("bookHere")}</span> : undefined} />)}
+      {more > 0 && <Link href="/t/schedule" className="t-later-more" data-testid="later-more">{t("moreToday", { n: more })}</Link>}
+    </ListCard>
+  );
+}
+
+function LaterRow({ a, onOpen }: { a: Appt; onOpen: (id: string) => void }) {
+  const t = useTranslations("tech");
+  const ok = a.status === "confirmed";
+  return <ListRow data-testid="later-appt" onClick={() => onOpen(a.id)}
+    lead={<span className="t-later-time num">{timeOf(a.start)}</span>}
+    title={a.client?.name?.trim() || t("walkIn")}
+    meta={<><span className={`t-dot ${ok ? "ok" : "wait"}`} aria-hidden />{svcNames(a)} · {ok ? t("confirmed") : t("notConfirmed")}</>}
+    tone={ok ? undefined : "wait"} />;
+}
+
+/** No more bookings today: say so, with one button (empty states always have one, T-rule). The dark one only when
+ *  nobody is in my chair (one dark button = my next step). */
+function NoMore({ mayBook, today, now, quiet }: { mayBook: boolean; today: string; now: number; quiet: boolean }) {
+  const t = useTranslations("tech");
+  return (
+    <div className="card t-nomore" data-testid="no-more">
+      <span><b>{t("noMoreToday")}</b><span className="cap" style={{ display: "block" }}>{t("noMoreSub")}</span></span>
+      {mayBook && <Link href={bookAt(today, Math.ceil(now / 900000) * 900000)} className={`btn${quiet ? " sm" : " primary"}`} data-testid="take-walkin">{t("takeWalkIn")}</Link>}
+    </div>
   );
 }
 

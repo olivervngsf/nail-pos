@@ -3050,7 +3050,14 @@
     "backToday": "Back to today",
     "noEarningsWhy": "No paid tickets with your name on {dates}.",
     "ticketsN": "{n, plural, one {# ticket} other {# tickets}}",
-    "tab_activity": "Activity"
+    "tab_activity": "Activity",
+    "laterToday": "Later today",
+    "bookHere": "+ Book",
+    "moreToday": "{n, plural, one {+# more} other {+# more}} · See calendar",
+    "noMoreToday": "No more bookings today",
+    "noMoreSub": "Walk-ins can still come in.",
+    "takeWalkIn": "Take a walk-in",
+    "freeFor": "Free · {time}"
   },
   "go": {
     "title": "Set up this device",

@@ -3050,7 +3050,14 @@
     "backToday": "Về hôm nay",
     "noEarningsWhy": "Không có phiếu đã trả nào có tên bạn vào {dates}.",
     "ticketsN": "{n} phiếu",
-    "tab_activity": "Hoạt động"
+    "tab_activity": "Hoạt động",
+    "laterToday": "Lát nữa hôm nay",
+    "bookHere": "+ Đặt",
+    "moreToday": "+{n} khách nữa · Xem lịch",
+    "noMoreToday": "Hôm nay không còn khách hẹn",
+    "noMoreSub": "Khách vãng lai vẫn có thể đến.",
+    "takeWalkIn": "Nhận khách vãng lai",
+    "freeFor": "Trống · {time}"
   },
   "go": {
     "title": "Cài thiết bị này",

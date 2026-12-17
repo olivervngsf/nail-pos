@@ -133,3 +133,33 @@ export function stretchTo(b: Span, dy: number, others: Span[], floor: number): {
   const hits = others.find((o) => o.id !== b.id && o.start < end && b.start < o.end) ?? null;
   return { end, hits };
 }
+
+/* ---------- Home · Later today (Dec 17, Oliver: "what if the tech has more bookings coming? They should see it") ---------- */
+
+export type LaterRow = { kind: "appt"; a: Appt } | { kind: "gap"; from: number; to: number };
+
+/** The rest of my day under the hero card: my booked / confirmed bookings still to come (not the hero, not ones
+ *  in the chair), the first `cap` of them, with free time of `gapMin`+ minutes between them ("Free 12:30–1:15") and
+ *  `more` = how many are left for "+N more · See calendar". Breaks and anything else on my day count as busy. */
+export function laterToday(list: Appt[], hero: Pick<Appt, "id" | "end"> | null, now: number, cap = 3, gapMin = 30): { rows: LaterRow[]; more: number } {
+  const open = (a: Appt) => (a.status === "booked" || a.status === "confirmed") && ms(a.end) > now;
+  const items = list.filter((a) => open(a) && a.id !== hero?.id && !a.arrivedAt).sort((x, y) => ms(x.start) - ms(y.start));
+  const shown = items.slice(0, cap);
+  const busy = list.filter((a) => a.status !== "canceled" && a.status !== "no_show" && a.status !== "walked_out")
+    .map((a) => [ms(a.start), ms(a.end)] as const).sort((x, y) => x[0] - y[0]);
+  // Free time = not busy, after now (rounded up to 15 min) and after the hero, only up to the last booking shown.
+  let cur = Math.max(Math.ceil(now / 900000) * 900000, hero ? ms(hero.end) : 0);
+  const rows: LaterRow[] = [];
+  for (const a of shown) {
+    const s = ms(a.start);
+    for (const [bs, be] of busy) {
+      if (bs >= s || be <= cur) continue;
+      if (bs - cur >= gapMin * 60000) rows.push({ kind: "gap", from: cur, to: bs });
+      cur = Math.max(cur, be);
+    }
+    if (s - cur >= gapMin * 60000) rows.push({ kind: "gap", from: cur, to: s });
+    rows.push({ kind: "appt", a });
+    cur = Math.max(cur, ms(a.end));
+  }
+  return { rows, more: items.length - shown.length };
+}
