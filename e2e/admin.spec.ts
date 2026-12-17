@@ -17,7 +17,7 @@ test("admin: inbox, handled, salons table, filters, add salon drawer", async ({ 
 
   await page.getByTestId("alert").nth(1).getByTestId("handled").click();
   await expect(page.getByTestId("alert")).toHaveCount(4);
-  await expect(page.getByTestId("done-today").locator(".row")).toHaveCount(2);
+  await expect(page.getByTestId("done-today").locator(".lr")).toHaveCount(2);
 
   await page.goto("/admin/salons");
   // A + H (Dec 17): Today = one summary line + one to-do per salon with one verb button; tick = struck until tomorrow.
@@ -160,7 +160,7 @@ test("admin: salon page", async ({ page }) => {
   await page.getByTestId("tab-speed").click();
   await expect(page.getByTestId("tab-body-speed")).toContainText("Page load");
   await page.getByTestId("tab-activity").click();
-  const act = page.getByTestId("activity").locator(".row.m");
+  const act = page.getByTestId("activity").getByTestId("act-row");
   await expect(act).toHaveCount(10);
   await expect(act.first()).toContainText("Owner sends the bank paper tonight.");
   await page.getByTestId("act-money").click();

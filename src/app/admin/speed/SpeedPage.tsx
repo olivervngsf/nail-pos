@@ -9,10 +9,10 @@ import { rpc } from "@/lib/auth";
 import { secs, statusOf, type Status } from "@/lib/speed";
 import { CAPACITY_GOAL, TAP_GOAL_MS, capacityUsed, errorRate, jobLines, lastCapacity, otherCalls, rangeOf, regressions, sampleSpeed, type RangeKey, type SpeedData,
   COMPUTE, computeOf, dbAlerts, fmtBytes, sampleDbHealth, type DbHealth } from "@/lib/admin/speed";
-import { DateRangePicker, Empty, Segmented, Skeleton } from "@/components/kit";
-import StatusIcon from "@/components/StatusIcon";
+import { DataTable, DateRangePicker, Empty, ListCard, ListRow, Segmented, Skeleton } from "@/components/kit";
 import type { Tone } from "@/lib/admin/signals";
 import { AdminShell, useAdmin } from "../shell";
+import { AdminTile, StatusWord } from "../AdminParts";
 
 const TONE: Record<Status, Tone> = { ok: "good", watch: "watch", bad: "bad", wait: "none" };
 const WORD: Record<Status, string> = { ok: "Meets goal", watch: "Close", bad: "Needs work", wait: "No taps yet" };
@@ -20,7 +20,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const when = (s: string) => new Date(s).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const num = (n: number) => n.toLocaleString("en-US");
 
-function St({ s }: { s: Status }) { return <span className="spd-st"><StatusIcon tone={TONE[s]} />{WORD[s]}</span>; }
+function St({ s }: { s: Status }) { return <StatusWord tone={TONE[s]}>{WORD[s]}</StatusWord>; }
 
 export default function SpeedPage() {
   const admin = useAdmin();
@@ -74,11 +74,11 @@ function Live({ d, db, demo }: { d: SpeedData; db: DbHealth | null; demo: boolea
     <div className="spd" data-testid="speed-live">
       <p className="cap">Real taps from every signed-in screen, judged on the slowest 1 in 20. {demo ? "Test version: sample numbers." : `${num(d.total.calls)} calls from ${d.total.salons} salon${d.total.salons === 1 ? "" : "s"}.`}</p>
       <div className="spd-kpis">
-        <div className="spd-k"><span className="cap">Typical tap</span><b>{secs(d.total.p50)}</b><span className="cap">half of taps are faster</span></div>
-        <div className="spd-k"><span className="cap">Slow 1 in 20</span><b>{secs(d.total.p95)}</b><St s={tap} /></div>
-        <div className="spd-k"><span className="cap">Errors</span><b>{num(d.total.errors)}</b><span className="cap">{(er * 100).toFixed(er && er < 0.001 ? 2 : 1)}% of calls</span></div>
-        <div className="spd-k" data-testid="capacity-used"><span className="cap">Capacity used</span><b>{used == null ? "—" : `${used}%`}</b>
-          <span className="cap">{d.busiest ? `Busiest hour ${d.busiest.salons} salons` : "No salons yet"}{cap ? ` · test carries ${cap.capacity}` : " · no load test yet"}</span></div>
+        <AdminTile label="Typical tap" value={secs(d.total.p50)} sub="half of taps are faster" />
+        <AdminTile label="Slow 1 in 20" value={secs(d.total.p95)} sub={<St s={tap} />} />
+        <AdminTile label="Errors" value={num(d.total.errors)} sub={`${(er * 100).toFixed(er && er < 0.001 ? 2 : 1)}% of calls`} />
+        <AdminTile testId="capacity-used" label="Capacity used" value={used == null ? "—" : `${used}%`}
+          sub={`${d.busiest ? `Busiest hour ${d.busiest.salons} salons` : "No salons yet"}${cap ? ` · test carries ${cap.capacity}` : " · no load test yet"}`} />
       </div>
       {db && <DbCard h={db} />}
       <section className="card spd-panel">
@@ -88,18 +88,31 @@ function Live({ d, db, demo }: { d: SpeedData; db: DbHealth | null; demo: boolea
       </section>
       <div className="spd-two">
         <section className="card spd-panel"><h2 className="h3">Jobs people do</h2><p className="cap">Slowest 1 in 20 taps against each job&apos;s goal</p>
-          <table className="spd-t"><thead><tr><th>Job</th><th>Goal</th><th>Taps</th><th>Typical</th><th>Slow 1 in 20</th><th>Status</th></tr></thead>
-            <tbody>{lines.map((l) => <tr key={l.key}><td>{l.label}</td><td>under {secs(l.goalMs)}</td><td>{num(l.n)}</td><td>{secs(l.p50)}</td><td><b>{secs(l.p95)}</b></td><td><St s={l.status} /></td></tr>)}</tbody></table>
+          <DataTable<(typeof lines)[number]> className="dt-flat dt-sm" rows={lines} rowKey={(l) => l.key} empty="No taps yet." cols={[
+            { key: "job", head: "Job", type: "text", cell: (l) => l.label },
+            { key: "goal", head: "Goal", cell: (l) => `under ${secs(l.goalMs)}` },
+            { key: "n", head: "Taps", cell: (l) => num(l.n), zero: (l) => !l.n },
+            { key: "p50", head: "Typical", cell: (l) => secs(l.p50) },
+            { key: "p95", head: "Slow 1 in 20", type: "key", cell: (l) => secs(l.p95) },
+            { key: "st", head: "Status", type: "text", cell: (l) => <St s={l.status} /> },
+          ]} />
           {other.length > 0 && <><h3 className="spd-sub">Other calls, slowest first</h3>
-            <table className="spd-t"><tbody>{other.map((o) => <tr key={o.fn}><td><code>{o.fn}</code></td><td>{num(o.n)} taps</td><td><b>{secs(o.p95)}</b></td><td><St s={o.status} /></td></tr>)}</tbody></table></>}
+            <DataTable<(typeof other)[number]> className="dt-flat dt-sm" rows={other} rowKey={(o) => o.fn} cols={[
+              { key: "fn", head: "Call", type: "text", cell: (o) => <code>{o.fn}</code> },
+              { key: "n", head: "Taps", cell: (o) => num(o.n) },
+              { key: "p95", head: "Slow 1 in 20", type: "key", cell: (o) => secs(o.p95) },
+              { key: "st", head: "Status", type: "text", cell: (o) => <St s={o.status} /> },
+            ]} /></>}
         </section>
         <div className="spd-col">
           <section className="card spd-panel"><h2 className="h3">Regressions</h2><p className="cap">Jobs over their goal</p>
-            {regs.length ? <ul className="spd-list">{regs.map((r) => <li key={r.key}><St s={r.status} /><div><b>{r.label}</b><span className="cap">{secs(r.p95)} vs goal {secs(r.goalMs)}{r.errors ? ` · ${r.errors} errors` : ""}</span></div></li>)}</ul>
+            {regs.length ? <ListCard look="open">{regs.map((r) => <ListRow key={r.key} title={r.label}
+              meta={`${secs(r.p95)} vs goal ${secs(r.goalMs)}${r.errors ? ` · ${r.errors} errors` : ""}`} trail={<St s={r.status} />} />)}</ListCard>
               : <Empty title="All jobs meet their goal" />}
           </section>
           <section className="card spd-panel"><h2 className="h3">By salon</h2><p className="cap">Slowest first</p>
-            {d.salons.length ? <ul className="spd-list">{d.salons.slice(0, 12).map((s) => <li key={s.id ?? "none"}><St s={statusOf(s.p95, TAP_GOAL_MS, s.n ? s.errors / s.n : 0)} /><div><b>{s.name}</b><span className="cap">{secs(s.p95)} · {num(s.n)} taps{s.errors ? ` · ${s.errors} errors` : ""}</span></div></li>)}</ul>
+            {d.salons.length ? <ListCard look="open">{d.salons.slice(0, 12).map((s) => <ListRow key={s.id ?? "none"} title={s.name}
+              meta={`${secs(s.p95)} · ${num(s.n)} taps${s.errors ? ` · ${s.errors} errors` : ""}`} trail={<St s={statusOf(s.p95, TAP_GOAL_MS, s.n ? s.errors / s.n : 0)} />} />)}</ListCard>
               : <Empty title="No taps in these dates" />}
           </section>
         </div>
@@ -118,7 +131,8 @@ function DbCard({ h }: { h: DbHealth }) {
       <div className="spd-h"><div><h2 className="h3">Database health</h2>
         <p className="cap">{c.name} compute ({c.ram}) · {h.salons} salons · {num(h.logins)} sign-ins{next ? ` · next size ${next.name} $${next.usd}/mo` : ""}</p></div>
         <a className="spd-link" href="https://claude.ai/artifact/UTcpdzPU2JeqHjq1Pysvai" target="_blank" rel="noreferrer">Cost forecast ↗</a></div>
-      <ul className="spd-db">{alerts.map((a) => <li key={a.key} data-testid={`db-${a.key}`}><span className="cap">{a.label}</span><b>{a.value}</b><St s={a.status} /><span className="cap">{a.note}</span></li>)}</ul>
+      <div className="ad-tiles spd-db">{alerts.map((a) => <AdminTile key={a.key} testId={`db-${a.key}`} label={a.label} value={a.value}
+        sub={<><St s={a.status} /><span className="ad-mline">{a.note}</span></>} />)}</div>
       {h.tables.length > 0 && <p className="cap">Biggest tables: {h.tables.slice(0, 4).map((t) => `${t.name} ${fmtBytes(t.bytes)}`).join(" · ")}</p>}
     </section>
   );
@@ -169,12 +183,15 @@ function Tests({ d }: { d: SpeedData }) {
         </section>
       </div>
       <section className="card spd-panel"><h2 className="h3">Runs</h2>
-        {d.runs.length ? <table className="spd-t"><thead><tr><th>Run</th><th>When</th><th>Screens in</th><th>Typical</th><th>Slow 1 in 20</th><th>Errors</th><th>Notes</th></tr></thead>
-          <tbody>{d.runs.map((r) => <tr key={r.id}><td><b>{r.name}</b></td><td>{when(r.at)}</td>
-            <td>{r.summary.screens != null ? `${r.summary.screens} of ${r.summary.screensWanted ?? "?"}` : "—"}</td>
-            <td>{r.summary.p50 != null ? secs(r.summary.p50) : "—"}</td><td><b>{r.summary.p95 != null ? secs(r.summary.p95) : "—"}</b></td>
-            <td>{r.summary.errors != null ? num(r.summary.errors) : "—"}</td>
-            <td>{r.summary.note ?? ""}{r.summary.url && <> · <a href={r.summary.url} target="_blank" rel="noreferrer">Report ↗</a></>}</td></tr>)}</tbody></table>
+        {d.runs.length ? <DataTable<(typeof d.runs)[number]> className="dt-flat dt-sm" rows={d.runs} rowKey={(r) => r.id} cols={[
+          { key: "run", head: "Run", type: "text", cell: (r) => <b>{r.name}</b> },
+          { key: "when", head: "When", type: "text", cell: (r) => when(r.at) },
+          { key: "screens", head: "Screens in", cell: (r) => r.summary.screens != null ? `${r.summary.screens} of ${r.summary.screensWanted ?? "?"}` : "—" },
+          { key: "p50", head: "Typical", cell: (r) => r.summary.p50 != null ? secs(r.summary.p50) : "—" },
+          { key: "p95", head: "Slow 1 in 20", type: "key", cell: (r) => r.summary.p95 != null ? secs(r.summary.p95) : "—" },
+          { key: "err", head: "Errors", cell: (r) => r.summary.errors != null ? num(r.summary.errors) : "—", zero: (r) => !r.summary.errors },
+          { key: "note", head: "Notes", type: "text", cell: (r) => <>{r.summary.note ?? ""}{r.summary.url && <> · <a href={r.summary.url} target="_blank" rel="noreferrer">Report ↗</a></>}</> },
+        ]} />
           : <Empty title="No load test saved yet" />}
       </section>
     </div>
