@@ -577,5 +577,5 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
 .ev-warn{background:var(--orange-soft);color:var(--orange-text)}
 .ev-glyph.ev-fin{color:var(--orange-text)}.ev-glyph.ev-paid{color:var(--ink)}
 .tag .ev{width:16px;height:16px;margin:0 5px 0 -5px}.tag .ev svg{width:10px;height:10px;stroke-width:2.6}
-.toast .ev{margin-right:-2px}
+.toast-t{flex:1;min-width:0;display:flex;align-items:center;gap:10px}.toast-ic{display:inline-flex;flex:none}
 .ev-glyph+*,.ev-glyph{vertical-align:-2px}

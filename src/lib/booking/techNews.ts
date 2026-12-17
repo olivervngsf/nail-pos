@@ -27,3 +27,11 @@ export function techNews(seen: Seen | null, list: Appt[], now: number, mine: Set
 export function seenOf(list: Appt[]): Seen {
   return Object.fromEntries(list.map((a) => [a.id, live(a) ? a.start : "x"]));
 }
+
+const MINE = "nailpos.techMine";
+/** This phone booked / changed / cancelled / STARTED it itself: no news about it (Dec 17: Start moves the booking
+ *  to now, and the tech was told "Twotwo moved to 11:13 AM" about her own tap). */
+export function markMine(id: string) {
+  try { const s = new Set<string>(JSON.parse(sessionStorage.getItem(MINE) ?? "[]")); s.add(id); sessionStorage.setItem(MINE, JSON.stringify([...s])); } catch { /* private mode */ }
+}
+export const mine = () => { try { return new Set<string>(JSON.parse(sessionStorage.getItem(MINE) ?? "[]")); } catch { return new Set<string>(); } };
