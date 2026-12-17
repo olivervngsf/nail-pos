@@ -1,3 +1,4 @@
 Bump this file to start the load test workflow (.github/workflows/loadtest.yml).
 dry run 2026-12-17T16:30:31Z: plumbing check
 dry run 2 2026-12-17T16:32:47Z
+full run 2026-12-17T17:04:23Z: 50 salons seeded
