@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayRows, fmtMins, minsSince, minsUntil, canDrag, floorMin, dropAt, stretchTo } from "./techday";
+import { laterToday, dayRows, fmtMins, minsSince, minsUntil, canDrag, floorMin, dropAt, stretchTo } from "./techday";
 import type { Appt } from "./appts";
 
 const appt = (id: string, start: string, end: string): Appt => ({
@@ -102,5 +102,35 @@ describe("tech calendar drag (PR 6)", () => {
     expect(stretchTo(b, 22, [{ id: "n", start: 960, end: 1000 }], 0)).toEqual({ end: 960, hits: null });
     expect(stretchTo(b, 30, [{ id: "n", start: 960, end: 1000 }], 0).hits?.id).toBe("n");
     expect(stretchTo(b, 9999, [], 0).end).toBe(900 + 480);
+  });
+});
+
+describe("home · later today", () => {
+  const ids = (r: ReturnType<typeof laterToday>) => r.rows.map((x) => x.kind === "appt" ? x.a.id : `gap ${new Date(x.from).toTimeString().slice(0, 5)}-${new Date(x.to).toTimeString().slice(0, 5)}`);
+  const hero = appt("h", "10:00", "11:00");
+  const day = [hero, appt("a", "11:00", "11:45"), appt("b", "12:30", "13:15"), appt("c", "13:20", "14:00"), appt("d", "15:00", "16:00"), appt("e", "16:00", "17:00")];
+
+  it("next 3 after the hero, free time of 30+ min between them, the rest counted", () => {
+    const r = laterToday(day, hero, t("09:40"));
+    expect(ids(r)).toEqual(["a", "gap 11:45-12:30", "b", "c"]);
+    expect(r.more).toBe(2);
+  });
+
+  it("free time between the hero and the first one; a break counts as busy", () => {
+    const brk = { ...appt("x", "12:00", "12:30"), status: "blocked" as const };
+    const r = laterToday([hero, brk, appt("b", "13:00", "13:30")], hero, t("09:40"));
+    expect(ids(r)).toEqual(["gap 11:00-12:00", "gap 12:30-13:00", "b"]);
+    expect(r.more).toBe(0);
+  });
+
+  it("skips gone, past, checked-in and the hero; free time starts at now", () => {
+    const gone = { ...appt("g", "12:00", "13:00"), status: "canceled" as const };
+    const here = { ...appt("i", "11:00", "11:30"), arrivedAt: "2026-11-24T10:55:00" };
+    const r = laterToday([appt("p", "08:00", "09:00"), gone, here, appt("z", "14:00", "15:00")], null, t("11:40"));
+    expect(ids(r)).toEqual(["gap 11:45-14:00", "z"]);
+  });
+
+  it("nothing left = no rows", () => {
+    expect(laterToday([hero], hero, t("09:00"))).toEqual({ rows: [], more: 0 });
   });
 });

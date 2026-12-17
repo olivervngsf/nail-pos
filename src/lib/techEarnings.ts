@@ -71,3 +71,9 @@ export function demoLines(sample: PayLine[], r: EarnRange): PayLine[] {
   }
   return out;
 }
+
+/** Tech Home · today's tickets (Dec 17, Oliver): newest first, only the last `cap`; the rest live in Earnings. */
+export function latestTickets(lines: PayLine[] | undefined, cap = 3): { rows: PayLine[]; more: number } {
+  const all = [...(lines ?? [])].sort((a, b) => b.at.localeCompare(a.at));
+  return { rows: all.slice(0, cap), more: Math.max(0, all.length - cap) };
+}

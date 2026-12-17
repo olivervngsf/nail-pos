@@ -7,11 +7,17 @@ import { useTranslations } from "next-intl";
 import { rpc } from "@/lib/auth";
 import { useLang } from "@/components/AppProviders";
 import { phoneClock, refusal } from "@/lib/clockrule";
-import { Avatar, Button, Card, Toast } from "@/components/kit";
+import { Avatar, Button, ListCard, ListRow, Toast } from "@/components/kit";
+import Link from "next/link";
+import { useRolePerms } from "@/lib/roles";
+import { bookPowers } from "@/lib/booking/bookPowers";
+import type { Appt } from "@/lib/booking/appts";
 import { formatCents } from "@/lib/money";
 import { isoDay } from "@/lib/closeday";
 import { TechShell, useTechMe } from "./tech";
-import { fmtMins, minsSince, minsUntil } from "@/lib/booking/techday";
+import { fmtMins, laterToday, minsSince, minsUntil } from "@/lib/booking/techday";
+import { latestTickets } from "@/lib/techEarnings";
+import type { PayoutRow } from "@/lib/closeday";
 import { SAY_KEY, canStart, svcCents, svcNames, timeOf, useMyAppts, useMyEarnings, useNow } from "./data";
 import { Details } from "./schedule/TechSchedule";
 import { StartButton } from "./StartButton";
@@ -60,6 +66,10 @@ export default function TechHome() {
   const inChair = useMemo(() => day.find((a) => a.status === "arrived" && a.ticketStatus !== "paid"), [day]);
   const openAppt = openId ? day.find((a) => a.id === openId) ?? null : null;
   const next = useMemo(() => day.find((a) => (a.status === "booked" || a.status === "confirmed") && new Date(a.end).getTime() > now), [day, now]);
+  // The rest of my day under the hero (Dec 17): next 3, free time between, "+N more".
+  const later = useMemo(() => laterToday(day, next ?? null, now), [day, next, now]);
+  const perms = useRolePerms(me?.live ? me.salonId : "demo", !me?.live);
+  const mayBook = !!me && bookPowers(me.role ?? "tech", perms, me.id).book;
 
   const doClock = async () => {
     if (!me) return;
@@ -79,7 +89,6 @@ export default function TechHome() {
   };
 
   const first = me?.name.split(" ")[0] ?? "";
-  const tips = todayEarn ? todayEarn.tips_card_cents + todayEarn.tips_cash_cents : 0;
   return (
     <TechShell title={t("tab_home")} me={me} err={err}>
       {me && <>
@@ -114,21 +123,97 @@ export default function TechHome() {
             </button>
             {canStart(next) && <StartButton me={me} a={next} testId="next-start" onError={say} quiet={!!inChair && !inChair.ticketReady} />}
           </div>
-        ) : <div className="cap">{t("noNext")}</div>}
+        ) : <NoMore mayBook={mayBook} today={today} now={now} quiet={!!inChair && !inChair.ticketReady} />}
 
         {inChair?.ticketReady && <SentToDesk name={inChair.client?.name?.trim() || t("walkIn")} cents={svcCents(inChair)} ticketId={inChair.ticketId} />}
 
-        <Card pad>
-          <div className="cap">{t("todaySoFar")}</div>
-          <div className="money" data-testid="today-total">{todayEarn ? $(todayEarn.total_cents) : "—"}</div>
-          {todayEarn && <div className="cap num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</div>}
-        </Card>
+        {next && <LaterToday rows={later.rows} more={later.more} mayBook={mayBook} today={today} onOpen={setOpenId} />}
+
+        {/* My money comes after my schedule (Dec 17). Today's tickets, newest first; the full list lives in Earnings. */}
+        <TodayMoney earn={todayEarn} />
 
         {/* Calendar, Clients and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
       </>}
       {openAppt && <Details a={openAppt} me={me} from="home" onClose={() => setOpenId(null)} />}
       {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </TechShell>
+  );
+}
+
+/** Today so far (Dec 17, Oliver): laid out like Later today, heading + ticket count "(3)"; Total row big on the right, one short line (my pay + tips = the total), my last 3 tickets
+ * (tap = the paid ticket), then one button to Earnings for the rest + card/cash detail. $0 day = one quiet line. */
+function TodayMoney({ earn }: { earn: PayoutRow | null | undefined }) {
+  const t = useTranslations("tech");
+  // The line must add up to the big number (one truth): my pay + tips after any card fee = total.
+  const tips = earn ? earn.total_cents - earn.pay_cents : 0;
+  const { rows, more } = latestTickets(earn?.lines);
+  const none = !!earn && earn.tickets === 0;
+  return (
+    <ListCard className="t-money" data-testid="today-money"
+      title={<>{t("todaySoFar")}{earn && <> <span className="t-count num" data-testid="today-count">({earn.tickets})</span></>}</>}>
+      <ListRow title={none ? t("noTicketsYet") : t("totalToday")}
+        value={<span data-testid="today-total" className={none ? "t-zero" : undefined}>{earn ? $(earn.total_cents) : "—"}</span>}
+        meta={earn && !none ? <span className="num">{t("todayShort", { pay: $(earn.pay_cents), tips: $(tips) })}</span> : undefined} />
+      {rows.map((l) => {
+        const tip = l.tip_card_cents + l.tip_cash_cents;
+        return <ListRow key={`${l.number}-${l.at}`} data-testid="today-ticket" lead={<span className="t-later-time num">{timeOf(l.at)}</span>}
+          title={l.services}
+          meta={<><span className="num">#{l.number}</span>{tip ? <> · {t("tipAmount", { amount: $(tip) })}</> : null}</>}
+          value={$(l.services_cents)}
+          href={l.id ? `/t/ticket/${l.id}` : undefined} slide
+          onClick={l.id?.startsWith("demo-paid-") ? () => { try { sessionStorage.setItem(`nailpos.demoPaid.${l.id}`, JSON.stringify(l)); } catch { /* storage blocked */ } } : undefined} />;
+      })}
+      {earn && !none && <div className="t-money-foot">
+        <Link href="/t/earnings" className="btn sm" data-testid="today-earnings">{more > 0 ? t("seeAllEarnings", { n: earn.tickets }) : t("openEarnings")}</Link>
+      </div>}
+    </ListCard>
+  );
+}
+
+/** Book link at a time on today, back to Home after (F3). */
+const bookAt = (day: string, at: number) => {
+  const d = new Date(at);
+  return `/t/book?d=${day}&m=${d.getHours() * 60 + d.getMinutes()}&from=home`;
+};
+
+/** Later today (Dec 17, Oliver): the next 3 of my bookings after the hero card, quiet rows (shared ListRow), free time
+ * * between them (tap = book that time), then "+N more · See calendar". Tap a booking = the same details sheet as the hero. */
+function LaterToday({ rows, more, mayBook, today, onOpen }: { rows: ReturnType<typeof laterToday>["rows"]; more: number; mayBook: boolean; today: string; onOpen: (id: string) => void }) {
+  const t = useTranslations("tech");
+  if (!rows.length) return null;
+  return (
+    <ListCard title={<>{t("laterToday")} <span className="t-count num" data-testid="later-count">({rows.filter((r) => r.kind === "appt").length + more})</span></>} className="t-later" data-testid="later-today">
+      {rows.map((r) => r.kind === "appt"
+        ? <LaterRow key={r.a.id} a={r.a} onOpen={onOpen} />
+        : <ListRow key={`gap-${r.from}`} className="t-gap" data-testid="later-gap"
+            lead={<span className="t-later-time num">{timeOf(new Date(r.from).toISOString())}</span>}
+            title={t("freeFor", { time: fmtMins((r.to - r.from) / 60000, t("minUnit")) })}
+            href={mayBook ? bookAt(today, r.from) : undefined}
+            trail={mayBook ? <span className="btn sm">{t("bookHere")}</span> : undefined} />)}
+      {more > 0 && <Link href="/t/schedule" className="t-later-more" data-testid="later-more">{t("moreToday", { n: more })}</Link>}
+    </ListCard>
+  );
+}
+
+function LaterRow({ a, onOpen }: { a: Appt; onOpen: (id: string) => void }) {
+  const t = useTranslations("tech");
+  const ok = a.status === "confirmed";
+  return <ListRow data-testid="later-appt" onClick={() => onOpen(a.id)}
+    lead={<span className="t-later-time num">{timeOf(a.start)}</span>}
+    title={a.client?.name?.trim() || t("walkIn")}
+    meta={<><span className={`t-dot ${ok ? "ok" : "wait"}`} aria-hidden />{svcNames(a)} · {ok ? t("confirmed") : t("notConfirmed")}</>}
+    tone={ok ? undefined : "wait"} />;
+}
+
+/** No more bookings today: say so, with one button (empty states always have one, T-rule). The dark one only when
+ *  nobody is in my chair (one dark button = my next step). */
+function NoMore({ mayBook, today, now, quiet }: { mayBook: boolean; today: string; now: number; quiet: boolean }) {
+  const t = useTranslations("tech");
+  return (
+    <div className="card t-nomore" data-testid="no-more">
+      <span><b>{t("noMoreToday")}</b><span className="cap" style={{ display: "block" }}>{t("noMoreSub")}</span></span>
+      {mayBook && <Link href={bookAt(today, Math.ceil(now / 900000) * 900000)} className={`btn${quiet ? " sm" : " primary"}`} data-testid="take-walkin">{t("takeWalkIn")}</Link>}
+    </div>
   );
 }
 
