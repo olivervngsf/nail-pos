@@ -3653,3 +3653,28 @@ html[data-tabnav] .tk-phone .pbody :is(.stagger, .group, .cl-rows, .t-tiles, .g:
 .wl-log li:first-child { border-top: 0; padding-top: 0; }
 .wl-log .wl-log-t { font-size: 15px; line-height: var(--lh); overflow-wrap: anywhere; }
 .wl-log .cap { margin: 0; }
+
+/* Tech ticket · her money first (Dec 17, Oliver: "what's mine more than others"):
+   tip big on top, her services next, paid line quiet, other techs folded into one grey line. */
+.tk-phone .tk-paid { background: none; padding: 4px 0; margin-top: 12px; gap: 10px; }
+.tk-phone .tk-paid-ic { width: 22px; height: 22px; font-size: 12px; }
+.tk-phone .tk-paid b { font-size: 15px; }
+.tk-mine { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding: 20px; border-radius: var(--r-lg); background: var(--jade-soft); }
+.tk-mine-l { font-size: 15px; font-weight: 500; color: var(--ink); }
+.tk-mine-v { font-size: 44px; line-height: 1.1; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+.tk-mine-rows { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.tk-mine-row { display: flex; gap: 12px; font-size: 15px; color: var(--ink-soft); }
+.tk-mine-row .g { flex: 1; }
+.tk-mine-tip { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(22,22,26,.08); }
+.tk-mine-tip .g { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.tk-mine-tip b { font-size: 28px; font-weight: 700; color: var(--ink); }
+.tk-others { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); }
+.tk-others summary { display: flex; align-items: baseline; gap: 8px; min-height: 44px; align-items: center; cursor: pointer; list-style: none; font-size: 14px; }
+.tk-others summary::-webkit-details-marker { display: none; }
+.tk-others summary .g { flex: none; font-weight: 500; color: var(--ink-soft); }
+.tk-others summary .cap { flex: 1; text-align: right; }
+.tk-others summary::after { content: "›"; font-size: 18px; transition: transform var(--t-fast) var(--ease); }
+.tk-others[open] summary::after { transform: rotate(90deg); }
+.tk-others-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px; }
+.tk-other { display: flex; align-items: baseline; gap: 12px; font-size: 14px; }
+.tk-other .g { flex: 1; display: flex; flex-direction: column; color: var(--ink-soft); }
