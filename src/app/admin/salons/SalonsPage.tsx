@@ -13,7 +13,7 @@ import {
   pilotDaysLeft, planOf, type Mood, type SalonFacts, type Texting,
 } from "@/lib/admin/health";
 import { TONE_LABEL, healthRows, type Column, type HealthRow } from "@/lib/admin/signals";
-import { VIEWS, VIEW_LABEL, healthReason, inView, lastCheckin, stageMeta, tableTotals, viewCounts, type View } from "@/lib/admin/today";
+import { VIEWS, VIEW_LABEL, healthReason, inView, lastCheckin, needIds, stageMeta, tableTotals, viewCounts, type View } from "@/lib/admin/today";
 import { SalonPanel } from "./SalonPanel";
 import { TodayList } from "./TodayList";
 import { Button, Chip, DataTable, DateField, Drawer, Field } from "@/components/kit";
@@ -66,7 +66,8 @@ export default function SalonsPage() {
   const rows = useMemo(() => (o ? healthRows(o.salons, o.now) : []), [o]);
   const counts = useMemo(() => (o ? viewCounts(o) : null), [o]) ?? ({} as Record<View, number>);
   const needle = find.trim().toLowerCase();
-  const shown = rows.filter((r) => o && inView(view, r, o.now) && (!needle || `${r.s.salon_name} ${r.s.owner_name ?? ""}`.toLowerCase().includes(needle)));
+  const need = useMemo(() => (o ? needIds(o) : new Set<string>()), [o]);
+  const shown = rows.filter((r) => o && inView(view, r, o.now, need) && (!needle || `${r.s.salon_name} ${r.s.owner_name ?? ""}`.toLowerCase().includes(needle)));
   const tot = tableTotals(shown);
   const selIdx = shown.findIndex((r) => r.s.salon_id === sel);
   const selRow = rows.find((r) => r.s.salon_id === sel) ?? null;

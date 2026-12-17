@@ -59,6 +59,14 @@ describe("views + totals", () => {
     expect(c.paying).toBe(2);
     expect(c.pilot).toBe(2);
   });
+  it("needs you = only salons with a to-do today or a red check", () => {
+    const ids = new Set(today(o).open.map((t) => t.salon_id));
+    const quiet = { ...o, salons: o.salons.map((s) => ({ ...s })), handled: [] };
+    expect(viewCounts(o).needs).toBeGreaterThanOrEqual(ids.size);
+    // A watch-only salon with nothing to do today stays out.
+    const watchOnly = viewRows(quiet, "all").filter((r) => r.tone !== "bad" && !ids.has(r.s.salon_id));
+    for (const r of watchOnly) expect(viewRows(quiet, "needs").some((x) => x.s.salon_id === r.s.salon_id)).toBe(false);
+  });
   it("totals row adds people and money", () => {
     const t = tableTotals(viewRows(o, "all"));
     expect(t).toMatchObject({ salons: 6, people: 42, paying: 1, cents: 4900 });
