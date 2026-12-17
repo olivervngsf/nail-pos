@@ -1,4 +1,4 @@
-# Marketing: PolishOS Founding Salon
+# Marketing: PolishOS first salons
 
 Inputs: `panel/results.md` (offer re-test), `competitors.md`, `offer.md`, `pricing.md`, `numbers.json`.
 
@@ -19,11 +19,11 @@ Three versions:
 | ❌ Trade shows | too costly now | | after 10 salons |
 | ❌ Agency-style marketing | not our game | | never |
 
-## 3. 30-day campaign (launch = first Founding Salon live; target Jan 12 2027 Mon)
+## 3. 30-day campaign (launch = first salon live; target Jan 12 2027 Mon)
 | Date | Channel | What |
 |---|---|---|
 | Dec 29 | Elang list | Write 30 owner names (family, friends, old coworkers); mark contract end dates |
-| Dec 30 | Zalo | Create "PolishOS Founding Salons" group |
+| Dec 30 | Zalo | Create "PolishOS salon owners" group |
 | Jan 2 | FB groups | Post: "We are Vietnamese salon people building a POS. Looking for 10 salons. Free fee check." (no claims) |
 | Jan 5 | Elang calls | 10 calls/day; offer the free fee check (no sign-up needed) |
 | Jan 7 | Video 1 | 30-s: tech checks own pay by PIN |
@@ -49,7 +49,7 @@ Nothing new to say → behind the scenes: Oliver building, Elang's salon-family 
 7. "Your data is yours. Export everything any time, in writing." (company closes)
 8. "Made by a salon family. Answers in Vietnamese on Zalo." (who are you)
 9. "No contract. No lease. You own the reader." (lock-in)
-10. "10 Founding Salons. $39 for 12 months." (real scarcity)
+10. "One price. Every salon. No contract." (no surprise price jumps)
 
 ## 5. Budget + numbers
 - Budget first 90 days: **~$1,000** (flyers $150, boosting $300, travel $550) — same as CFO launch line.

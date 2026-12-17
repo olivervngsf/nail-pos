@@ -1,5 +1,7 @@
 # Pricing: PolishOS
 
+> **Dec 17 2026 (Oliver): the free 30-day pilot is dropped too.** A salon pays from day 1 (Billing starts the plan at once). Lines below that say "free 30-day pilot" or "first 30 days free" are the old plan.
+
 All prices in one place: `docs/costs.md` (page https://claude.ai/artifact/MqrEjYoRYhdmaCTCZK1osU); 4-tier plan + $100k goal = its § 1b (Nov 24). Running Costs doc: https://claude.ai/artifact/UioTSft9RRanZRPN9j7qom
 
 ## 1. The price: keep **$49/month per salon**
@@ -15,8 +17,8 @@ All prices in one place: `docs/costs.md` (page https://claude.ai/artifact/MqrEjY
 | Salon Plus (test) | $99–149/mo | 11–20 techs / 2 locations | 2-location view, priority Vietnamese phone line, included promo texts |
 - Big-salon buyers gave the highest "too expensive" answers ($160–300). Room for Plus; test it with real owners first.
 
-## 3. Opening offer (real end date)
-- **Founding Salon**: first 10 salons lock **$39/mo for 12 months** (then $49). Real limit: Elang can set up ~3 salons a month in person. Ends when 10 are signed or **Mar 31 2027**, whichever is first.
+## 3. Opening offer
+- **One price for every salon: $49/mo.** No founding or early-bird discount (dropped Dec 12). Real limit on pace: Elang can set up ~3 salons a month in person.
 - No "was $X" prices. $49 is the real price.
 
 ## 4. What to test with real buyers

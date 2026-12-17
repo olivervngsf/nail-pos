@@ -1,4 +1,6 @@
-# Launch: PolishOS Founding Salons
+# Launch: PolishOS first salons
+
+> **Dec 17 2026 (Oliver): the free 30-day pilot is dropped too.** A salon pays from day 1 (Billing starts the plan at once). Lines below that say "free 30-day pilot" or "first 30 days free" are the old plan.
 
 Today: Nov 20 2026 (Fri). Owners: **O** = Oliver, **E** = Elang, **L** = Laura.
 
@@ -18,7 +20,7 @@ Today: Nov 20 2026 (Fri). Owners: **O** = Oliver, **E** = Elang, **L** = Laura.
 | Dec 7 | ★ LLC/EIN; Twilio → business | O | Dec 11 |
 | Dec 14 | ★ Stripe live + webhooks button (§5); order 3 loaner S710 | O | Dec 18 |
 | Dec 14 | Lawyer reads terms/privacy/texts (§7) | E | Dec 31 |
-| Dec 14 | **Decide final price** (pricing.md: $49, Founding $39 ×12) — tell Claude before any owner opens Billing | O+E | Dec 16 |
+| Dec 14 | **Decide final price** (pricing.md: one price $49 for every salon; decided Dec 12) — tell Claude before any owner opens Billing | O+E | Dec 16 |
 | Dec 21 | Sentry + alerts (§8); proof-of-consent build (texting 4c) | O | Dec 23 |
 | Dec 21 | **Hide non-core features for pilots** (board: one thing = checkout + pay) | O | Dec 23 |
 | Dec 28 | ★ Soft open: run a full fake day at a friendly salon after hours | O+E | Jan 3 |

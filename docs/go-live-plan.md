@@ -119,7 +119,7 @@ When a step is done: tick it here, write the date, and tick the same check in **
 - [ ] Claude: wire confirm / reminder / receipt texts (texting plan steps 3–6) once the campaign is approved.
 
 ## 7. Decisions + legal (Oliver + Elang · before the first paying salon)
-- [ ] **Final price** (Elang + Oliver): proposal = Salon $49/mo (or $39/mo yearly) after a free 30-day pilot; Salon Plus later. Tell Claude before any owner opens Billing on live.
+- [ ] **Final price** (Elang + Oliver): proposal = Salon $49/mo (or $39/mo yearly), billed from day 1 (free 30-day pilot dropped Dec 17); Salon Plus later. Tell Claude before any owner opens Billing on live.
 - [ ] Lawyer reads `/legal/terms`, `/legal/privacy`, `/legal/texts` (text in `src/lib/legal.ts`) and the texting consent wording.
 - [ ] Pilot salons (Elang): pick 2–3; ask how they pay techs today and whether they have booth renters.
 

@@ -2772,7 +2772,7 @@
       "expires": "Expires {d}",
       "change": "Change",
       "invoices": "Invoices",
-      "noInvoices": "No invoices yet. First charge after the free pilot.",
+      "noInvoices": "No invoices yet.",
       "date": "Date",
       "amount": "Amount",
       "paid": "Paid",
@@ -2784,8 +2784,7 @@
       "opening": "Opening Stripe…",
       "saving": "Saving…",
       "choose": "Choose {plan}",
-      "startTrial": "Start 30-day free pilot",
-      "pickFirst": "Pick a plan. First 30 days are free; your card is charged only after the pilot. Cancel anytime.",
+      "pickFirst": "Pick a plan. Your card is charged when the plan starts. No contract, cancel anytime.",
       "pickAgain": "Your plan has ended. Pick a plan to keep using PolishOS.",
       "pastDueNote": "Your last payment didn't go through. Update your card to keep your plan.",
       "updateCard": "Update card",
@@ -4180,7 +4179,7 @@
       "title": "Start your salon",
       "name": "Your name",
       "email": "Email (for receipts and backups)",
-      "pilot": "Free 30-day pilot. One flat monthly price after that.",
+      "pilot": "One flat monthly price. No contract.",
       "have": "Already have an account? Sign in"
     },
     "need": {

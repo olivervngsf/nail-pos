@@ -2772,7 +2772,7 @@
       "expires": "Hết hạn {d}",
       "change": "Đổi",
       "invoices": "Hóa đơn",
-      "noInvoices": "Chưa có hóa đơn. Tính tiền lần đầu sau dùng thử.",
+      "noInvoices": "Chưa có hóa đơn.",
       "date": "Ngày",
       "amount": "Số tiền",
       "paid": "Đã trả",
@@ -2784,8 +2784,7 @@
       "opening": "Đang mở Stripe…",
       "saving": "Đang lưu…",
       "choose": "Chọn {plan}",
-      "startTrial": "Dùng thử miễn phí 30 ngày",
-      "pickFirst": "Chọn một gói. 30 ngày đầu miễn phí; chỉ tính tiền thẻ sau thời gian dùng thử. Hủy bất cứ lúc nào.",
+      "pickFirst": "Chọn một gói. Thẻ được tính tiền khi gói bắt đầu. Không hợp đồng, hủy bất cứ lúc nào.",
       "pickAgain": "Gói đã kết thúc. Chọn gói để tiếp tục dùng PolishOS.",
       "pastDueNote": "Lần thanh toán gần nhất không thành công. Cập nhật thẻ để giữ gói.",
       "updateCard": "Cập nhật thẻ",
@@ -4180,7 +4179,7 @@
       "title": "Mở tiệm của bạn",
       "name": "Tên của bạn",
       "email": "Email (nhận biên lai và bản sao lưu)",
-      "pilot": "Dùng thử miễn phí 30 ngày. Sau đó một giá cố định mỗi tháng.",
+      "pilot": "Một giá cố định mỗi tháng. Không hợp đồng.",
       "have": "Đã có tài khoản? Đăng nhập"
     },
     "need": {

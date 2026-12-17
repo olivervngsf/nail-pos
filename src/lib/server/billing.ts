@@ -9,7 +9,6 @@ export type Cycle = "monthly" | "yearly";
 export const LOOKUP: Record<Cycle, string> = { monthly: "polishos_salon_monthly", yearly: "polishos_salon_yearly" };
 const AMOUNT: Record<Cycle, number> = { monthly: 4900, yearly: 46800 }; // cents per interval (yearly = $39 × 12)
 const INTERVAL: Record<Cycle, "month" | "year"> = { monthly: "month", yearly: "year" };
-export const TRIAL_DAYS = 30;
 
 export type BillingView = {
   on: true; test: boolean;

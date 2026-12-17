@@ -1,5 +1,5 @@
 {
-  "business": "PolishOS (1 unit = 1 paying salon for 1 month; 'per day' fields = paying salons, days_per_month = 1). Price $45 = blended year 1: first 10 Founding Salons at $39, rest at $49.",
+  "business": "PolishOS (1 unit = 1 paying salon for 1 month; 'per day' fields = paying salons, days_per_month = 1). Price $45 = blended year 1 from the Nov 20 run (old $39 founding price). Since Dec 12 it is ONE price, $49: year 1 = -$4,149 (re-run /founder-cfo to refresh).",
   "unit": "salon-month",
   "price": 45.0,
   "variable": [
