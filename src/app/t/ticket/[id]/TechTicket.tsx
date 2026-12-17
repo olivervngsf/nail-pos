@@ -344,6 +344,17 @@ export default function TechTicket({ id }: { id: string }) {
           </span>}
         </div>}
 
+        {/* Her money first (Oliver, Dec 17): the tip big on top, then her own services; other techs fold away below. */}
+        {!open && tk.my_tip && <div className={`tk-tipcard${tip > 0 ? "" : " none"}`} data-testid="my-tip">
+          <span className="tk-tipcard-l">{t("yourTip")}</span>
+          <span className="tk-tipcard-v num" data-testid="my-tip-amt">{tip > 0 ? $(tip) : "$0.00"}</span>
+          <span className="cap">{tip > 0 ? [
+            Number(tk.my_tip.cash_cents) > 0 && t("tipCash", { amount: $(Number(tk.my_tip.cash_cents)) }),
+            Number(tk.my_tip.card_cents) > 0 && t("tipCard", { amount: $(Number(tk.my_tip.card_cents)) }),
+            Number(tk.my_tip.fee_cents) > 0 && t("tipFee", { amount: $(Number(tk.my_tip.fee_cents)) }),
+          ].filter(Boolean).join(" · ") : t("noTip")}</span>
+        </div>}
+
         <ListCard title={t("yours")} data-testid="my-lines">
           {groups.length ? groups.map((g) => (
             <ListRow key={g.key} data-testid="my-line"
@@ -354,19 +365,10 @@ export default function TechTicket({ id }: { id: string }) {
           )) : <ListRow title={<span className="cap">{t("noneYet")}</span>} />}
         </ListCard>
 
-        {others.length > 0 && <ListCard title={t("others")}>
-          {others.map((l) => <ListRow key={l.id} title={l.name} meta={l.staff ?? t("noTech")} value={$(Number(l.cents))} />)}
-        </ListCard>}
-
-        {!open && tk.my_tip && <ListCard data-testid="my-tip">
-          {tip > 0
-            ? <ListRow kind="hero" title={t("yourTip")} value={$(tip)} meta={[
-                Number(tk.my_tip.cash_cents) > 0 && t("tipCash", { amount: $(Number(tk.my_tip.cash_cents)) }),
-                Number(tk.my_tip.card_cents) > 0 && t("tipCard", { amount: $(Number(tk.my_tip.card_cents)) }),
-                Number(tk.my_tip.fee_cents) > 0 && t("tipFee", { amount: $(Number(tk.my_tip.fee_cents)) }),
-              ].filter(Boolean).join(" · ")} />
-            : <ListRow title={t("yourTip")} meta={t("noTip")} />}
-        </ListCard>}
+        {others.length > 0 && <details className="tk-others" data-testid="other-lines">
+          <summary><span className="g">{t("others")}</span><span className="cap">{[...new Set(others.map((l) => l.staff ?? t("noTech")))].join(", ")} · {$(others.reduce((x, l) => x + Number(l.cents), 0))}</span></summary>
+          <div className="tk-others-list">{others.map((l) => <div key={l.id} className="tk-other"><span className="g">{l.name}<span className="cap">{l.staff ?? t("noTech")}</span></span><span className="num">{$(Number(l.cents))}</span></div>)}</div>
+        </details>}
 
         {canEdit && <>
           <h3 className="tk-h">{t("addH")}</h3>
