@@ -173,3 +173,27 @@ test("admin: salon page", async ({ page }) => {
   await expect(page.getByTestId("tab-body-texting")).toContainText("Texting");
   expect(errors).toEqual([]);
 });
+
+test("admin: support access in the side panel + salon page", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/admin/salons");
+  // Sample: Happy Nails' owner turned support on; Cosmo's did not.
+  await page.getByTestId("salon-row").filter({ hasText: "Happy Nails" }).click();
+  const card = page.getByTestId("support-card");
+  await expect(card).toHaveAttribute("data-on", "1");
+  await expect(page.getByTestId("support-state")).toContainText(/On · \d+h/);
+  await expect(page.getByTestId("support-open")).toBeVisible();
+  await page.getByTestId("open-full").click();
+  await expect(page.getByTestId("fact-support")).toContainText("On");
+  await page.getByTestId("support-end").click();
+  await expect(page.getByTestId("support-card")).toHaveAttribute("data-on", "0");
+  await expect(page.getByTestId("fact-support")).toContainText("Off");
+  await expect(page.getByTestId("support-ask")).toContainText("Ask Minh");
+
+  await page.goto("/admin/salons");
+  await page.getByTestId("salon-row").filter({ hasText: "Cosmo Nails" }).click();
+  await expect(page.getByTestId("support-card")).toHaveAttribute("data-on", "0");
+  await expect(page.getByTestId("support-ask")).toHaveAttribute("href", /^sms:/);
+  expect(errors).toEqual([]);
+});

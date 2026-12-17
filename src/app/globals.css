@@ -3824,3 +3824,14 @@ span.ap-todo-t { cursor: default; }
   .ad-money .ad-mtile:first-child { grid-column: 1 / -1; }
 }
 @media (pointer: coarse) { .ad-kbd { display: none; } }
+
+/* Founder Admin · support access card (side panel + salon page, Dec 17) */
+.ap-sup { display: flex; flex-direction: column; gap: 8px; }
+.cpx .ap-sup { margin: 16px 24px 4px; padding: 12px 14px; border-radius: 12px; background: var(--fill); }
+.cpx .ap-sup[data-on="1"] { background: var(--jade-soft); }
+.ap-sup-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ap-sup-t { font-weight: 600; }
+.ap-sup-s { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.ap-sup-why { margin: 0; }
+.ap-sup-acts { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+.ap-sup > .btn.sm { align-self: flex-start; }

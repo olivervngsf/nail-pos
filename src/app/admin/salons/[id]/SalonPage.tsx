@@ -18,6 +18,7 @@ import { deviceState } from "@/lib/devices";
 import { AdminShell, useAdmin, type Admin } from "../../shell";
 import { CheckIn, TAB_OF } from "../SalonsPage";
 import SetupTab from "./SetupTab";
+import { SupportCard, timeLeft, useSupportOn } from "../../SupportCard";
 
 const $0 = (c: number) => formatCents(Math.round(c / 100) * 100).replace(/\.00$/, "");
 const stamp = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -101,7 +102,7 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
           <div><span className="cap">This week</span><b>{USE[usageOf(s)]}</b><span className="cap">vs their usual week</span></div>
           <div><span className="cap">Setup</span><b>{isLive(s) ? "Done" : setupLabel(s.setup_step)}</b><span className="cap">{s.owner_joined ? "Owner joined" : "Owner not joined"}</span></div>
           <div><span className="cap">Texting</span><b><StatusIcon tone={row.cells.texting.tone} size={14} />{TEXTING[texting][0]}</b><span className="cap">{row.cells.texting.tip}</span></div>
-          <div><span className="cap">Support access</span><b>Off</b><span className="cap">Owner turns it on</span></div>
+          <SupportFact admin={admin} salonId={s.salon_id} />
         </div>
       </section>
 
@@ -131,7 +132,7 @@ function Salon({ admin, s }: { admin: Admin; s: SalonFacts }) {
           </div>
           <div className="sp-col">
             <Alerts open={open} admin={admin} s={s} reload={detail.load} />
-            <Support s={s} />
+            <div className="card pad"><SupportCard admin={admin} salon={s} /></div>
             <CallNote admin={admin} salonId={s.salon_id} onSaved={(text) => {
               if (admin.gate === "demo") detail.setD((x) => x && { ...x, activity: [{ at: new Date().toISOString(), action: "admin.note", who: o.me, note: text }, ...x.activity] });
               else void detail.load();
@@ -245,19 +246,6 @@ function Alerts({ open, admin, s, reload }: { open: ReturnType<typeof alertsFor>
           <div><Button size="sm" onClick={() => void admin.handle(s.salon_id, a.kind).then(reload)}>Handled</Button></div>
         </div>
       ))}
-    </div>
-  );
-}
-
-function Support({ s }: { s: SalonFacts }) {
-  const first = s.owner_name?.split(" ")[0] ?? "owner";
-  return (
-    <div className="card pad" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div className="h2">Support access</div><span className="ad-pill">Off</span></div>
-      <p className="cap" style={{ margin: 0 }}>We see health only. Client names + phones, each tech’s pay and notes stay hidden unless the owner turns on 24h access (logged).</p>
-      {s.owner_joined && s.owner_phone
-        ? <a className="btn" data-testid="ask-support" href={`sms:${s.owner_phone}?&body=${encodeURIComponent(`Hi ${first}, this is PolishOS support. To let us look at your screens for 24h, open Settings → Support and tap Turn on. You can end it any time.`)}`}>Ask {first} for 24h access</a>
-        : <p className="cap" style={{ margin: 0 }}>The owner has not joined yet.</p>}
     </div>
   );
 }
@@ -399,4 +387,11 @@ function CallNote({ admin, salonId, onSaved }: { admin: Admin; salonId: string; 
       <p className="cap" style={{ margin: 0 }}>Only Oliver and Elang see notes. Saved in this salon’s activity.</p>
     </div>
   );
+}
+
+function SupportFact({ admin, salonId }: { admin: Admin; salonId: string }) {
+  const on = useSupportOn(admin).list.find((x) => x.salon_id === salonId);
+  return <div data-testid="fact-support"><span className="cap">Support access</span>
+    <b><StatusIcon tone={on ? "good" : "none"} size={14} />{on ? "On" : "Off"}</b>
+    <span className="cap">{on ? timeLeft(on.until) : "Owner turns it on"}</span></div>;
 }

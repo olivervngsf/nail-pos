@@ -14,6 +14,7 @@ import { sampleSalon, type SalonDetail } from "@/lib/admin/salon";
 import { ActivityLog, useCached } from "./[id]/SalonPage";
 import type { Admin } from "../shell";
 import { TAB_OF } from "./SalonsPage";
+import { SupportCard } from "../SupportCard";
 
 const Chev = ({ d }: { d: "l" | "r" }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -68,6 +69,7 @@ export function SalonPanel({ admin, r, next, onClose, onPrev, onNext, onCheckin 
             {s.checkin_note && <span className="cap" style={{ display: "block" }}>“{s.checkin_note}”</span>}</dd></div>
           <div><dt>Next step</dt><dd>{next.text}{next.due && <span className="cap"> · {next.due}</span>}</dd></div>
         </dl>
+        <SupportCard admin={admin} salon={s} />
         <div className="cpx-tabs">
           <Segmented label="Panel tabs" value={tab} onChange={setTab} options={[{ value: "checks", label: "Checks" }, { value: "timeline", label: "Timeline" }]} />
         </div>
