@@ -1,0 +1,79 @@
+# Load test on the TEST database only (nail-pos-test). Needs the 50 fake salons from loadtest/seed_50_salons.sql.
+# Start: Actions → "Load test (test database)" → Run workflow, or change loadtest/go.txt on a branch.
+# 10 runners × 5 salons each (sign-ins are limited per network address, so the salons are spread out).
+# Result: the "report" job's summary + a notice on the run + artifact loadtest-report.
+name: Load test (test database)
+on:
+  workflow_dispatch:
+    inputs:
+      runners: { description: "Runners (5 salons each, 10 = 50 salons)", default: "10" }
+      busy: { description: "Busy phase: seconds between visits per salon", default: "30" }
+      name: { description: "Run name for the Speed dashboard (e.g. Run 2 · after fixes)", default: "" }
+  push:
+    paths: ["loadtest/go.txt"]
+permissions:
+  contents: read
+concurrency: { group: loadtest, cancel-in-progress: false }
+env:
+  SB_URL: https://eoamccaeovuahveytbnr.supabase.co   # TEST project. Never point this at live (ezztedoibviyaapcdvhy).
+  SB_KEY: sb_publishable_CaEtRuvpvljJlV9KfShj5g_yZDHRcQ6
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { list: "${{ steps.m.outputs.list }}" }
+    steps:
+      - id: m
+        run: |
+          n="${{ github.event.inputs.runners || '10' }}"
+          echo "list=$(seq 0 $((n-1)) | jq -cs .)" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { r: "${{ fromJson(needs.plan.outputs.list) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Run 5 salons
+        env:
+          R: ${{ matrix.r }}
+          WRITE_BUSY: ${{ github.event.inputs.busy || '30' }}
+          OUT: result-${{ matrix.r }}.json
+        run: SALON_FROM=$((R * 5 + 1)) SALON_TO=$((R * 5 + 5)) node loadtest/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "result-${{ matrix.r }}", path: "result-${{ matrix.r }}.json", retention-days: 30 }
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "result-*", merge-multiple: true }
+      - name: Report
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_NAME: ${{ inputs.name }}
+        run: |
+          node loadtest/summary.mjs result-*.json > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          cat report.md
+          echo "::notice title=loadtest-report::$(sed -e 's/%/%25/g' report.md | sed -e ':a;N;$!ba;s/\n/%0A/g')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loadtest-report
+          path: |
+            report.md
+            loadtest-summary.json
+          retention-days: 90
+      # Save the run in Founder Admin → Speed → Load tests (needs repo secret CRON_SECRET, same value as Vercel's).
+      - name: Save to the Speed dashboard
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SPEED_URL: ${{ vars.SPEED_REPORT_URL || 'https://polishosapp.com/api/admin/speed-runs' }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ ! -f speed-run.json ]; then echo "Skipped: no CRON_SECRET or no result"; exit 0; fi
+          curl -sS -f -X POST "$SPEED_URL" -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" --data @speed-run.json || echo "::warning::Could not save to the Speed dashboard"

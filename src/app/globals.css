@@ -3654,6 +3654,63 @@ html[data-tabnav] .tk-phone .pbody :is(.stagger, .group, .cl-rows, .t-tiles, .g:
 .wl-log .wl-log-t { font-size: 15px; line-height: var(--lh); overflow-wrap: anywhere; }
 .wl-log .cap { margin: 0; }
 
+/* Founder Admin → Speed (Dec 17): Live + Load tests dashboards (src/app/admin/speed/SpeedPage.tsx). Kit tokens only. */
+.spd-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.spd { display: flex; flex-direction: column; gap: 16px; }
+.spd > .cap { margin: 0; }
+.spd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.spd-k { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.spd-k b { font-size: 30px; line-height: 1.15; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.spd-k .cap { margin: 0; }
+.spd-st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.spd-panel { display: flex; flex-direction: column; gap: 8px; padding: 18px; min-width: 0; }
+.spd-panel .cap, .spd-panel h2 { margin: 0; }
+.spd-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.spd-db { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.spd-db li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--r-md, 10px); background: var(--fill); }
+.spd-db b { font-size: 20px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.spd-link { font-size: 13px; color: var(--ink); white-space: nowrap; }
+.spd-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.spd-legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; background: var(--ink); }
+.spd-legend .l95::before { background: var(--live); }
+.spd-legend .l99::before { background: var(--red); }
+.spd-legend .lgoal::before { background: none; border-top: 2px dashed var(--orange); height: 0; }
+.spd-chart { display: block; width: 100%; height: 240px; }
+.spd-chart text { font-size: 11px; fill: var(--muted); }
+.spd-chart .g { stroke: var(--line); }
+.spd-chart .goal { stroke: var(--orange); stroke-dasharray: 5 4; stroke-width: 1.5; }
+.spd-chart polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.spd-chart .p50 { stroke: var(--ink); }
+.spd-chart .p95 { stroke: var(--live); }
+.spd-chart .p99 { stroke: var(--red); }
+.spd-two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .spd-two { grid-template-columns: 1fr; } }
+.spd-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.spd-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.spd-t th, .spd-t td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.spd-t th { font-weight: var(--fw-medium); color: var(--muted); font-size: 13px; }
+.spd-t td { font-variant-numeric: tabular-nums; }
+.spd-sub { font-size: 14px; font-weight: var(--fw-semibold); margin: 12px 0 0; }
+.spd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.spd-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; }
+.spd-list li .spd-st { font-size: 0; gap: 0; }
+.spd-list li div { display: flex; flex-direction: column; }
+.spd-big { font-size: 56px; line-height: 1; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.spd-runs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.spd-runs li { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr) 48px; gap: 10px; align-items: center; font-size: 14px; }
+.spd-runs li > span:first-child { display: flex; flex-direction: column; }
+.spd-runs b { text-align: right; }
+.spd-track { position: relative; height: 22px; border-radius: 6px; background: var(--fill); }
+.spd-track i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--red); }
+.spd-track i.ok { background: var(--live); }
+.spd-track em { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--live); }
+@media (max-width: 600px) {
+  .spd-t thead { display: none; }
+  .spd-t tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .spd-t td { border: 0; padding: 0; }
+  .spd-t td:first-child { grid-column: 1 / -1; font-weight: var(--fw-semibold); }
+}
+
 /* Tech ticket · her money first (Dec 17, Oliver: "what's mine more than others"):
    tip big on top, her services next, paid line quiet, other techs folded into one grey line. */
 .tk-phone .tk-paid { background: none; padding: 4px 0; margin-top: 12px; gap: 10px; }

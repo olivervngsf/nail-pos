@@ -8,6 +8,7 @@ import { getTicket, isLive, onTicketsChange } from "@/lib/checkout/store";
 import { sameServices, servicesWithTicket } from "./apptTicket";
 import { DEMO_DESK } from "@/lib/desk";
 import { at, dayKey } from "./grid";
+import { sinceFor } from "./pullSince";
 
 export type ApptStatus = "booked" | "confirmed" | "arrived" | "done" | "no_show" | "canceled" | "walked_out" | "blocked";
 /** A break / blocked time on a tech's column (no client). Counts as busy everywhere, never as a booking. */
@@ -86,10 +87,18 @@ export function useAppts(salonId: string, from: string, to: string) {
   return list;
 }
 
-/** Server copy merged in (other desks, booking page). This device's unsent edits win. */
+const cursors = new Map<string, { at: string; full: number }>();
+
+/** Server copy merged in (other desks, booking page). This device's unsent edits win.
+ *  After the first full read it asks only for bookings that changed (`appt_changes`), plus the ids still in range. */
 export async function pullAppts(salonId: string, from: string, to: string) {
   if (!isLive()) return;
-  merge(salonId, from, to, await rpc<Appt[]>("appt_list", { p_salon: salonId, p_from: from, p_to: to }));
+  const key = `${salonId}|${from}|${to}`;
+  const now = Date.now();
+  const since = sinceFor(cursors.get(key), now);
+  const r = await rpc<{ at: string; rows: Appt[]; ids: string[] }>("appt_changes", { p_salon: salonId, p_from: from, p_to: to, p_since: since });
+  merge(salonId, from, to, r.rows, undefined, r.ids);
+  cursors.set(key, { at: r.at, full: since ? cursors.get(key)!.full : now });
 }
 
 /** Tech's phone: only my own bookings (no client phone numbers), via `my_appts`. */
@@ -98,9 +107,9 @@ export async function pullMyAppts(salonId: string, from: string, to: string, sta
   merge(salonId, from, to, await rpc<Appt[]>("my_appts", { p_salon: salonId, p_from: from, p_to: to }), staffId);
 }
 
-function merge(salonId: string, from: string, to: string, rows: Appt[], onlyStaff?: string) {
+function merge(salonId: string, from: string, to: string, rows: Appt[], onlyStaff?: string, ids?: string[]) {
   const c = load();
-  const seen = new Set<string>();
+  const seen = new Set<string>(ids ?? []);
   for (const r of rows) {
     seen.add(r.id);
     const mine = c[r.id];
