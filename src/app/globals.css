@@ -3837,3 +3837,13 @@ span.ap-todo-t { cursor: default; }
 .ap-sup-why { margin: 0; }
 .ap-sup-acts { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
 .ap-sup > .btn.sm { align-self: flex-start; }
+
+/* Founder Admin · shared parts (AdminParts.tsx, Dec 17): status word + list heads + foot note */
+.ad-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.ad-lh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+.ad-lh > .cap { font-weight: 400; }
+.ad-lh > .btn, .ad-lh > .ad-lh-r { margin-left: auto; }
+.ad-lh-r { display: inline-flex; align-items: center; gap: 12px; }
+.ad-mline { display: block; }
+.ad-foot { margin: 8px 4px 0; }
+.ad-tiles .ad-mtile { background: var(--paper); }

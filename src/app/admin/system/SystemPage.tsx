@@ -8,11 +8,14 @@ import { rpc } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { income } from "@/lib/admin/health";
 import { STATUS_LABEL, checks, sampleSystem, sortChecks, summary, totalCents, type Check, type CheckStatus, type Cost, type SystemFacts } from "@/lib/admin/system";
-import { Button, Chip, Drawer, Field, Skeleton } from "@/components/kit";
+import { Button, Chip, Drawer, Field, ListCard, ListRow, Skeleton } from "@/components/kit";
+import type { Tone } from "@/lib/admin/signals";
+import { AdminTile, StatusWord } from "../AdminParts";
 import { AdminShell, useAdmin } from "../shell";
 
 const CACHE = "nailpos.admin.system";
-const PILL: Record<CheckStatus, string> = { ok: "good", warn: "warn", bad: "bad", not_set: "" };
+const TONE: Record<CheckStatus, Tone> = { ok: "good", warn: "watch", bad: "bad", not_set: "none" };
+const SUM_TONE: Record<string, Tone> = { good: "good", warn: "watch", bad: "bad" };
 const $ = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
@@ -64,7 +67,7 @@ export default function SystemPage() {
 
   return (
     <AdminShell tab="system" admin={admin} title="System"
-      actions={f && <span className={`ad-pill ${sum.level}`} data-testid="system-summary">{sum.text}</span>}>
+      actions={f && <StatusWord tone={SUM_TONE[sum.level] ?? "none"} testId="system-summary">{sum.text}</StatusWord>}>
       {!f ? <Skeleton lines={4} /> : (
         <>
           <section className="ad-tiles" aria-label="System at a glance">
@@ -73,43 +76,30 @@ export default function SystemPage() {
               { label: "Payments matched · 7 days", value: f.stripe.payWeek ? `${f.stripe.payMatched}/${f.stripe.payWeek}` : "—", sub: f.stripe.payWeek > f.stripe.payMatched ? `${f.stripe.payWeek - f.stripe.payMatched} without a ticket: check` : "Every card payment has its ticket" },
               { label: "2-step login · admins", value: `${twoStep}/${f.admins.length}`, sub: f.admins.map((a) => `${a.name} ${a.twoStep ? "✓" : "✗"}`).join(" · ") || "No admins" },
               { label: `Our costs · ${monthName}`, value: $(spend), sub: `vs ${$(inc)} income${spend > inc ? ` · ${$(spend - inc)} short` : ""}` },
-            ].map((k) => (
-              <div key={k.label} className="card pad" data-testid={`tile-${k.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}`}>
-                <div className="eyebrow">{k.label}</div>
-                <div className="num" style={{ fontSize: 28, lineHeight: "34px", fontWeight: 700, letterSpacing: "-0.03em", marginTop: 4 }}>{k.value}</div>
-                <div className="cap">{k.sub}</div>
-              </div>
-            ))}
+            ].map((k) => <AdminTile key={k.label} label={k.label} value={k.value} sub={k.sub} testId={`tile-${k.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}`} />)}
           </section>
 
           <StripeHooks live={admin.gate === "live"} say={admin.say} />
 
           <div className="ad-split">
             <section className="ad-wide-col" aria-label="Running smooth checks">
-              <div className="group" data-testid="system-checks">
-                <div className="row s" style={{ fontWeight: 600 }}>Running smooth checks<span className="cap" style={{ marginLeft: "auto", fontWeight: 400 }}>Tap one to tick it</span></div>
+              <ListCard look="card" data-testid="system-checks" title={<span className="ad-lh">Running smooth checks<span className="cap">Tap one to tick it</span></span>}>
                 {list.map((c) => (
-                  <button key={c.key} type="button" className="opt" disabled={c.auto} onClick={() => setEdit(c)} data-testid={`check-${c.key}`}
-                    style={{ cursor: c.auto ? "default" : "pointer", alignItems: "flex-start", padding: "10px 16px" }}>
-                    <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                      <b style={{ fontWeight: 600 }}>{c.title}{c.auto && <span className="cap" style={{ fontWeight: 400 }}> · live</span>}</b>
-                      <span className="cap">{c.note || c.how}</span>
-                      {c.at && !c.auto && <span className="cap">Checked {when(c.at)}{c.by ? ` by ${c.by}` : ""}</span>}
-                    </span>
-                    <span className={`ad-pill ${PILL[c.status]}`}>{STATUS_LABEL[c.status]}</span>
-                  </button>
+                  <ListRow key={c.key} data-testid={`check-${c.key}`} onClick={c.auto ? undefined : () => setEdit(c)}
+                    title={<>{c.title}{c.auto && <span className="cap"> · live</span>}</>}
+                    meta={<>{c.note || c.how}{c.at && !c.auto && <span className="ad-mline">Checked {when(c.at)}{c.by ? ` by ${c.by}` : ""}</span>}</>}
+                    trail={<StatusWord tone={TONE[c.status]}>{STATUS_LABEL[c.status]}</StatusWord>} />
                 ))}
-              </div>
+              </ListCard>
             </section>
 
             <section className="ad-side" aria-label="Our costs">
-              <div className="group" data-testid="system-costs">
-                <div className="row s" style={{ fontWeight: 600 }}>Our costs · {monthName}<button type="button" className="btn sm ghost" style={{ marginLeft: "auto" }} onClick={() => setCosts(true)}>Edit</button></div>
-                {f.costs.map((c) => <div key={c.name} className="row s"><span className="g">{c.name}</span><b className="num">{$(c.cents)}</b></div>)}
-                {!f.costs.length && <div className="row s"><span className="cap">No costs typed in for {monthName} yet.</span></div>}
-                <div className="row s"><span className="g" style={{ fontWeight: 600 }}>Total</span><b className="num">{$(spend)}</b></div>
-                <div className="row s"><span className="cap">Stripe $0: salons pay their own card fees. Full list: Running costs doc.</span></div>
-              </div>
+              <ListCard look="card" data-testid="system-costs" title={<span className="ad-lh">Our costs · {monthName}<Button size="sm" onClick={() => setCosts(true)}>Edit</Button></span>}>
+                {f.costs.map((c) => <ListRow key={c.name} title={c.name} value={$(c.cents)} />)}
+                {!f.costs.length && <ListRow title={<span className="cap">No costs typed in for {monthName} yet.</span>} />}
+                <ListRow kind="total" title="Total" value={$(spend)} />
+              </ListCard>
+              <p className="cap ad-foot">Stripe $0: salons pay their own card fees. Full list: Running costs doc.</p>
             </section>
           </div>
         </>
@@ -148,13 +138,13 @@ function CostsDrawer({ f, onClose, onSave }: { f: SystemFacts; onClose: () => vo
   return (
     <Drawer title="Our costs this month" onClose={onClose} footer={<Button block onClick={onClose}>Done</Button>}>
       <p className="cap">What we pay each month (from the bills). Same name = change it; × = remove.</p>
-      <div className="group">
+      <ListCard look="card">
         {f.costs.map((c) => (
-          <div key={c.name} className="row s"><span className="g">{c.name}</span><b className="num">{$(c.cents)}</b>
-            <button type="button" className="btn sm ghost" aria-label={`Remove ${c.name}`} onClick={() => void onSave(c.name, null)}>×</button></div>
+          <ListRow key={c.name} title={c.name} value={$(c.cents)}
+            trail={<Button size="sm" variant="ghost" aria-label={`Remove ${c.name}`} onClick={() => void onSave(c.name, null)}>×</Button>} />
         ))}
-        {!f.costs.length && <div className="row s"><span className="cap">Nothing yet.</span></div>}
-      </div>
+        {!f.costs.length && <ListRow title={<span className="cap">Nothing yet.</span>} />}
+      </ListCard>
       {!!f.lastCosts.length && <Button size="sm" onClick={() => void copyLast()}>Copy last month’s lines</Button>}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 120px", gap: 10 }}>
         <Field id="cost-name" label="What" placeholder="Supabase" value={name} onChange={(e) => setName(e.target.value)} />
@@ -183,24 +173,21 @@ function StripeHooks({ live, say }: { live: boolean; say: (m: string) => void })
   const ok = (h: Hook) => h.on && !h.missing.length && h.secret !== "none";
   const allOk = !!r && r.hooks.every(ok);
   return (
-    <section className="group" aria-label="Stripe webhooks" data-testid="stripe-hooks">
-      <div className="row s" style={{ fontWeight: 600 }}>
-        Stripe webhooks{r && <span className="cap" style={{ fontWeight: 400 }}>&nbsp;· {r.test ? "test mode" : "live mode"}</span>}
-        <span style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }}>
-          {r && <span className={`ad-pill ${allOk ? "good" : "warn"}`}>{allOk ? "All set" : "Needs setup"}</span>}
+    <ListCard look="card" aria-label="Stripe webhooks" data-testid="stripe-hooks"
+      title={<span className="ad-lh">Stripe webhooks{r && <span className="cap">{r.test ? "test mode" : "live mode"}</span>}
+        <span className="ad-lh-r">
+          {r && <StatusWord tone={allOk ? "good" : "watch"}>{allOk ? "All set" : "Needs setup"}</StatusWord>}
           {r && !allOk && <Button size="sm" variant="primary" disabled={busy || !r.realSite} data-testid="hooks-setup"
             onClick={async () => { setBusy(true); await call("setup"); setBusy(false); }}>{busy ? "Setting up…" : "Set up webhooks"}</Button>}
-        </span>
-      </div>
-      {!r && !err && <div className="row s"><span className="cap">Checking Stripe…</span></div>}
+        </span></span>}>
+      {!r && !err && <ListRow title={<span className="cap">Checking Stripe…</span>} />}
       {r?.hooks.map((h) => (
-        <div key={h.kind} className="row s" data-testid={`hook-${h.kind}`}>
-          <span className="g">{HOOK_NAME[h.kind]}<span className="cap">{h.url}{h.events ? ` · ${h.events} events` : ""}{h.missing.length && h.events ? ` · ${h.missing.length} missing` : ""}</span></span>
-          <span className={`ad-pill ${ok(h) ? "good" : "warn"}`}>{!h.events ? "Not made" : !h.on ? "Turned off" : h.secret === "none" ? "Secret unknown" : h.missing.length ? "Missing events" : "On"}</span>
-        </div>
+        <ListRow key={h.kind} data-testid={`hook-${h.kind}`} title={HOOK_NAME[h.kind]}
+          meta={<>{h.url}{h.events ? ` · ${h.events} events` : ""}{h.missing.length && h.events ? ` · ${h.missing.length} missing` : ""}</>}
+          trail={<StatusWord tone={ok(h) ? "good" : "watch"}>{!h.events ? "Not made" : !h.on ? "Turned off" : h.secret === "none" ? "Secret unknown" : h.missing.length ? "Missing events" : "On"}</StatusWord>} />
       ))}
-      {r && !r.realSite && !allOk && <div className="row s"><span className="cap">Open this page on polishosapp.com to set them up (preview links come and go).</span></div>}
-      {err && <div className="row s"><span className="hint err">{err}</span></div>}
-    </section>
+      {r && !r.realSite && !allOk && <ListRow title={<span className="cap">Open this page on polishosapp.com to set them up (preview links come and go).</span>} />}
+      {err && <ListRow title={<span className="hint err">{err}</span>} />}
+    </ListCard>
   );
 }
