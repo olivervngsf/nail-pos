@@ -16,6 +16,8 @@ import { formatCents } from "@/lib/money";
 import { isoDay } from "@/lib/closeday";
 import { TechShell, useTechMe } from "./tech";
 import { fmtMins, laterToday, minsSince, minsUntil } from "@/lib/booking/techday";
+import { latestTickets } from "@/lib/techEarnings";
+import type { PayoutRow } from "@/lib/closeday";
 import { SAY_KEY, canStart, svcCents, svcNames, timeOf, useMyAppts, useMyEarnings, useNow } from "./data";
 import { Details } from "./schedule/TechSchedule";
 import { StartButton } from "./StartButton";
@@ -87,7 +89,6 @@ export default function TechHome() {
   };
 
   const first = me?.name.split(" ")[0] ?? "";
-  const tips = todayEarn ? todayEarn.tips_card_cents + todayEarn.tips_cash_cents : 0;
   return (
     <TechShell title={t("tab_home")} me={me} err={err}>
       {me && <>
@@ -128,17 +129,43 @@ export default function TechHome() {
 
         {next && <LaterToday rows={later.rows} more={later.more} mayBook={mayBook} today={today} onOpen={setOpenId} />}
 
-        {/* My money comes after my schedule (Dec 17): one quiet row, so $0 never takes more room than my day. */}
-        <ListCard className="t-money">
-          <ListRow title={t("todaySoFar")} value={<span data-testid="today-total">{todayEarn ? $(todayEarn.total_cents) : "—"}</span>}
-            meta={todayEarn ? <span className="num">{t("todayLine", { services: $(todayEarn.services_cents), tips: $(tips), card: $(todayEarn.tips_card_cents), cash: $(todayEarn.tips_cash_cents), n: todayEarn.tickets })}</span> : undefined} />
-        </ListCard>
+        {/* My money comes after my schedule (Dec 17). Today's tickets, newest first; the full list lives in Earnings. */}
+        <TodayMoney earn={todayEarn} />
 
         {/* Calendar, Clients and Earnings are tabs below: no tiles repeating them (Dec 14, tech phone plan R6). */}
       </>}
       {openAppt && <Details a={openAppt} me={me} from="home" onClose={() => setOpenId(null)} />}
       {toast && <Toast onDone={() => setToast("")}>{toast}</Toast>}
     </TechShell>
+  );
+}
+
+/** Today so far (Dec 17, Oliver): total big on the right, one short line (my pay + tips = the total), my last 3 tickets
+ * (tap = the paid ticket), then one button to Earnings for the rest + card/cash detail. $0 day = one quiet line. */
+function TodayMoney({ earn }: { earn: PayoutRow | null | undefined }) {
+  const t = useTranslations("tech");
+  // The line must add up to the big number (one truth): my pay + tips after any card fee = total.
+  const tips = earn ? earn.total_cents - earn.pay_cents : 0;
+  const { rows, more } = latestTickets(earn?.lines);
+  const none = !!earn && earn.tickets === 0;
+  return (
+    <ListCard className="t-money" data-testid="today-money">
+      <ListRow title={t("todaySoFar")}
+        value={<span data-testid="today-total" className={none ? "t-zero" : undefined}>{earn ? $(earn.total_cents) : "—"}</span>}
+        meta={earn ? <span className="num">{none ? t("noTicketsYet") : t("todayShort", { pay: $(earn.pay_cents), tips: $(tips) })}</span> : undefined} />
+      {rows.map((l) => {
+        const tip = l.tip_card_cents + l.tip_cash_cents;
+        return <ListRow key={`${l.number}-${l.at}`} data-testid="today-ticket" lead={<span className="t-later-time num">{timeOf(l.at)}</span>}
+          title={l.services}
+          meta={<><span className="num">#{l.number}</span>{tip ? <> · {t("tipAmount", { amount: $(tip) })}</> : null}</>}
+          value={$(l.services_cents)}
+          href={l.id ? `/t/ticket/${l.id}` : undefined} slide
+          onClick={l.id?.startsWith("demo-paid-") ? () => { try { sessionStorage.setItem(`nailpos.demoPaid.${l.id}`, JSON.stringify(l)); } catch { /* storage blocked */ } } : undefined} />;
+      })}
+      {earn && !none && <div className="t-money-foot">
+        <Link href="/t/earnings" className="btn sm" data-testid="today-earnings">{more > 0 ? t("seeAllEarnings", { n: earn.tickets }) : t("openEarnings")}</Link>
+      </div>}
+    </ListCard>
   );
 }
 

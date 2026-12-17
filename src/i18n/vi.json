@@ -2956,7 +2956,6 @@
     "clockedIn": "Đã chấm công vào",
     "clockedOut": "Đã chấm công ra",
     "todaySoFar": "Hôm nay",
-    "todayLine": "Dịch vụ {services} · Tip {tips} (thẻ {card} · tiền mặt {cash}) · {n} vé",
     "walkIn": "Khách vãng lai",
     "inChair": "Đang làm: {name}",
     "inChairSub": "{what} · {mins} · thường {usual}",
@@ -3057,7 +3056,11 @@
     "noMoreToday": "Hôm nay không còn khách hẹn",
     "noMoreSub": "Khách vãng lai vẫn có thể đến.",
     "takeWalkIn": "Nhận khách vãng lai",
-    "freeFor": "Trống · {time}"
+    "freeFor": "Trống · {time}",
+    "todayShort": "Lương {pay} + tip {tips}",
+    "noTicketsYet": "Chưa có phiếu nào xong",
+    "openEarnings": "Mở Thu nhập",
+    "seeAllEarnings": "Xem cả {n} phiếu ở Thu nhập"
   },
   "go": {
     "title": "Cài thiết bị này",

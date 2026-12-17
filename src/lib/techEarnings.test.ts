@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canGoForward, demoLines, earnPresets, linesByDay, rangeDays, shiftRange } from "./techEarnings";
+import { canGoForward, demoLines, latestTickets, earnPresets, linesByDay, rangeDays, shiftRange } from "./techEarnings";
 
 const today = "2026-12-14";
 
@@ -38,5 +38,17 @@ describe("tech earnings dates", () => {
     const s = [{ number: 1, at: "2026-11-17T10:00:00", services: "Gel", services_cents: 100, tip_card_cents: 0, tip_cash_cents: 0 }];
     expect(demoLines(s, { from: "2026-12-01", to: today }).length).toBe(6);
     expect(linesByDay(demoLines(s, { from: today, to: today }))[0].day).toBe(today);
+  });
+});
+
+describe("home · today's tickets", () => {
+  const l = (n: number, at: string) => ({ number: n, at, services: "Gel", services_cents: 3500, tip_card_cents: 0, tip_cash_cents: 0 });
+  it("newest first, cap, rest counted", () => {
+    const r = latestTickets([l(1, "2026-12-17T09:00:00Z"), l(3, "2026-12-17T13:00:00Z"), l(2, "2026-12-17T11:00:00Z"), l(4, "2026-12-17T15:00:00Z")]);
+    expect(r.rows.map((x) => x.number)).toEqual([4, 3, 2]);
+    expect(r.more).toBe(1);
+  });
+  it("nothing = empty", () => {
+    expect(latestTickets(undefined)).toEqual({ rows: [], more: 0 });
   });
 });

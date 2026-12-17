@@ -2956,7 +2956,6 @@
     "clockedIn": "Clocked in",
     "clockedOut": "Clocked out",
     "todaySoFar": "Today so far",
-    "todayLine": "Services {services} · Tips {tips} (card {card} · cash {cash}) · {n, plural, one {# ticket} other {# tickets}}",
     "walkIn": "Walk-in",
     "inChair": "In chair: {name}",
     "inChairSub": "{what} · {mins} · usual {usual}",
@@ -3057,7 +3056,11 @@
     "noMoreToday": "No more bookings today",
     "noMoreSub": "Walk-ins can still come in.",
     "takeWalkIn": "Take a walk-in",
-    "freeFor": "Free · {time}"
+    "freeFor": "Free · {time}",
+    "todayShort": "Your pay {pay} + tips {tips}",
+    "noTicketsYet": "No finished tickets yet",
+    "openEarnings": "Open Earnings",
+    "seeAllEarnings": "See all {n} in Earnings"
   },
   "go": {
     "title": "Set up this device",

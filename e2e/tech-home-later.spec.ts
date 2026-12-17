@@ -32,3 +32,21 @@ test("tech home: no more bookings = says so + Take a walk-in", async ({ page }) 
   await expect(page.getByTestId("later-today")).toHaveCount(0);
   await expect(page.getByTestId("take-walkin")).toHaveAttribute("href", /\/t\/book\?d=.*&from=home/);
 });
+
+// Today's tickets on Home (Dec 17, Oliver): last 3, newest first, tap = the ticket; one button to Earnings for the rest.
+test("tech home: today's tickets + Earnings button", async ({ page }) => {
+  await pinDay(page, 18);
+  await page.goto("/t");
+  const card = page.getByTestId("today-money");
+  await expect(card).toBeVisible();
+  const rows = card.getByTestId("today-ticket");
+  const n = await rows.count();
+  expect(n).toBeLessThanOrEqual(3);
+  if (n > 0) {
+    await expect(card).toContainText("Your pay");
+    await expect(card).not.toContainText("card $"); // card/cash detail lives in Earnings
+    await expect(card.getByTestId("today-earnings")).toHaveAttribute("href", "/t/earnings");
+    await card.getByTestId("today-earnings").click();
+    await expect(page).toHaveURL(/\/t\/earnings/);
+  }
+});
