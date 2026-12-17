@@ -133,11 +133,15 @@ export type View = (typeof VIEWS)[number];
 export const VIEW_LABEL: Record<View, string> = {
   all: "All", needs: "Needs you", setup: "Setting up", pilot: "Pilot", paying: "Paying", checkin: "Check-in due",
 };
-export function inView(v: View, r: HealthRow, nowIso: string): boolean {
+/** Salons with an open to-do in Today: the only ones "Needs you" shows, with red ones. */
+export function needIds(o: Overview): Set<string> {
+  return new Set(today(o).open.map((t) => t.salon_id));
+}
+export function inView(v: View, r: HealthRow, nowIso: string, need?: Set<string>): boolean {
   const st = stageOf(r.s);
   switch (v) {
     case "all": return true;
-    case "needs": return isOff(r.tone);
+    case "needs": return r.tone === "bad" || (need ? need.has(r.s.salon_id) : false);
     case "setup": return st === "invited" || st === "setup";
     case "pilot": return st === "pilot";
     case "paying": return st === "paying" || st === "late";
@@ -145,11 +149,12 @@ export function inView(v: View, r: HealthRow, nowIso: string): boolean {
   }
 }
 export function viewRows(o: Overview, v: View): HealthRow[] {
-  return healthRows(o.salons, o.now).filter((r) => inView(v, r, o.now));
+  const need = needIds(o);
+  return healthRows(o.salons, o.now).filter((r) => inView(v, r, o.now, need));
 }
 export function viewCounts(o: Overview): Record<View, number> {
-  const rows = healthRows(o.salons, o.now);
-  return Object.fromEntries(VIEWS.map((v) => [v, rows.filter((r) => inView(v, r, o.now)).length])) as Record<View, number>;
+  const rows = healthRows(o.salons, o.now), need = needIds(o);
+  return Object.fromEntries(VIEWS.map((v) => [v, rows.filter((r) => inView(v, r, o.now, need)).length])) as Record<View, number>;
 }
 /** Totals row: salons · people · paying · $/mo. */
 export function tableTotals(rows: HealthRow[]): { salons: number; people: number; paying: number; cents: number } {
