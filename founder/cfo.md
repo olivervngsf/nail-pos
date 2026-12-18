@@ -5,7 +5,7 @@
 - **The margin:** each paying salon leaves **$28.24/month** after its own costs (63%). At 50 salons: profit margin from the tool below.
 - **Fixed costs went up to $644/mo** (was $482): CA LLC tax $800/yr ($67/mo), insurance ~$160 (not $75), Supabase $35 (2 projects).
 - **Break-even: 23 paying salons** (was 18). Plan has 24 by month 12, so you only reach it at the very end of year 1.
-- **Year 1: -$4,593** on operations. **Cash needed before it pays for itself: ~$9,900.** Founders unpaid.
+- **Year 1: -$4,593** on operations. **Cash needed before it pays for itself: ~$10,200** (Dec 17: +$250 CPA call for the CA LLC with a Florida owner; startup now $5,550). Founders unpaid.
 - **The line to watch: the ramp** (Elang ~3 setups/month). 20% fewer salons → -$5,220.
 - **Ways to improve it (tool-run):**
   1. Claude $150 → $20/mo after the build: **-$3,033**, break-even 19.
@@ -61,9 +61,9 @@ Fixed costs: $644 a month (Supabase Pro ($25 org) + 2nd project compute (test + 
 | 12 | 24 | $1,080 | $34 | -$9,893 |
 
 - **Year 1 operating profit: -$4,593** on $4,995 of revenue.
-- After the $5,300 startup spend: -$9,893.
+- After the $5,550 startup spend: -$10,143 (was $5,300 / -$9,893 before the CPA call, Dec 17).
 - Startup money earned back: not within year 1.
-- Cash you need before it pays for itself: **$9,927**.
+- Cash you need before it pays for itself: **$10,177** (+$250 CPA call, Dec 17).
 
 ## What if
 
