@@ -8,7 +8,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { sourceKind } from "@/lib/booking/sourceTag";
 import { Button, Drawer, Segmented, Toast } from "@/components/kit";
 import { formatCents } from "@/lib/money";
 import { addDays, at, dayKey, fmtMin, lanes, minutesOf } from "@/lib/booking/grid";
@@ -23,6 +22,7 @@ import { markMine } from "../TechNews";
 import { TechBookPanel, type TechDraft } from "./TechBookPanel";
 import { SAY_KEY, canStart, svcCents, svcNames, timeOf, undoTechBooking, useMyAppts, useNow } from "../data";
 import { StartButton } from "../StartButton";
+import { BookingDetailsBody } from "@/components/booking/BookingDetails";
 import { can, useRolePerms } from "@/lib/roles";
 import type { TechMe } from "../tech";
 
@@ -305,16 +305,6 @@ function Block({ a, now, top, bottom, lane, onOpen, onDown, dragging, movable }:
   );
 }
 
-function Status({ a }: { a: Appt }) {
-  const t = useTranslations("tech");
-  if (a.ticketStatus === "paid" || a.status === "done") return <span className="tag">{t("sPaid")}</span>;
-  if (a.status === "arrived") return <span className="tag jade">{t("sChair")}</span>;
-  if (a.arrivedAt && (a.status === "booked" || a.status === "confirmed")) return <span className="tag jade" data-testid="s-checked-in">{t("sCheckedIn")}</span>;
-  if (a.status === "confirmed") return <span className="tag">{t("confirmed")}</span>;
-  if (a.status === "blocked") return <span className="tag">{t("brk")}</span>;
-  return <span className="tag" style={{ background: "var(--orange-soft)", color: "#B5470A" }}>{t("notConfirmed")}</span>;
-}
-
 function Week({ start, list, onPick }: { start: string; list: Appt[]; onPick: (d: string) => void }) {
   const t = useTranslations("tech");
   const days = Array.from({ length: 7 }, (_, i) => shift(start, i));
@@ -357,22 +347,13 @@ export function Details({ a, me, onClose, from = "cal" }: { a: Appt; me: TechMe 
       {me && canStart(a) && <StartButton me={me} a={a} testId="sched-start" from={from === "cal" ? `from=cal&d=${isoDay(new Date(a.start))}` : undefined} />}
       {!lock && mayEdit && <Link className={`btn block ${me && canStart(a) ? "" : "primary"}`} href={`/t/book?open=${a.id}${from === "home" ? "&from=home" : ""}`} data-testid="sched-change">{tb("change")}</Link>}
       {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1${from === "home" ? "&from=home" : ""}`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}
-      <Button block onClick={onClose}>{t("close")}</Button>
     </div>
   );
+  // Same booking details as the desk calendar (BookingDetailsBody); the tech brings only the buttons Roles allow.
   return (
-    <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={footer}>
-      <div data-testid="appt-detail" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <div className="cap">{timeOf(a.start)} – {timeOf(a.end)} · {dayLabel(dayKey(new Date(a.start)), { weekday: "short", month: "short", day: "numeric" })} · {fmtMins((new Date(a.end).getTime() - new Date(a.start).getTime()) / 60000, t("minUnit"))}</div>
-        <div className="group" style={{ boxShadow: "none", border: "1px solid var(--line)" }}>
-          {a.services.map((s, i) => <div key={i} className="row" style={{ minHeight: 44 }}><span className="grow">{s.name}<span className="cap" style={{ display: "block" }}>{t("minutes", { n: s.minutes })}</span></span><b className="num">{$(s.cents)}</b></div>)}
-          {a.services.length > 1 && <div className="row" style={{ minHeight: 44 }}><b className="grow">{t("totalBeforeTip")}</b><b className="num">{$(svcCents(a))}</b></div>}
-        </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><Status a={a} />{a.repeat && <span className="tag">{t("repeats", { n: a.repeat.everyWeeks })}</span>}{sourceKind(a.source) === "online" ? <span className="tag">{t("bookedOnline")}</span> : null}{a.client?.care && <span className="tag" style={{ background: "#FDEEE6", color: "#B5470A" }}>{t("careNote")}</span>}</div>
-        {a.note && <div className="note">{a.note}</div>}
-        {a.client?.id && <Link className="btn" href={`/clients/${a.client.id}`} data-testid="appt-client">{t("clientProfile")}</Link>}
-        {why ? <span className="cap" data-testid="sched-lock">{why}</span> : !upsell && (!mayEdit || !mayCancel) && <span className="cap">{t("askDesk")}</span>}
-      </div>
+    <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={upsell || (me && canStart(a)) || (!lock && (mayEdit || mayCancel)) ? footer : undefined}>
+      <BookingDetailsBody a={a} techName={me?.name} testId="appt-detail"
+        after={why ? <span className="cap" data-testid="sched-lock">{why}</span> : !upsell && (!mayEdit || !mayCancel) ? <span className="cap">{t("askDesk")}</span> : null} />
     </Drawer>
   );
 }
