@@ -68,6 +68,13 @@ plus 16: what goes out each day, on which channel, with the message. Include:
   the panel's purchases per buyer, show the sum.
 - The three numbers to watch weekly and the level that means "change something".
 
+## If you sell to businesses (PolishOS)
+
+- Plan the funnel, not just posts: heard of us → demo → setup → paying → stays 90 days → brings another owner. Give each step a weekly number and today's value (mark guesses).
+- Cost to win a customer must pay back within 6 months of their monthly price; lifetime value should be at least 3× that cost.
+- Build one referral loop (owner brings owner, both get a reward that is not cash for reviews).
+- Run one experiment per channel at a time, with start date, stop date and the number that means it worked. Agent `growth-marketer` has the PolishOS details.
+
 ## Rules
 
 - No fake reviews, follower counts, testimonials, before/afters or "as seen on".
