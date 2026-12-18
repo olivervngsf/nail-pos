@@ -35,6 +35,13 @@ Before code: read `DESIGN.md` (repo root: the look on one page), then the board/
 - Money in integer cents (`src/lib/money.ts`). Test copy = sample data when no Supabase.
 - Client phone ••last4 / masked email unless owner.
 
+## States (DESIGN.md H1–H8)
+- Empty = new / no match / not allowed / couldn't load: four different messages.
+- "Paid / Sent / Saved" only after the server answers; money with no answer = check status, never charge again.
+- Totals say their scope; $0 ≠ not synced. Failed save keeps what was typed.
+- Row leaves the list → say why + focus the next row. Drawer closes → focus back on its button.
+- Older answers never overwrite newer ones; keys = ids.
+
 ## Words
 - Every string in `src/i18n/en.json` + `vi.json` (same keys). Plain words.
 
@@ -43,4 +50,4 @@ Before code: read `DESIGN.md` (repo root: the look on one page), then the board/
   touch, inputs 16px+, no sideways scroll, wide tables → one card per row on phones.
 - Add desk screens to `e2e/screens.ts`; e2e spec for the main job; unit test
   for any math in `src/lib`.
-- `npm run build` + `npm test` + the new e2e green → then `/show`.
+- `npm run build` + `npm test` + the new e2e green → then `/show` (same width + data before/after; say what wasn't checked, e.g. keyboard).
