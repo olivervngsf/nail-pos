@@ -11,6 +11,8 @@ import { STATUS_LABEL, checks, sampleSystem, sortChecks, summary, totalCents, ty
 import { Button, Chip, Drawer, Field, ListCard, ListRow, Skeleton } from "@/components/kit";
 import type { Tone } from "@/lib/admin/signals";
 import { AdminTile, StatusWord } from "../AdminParts";
+import { lockDemo, savedPass, unlockDemo } from "@/lib/demoGate";
+import { PASS_HOURS } from "@/lib/demoLock";
 import { AdminShell, useAdmin } from "../shell";
 
 const CACHE = "nailpos.admin.system";
@@ -80,6 +82,7 @@ export default function SystemPage() {
           </section>
 
           <StripeHooks live={admin.gate === "live"} say={admin.say} />
+          <DemoLogins live={admin.gate === "live"} say={admin.say} />
 
           <div className="ad-split">
             <section className="ad-wide-col" aria-label="Running smooth checks">
@@ -187,6 +190,37 @@ function StripeHooks({ live, say }: { live: boolean; say: (m: string) => void })
           trail={<StatusWord tone={ok(h) ? "good" : "watch"}>{!h.events ? "Not made" : !h.on ? "Turned off" : h.secret === "none" ? "Secret unknown" : h.missing.length ? "Missing events" : "On"}</StatusWord>} />
       ))}
       {r && !r.realSite && !allOk && <ListRow title={<span className="cap">Open this page on polishosapp.com to set them up (preview links come and go).</span>} />}
+      {err && <ListRow title={<span className="hint err">{err}</span>} />}
+    </ListCard>
+  );
+}
+
+/** Demo logins (555-010-0001…0008 = Lotus Demo Nails): only work on a device an admin unlocked here (src/lib/demoLock.ts). */
+function DemoLogins({ live, say }: { live: boolean; say: (m: string) => void }) {
+  const [exp, setExp] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => { setExp(savedPass()?.exp ?? null); }, []);
+  const until = exp ? new Date(exp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+  const unlock = async () => {
+    setBusy(true); setErr("");
+    try {
+      if (live) setExp((await unlockDemo()).exp);
+      else setExp(Date.now() + PASS_HOURS * 3600_000);
+      say(`Demo logins open on this device for ${PASS_HOURS}h`);
+    } catch (e) { setErr((e as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <ListCard look="card" aria-label="Demo logins" data-testid="demo-logins"
+      title={<span className="ad-lh">Demo logins<span className="cap">Lotus Demo Nails · 555-010-0001…0008</span>
+        <span className="ad-lh-r">
+          <StatusWord tone={exp ? "watch" : "good"} testId="demo-state">{exp ? `Open on this device until ${until}` : "Locked on this device"}</StatusWord>
+          {exp
+            ? <Button size="sm" data-testid="demo-lock" onClick={() => { lockDemo(); setExp(null); say("Demo logins locked on this device"); }}>Lock now</Button>
+            : <Button size="sm" variant="primary" disabled={busy} data-testid="demo-unlock" onClick={() => void unlock()}>{busy ? "Opening…" : `Open on this device · ${PASS_HOURS}h`}</Button>}
+        </span></span>}>
+      <ListRow title="How it works" meta={`Tap Open, sign out, then sign in with a demo number + its code. Any other device asking for a demo number is refused, and an open demo login there is signed out. Ends by itself after ${PASS_HOURS}h.`} />
       {err && <ListRow title={<span className="hint err">{err}</span>} />}
     </ListCard>
   );

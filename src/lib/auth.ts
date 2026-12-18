@@ -2,6 +2,15 @@
 // Sign in by phone + text code (Supabase phone auth via Twilio Verify) or by email code (an email added to the same account), and who-am-I helpers.
 import { getSupabase } from "@/lib/supabase/client";
 import { timeCall } from "@/lib/speed";
+import { DEMO_LOCKED, isDemoPhone } from "@/lib/demoLock";
+import { demoUnlocked } from "@/lib/demoGate";
+
+/** Demo numbers (555-010-xxxx) only work on a device a platform admin unlocked (Admin → System → Demo logins). */
+async function demoBlocked(phone: string): Promise<string | null> {
+  if (!isDemoPhone(phone) || (await demoUnlocked())) return null;
+  const vi = (() => { try { return localStorage.getItem("nailpos.lang") === "vi"; } catch { return false; } })();
+  return vi ? DEMO_LOCKED.vi : DEMO_LOCKED.en;
+}
 
 /** Real text codes on (NEXT_PUBLIC_SMS_LOGIN=on). Off = test version: any 6 digits, nothing saved to the server. */
 export const SMS_ON = process.env.NEXT_PUBLIC_SMS_LOGIN === "on";
@@ -34,6 +43,8 @@ function sb() {
 
 export async function sendCode(phone: string): Promise<string | null> {
   if (!SMS_ON) return null;
+  const blocked = await demoBlocked(phone);
+  if (blocked) return blocked;
   try {
     const { error } = await sb().auth.signInWithOtp({ phone: e164(phone) });
     return error ? "Couldn't send the text. Check the number and try again." : null;
@@ -45,6 +56,8 @@ export async function sendCode(phone: string): Promise<string | null> {
 /** Verify the code, then link any memberships waiting for this phone (invites, test accounts). */
 export async function verifyCode(phone: string, code: string): Promise<string | null> {
   if (!SMS_ON) return null;
+  const blocked = await demoBlocked(phone);
+  if (blocked) return blocked;
   try {
     const { error } = await sb().auth.verifyOtp({ phone: e164(phone), token: code, type: "sms" });
     if (error) return "That code didn't work. Check the text and try again.";
