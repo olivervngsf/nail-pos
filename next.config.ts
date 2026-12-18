@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   // The version this browser is running (Vercel's commit), compared with /api/version by AppUpdate.
@@ -9,4 +10,15 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/api/menu-import": ["./node_modules/@sparticuz/chromium/bin/**"] },
 };
 
-export default nextConfig;
+// Readable Sentry stack traces: only when SENTRY_AUTH_TOKEN (+ SENTRY_ORG, SENTRY_PROJECT) are set in Vercel, the build
+// uploads its source maps to Sentry and keeps them off the public site. Without the token the build is unchanged.
+export default process.env.SENTRY_AUTH_TOKEN
+  ? withSentryConfig(nextConfig, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT ?? "polishos",
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      silent: true,
+      sourcemaps: { deleteSourcemapsAfterUpload: true },
+      telemetry: false,
+    })
+  : nextConfig;

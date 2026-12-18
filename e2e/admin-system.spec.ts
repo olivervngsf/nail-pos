@@ -41,3 +41,11 @@ test("admin System tab: demo logins open + lock", async ({ page }) => {
   await card.getByTestId("demo-lock").click();
   await expect(page.getByTestId("demo-state")).toContainText("Locked on this device");
 });
+
+// Sentry check: "Send a test error" says plainly when Sentry is off (no DSN on this copy).
+test("admin System: Sentry test error button", async ({ page }) => {
+  await page.goto("/admin/system");
+  await page.getByTestId("check-sentry").click();
+  await page.getByTestId("sentry-test").click();
+  await expect(page.getByTestId("sentry-test-result")).toContainText("Sentry is off on this site");
+});

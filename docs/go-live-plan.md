@@ -139,7 +139,7 @@ California LLC (the CFO numbers already count the $800/yr). Not legal or tax adv
 - [ ] **Move our accounts to the company** (after EIN + bank): Twilio business profile (step 6), Stripe platform account business details + bank (step 5, before live mode), Resend / Vercel / GoDaddy / Supabase / Anthropic billing → company card; business insurance (~$160/mo, `founder/`).
 
 ## 8. Know when something breaks (Oliver · ~20 min)
-- [ ] Sentry: sentry.io → Next.js project "polishos" → DSN → Vercel Production `NEXT_PUBLIC_SENTRY_DSN` → redeploy; email alerts for new issues. Tick "Sentry alerts".
+- [ ] Sentry (code ready Dec 18): sentry.io free Developer plan → Next.js project "polishos" → copy the DSN → Vercel Production + Preview `NEXT_PUBLIC_SENTRY_DSN` (one value serves browser + server) → redeploy; email alerts for new issues are on by default. Then Admin → System → Sentry alerts → "Send a test error" → 2 errors on sentry.io → tick "Sentry alerts". Optional (readable stack traces): Sentry auth token → Vercel `SENTRY_AUTH_TOKEN` + `SENTRY_ORG`. Privacy: `src/lib/sentryScrub.ts` blanks phones, emails, codes; no replay, no IP.
 - [ ] GitHub → avatar → Settings → Notifications → Actions: Email + "Only notify for failed workflows" (uptime check runs every 10 min, backup nightly).
 - [ ] Optional: free UptimeRobot on polishosapp.com/api/health for a text alert. Tick "Uptime checks".
 - [ ] Tick "Secrets" in Admin → System once every key lives only in Vercel / Supabase / GitHub secrets (none in chat, docs or code).
