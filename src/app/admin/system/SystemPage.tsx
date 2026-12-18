@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { rpc } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { income } from "@/lib/admin/health";
+import * as Sentry from "@sentry/nextjs";
 import { STATUS_LABEL, checks, sampleSystem, sortChecks, summary, totalCents, type Check, type CheckStatus, type Cost, type SystemFacts } from "@/lib/admin/system";
 import { Button, Chip, Drawer, Field, ListCard, ListRow, Skeleton } from "@/components/kit";
 import type { Tone } from "@/lib/admin/signals";
@@ -121,8 +122,32 @@ function CheckDrawer({ c, onClose, onSave }: { c: Check; onClose: () => void; on
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {(["ok", "warn", "bad", "not_set"] as CheckStatus[]).map((s) => <Chip key={s} on={status === s} onClick={() => setStatus(s)}>{STATUS_LABEL[s]}</Chip>)}
       </div>
+      {c.key === "sentry" && <SentryTest />}
       <Field id="check-note" label="What you checked (short)" placeholder="e.g. restore took 4 min, salon opened fine" value={note} onChange={(e) => setNote(e.target.value)} />
     </Drawer>
+  );
+}
+
+// Sends one browser error + one server error so we can see them arrive in Sentry (≈1 min).
+function SentryTest() {
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true); setMsg("");
+    const browserOn = !!Sentry.getClient();
+    if (browserOn) { Sentry.captureException(new Error("PolishOS test error (browser) · sent from Admin → System")); await Sentry.flush(3000); }
+    let serverOn = false;
+    try { serverOn = !!(await api<{ on: boolean }>("/api/admin/sentry-test")).on; } catch { /* shown below */ }
+    setMsg(browserOn && serverOn ? "Sent 2 test errors (browser + server). They show on sentry.io in about a minute."
+      : browserOn || serverOn ? `Only the ${browserOn ? "browser" : "server"} side is on. Check both Sentry settings in Vercel, then redeploy.`
+      : "Sentry is off on this site: no Sentry address (DSN) in Vercel yet.");
+    setBusy(false);
+  };
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <Button size="sm" disabled={busy} data-testid="sentry-test" onClick={run}>{busy ? "Sending…" : "Send a test error"}</Button>
+      {msg && <p className="cap" data-testid="sentry-test-result" role="status">{msg}</p>}
+    </div>
   );
 }
 
