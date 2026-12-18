@@ -60,7 +60,7 @@ const NAV = [
 ] as const;
 
 // Line icons for the menu (Claude-style: an icon beside every item). Paths on a 24px grid.
-const ICON: Record<string, string> = {
+export const ICON: Record<string, string> = {
   notifications: "M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zM10 19a2 2 0 004 0",
   profile: "M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-4 4.5-6 8-6s7 2 8 6",
   salon: "M3 11l9-7 9 7v9H3z", business: "M4 21V7l8-4 8 4v14M9 21v-6h6v6", menu: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h4",

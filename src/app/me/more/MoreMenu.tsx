@@ -10,6 +10,12 @@ import { useLang } from "@/components/AppProviders";
 import { lockDevice } from "@/components/RailAccount";
 import { SMS_ON, amPlatformAdmin, signOut } from "@/lib/auth";
 import { isAdminRole, useMe } from "@/lib/me";
+import { IC } from "@/components/ProfileMenu";
+import { ICON } from "@/app/settings/SettingsShell";
+
+/** Same line icons as the Settings list (law 11: similar things look alike). */
+const NUMBERS = "M4 20V11M10 20V5M16 20v-6M2 20h20";
+const MmIco = ({ d }: { d: string }) => <svg className="mm-ico" width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 
 const initials = (n: string) => n.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "NP";
 
@@ -24,8 +30,8 @@ export default function MoreMenu() {
   const admin = !!role && isAdminRole(role);
   const [founder, setFounder] = useState(false); // platform admin: link back to Founder Admin (never on a salon device)
   useEffect(() => { if (SMS_ON && !isDevice) void amPlatformAdmin().then(setFounder); }, [isDevice]);
-  const item = (href: string, label: string, id: string, note?: string) => (
-    <a className="opt" href={href} data-testid={id}><span className="grow">{label}</span>{note && <span className="cap">{note}</span>}<span className="cap" aria-hidden>›</span></a>
+  const item = (href: string, label: string, id: string, icon: string, note?: string) => (
+    <a className="opt" href={href} data-testid={id}><MmIco d={icon} /><span className="grow">{label}</span>{note && <span className="cap">{note}</span>}<span className="cap" aria-hidden>›</span></a>
   );
   const lock = async () => { await lockDevice(device?.id, acting?.membership_id); router.push("/desk"); };
 
@@ -43,25 +49,25 @@ export default function MoreMenu() {
             </Link>
           </ListGroup>
           {/* phones: Activity took Clients' spot in the bottom bar (Dec 15), so Clients lives here */}
-          <ListGroup>{item("/clients", t("clients"), "more-clients")}</ListGroup>
+          <ListGroup>{item("/clients", t("clients"), "more-clients", ICON.team)}</ListGroup>
           <div className="eyebrow">{t("money")}</div>
           <ListGroup>
-            {item("/close-day", t("closeDay"), "more-close")}
-            {admin && item("/payouts", t("payouts"), "more-payouts")}
-            {role === "owner" && item("/numbers", t("numbers"), "more-numbers")}
-            {admin && item("/gift-cards", t("giftCards"), "more-gift-cards")}
-            {admin && item("/settings/loyalty", t("loyalty"), "more-loyalty")}
-            {isDevice && item("/earnings", t("earnings"), "more-earnings")}
+            {item("/close-day", t("closeDay"), "more-close", ICON.timesheet)}
+            {admin && item("/payouts", t("payouts"), "more-payouts", ICON.payouts)}
+            {role === "owner" && item("/numbers", t("numbers"), "more-numbers", NUMBERS)}
+            {admin && item("/gift-cards", t("giftCards"), "more-gift-cards", ICON.giftCards)}
+            {admin && item("/settings/loyalty", t("loyalty"), "more-loyalty", ICON.loyalty)}
+            {isDevice && item("/earnings", t("earnings"), "more-earnings", IC.money)}
           </ListGroup>
           {(admin || isDevice) && <>
             <div className="eyebrow">{t("salon")}</div>
             <ListGroup>
-              {admin && item("/settings", ta("settings"), "more-settings", isDevice ? ta("needsPin") : undefined)}
-              {admin && item("/settings/texting", t("textCredit"), "more-texting")}
-              {isDevice && item("/clock", t("timeClock"), "more-clock")}
+              {admin && item("/settings", ta("settings"), "more-settings", IC.gear, isDevice ? ta("needsPin") : undefined)}
+              {admin && item("/settings/texting", t("textCredit"), "more-texting", ICON.texting)}
+              {isDevice && item("/clock", t("timeClock"), "more-clock", IC.clock)}
             </ListGroup>
           </>}
-          {founder && !isDevice && <ListGroup>{item("/admin", ta("founderAdmin"), "more-admin", ta("founderAdminHint"))}</ListGroup>}
+          {founder && !isDevice && <ListGroup>{item("/admin", ta("founderAdmin"), "more-admin", IC.shield, ta("founderAdminHint"))}</ListGroup>}
           <div className="mm-row">
             <span className="cap">{ta("language")}</span>
             <Segmented label={ta("language")} value={lang} onChange={setLang} options={[{ value: "en", label: "English" }, { value: "vi", label: "Tiếng Việt" }]} />
