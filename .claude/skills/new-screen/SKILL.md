@@ -51,3 +51,4 @@ Before code: read `DESIGN.md` (repo root: the look on one page), then the board/
 - Add desk screens to `e2e/screens.ts`; e2e spec for the main job; unit test
   for any math in `src/lib`.
 - `npm run build` + `npm test` + the new e2e green → then `/show` (same width + data before/after; say what wasn't checked, e.g. keyboard).
+- Demo salon: the change must also show on Lotus Demo Nails on live (Oliver demos with it). If the screen needs data the demo lacks, add demo rows to `supabase/seed/` (demo ids only) and tell Oliver which file to run.

@@ -1,7 +1,7 @@
 # Test accounts
 
 **Two databases, same phones (Nov 20):**
-- **polishosapp.com = LIVE database**: salon **Lotus Demo Nails** (demo data, `demo_live.sql`). Phones below sign in with code 123456 (live Supabase → Auth → Phone → Test Phone Numbers). 555-010-0009 = **demo admin** (Founder Admin). Remove all of it before the first real salon (`docs/go-live-plan.md`).
+- **polishosapp.com = LIVE database**: salon **Lotus Demo Nails** (demo data, `demo_live.sql`). Phones below sign in with code 123456 (live Supabase → Auth → Phone → Test Phone Numbers). 555-010-0009 = **demo admin** (Founder Admin). Lotus Demo Nails + 0001…0008 STAY for good (Oliver, Dec 18: sales demo next to real salons); only the 0009 demo admin goes before the first real salon (`docs/go-live-plan.md`).
 - **Preview links (PRs) = TEST database**: salon **Lotus Test Nails** (below).
 - Founders sign in with their own real phone (real text code) or email + password.
 
