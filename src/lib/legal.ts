@@ -29,6 +29,7 @@ export const LEGAL: Record<"terms" | "privacy" | "texts", LegalDoc> = {
       ] },
       { h: "Price and payment", p: [
         "One flat price per salon, shown before you start. All staff are included. No extra fee per tech, per new client or per payout.",
+        "The plan includes service texts to your clients (confirmations, reminders, receipts), including your salon's text number and its carrier sign-up.",
         "Promo texts use prepaid text credit. The cost is shown before every send.",
         "You can cancel any time. Your plan runs to the end of the period you paid for.",
       ] },

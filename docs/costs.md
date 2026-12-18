@@ -58,7 +58,7 @@ Deeper math: `founder/cfo.md` (inputs in `founder/numbers.json`). Price reasonin
 ## 4. What each paying salon costs US (per month)
 | Item | Cost |
 |---|---|
-| Service texts (~600, local number, 10DLC) | ~$10.00 |
+| Service texts (~600, local number, 10DLC campaign) | ~$10.00 (Dec 18, Oliver: in the plan, PolishOS pays: number ~$1.15/mo + campaign ~$1.50–10/mo + texts; plus ~$15–20 one-time sign-up per salon. Salons pay only promo texts, by credit) |
 | Stripe Connect | **$0** (Stripe collects its fees from the salon = "Stripe handles pricing", no Connect fee for us; checked on stripe.com/pricing Dec 18. The $2/active account + 0.25% + 25¢ per payout is only for platforms that set their own card prices) |
 | Login codes (~20) | $1.20 |
 | Stripe fee on the $49 we collect + Billing 0.7% | $2.06 |
