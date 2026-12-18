@@ -31,6 +31,17 @@ test("admin System tab: checks + costs", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// Demo logins lock (Oliver, Dec 18): open on this device for 12h, then lock again.
+test("admin System tab: demo logins open + lock", async ({ page }) => {
+  await page.goto("/admin/system");
+  const card = page.getByTestId("demo-logins");
+  await expect(page.getByTestId("demo-state")).toContainText("Locked on this device");
+  await card.getByTestId("demo-unlock").click();
+  await expect(page.getByTestId("demo-state")).toContainText("Open on this device until");
+  await card.getByTestId("demo-lock").click();
+  await expect(page.getByTestId("demo-state")).toContainText("Locked on this device");
+});
+
 // Sentry check: "Send a test error" says plainly when Sentry is off (no DSN on this copy).
 test("admin System: Sentry test error button", async ({ page }) => {
   await page.goto("/admin/system");
