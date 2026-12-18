@@ -167,7 +167,8 @@ export function AdminShell({ tab, admin, title, actions, width = "contained", ch
 
 /** Bottom-left profile (same place as every other role, Oliver Nov 20), built from the SAME pieces as the desk pop-up
  *  (ProfileMenu: PmRow, Language / Text size side menus; Oliver Dec 18: "use our component"): who you are on top,
- *  My profile, Open Today (if you also work in a salon), Language, Text size, Get help, Sign out.
+ *  My profile, Open Today, Settings (no salon = System), Activity log + What's new (salon pages, so only with a salon),
+ *  Language, Text size, Get help, Sign out.
  *  On phones the menu sits in the top bar (the admin has tabs instead of a left menu). */
 function AdminAccount({ admin, onOut, below }: { admin: Admin; onOut: () => void; below?: boolean }) {
   const t = useTranslations("account");
@@ -198,6 +199,9 @@ function AdminAccount({ admin, onOut, below }: { admin: Admin; onOut: () => void
           <div className="pm-h" data-testid="pm-email">{email || `${name} · PolishOS admin`}</div>
           <PmRow icon={IC.user} label={t("profile")} onHover={noSub} onClick={() => go(admin.hasSalon ? "/me" : "/admin/profile")} testid="go-me" />
           {admin.hasSalon && <PmRow icon={IC.home} label={t("openToday")} right={t("yourSalon")} onHover={noSub} onClick={() => go("/today")} testid="go-today" />}
+          <PmRow icon={IC.gear} label={t("settings")} right={admin.hasSalon ? undefined : "System"} onHover={noSub} onClick={() => go(admin.hasSalon ? "/settings" : "/admin/system")} testid="go-settings" />
+          {admin.hasSalon && <PmRow icon={IC.log} label={t("activity")} onHover={noSub} onClick={() => go("/settings/activity")} testid="go-activity" />}
+          {admin.hasSalon && <PmRow icon={IC.news} label={t("whatsNew")} onHover={noSub} onClick={() => go("/settings/whats-new")} testid="pm-news" />}
           <div className="pm-sep" />
           <LangAndSize sub={sub} setSub={setSub} />
           <PmRow icon={IC.help} label={t("help")} href={SUPPORT_MAIL} onHover={noSub} testid="pm-help" />
