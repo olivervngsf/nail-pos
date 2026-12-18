@@ -347,12 +347,11 @@ export function Details({ a, me, onClose, from = "cal" }: { a: Appt; me: TechMe 
       {me && canStart(a) && <StartButton me={me} a={a} testId="sched-start" from={from === "cal" ? `from=cal&d=${isoDay(new Date(a.start))}` : undefined} />}
       {!lock && mayEdit && <Link className={`btn block ${me && canStart(a) ? "" : "primary"}`} href={`/t/book?open=${a.id}${from === "home" ? "&from=home" : ""}`} data-testid="sched-change">{tb("change")}</Link>}
       {!lock && mayCancel && <Link className="btn block sb-danger" href={`/t/book?open=${a.id}&cancel=1${from === "home" ? "&from=home" : ""}`} data-testid="sched-cancel">{tb("cancelBtn")}</Link>}
-      <Button block onClick={onClose}>{t("close")}</Button>
     </div>
   );
   // Same booking details as the desk calendar (BookingDetailsBody); the tech brings only the buttons Roles allow.
   return (
-    <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={footer}>
+    <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={upsell || (me && canStart(a)) || (!lock && (mayEdit || mayCancel)) ? footer : undefined}>
       <BookingDetailsBody a={a} techName={me?.name} testId="appt-detail"
         after={why ? <span className="cap" data-testid="sched-lock">{why}</span> : !upsell && (!mayEdit || !mayCancel) ? <span className="cap">{t("askDesk")}</span> : null} />
     </Drawer>
