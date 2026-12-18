@@ -210,3 +210,12 @@ test("admin: Profile opens the admin's own profile", async ({ page }) => {
   await expect(page.getByTestId("admin-profile")).toContainText("PolishOS admin");
   await expect(page.getByTestId("admin-profile")).not.toContainText("Lan Nguyen");
 });
+
+// Dec 18 (Oliver: "Settings from admin should show admin settings, not owner"): the admin menu never opens salon Settings.
+test("admin: Settings opens Founder Admin System", async ({ page }) => {
+  await page.goto("/admin");
+  await page.getByTestId("admin-account").filter({ visible: true }).first().click();
+  await expect(page.getByTestId("go-activity")).toHaveCount(0);
+  await page.getByTestId("go-settings").filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/admin\/system$/);
+});

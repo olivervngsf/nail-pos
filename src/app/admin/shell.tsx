@@ -197,11 +197,9 @@ function AdminAccount({ admin, onOut, below }: { admin: Admin; onOut: () => void
       {open && (
         <div className={`rail-pop pm${below ? " is-below" : ""}`} role="menu" aria-label={t("menu")} data-testid="admin-pop">
           <div className="pm-h" data-testid="pm-email">{email || `${name} · PolishOS admin`}</div>
-          <PmRow icon={IC.user} label={t("profile")} onHover={noSub} onClick={() => go(admin.hasSalon ? "/me" : "/admin/profile")} testid="go-me" />
+          <PmRow icon={IC.user} label={t("profile")} onHover={noSub} onClick={() => go("/admin/profile")} testid="go-me" />
           {admin.hasSalon && <PmRow icon={IC.home} label={t("openToday")} right={t("yourSalon")} onHover={noSub} onClick={() => go("/today")} testid="go-today" />}
-          <PmRow icon={IC.gear} label={t("settings")} right={admin.hasSalon ? undefined : "System"} onHover={noSub} onClick={() => go(admin.hasSalon ? "/settings" : "/admin/system")} testid="go-settings" />
-          {admin.hasSalon && <PmRow icon={IC.log} label={t("activity")} onHover={noSub} onClick={() => go("/settings/activity")} testid="go-activity" />}
-          {admin.hasSalon && <PmRow icon={IC.news} label={t("whatsNew")} onHover={noSub} onClick={() => go("/settings/whats-new")} testid="pm-news" />}
+          <PmRow icon={IC.gear} label={t("settings")} right="System" onHover={noSub} onClick={() => go("/admin/system")} testid="go-settings" />
           <div className="pm-sep" />
           <LangAndSize sub={sub} setSub={setSub} />
           <PmRow icon={IC.help} label={t("help")} href={SUPPORT_MAIL} onHover={noSub} testid="pm-help" />
