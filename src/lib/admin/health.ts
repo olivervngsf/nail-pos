@@ -1,6 +1,7 @@
 // Founder Admin: salon health + alerts, worked out from admin_health() facts (migration admin_health).
 // Health only: totals per salon. Never client or staff private data.
 
+import { isDemoSalon } from "@/lib/demoSalon";
 import { setupLabel } from "@/lib/onboarding/data";
 export type SalonFacts = {
   salon_id: string; salon_name: string; state: string; created_at: string; setup_step: number; time_zone: string;
@@ -65,6 +66,7 @@ export const PLAN_CENTS = { monthly: 4900, yearly: 3900 } as const; // per month
 export function income(o: Overview): { cents: number; paid: number; pilot: number } {
   let cents = 0, paid = 0, pilot = 0;
   for (const s of o.salons) {
+    if (isDemoSalon(s.salon_id)) continue; // the sales demo never counts as our money
     const p = planOf(s);
     if (p === "pilot") pilot++;
     if (p === "paid") { paid++; cents += PLAN_CENTS[s.plan_cycle ?? "monthly"]; }

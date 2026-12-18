@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sampleOverview } from "./health";
+import { DEMO_SALON_ID, isDemoSalon } from "@/lib/demoSalon";
+import { income, sampleOverview } from "./health";
 import { brief, healthReason, lastCheckin, stageMeta, stageOf, tableTotals, today, todosFor, viewCounts, viewRows } from "./today";
 
 const NOW = "2026-12-17T18:00:00.000Z";
@@ -82,5 +83,23 @@ describe("views + totals", () => {
     expect(healthReason(r("s-happy"), NOW)).toBe("Stripe paused payouts");
     expect(healthReason(r("s-bella"), NOW)).not.toContain(" · Stripe");
     expect(healthReason(r("s-cosmo"), NOW)).toBe("All good");
+  });
+});
+
+describe("Lotus Demo Nails (sales demo, kept on live for good)", () => {
+  const demo = { ...by("s-happy"), salon_id: DEMO_SALON_ID, salon_name: "Lotus Demo Nails" };
+  const withDemo = { ...o, salons: [...o.salons, demo] };
+  it("shows as Demo, never as a problem", () => {
+    expect(stageOf(demo)).toBe("demo");
+    expect(stageMeta(demo, NOW).label).toBe("Demo");
+    expect(todosFor(demo, NOW)).toEqual([]);
+    expect(today(withDemo).open.some((t) => t.salon_id === DEMO_SALON_ID)).toBe(false);
+    expect(viewRows(withDemo, "needs").some((r) => r.s.salon_id === DEMO_SALON_ID)).toBe(false);
+  });
+  it("never counts as our money", () => {
+    const paid = { ...by("s-cosmo"), salon_id: DEMO_SALON_ID };
+    expect(income({ ...o, salons: [paid] }).paid).toBe(0);
+    expect(isDemoSalon(DEMO_SALON_ID)).toBe(true);
+    expect(isDemoSalon(by("s-cosmo").salon_id)).toBe(false);
   });
 });

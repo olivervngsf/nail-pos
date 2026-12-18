@@ -1,5 +1,8 @@
 -- Lotus as a DEMO salon on the LIVE project (Oliver, Nov 18): something real to show on polishosapp.com before pilots.
--- Run, in order: test_salon.sql → test_salon_activity.sql → this file. Remove before the first real salon: demo_remove.sql.
+-- Run, in order: test_salon.sql → test_salon_activity.sql → this file.
+-- KEEP IT (Oliver, Dec 18): Lotus Demo Nails stays on live for good, side by side with real salons; Oliver demos with it.
+--   Never wipe it (demo_remove.sql was deleted on purpose). Switch-to-live day clears only its sandbox Stripe ids (stripe_mode_switch).
+--   Every seed here touches ONLY the demo salon id 7e570000-0000-4000-8000-000000000001 (+ its own row ids). Never write a seed that touches another salon.
 -- Real salons never see it (salon wall: every row has salon_id + RLS).
 -- Safety: the demo's test phones (+1555010000x) and PINs are public in this repo, so this file
 --   1) names it "Lotus Demo Nails" so nobody takes it for a real salon, and

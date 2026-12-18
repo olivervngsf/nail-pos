@@ -33,3 +33,4 @@ Rules (from CLAUDE.md, learned the hard way):
 6. Note in CLAUDE.md line: "migration `<file>` (applied to test), SQL test `<file>`".
 7. Right before merge: re-check main's newest number; renumber if someone
    merged first.
+8. Real salons: a migration that backfills or changes existing rows must say which salons it touches. Anything that writes to a REAL salon's data (not Lotus Demo Nails, `DEMO_SALON_ID`) = alert Oliver first. Never delete or wipe the demo salon.
