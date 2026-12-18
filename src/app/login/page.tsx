@@ -6,6 +6,7 @@ import PhoneCodeLogin from "@/components/PhoneCodeLogin";
 import EmailCodeLogin from "@/components/EmailCodeLogin";
 import PasswordLogin from "@/components/PasswordLogin";
 import { fmtPhone } from "@/lib/onboarding/data";
+import { afterSecondStep } from "@/lib/mfa";
 import { GOOGLE_ON, SMS_ON, amPlatformAdmin, claimMine, getInvite, homeFor, isSignedIn, lastLoginWay, myMemberships, redeemInvite, rememberLoginWay, signInWithGoogle, type LoginWay } from "@/lib/auth";
 
 export default function LoginPage() {
@@ -33,6 +34,7 @@ export default function LoginPage() {
     if (used) rememberLoginWay(used);
     if (!SMS_ON) { router.push(new URLSearchParams(location.search).get("invite") ? "/setup?from=invite" : "/setup"); return; }
     try {
+      await afterSecondStep(); // 2-step on: the gate asks for the code first, salons show only after it
       await claimMine(); // invite waiting for this phone or (Google / email) verified email
       // Came from an invite link: join that salon now.
       const invite = new URLSearchParams(location.search).get("invite");

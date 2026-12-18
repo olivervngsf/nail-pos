@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SMS_ON, isSignedIn, myEmail, myMemberships, rpc, signOut } from "@/lib/auth";
+import { afterSecondStep } from "@/lib/mfa";
 import { getSupabase } from "@/lib/supabase/client";
 import { openAlerts, sampleOverview, type Mood, type Overview } from "@/lib/admin/health";
 import { Button, OfflineBanner, Toast, TopBar, Page, type PageWidth } from "@/components/kit";
@@ -47,6 +48,8 @@ export function useAdmin(): Admin {
   useEffect(() => {
     if (!getSupabase() || !SMS_ON) { setGate("demo"); setData(sampleOverview()); return; }
     void (async () => {
+      if (!(await isSignedIn())) return router.replace("/login?next=/admin");
+      await afterSecondStep();   // 2-step on: the code box covers the page; ask "admin?" only after the code
       if (!(await isSignedIn())) return router.replace("/login?next=/admin");
       let admin: boolean;
       try { admin = Boolean(await rpc<boolean>("is_platform_admin")); }

@@ -13,6 +13,19 @@ export async function needsSecondStep(): Promise<boolean> {
   return !!data && data.currentLevel === "aal1" && data.nextLevel === "aal2";
 }
 
+/** Waits until this session has passed the 2nd step (or never needed it). Pages that ask the
+ *  database "am I an admin / member?" call this first: before the code, the database answers "no". */
+export async function afterSecondStep(): Promise<void> {
+  const c = getSupabase();
+  if (!c || !(await needsSecondStep())) return;
+  await new Promise<void>((done) => {
+    const { data } = c.auth.onAuthStateChange((ev) => {
+      if (ev !== "MFA_CHALLENGE_VERIFIED" && ev !== "SIGNED_OUT") return;
+      data.subscription.unsubscribe(); done();
+    });
+  });
+}
+
 /** Authenticator apps that are set up and confirmed. */
 export async function myFactors(): Promise<Factor[]> {
   const c = getSupabase();

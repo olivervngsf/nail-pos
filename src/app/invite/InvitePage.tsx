@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ROLE_LABEL, SMS_ON, cleanCode, getInvite, homeFor, isSignedIn, myMemberships, redeemInvite, showCode, signOut, type InviteInfo } from "@/lib/auth";
+import { ROLE_LABEL, SMS_ON, amPlatformAdmin, cleanCode, getInvite, homeFor, isSignedIn, myMemberships, redeemInvite, showCode, signOut, type InviteInfo } from "@/lib/auth";
 
 export default function InvitePage({ code: start }: { code?: string }) {
   const router = useRouter();
@@ -24,7 +24,14 @@ export default function InvitePage({ code: start }: { code?: string }) {
     setBusy(false);
   };
   useEffect(() => {
-    void isSignedIn().then(setSignedIn);
+    void isSignedIn().then(async (inNow) => {
+      setSignedIn(inNow);
+      // Someone who already has a home (a salon, or Founder Admin) never needs a code: send them there.
+      if (!inNow || start || !SMS_ON) return;
+      const ms = await myMemberships();
+      if (ms.length) return router.replace(homeFor(ms));
+      if (await amPlatformAdmin()) router.replace("/admin");
+    });
     if (start) void check(cleanCode(start));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -34,7 +41,7 @@ export default function InvitePage({ code: start }: { code?: string }) {
     setBusy(true); setErr("");
     const e = await redeemInvite(c);
     if (e) { setBusy(false); setErr(e); return; }
-    router.replace(SMS_ON ? homeFor(await myMemberships()) : "/setup");
+    router.replace(SMS_ON ? await (async () => { const ms = await myMemberships(); return homeFor(ms, !ms.length && (await amPlatformAdmin())); })() : "/setup");
   };
 
   return (
