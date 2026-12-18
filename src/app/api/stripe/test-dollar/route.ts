@@ -1,6 +1,6 @@
 // Setup step 9: charge $1 on the salon's reader with the owner's own card, then refund it right away.
 // Proves reader + Stripe + bank link work. Not a ticket; logged in audit_log. POST = start, GET = check.
-import { asServer, asUser, fail, getStripe, testMode } from "@/lib/server/pay";
+import { asServer, asUser, fail, getStripe, liveMode, testMode } from "@/lib/server/pay";
 
 export const runtime = "nodejs";
 
@@ -10,7 +10,7 @@ async function ready(req: Request, salonId: string) {
   if (!me) return fail(401, "Sign in first.");
   const { data: ok } = await me.rpc("is_admin", { s: salonId });
   if (!ok) return fail(403, "Only the owner or a manager can do this.");
-  const { data: a } = await db.from("stripe_accounts").select("account_id,charges_enabled").eq("salon_id", salonId).maybeSingle();
+  const { data: a } = await db.from("stripe_accounts").select("account_id,charges_enabled").eq("salon_id", salonId).eq("livemode", liveMode()).maybeSingle();
   if (!a?.charges_enabled) return fail(409, "Connect payments first (step 4).");
   return { st, db, opts: { stripeAccount: a.account_id as string } };
 }
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const { salonId = "" } = (await req.json().catch(() => ({}))) as { salonId?: string };
   const c = await ready(req, salonId);
   if (c instanceof Response) return c;
-  const { data: r } = await c.db.from("card_readers").select("id,simulated").eq("salon_id", salonId).is("archived_at", null).order("created_at").limit(1).maybeSingle();
+  const { data: r } = await c.db.from("card_readers").select("id,simulated").eq("salon_id", salonId).eq("livemode", liveMode()).is("archived_at", null).order("created_at").limit(1).maybeSingle();
   if (!r) return fail(409, "Connect the card reader first (step 5).");
   try {
     const pi = await c.st.paymentIntents.create({ amount: 100, currency: "usd", allowed_payment_method_types: ["card_present"], description: "Setup test · refunded", metadata: { salon_id: salonId, setup_test: "1" } }, c.opts);

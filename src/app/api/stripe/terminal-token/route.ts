@@ -1,7 +1,7 @@
 // The handheld app's reader kit (Stripe Terminal) needs a short-lived connection token to talk to the small card reader.
 // Given only for a card payment this person may see (desk staff of that salon), on the salon's own Stripe account.
 // {salonId} instead of {pr}: Tap to Pay warm-up before any ticket (iPhone app), desk roles of that salon only.
-import { asServer, asUser, fail, getStripe, isDeskOf } from "@/lib/server/pay";
+import { asServer, asUser, fail, getStripe, isDeskOf, liveMode } from "@/lib/server/pay";
 
 export const runtime = "nodejs";
 
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     }
     salon = salonId;
   }
-  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salon).maybeSingle();
+  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salon).eq("livemode", liveMode()).maybeSingle();
   if (!a) { console.error("terminal-token: no Stripe account for", salon); return fail(409, "Connect Stripe in setup first."); }
   try {
     const token = await st.terminal.connectionTokens.create({}, { stripeAccount: a.account_id as string });

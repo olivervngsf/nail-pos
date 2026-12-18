@@ -37,7 +37,7 @@ When a step is done: tick it here, write the date, and tick the same check in **
 
 **Vercel keys (Nov 20):** Production = live (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`). Preview = test. To do: `SUPABASE_SECRET_KEY` is still the live key on Preview too → set Preview to the test key (else preview links' payments, invites, receipts fail). Any `NEXT_PUBLIC_` change needs a Redeploy.
 
-**Founders on live (Nov 20):** Oliver = platform admin (his phone + email, note "Oliver (founder)"). Elang: sign in once, then add the same way. Demo admin 555-010-0009 (note "Demo admin…") goes before the first real salon.
+**Founders on live (Nov 20):** Oliver = platform admin (his phone + email, note "Oliver (founder)"). Elang: sign in once, then add the same way. Demo admin 555-010-0009 is removed by migration `20270314000002_remove_demo_admin` (Dec 18): admins sign in with their real login + 2-step only.
 
 ## 1. Lock our own accounts (Oliver + Elang · ~1 h · do first)
 - [ ] 2-step login + password manager on every account we own: GitHub, Vercel, Supabase, Stripe, Twilio, GoDaddy, Google, Resend, Anthropic.
@@ -67,7 +67,7 @@ When a step is done: tick it here, write the date, and tick the same check in **
 - [ ] Optional repo secret `BACKUP_PASSPHRASE` (long random words, in the password manager) → nightly encrypted copy kept 14 days.
 - [ ] Next morning: Actions → **Backup** ran green (nightly copy + restore test). Do one restore by hand, write the date here: ____. Tick "Backups" + "Restore test".
 - [ ] Live Supabase → Authentication → Multi-factor: TOTP on (default; check). Password security: **Leaked password protection** on.
-- [ ] Never run the test seeds on live. Only exception: the Lotus demo (`test_salon.sql` → `test_salon_activity.sql` → `demo_live.sql`), touching only the demo salon id. It STAYS on live for good (Oliver, Dec 18: he walks owners through it); never wipe it. Nov 20 (Oliver: demo data on live is OK, always marked DEMO): live is the only database for polishosapp.com now. Test phones 555-010-0001…0009 sign in with 123456 (Supabase live → Auth → Phone → Test Phone Numbers), and 555-010-0009 is a platform admin on live (`platform_admins.note` starts "Demo admin"). Before the first real salon: `delete from platform_admins where note like 'Demo admin%'` (a public test phone must never see every salon) and take 555-010-0009 out of the Test Phone Numbers. Keep 0001…0008 (demo staff, Lotus Demo Nails only) so the demo works for every role.
+- [ ] Never run the test seeds on live. Only exception: the Lotus demo (`test_salon.sql` → `test_salon_activity.sql` → `demo_live.sql`), KEPT on live for good (Oliver, Dec 18: "Lotus Demo Nails" stays side by side with real salons to walk customers through; never run `demo_remove.sql`, never wipe its data; on switch day only its sandbox Stripe ids are cleared by Set up webhooks). Nov 20 (Oliver: demo data on live is OK, always marked DEMO): live is the only database for polishosapp.com now. Test phones 555-010-0001…0009 sign in with 123456 (Supabase live → Auth → Phone → Test Phone Numbers), and 555-010-0009 is a platform admin on live (`platform_admins.note` starts "Demo admin"). Demo admin removed by migration `20270314000002_remove_demo_admin` (Dec 18; 555-010-0009 + code 123456 must never open Founder Admin with real salons on live). The demo salon and its staff test numbers 0001…0008 stay (they only open the demo salon).
 
 ## 3. Switch the site to live (Oliver · ~20 min · after step 2)
 - [ ] Vercel → nail-pos → Environment Variables → **Production only** (Preview keeps the test project + sandbox):
@@ -86,6 +86,7 @@ When a step is done: tick it here, write the date, and tick the same check in **
 - [ ] Stripe → live mode: finish the platform profile + Connect for live (business details, bank; use EO Collective LLC + EIN + business bank from step 7).
 - [ ] Vercel Production `STRIPE_SECRET_KEY` = live key → redeploy.
 - [ ] polishosapp.com/admin/system → Stripe webhooks card shows **live mode** → tap **Set up webhooks** → both rows **On**. (Live and sandbox are separate; the button makes both live webhooks and keeps their secrets. Details: `docs/stripe-webhooks.md`.)
+  - Same tap also clears the sandbox Stripe ids (Dec 18): every saved Stripe id carries `livemode`; `stripe_mode_switch(live)` deletes sandbox `stripe_accounts` rows, archives sandbox readers and empties sandbox `salon_billing`. The button shows the counts. Then each salon owner taps Connect payments once more (live account) and pairs the reader again. No SQL to paste.
 - [ ] **Prices final first** (see step 7): the app makes the plan prices in Stripe the first time an owner opens Billing ($49/mo, $468/yr today). Changing a price after that = Claude adds a new price version.
 - [ ] Order a Stripe S710 reader ($299 + tax/shipping) per pilot salon (live readers come from Stripe, not Amazon). Hardware list: `docs/hardware-shopping-list.md`.
   - Test reader + dock ordered Nov 24 ($354.17, pending). When it arrives: Stripe → Terminal → Locations → add one (full address + ZIP) → register the reader in **Sandbox**. Before the first real salon: unregister it, register it in Live under that salon's location.
@@ -148,7 +149,7 @@ California LLC (the CFO numbers already count the $800/yr). Not legal or tax adv
 - [ ] PS10 handheld (if used): Claude sets a fixed signing key for the app before the pilot; try staff slips (several papers in a row); try the Stripe M2 reader once it arrives.
 
 ## 10. First pilot salon (Elang leads · Oliver on call)
-- [ ] Before: keep Lotus Demo Nails (never wipe it); remove only the demo admin (0009). Admin → System all green.
+- [ ] Before: keep the live demo salon (Lotus Demo Nails stays; never `demo_remove.sql`). Admin → System all green.
 - [ ] polishosapp.com/admin → Salons → Add salon by invite → text/email the invite → owner signs in → setup (10 steps, ~1 h): info, menu, staff + PINs, Connect payments, reader, printer, devices, clock-in rule, clients, $1 test. Show the owner the PIN box (Settings → Team → person): "Make a new PIN now" when they're here, PIN link when they're away (`docs/pin-help.md`).
 - [ ] Day 0 (as soon as the owner says yes): owner fills **Settings → Business details** (legal name, EIN, area code, how clients say yes, confirm) so card + texting registration can start; full steps in the Salon Onboarding doc https://claude.ai/artifact/6pxbR9ZNRba5m9WtKoVvwQ .
 - [ ] Day 1: Elang on call. Week 1: check-in logged in Admin → Salons. Week 4: pilot review (keep / pay / changes).
