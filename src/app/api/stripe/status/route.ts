@@ -1,5 +1,5 @@
 // Is the salon's Stripe account ready to take payments? Refreshes our copy from Stripe.
-import { asServer, asUser, fail, getStripe, testMode } from "@/lib/server/pay";
+import { asServer, asUser, fail, getStripe, liveMode, testMode } from "@/lib/server/pay";
 
 export const runtime = "nodejs";
 
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   if (!salonId || !member) return fail(403, "Not your salon.");
   const st = getStripe(), db = asServer();
   if (!st || !db) return Response.json({ on: false });
-  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salonId).maybeSingle();
+  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salonId).eq("livemode", liveMode()).maybeSingle();
   if (!a) return Response.json({ on: true, connected: false, test: testMode() });
   // Accounts v2: card payments are on when the merchant card_payments capability is "active".
   let row: { charges_enabled: boolean; payouts_enabled: boolean; details_submitted: boolean; updated_at: string };
@@ -49,6 +49,6 @@ export async function POST(req: Request) {
     name = acct.business_profile?.name ?? acct.settings?.dashboard?.display_name ?? "";
     row = { charges_enabled: !!acct.charges_enabled, payouts_enabled: !!acct.payouts_enabled, details_submitted: !!acct.details_submitted, updated_at: new Date().toISOString() };
   }
-  await db.from("stripe_accounts").update(row).eq("salon_id", salonId);
+  await db.from("stripe_accounts").update(row).eq("salon_id", salonId).eq("livemode", liveMode());
   return Response.json({ on: true, connected: true, test: testMode(), chargesEnabled: row.charges_enabled, detailsSubmitted: row.details_submitted, payoutsEnabled: row.payouts_enabled, state, missing, name });
 }

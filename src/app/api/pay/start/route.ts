@@ -1,7 +1,7 @@
 // Desk starts a card payment for a ticket: on the card reader (client tips + taps there), as a pay link / QR, or on the
 // small reader next to a handheld terminal running our app ("app": the tip is picked on the terminal's screen first).
 // Amount comes from the server's copy of the ticket, never from the device.
-import { asServer, asUser, ensureLocation, fail, getStripe, originOf, stopTry, testMode } from "@/lib/server/pay";
+import { asServer, asUser, ensureLocation, fail, getStripe, liveMode, originOf, stopTry, testMode } from "@/lib/server/pay";
 
 export const runtime = "nodejs";
 
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   }
 
   if (method === "reader") {
-    const { data: rd } = await db.from("card_readers").select("id").eq("id", readerId).eq("salon_id", info.salon_id).is("archived_at", null).maybeSingle();
+    const { data: rd } = await db.from("card_readers").select("id").eq("id", readerId).eq("salon_id", info.salon_id).eq("livemode", liveMode()).is("archived_at", null).maybeSingle();
     if (!rd) return fail(400, "Pick a card reader.");
     const { data: pr } = await db.from("pay_requests").insert({ salon_id: info.salon_id, ticket_id: ticketId, method: "card_reader", amount_cents: info.due_cents, reader_id: rd.id, created_by: createdBy }).select("id").single();
     const pi = await st.paymentIntents.create({
