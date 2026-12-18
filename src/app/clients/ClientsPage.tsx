@@ -5,6 +5,7 @@
 // Phones (<600px) = one card per client + view chips (frame Phone_Clients). Tap a client → side panel (frame B,
 // `?c=<id>`, ‹ › walks the shown order); "Open full page ↗" = /clients/<id>.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button, Chip, DataTable, LeftMenu, OfflineBanner, SyncPill, Toast, TopBar, Page, type DtCol } from "@/components/kit";
 import { DateRangePicker, addDaysIso } from "@/components/kit/DatePicker";
@@ -121,6 +122,10 @@ export default function ClientsPage() {
   if (err) return <Page width="full" style={{ padding: 24 }}><p className="hint err">{err === "offline" ? t("needNet") : err}</p></Page>;
   if (!who) return <div className="app" aria-busy="true" />;
   const desk = isDesk(who.role);
+  // Empty list + owner/manager: one link to bring the old list in (Import clients, Dec 18).
+  const none = who.role === "owner" || who.role === "manager"
+    ? <>{t("none")} · <Link className="cl4-clear" href="/settings/import-clients" data-testid="clients-import">{t("importLink")}</Link></>
+    : t("none");
   const at = sel ? rows.findIndex((r) => r.id === sel) : -1;
   const count = (v: View) => (v === "nophone" ? noPhone : list?.counts[v]);
   const vLabel = (v: View, short = false) => t(short && (v === "lost" || v === "bday") ? (`v_${v}Short` as const) : (`v_${v}` as const));
@@ -250,7 +255,7 @@ export default function ClientsPage() {
                       status: { key: c, head: colLabel[c], type: "text", cell: (r: ClientRow) => status(r) },
                     } as Record<string, DtCol<ClientRow>>)[c]),
                   ]} />}
-                {list && !rows.length && <div className="cl4-empty cap">{narrowed ? <>{t("noMatch")} · <button type="button" className="cl4-clear" onClick={() => { setN({}); setLastKey("any"); }}>{t("clearAll")}</button></> : q ? t("noneFound") : t("none")}</div>}
+                {list && !rows.length && <div className="cl4-empty cap">{narrowed ? <>{t("noMatch")} · <button type="button" className="cl4-clear" onClick={() => { setN({}); setLastKey("any"); }}>{t("clearAll")}</button></> : q ? t("noneFound") : none}</div>}
               </div>
               <div className="cl4-foot cap num" data-testid="clients-foot">
                 <span>{t("footCount", { n: (list?.counts.all ?? 0).toLocaleString("en-US"), m: sum.count.toLocaleString("en-US") })}</span>
@@ -267,7 +272,7 @@ export default function ClientsPage() {
                   <span className="cap num cl4-pl2">{[r.number ? t("clientNo", { n: r.number }) : "", r.phone ? `••${last4(r.phone)}` : t("noPhone"), lastWord(r.last_visit), r.usual_staff ?? ""].filter(Boolean).join(" · ")}</span>
                   {statusOf(r) && <span className="cl4-pl3">{status(r, true)}</span>}
                 </button>))}
-              {list && !rows.length && <div className="cl4-empty cap">{q ? t("noneFound") : t("none")}</div>}
+              {list && !rows.length && <div className="cl4-empty cap">{q ? t("noneFound") : none}</div>}
             </div>
           )}
         </Page>
