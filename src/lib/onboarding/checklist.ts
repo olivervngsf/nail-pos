@@ -17,16 +17,19 @@ export type SetupFacts = {
   closedDays: number;
   /** A practice $1 cash ticket was done on any device (onboarding part 5). Never a real sale. */
   practiceDone?: boolean;
+  /** Clients on file (imported from a spreadsheet or added at the desk). Optional row "Client list". */
+  clients?: number;
 };
 
-export type CheckKey = "salon" | "team" | "payments" | "reader" | "device" | "printer" | "business" | "ticket" | "close";
+export type CheckKey = "salon" | "team" | "clients" | "payments" | "reader" | "device" | "printer" | "business" | "ticket" | "close";
 export type CheckRow = { key: CheckKey; done: boolean; tone: Tone; href: string; n?: number; of?: number; optional?: boolean };
 
-export const CHECK_ORDER: CheckKey[] = ["salon", "team", "payments", "reader", "device", "printer", "business", "ticket", "close"];
+export const CHECK_ORDER: CheckKey[] = ["salon", "team", "clients", "payments", "reader", "device", "printer", "business", "ticket", "close"];
 
 const HREF: Record<CheckKey, string> = {
   salon: "/settings/salon",
   team: "/settings/team",
+  clients: "/settings/import-clients",
   payments: "/settings/payments",
   reader: "/settings/reader",
   device: "/settings/devices",
@@ -44,6 +47,7 @@ export function checklist(f: SetupFacts, printer: boolean): CheckRow[] {
   return [
     row("salon", f.setupStep >= 9 && f.services > 0, { n: f.services }),
     row("team", teamAll, { n: f.joined, of: f.invited, tone: teamAll ? "good" : f.invited > 0 ? "watch" : "none" }),
+    row("clients", (f.clients ?? 0) > 0, { n: f.clients ?? 0, optional: true }),
     row("payments", f.chargesEnabled, { tone: f.chargesEnabled ? "good" : f.stripeLinked ? "watch" : "none" }),
     row("reader", f.cardSales > 0),
     row("device", f.devices > 0, { n: f.devices }),
@@ -67,11 +71,11 @@ export const firstClose = (f: SetupFacts | null | undefined) => !!f && f.closedD
 /** Facts the setup screen already knows (nothing paid, no device yet) before the server answers. */
 export const factsFromSetup = (services: number, invited: number): SetupFacts => ({
   setupStep: 9, services, invited, joined: 0, stripeLinked: false, chargesEnabled: false,
-  cardSales: 0, devices: 0, businessMissing: 1, paidTickets: 0, closedDays: 0,
+  cardSales: 0, devices: 0, businessMissing: 1, paidTickets: 0, closedDays: 0, clients: 0,
 });
 
-/** Sample salon for the test copy: 2 of 9 done (salon + payments; team 3 of 5 joined). */
+/** Sample salon for the test copy: 2 of 10 done (salon + payments; team 3 of 5 joined). */
 export const SAMPLE_FACTS: SetupFacts = {
   setupStep: 9, services: 24, invited: 5, joined: 3, stripeLinked: true, chargesEnabled: true,
-  cardSales: 0, devices: 0, businessMissing: 2, paidTickets: 0, closedDays: 0,
+  cardSales: 0, devices: 0, businessMissing: 2, paidTickets: 0, closedDays: 0, clients: 0,
 };
