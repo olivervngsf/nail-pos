@@ -1,6 +1,6 @@
 "use client";
 // Today checklist after the 3-step setup (onboarding part 3, board https://claude.ai/artifact/UCcwX3EEFogh32rWxEeUaj).
-// One card: "n of 9 done" + a bar, ONE dark button for the next step, then a row per job that opens its real Settings
+// One card: "n of 10 done" + a bar, ONE dark button for the next step, then a row per job that opens its real Settings
 // page (one home per setting). Rows read the salon's real state (`setup_checks`), never a hand tick. Laws: Zeigarnik +
 // goal-gradient (progress shows), one main button (P4), status = icon + word (never colour alone).
 import { useEffect, useState } from "react";
@@ -36,6 +36,7 @@ function sub(t: ReturnType<typeof useTranslations>, r: CheckRow) {
     case "salon": return r.done ? t("salonSub", { n: r.n ?? 0 }) : t("salonNone");
     case "team": return r.of ? t("teamSub", { n: r.n ?? 0, of: r.of }) : t("teamNone");
     case "payments": return r.done ? t("paymentsSub") : r.tone === "watch" ? t("paymentsWatch") : t("paymentsNone");
+    case "clients": return r.done ? t("clientsSub", { n: r.n ?? 0 }) : t("clientsNone");
     case "device": return r.done ? t("deviceSub", { n: r.n ?? 0 }) : t("deviceNone");
     case "business": return r.done ? t("businessSub") : t("businessNone", { n: r.n ?? 0 });
     default: return r.done ? t(`${r.key}Sub`) : t(`${r.key}None`);

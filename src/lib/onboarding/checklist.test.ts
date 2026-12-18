@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { allDone, checklist, doneCount, factsFromSetup, firstClose, nextStep, SAMPLE_FACTS, showOpenCard, type SetupFacts } from "./checklist";
 
 const all: SetupFacts = { setupStep: 9, services: 10, invited: 2, joined: 2, stripeLinked: true, chargesEnabled: true,
-  cardSales: 1, devices: 1, businessMissing: 0, paidTickets: 3, closedDays: 1 };
+  cardSales: 1, devices: 1, businessMissing: 0, paidTickets: 3, closedDays: 1, clients: 40 };
 
 describe("setup checklist", () => {
   it("right after setup: only salon + menu done, payments is next", () => {
     const rows = checklist(factsFromSetup(12, 3), false);
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(10);
     expect(doneCount(rows)).toBe(1);
     expect(rows.find((r) => r.key === "team")?.tone).toBe("watch");
     expect(nextStep(rows)?.key).toBe("team");
@@ -24,11 +24,17 @@ describe("setup checklist", () => {
   });
   it("printer is optional: it never keeps the card open", () => {
     const rows = checklist(all, false);
-    expect(doneCount(rows)).toBe(8);
+    expect(doneCount(rows)).toBe(9);
     expect(allDone(rows)).toBe(true);
     expect(nextStep(rows)?.key).toBe("printer");
   });
-  it("sample salon shows 2 of 9", () => {
+  it("client list is optional: done once any client is on file, never the next step", () => {
+    const rows = checklist({ ...all, clients: 0 }, true);
+    expect(rows.find((r) => r.key === "clients")).toMatchObject({ done: false, optional: true, href: "/settings/import-clients" });
+    expect(allDone(rows)).toBe(true);
+    expect(nextStep(checklist(factsFromSetup(12, 3), false))?.key).not.toBe("clients");
+  });
+  it("sample salon shows 2 of 10", () => {
     expect(doneCount(checklist(SAMPLE_FACTS, false))).toBe(2);
   });
   it("links go to real pages", () => {
