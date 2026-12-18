@@ -1,6 +1,7 @@
 "use client";
 // Sign in by phone + text code (Supabase phone auth via Twilio Verify) or by email code (an email added to the same account), and who-am-I helpers.
 import { getSupabase } from "@/lib/supabase/client";
+import { afterSecondStep } from "@/lib/mfa";
 import { timeCall } from "@/lib/speed";
 
 /** Real text codes on (NEXT_PUBLIC_SMS_LOGIN=on). Off = test version: any 6 digits, nothing saved to the server. */
@@ -283,6 +284,7 @@ export async function isSignedIn(): Promise<boolean> {
 }
 
 export async function myMemberships(): Promise<Membership[]> {
+  await afterSecondStep();   // with 2-step on, the database shows nothing until the code is in
   const { data, error } = await sb().rpc("my_memberships");
   if (error) throw new Error(error.message);
   return (data ?? []) as Membership[];
@@ -316,6 +318,7 @@ export async function signOut() {
 
 /** Is the signed-in person a platform admin (Oliver, Elang)? False on any error. */
 export async function amPlatformAdmin(): Promise<boolean> {
+  await afterSecondStep();
   try { return Boolean(await rpc<boolean>("is_platform_admin")); } catch { return false; }
 }
 
