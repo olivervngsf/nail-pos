@@ -366,6 +366,21 @@ Sweep done (Dec 14, PR #307):
 - **F4 One status everywhere**: a booking's status comes from one rule and reads the same on every surface (calendar block, hover card, details drawer, Today/Live board, tech phone). A finished ticket is "Ready to pay" everywhere, never "In chair" on one of them. Desk: `finishedOf` / `statusOf`; tech: `techKind`.
 - **F5 Never a blank name**: a person with no (or an empty) name shows a word ("Walk-in"), never an empty gap. Use `name?.trim() || t("walkIn")`, never `??` alone.
 
+## Honest states rules (Dec 18, from the flawless-ui-ux check)
+
+Ideas taken from the `flawless-ui-ux` skill (github.com/smokeeaasd/flawless-ui-ux v3.0.0, MIT); the package itself is NOT installed (its init, 3-direction workshop and inspection CLI overlap our kit, `/board`, `/show` and Playwright). Our look rules above cover the visuals; these cover what a screen SAYS happened. Check every new or changed screen.
+
+| # | Rule | In PolishOS |
+|---|---|---|
+| H1 | Four kinds of "nothing" | Never one message for all: **new** (no gift cards yet → Sell one, T19), **no match** ("No clients match 'Kim'" + Clear search; keep the search box), **not allowed** (lock screen saying who can open it, never the hidden names), **couldn't load** ("Couldn't load · showing the copy from 9:12 AM" + Retry; never "No tickets" when the pull failed). |
+| H2 | Done means the server said so | "Paid", "Sent", "Saved ✓" only after the server/Stripe/Twilio answer. Before that = on this device ("Saved on this iPad · will send"). Money with no answer back (card reader timed out) = "Checking with Stripe…", never "Try again" until `/api/pay/status` says it didn't go through: no second charge. |
+| H3 | Totals say what they add up | A total next to a filter or a part list says its scope: "Tips · Kim only", "Today so far · 2 of 3 devices synced". Never show a sum of the loaded part as the whole day. Zero ($0.00) and missing ("—", not synced) look different. |
+| H4 | Keep what they typed | A failed save, a wrong PIN, a refused address or a lost connection never clears the form. Errors show after leaving the field or pressing Save, not on the first letter; the message says how to fix it ("Add the ZIP code"), and focus goes to the first wrong field. Phone, ZIP, PIN = text fields with a number keypad (`inputMode="numeric"`), never `type="number"`. |
+| H5 | Something left the list? Say why | When an action moves a row out of the current view (ticket paid leaves Open, booking canceled leaves Not confirmed), show one line ("Trang's ticket is paid · moved to Paid today") and put focus on the next row, never lose the place or jump to the top. |
+| H6 | Focus comes back | Closing a drawer, dialog or sheet returns focus to the button that opened it (or the next row if that one is gone). Esc closes. Nothing hidden stays tabbable. |
+| H7 | Newest answer wins | A slow older search, pull or save must never overwrite a newer one (check the request id / query before applying). Rows keep their id as key, never the list position. |
+| H8 | Say what you checked | Before/after shots at the same width, same data, same state. A screenshot proves the look, not that Tab, a screen reader or an offline save works: name what wasn't tried ("keyboard not checked"). Fix the cause found, the smallest change first, before restyling. |
+
 ## Do's and Don'ts
 
 - Do use kit classes / components. Don't hand-make a menu, bar, button, chip, banner or `<select>`.
@@ -376,3 +391,4 @@ Sweep done (Dec 14, PR #307):
 - Do let every date filter pick any date or custom range, back and forward.
 - Do check new or changed screens against the 20 UX laws above.
 - Do check new or changed screens against the Polish rules (P1–P7) and Practical rules (T1–T20) above.
+- Do check new or changed screens against the Honest states rules (H1–H8) above.
