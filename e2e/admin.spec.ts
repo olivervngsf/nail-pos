@@ -205,7 +205,7 @@ test("admin: Profile opens the admin's own profile", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("nailpos.me", JSON.stringify({ name: "Lan Nguyen", role: "owner", salonId: "x", salonName: "Lotus Test Nails", salons: [] })));
   const acct = page.getByTestId("admin-account").filter({ visible: true }).first();
   await acct.click();
-  await page.getByRole("menuitem", { name: /Profile/ }).filter({ visible: true }).first().click();
+  await page.getByTestId("go-me").filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/admin\/profile$/);
   await expect(page.getByTestId("admin-profile")).toContainText("PolishOS admin");
   await expect(page.getByTestId("admin-profile")).not.toContainText("Lan Nguyen");

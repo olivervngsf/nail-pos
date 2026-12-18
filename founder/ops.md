@@ -59,6 +59,15 @@
 Stripe (salon payments + our billing), Supabase, Vercel, GitHub Actions (uptime + backup), Sentry (free), Twilio, Resend, Google Workspace, Zalo, bookkeeping: Wave (free) or QuickBooks Simple Start (~$35/mo) — pick with the accountant.
 
 ## 6. Licences, permits, insurance (check each — not legal advice; rules change by place)
+**Company plan (Dec 17): owners Oliver (lives in California) + Elang (lives in Florida). Nothing filed yet.**
+- Form ONE **California LLC** ("EO Collective LLC"): Oliver runs it from CA, so CA counts it as doing business there wherever it is filed. A Florida-only LLC would still need CA registration + the $800 → no saving.
+- **Florida foreign registration** (~$125 + ~$139/yr annual report, [Sunbiz](https://dos.fl.gov/sunbiz/)) only when Florida salons start paying. Not in year-1 costs.
+- **S-corp tax election** (same LLC, one IRS form) only when profit reaches ~$50k/yr; ask the CPA.
+- **Delaware C-corp** only if raising from investors. Not now.
+- Taxes: LLC = partnership by default; each owner reports their share where they live (Elang: no FL income tax; CA may tax the CA-sourced part). CPA call before filing.
+- Outline + steps: [EO Collective LLC doc](https://claude.ai/artifact/79AT4F2dZD3rRPdA61842W).
+
+- [ ] CPA call (~$250): confirm CA LLC, CA/FL tax split, S-corp timing
 - [ ] CA LLC: Articles $70 + Statement of Information $20 ([CA SOS bizfile](https://bizfileonline.sos.ca.gov)); **$800/yr LLC tax, due by the 15th day of the 4th month, no first-year exemption for 2026** ([FTB](https://www.ftb.ca.gov/file/business/types/limited-liability-company))
 - [ ] EIN (free): [irs.gov/ein](https://www.irs.gov/ein) — needed for Twilio business + bank
 - [ ] Business bank account

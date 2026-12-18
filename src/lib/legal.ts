@@ -1,6 +1,6 @@
 // Terms, privacy and text-message terms in plain words. One place, shown at /legal/<doc>.
 // DRAFT (Nov 18): have a lawyer read these before the first paying salon. CONTACT must be a real inbox.
-export const LEGAL_UPDATED = "November 19, 2026";
+export const LEGAL_UPDATED = "December 18, 2026";
 // Name registered with US carriers for our texts (A2P 10DLC sole proprietor brand, Nov 19). Carriers check the
 // privacy + terms pages name it. Switch to the EO Collective brand once that is registered.
 export const TEXT_BRAND = "Viet Nguyen, doing business as PolishOS";
@@ -29,12 +29,25 @@ export const LEGAL: Record<"terms" | "privacy" | "texts", LegalDoc> = {
       ] },
       { h: "Price and payment", p: [
         "One flat price per salon, shown before you start. All staff are included. No extra fee per tech, per new client or per payout.",
+        "The plan includes service texts to your clients (confirmations, reminders, receipts), including your salon's text number and its carrier sign-up.",
         "Promo texts use prepaid text credit. The cost is shown before every send.",
         "You can cancel any time. Your plan runs to the end of the period you paid for.",
       ] },
       { h: "Card payments", p: [
         "Card payments run on Stripe, in the salon's own Stripe account. Money goes from the client to the salon. Stripe's fees and Stripe's own terms apply.",
         "PolishOS never holds your money and adds nothing on top of the card fee.",
+        "When the owner connects payments, the salon signs up with Stripe directly and accepts Stripe's own agreement. The salon is the seller on every card payment.",
+        "The salon handles its own refunds, chargebacks (disputes) and dispute fees. Stripe may check, hold or pause a salon's account under its own rules; PolishOS cannot change that.",
+        "Card readers are bought from Stripe and covered by Stripe's warranty.",
+      ] },
+      { h: "Texts to your clients", p: [
+        "Texts to a salon's clients (confirmations, reminders, receipts, promos) are sent for the salon, from the salon's own number, under the salon's own registration with phone carriers.",
+        "The salon is responsible for getting each client's permission before texting them, keeping proof of it, and following texting laws. PolishOS records each yes and STOP and never texts a client who said STOP.",
+        "Carriers decide whether to approve a salon's texting. Approval can take weeks, and carriers may block or delay texts. PolishOS cannot promise approval or delivery.",
+      ] },
+      { h: "Other companies we use", p: [
+        "PolishOS relies on other companies, such as Stripe (payments), Twilio (texts), our hosting and our database. Their own terms apply to their part, and we are not responsible when one of them has an outage or changes its rules or prices.",
+        "If a price from one of them that you pay changes, we tell you before it applies to you.",
       ] },
       { h: "Tips and pay", p: [
         "Tips belong to the staff who earned them. PolishOS shows tips and any card fee on every ticket.",

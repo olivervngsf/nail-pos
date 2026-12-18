@@ -3860,6 +3860,8 @@ a.ad-mtile:hover { background: var(--fill); }
 .cim-bar { flex: 1 1 100%; height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
 .cim-bar > span { display: block; height: 100%; background: var(--ink); transition: width var(--t-mid) var(--ease); }
 @media (max-width: 599px) { .cim-acts > .btn { flex: 1 1 100%; } .btn.cim-undo { margin-left: 0; } }
+/* Founder Admin profile pop-up on phones / tablets (top bar avatar): the shared .pm pop-up opens DOWN from the top right. */
+.rail-pop.pm.is-below { left: auto; right: 12px; top: 64px; bottom: auto; }
 
 /* One booking details body for desk + tech (Dec 18, BookingDetailsBody in src/components/booking/BookingDetails.tsx). */
 .ad-body { display: flex; flex-direction: column; gap: 14px; }
