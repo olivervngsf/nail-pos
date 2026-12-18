@@ -64,10 +64,10 @@ export function scrubEvent<T>(event: T): T {
 
 /** Shared Sentry options for every place it starts (browser, server, edge). */
 export const sentryBase = {
-  tracesSampleRate: 0.1,
+  // Errors only: no speed traces (they carry page addresses + cost quota; Speed lives in Founder Admin).
+  tracesSampleRate: 0,
   sendDefaultPii: false,
   // Salon devices lose internet a lot: those are expected, not bugs.
   ignoreErrors: ["Failed to fetch", "NetworkError when attempting to fetch resource.", "Load failed", "AbortError", "The user aborted a request."],
   beforeSend: scrubEvent,
-  beforeSendTransaction: scrubEvent,
 };
