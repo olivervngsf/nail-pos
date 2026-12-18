@@ -1,6 +1,6 @@
 // Card readers (Stripe S710). POST {code}: pair by the 3-word code on its screen (test mode: "simulated-s710" = pretend reader).
 // POST {remove}: take a reader off the salon. GET ?salonId=: the salon's readers + online/offline from Stripe (Settings).
-import { asServer, asUser, ensureLocation, fail, getStripe, testMode } from "@/lib/server/pay";
+import { asServer, asUser, ensureLocation, fail, getStripe, liveMode, testMode } from "@/lib/server/pay";
 
 export const runtime = "nodejs";
 
@@ -13,9 +13,9 @@ export async function POST(req: Request) {
   const { data: admin } = await sb.rpc("is_admin", { s: salonId });
   if (!salonId || !admin) return fail(403, "Only the owner or a manager can change card readers.");
   if (remove) {
-    const { data: r } = await db.from("card_readers").select("id,simulated").eq("id", remove).eq("salon_id", salonId).is("archived_at", null).maybeSingle();
+    const { data: r } = await db.from("card_readers").select("id,simulated").eq("id", remove).eq("salon_id", salonId).eq("livemode", liveMode()).is("archived_at", null).maybeSingle();
     if (!r) return fail(404, "That reader isn't on this salon.");
-    const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salonId).maybeSingle();
+    const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salonId).eq("livemode", liveMode()).maybeSingle();
     if (a) await st.terminal.readers.del(r.id, {}, { stripeAccount: a.account_id }).catch(() => null); // already gone on Stripe = fine
     await db.from("card_readers").update({ archived_at: new Date().toISOString() }).eq("id", r.id);
     return Response.json({ ok: true });
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   try {
     const { accountId, locationId } = await ensureLocation(salonId);
     const r = await st.terminal.readers.create({ registration_code: simulated ? code : code.trim().toLowerCase().split(/[-\s]+/).join("-"), label: label || "Front desk", location: locationId }, { stripeAccount: accountId });
-    await db.from("card_readers").insert({ id: r.id, salon_id: salonId, label: r.label, simulated });
+    await db.from("card_readers").insert({ id: r.id, salon_id: salonId, label: r.label, simulated, livemode: liveMode() });
     return Response.json({ id: r.id, label: r.label, simulated });
   } catch (e) {
     return fail(400, (e as Error).message.includes("registration") ? "That code didn't work. Make a new code on the reader and try again." : (e as Error).message);
@@ -41,8 +41,8 @@ export async function GET(req: Request) {
   if (!salonId || !member) return fail(403, "Not your salon.");
   const st = getStripe(), db = asServer();
   if (!st || !db) return Response.json({ on: false, readers: [] });
-  const { data: rows } = await db.from("card_readers").select("id,label,simulated,created_at").eq("salon_id", salonId).is("archived_at", null).order("created_at");
-  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salonId).maybeSingle();
+  const { data: rows } = await db.from("card_readers").select("id,label,simulated,created_at").eq("salon_id", salonId).eq("livemode", liveMode()).is("archived_at", null).order("created_at");
+  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salonId).eq("livemode", liveMode()).maybeSingle();
   const readers = await Promise.all((rows ?? []).map(async (r) => {
     let status = "unknown", device = "Stripe Reader S710";
     if (a) try {

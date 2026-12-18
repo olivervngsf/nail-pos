@@ -5,6 +5,7 @@ import Stripe from "stripe";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { asSplit, firstName, settleTips, techTotals, type PayLine } from "@/lib/checkout/paypage";
 import { addressOk, parseAddress } from "@/lib/stripe/address";
+import { StripeGone } from "@/lib/stripe/webhookRefs";
 
 export const fail = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -14,7 +15,9 @@ export function getStripe(): Stripe | null {
   stripe ??= new Stripe(process.env.STRIPE_SECRET_KEY);
   return stripe;
 }
-export const testMode = () => (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_");
+export const testMode = () => /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+/** Which Stripe mode the app runs in. Every Stripe id we save carries it (livemode); rows from the other mode are ignored. */
+export const liveMode = () => !testMode();
 
 const URL = () => process.env.NEXT_PUBLIC_SUPABASE_URL!;
 /** Supabase acting as the signed-in person (RLS + role checks apply). */
@@ -58,14 +61,14 @@ export async function settle(prId: string, seenIntent?: string | null): Promise<
   const db = asServer(), st = getStripe();
   if (!db || !st) throw new Error("Payments aren't switched on yet.");
   const { data: pr } = await db.from("pay_requests").select("*").eq("id", prId).single<PayRequest>();
-  if (!pr) throw new Error("No such payment.");
+  if (!pr) throw new StripeGone("No such payment.");
   const pending = pr.status === "pending";
   // A payment Stripe told us about (webhook) that isn't the one on file, e.g. an older pay page the client still had open:
   // look at that one, so it's recorded (settle_card flags it 'extra' to refund if the ticket doesn't need it).
   const other = seenIntent && seenIntent !== pr.payment_intent ? seenIntent : null;
   if (!other && (pr.status === "paid" || (!pending && !pr.payment_intent && !pr.checkout_session))) return { status: pr.status, error: pr.error };
-  const { data: acct } = await db.from("stripe_accounts").select("account_id").eq("salon_id", pr.salon_id).single();
-  if (!acct) throw new Error("Salon has no Stripe account.");
+  const { data: acct } = await db.from("stripe_accounts").select("account_id").eq("salon_id", pr.salon_id).eq("livemode", liveMode()).single();
+  if (!acct) throw new StripeGone("Salon has no Stripe account.");
   const opts = { stripeAccount: acct.account_id as string };
   const still = { status: pr.status, error: pr.error };
 
@@ -130,7 +133,7 @@ export async function stopTry(prId: string, why = "canceled by desk"): Promise<s
   if (first.status !== "pending") return first.status;
   const { data: pr } = await db.from("pay_requests").select("*").eq("id", prId).single<PayRequest>();
   if (!pr) return "canceled";
-  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", pr.salon_id).single();
+  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", pr.salon_id).eq("livemode", liveMode()).single();
   if (a) {
     const opts = { stripeAccount: a.account_id as string };
     if (pr.reader_id) await st.terminal.readers.cancelAction(pr.reader_id, {}, opts).catch(() => null);
@@ -155,7 +158,7 @@ export async function isDeskOf(sb: SupabaseClient, salonId: string): Promise<boo
 export async function ensureLocation(salonId: string): Promise<{ accountId: string; locationId: string }> {
   const db = asServer(), st = getStripe();
   if (!db || !st) throw new Error("Payments aren't switched on yet.");
-  const { data: a } = await db.from("stripe_accounts").select("account_id,location_id").eq("salon_id", salonId).single();
+  const { data: a } = await db.from("stripe_accounts").select("account_id,location_id").eq("salon_id", salonId).eq("livemode", liveMode()).single();
   if (!a) throw new Error("Connect Stripe first.");
   if (a.location_id) return { accountId: a.account_id, locationId: a.location_id };
   const opts = { stripeAccount: a.account_id as string };

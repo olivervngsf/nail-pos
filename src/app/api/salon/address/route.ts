@@ -1,7 +1,7 @@
 // Salon address after setup (Settings → Salon address). Stripe needs street, city, state and ZIP before any card
 // reader or Tap to Pay works (it makes a "location" from it). GET ?salonId= (any member) → {address, state, ok}.
 // POST {salonId, address} (owner/manager): checks it, saves it, logs it, and fixes the Stripe location if one exists.
-import { asServer, asUser, fail, getStripe } from "@/lib/server/pay";
+import { asServer, asUser, fail, getStripe, liveMode } from "@/lib/server/pay";
 import { addressOk, parseAddress } from "@/lib/stripe/address";
 
 export const runtime = "nodejs";
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   await db.from("audit_log").insert({ salon_id: salonId, action: "salon.address", detail: { from: s.address ?? null, to: text } }).then(() => null, () => null);
   // A Stripe location made earlier keeps the old address: update it (readers and Tap to Pay stay on it).
   const st = getStripe();
-  const { data: a } = await db.from("stripe_accounts").select("account_id,location_id").eq("salon_id", salonId).maybeSingle();
+  const { data: a } = await db.from("stripe_accounts").select("account_id,location_id").eq("salon_id", salonId).eq("livemode", liveMode()).maybeSingle();
   let stripe: "updated" | "none" | "failed" = "none";
   if (st && a?.location_id) {
     try { await st.terminal.locations.update(a.location_id, { address: parsed }, { stripeAccount: a.account_id }); stripe = "updated"; }

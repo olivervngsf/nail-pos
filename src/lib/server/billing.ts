@@ -4,6 +4,7 @@
 import "server-only";
 import type Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { liveMode } from "@/lib/server/pay";
 
 export type Cycle = "monthly" | "yearly";
 export const LOOKUP: Record<Cycle, string> = { monthly: "polishos_salon_monthly", yearly: "polishos_salon_yearly" };
@@ -64,11 +65,11 @@ type Row = { salon_id: string; customer_id: string | null; subscription_id: stri
 
 /** The salon's Stripe customer on our account (made once). */
 export async function customerFor(db: SupabaseClient, st: Stripe, salonId: string): Promise<string> {
-  const { data: row } = await db.from("salon_billing").select("customer_id").eq("salon_id", salonId).maybeSingle<{ customer_id: string | null }>();
+  const { data: row } = await db.from("salon_billing").select("customer_id").eq("salon_id", salonId).eq("livemode", liveMode()).maybeSingle<{ customer_id: string | null }>();
   if (row?.customer_id) return row.customer_id;
   const { data: s } = await db.from("salons").select("name,phone").eq("id", salonId).single<{ name: string; phone: string | null }>();
   const c = await st.customers.create({ name: s?.name ?? undefined, phone: s?.phone ?? undefined, metadata: { salon_id: salonId } }, { idempotencyKey: `polishos-customer-${salonId}` });
-  await db.from("salon_billing").upsert({ salon_id: salonId, customer_id: c.id, updated_at: new Date().toISOString() });
+  await db.from("salon_billing").upsert({ salon_id: salonId, customer_id: c.id, livemode: liveMode(), updated_at: new Date().toISOString() });
   return c.id;
 }
 
@@ -88,7 +89,7 @@ export async function currentSub(st: Stripe, customer: string): Promise<Stripe.S
 export async function sync(db: SupabaseClient, st: Stripe, salonId: string, test: boolean): Promise<BillingView> {
   const p = await prices(st);
   const base: BillingView = { on: true, test, status: "none", cycle: null, periodEnd: null, trialEnd: null, cancelAtPeriodEnd: false, card: null, invoices: [], prices: { monthly: p.monthly.unit_amount ?? AMOUNT.monthly, yearly: Math.round((p.yearly.unit_amount ?? AMOUNT.yearly) / 12) }, hadPlan: false };
-  const { data: row } = await db.from("salon_billing").select("salon_id,customer_id,subscription_id,status").eq("salon_id", salonId).maybeSingle<Row>();
+  const { data: row } = await db.from("salon_billing").select("salon_id,customer_id,subscription_id,status").eq("salon_id", salonId).eq("livemode", liveMode()).maybeSingle<Row>();
   if (!row?.customer_id) return base;
 
   const [sub, cust, inv] = await Promise.all([
@@ -110,7 +111,7 @@ export async function sync(db: SupabaseClient, st: Stripe, salonId: string, test
     hadPlan: !!sub,
   };
   await db.from("salon_billing").upsert({
-    salon_id: salonId, customer_id: row.customer_id, subscription_id: sub?.id ?? null, status: view.status, cycle: view.cycle,
+    salon_id: salonId, customer_id: row.customer_id, livemode: liveMode(), subscription_id: sub?.id ?? null, status: view.status, cycle: view.cycle,
     current_period_end: view.periodEnd, trial_end: view.trialEnd, cancel_at_period_end: view.cancelAtPeriodEnd,
     card_brand: card?.brand ?? null, card_last4: card?.last4 ?? null, card_exp: card?.exp ?? null, updated_at: new Date().toISOString(),
   });
@@ -120,6 +121,6 @@ export async function sync(db: SupabaseClient, st: Stripe, salonId: string, test
 /** Which salon a Stripe customer belongs to (webhook). */
 export async function salonOfCustomer(db: SupabaseClient, customer: string | null | undefined): Promise<string | null> {
   if (!customer) return null;
-  const { data } = await db.from("salon_billing").select("salon_id").eq("customer_id", customer).maybeSingle<{ salon_id: string }>();
+  const { data } = await db.from("salon_billing").select("salon_id").eq("customer_id", customer).eq("livemode", liveMode()).maybeSingle<{ salon_id: string }>();
   return data?.salon_id ?? null;
 }

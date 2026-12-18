@@ -86,6 +86,7 @@ When a step is done: tick it here, write the date, and tick the same check in **
 - [ ] Stripe → live mode: finish the platform profile + Connect for live (business details, bank; use EO Collective LLC + EIN + business bank from step 7).
 - [ ] Vercel Production `STRIPE_SECRET_KEY` = live key → redeploy.
 - [ ] polishosapp.com/admin/system → Stripe webhooks card shows **live mode** → tap **Set up webhooks** → both rows **On**. (Live and sandbox are separate; the button makes both live webhooks and keeps their secrets. Details: `docs/stripe-webhooks.md`.)
+  - Same tap also clears the sandbox Stripe ids (Dec 18): every saved Stripe id carries `livemode`; `stripe_mode_switch(live)` deletes sandbox `stripe_accounts` rows, archives sandbox readers and empties sandbox `salon_billing`. The button shows the counts. Then each salon owner taps Connect payments once more (live account) and pairs the reader again. No SQL to paste.
 - [ ] **Prices final first** (see step 7): the app makes the plan prices in Stripe the first time an owner opens Billing ($49/mo, $468/yr today). Changing a price after that = Claude adds a new price version.
 - [ ] Order a Stripe S710 reader ($299 + tax/shipping) per pilot salon (live readers come from Stripe, not Amazon). Hardware list: `docs/hardware-shopping-list.md`.
   - Test reader + dock ordered Nov 24 ($354.17, pending). When it arrives: Stripe → Terminal → Locations → add one (full address + ZIP) → register the reader in **Sandbox**. Before the first real salon: unregister it, register it in Live under that salon's location.

@@ -1,7 +1,7 @@
 // Client's own phone (pay link / QR): no sign-in. GET shows what to pay; POST picks a tip and opens Stripe's pay page.
 // The link id is a random uuid made for this one payment; it shows only the salon name, ticket #, amounts, the services
 // and each tech's first name (never a last name, phone or the client's details). The salon picks the layout.
-import { asServer, fail, getStripe, originOf, settle, ticketWork } from "@/lib/server/pay";
+import { asServer, fail, getStripe, liveMode, originOf, settle, ticketWork } from "@/lib/server/pay";
 import { asLayout, asSplit, cleanExtras } from "@/lib/checkout/paypage";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ async function load(id: string | null) {
   const [{ data: s }, { data: t }, { data: a }] = await Promise.all([
     db.from("salons").select("name,pay_layout").eq("id", pr.salon_id).single(),
     db.from("tickets").select("number").eq("id", pr.ticket_id).single(),
-    db.from("stripe_accounts").select("account_id").eq("salon_id", pr.salon_id).single(),
+    db.from("stripe_accounts").select("account_id").eq("salon_id", pr.salon_id).eq("livemode", liveMode()).single(),
   ]);
   return { db, pr, salon: s?.name ?? "", layout: asLayout(s?.pay_layout), number: t?.number, account: a?.account_id as string };
 }

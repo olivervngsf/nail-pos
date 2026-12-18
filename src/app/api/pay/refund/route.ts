@@ -1,6 +1,6 @@
 // Refund a paid ticket in full. Needs an owner/manager OK (approve_discount: their PIN on the salon device, or their own login).
 // Card: Stripe refunds to the card (the salon's Stripe account pays it back). Cash: recorded; give the cash back.
-import { asServer, asUser, fail, getStripe } from "@/lib/server/pay";
+import { asServer, asUser, fail, getStripe, liveMode } from "@/lib/server/pay";
 
 export const runtime = "nodejs";
 
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   let refundId: string | null = null;
   if (pay?.stripe_payment_intent) {
     const st = getStripe();
-    const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", t.salon_id).single();
+    const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", t.salon_id).eq("livemode", liveMode()).single();
     if (!st || !a) return fail(503, "Card refunds aren't switched on yet.");
     const r = await st.refunds.create({ payment_intent: pay.stripe_payment_intent, reason: "requested_by_customer", metadata: { ticket_id: t.id } },
       { stripeAccount: a.account_id, idempotencyKey: `refund-${t.id}` });

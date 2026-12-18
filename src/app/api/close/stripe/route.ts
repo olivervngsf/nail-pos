@@ -1,6 +1,6 @@
 // Close day step 3: card money we recorded vs what Stripe says came in on the salon's account that day ("zero surprises").
 // Desk roles only (day_summary refuses anyone else). Lists every Stripe payment we have no record of.
-import { asServer, asUser, fail, getStripe } from "@/lib/server/pay";
+import { asServer, asUser, fail, getStripe, liveMode } from "@/lib/server/pay";
 
 export const runtime = "nodejs";
 
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   if (error || !sum) return fail(403, "Only the front desk, a manager or the owner can check this.");
   const st = getStripe(), db = asServer();
   if (!st || !db) return fail(503, "Card payments aren't switched on yet.");
-  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salonId).maybeSingle();
+  const { data: a } = await db.from("stripe_accounts").select("account_id").eq("salon_id", salonId).eq("livemode", liveMode()).maybeSingle();
   if (!a) return Response.json({ checked: false, reason: "Stripe isn't connected for this salon." });
 
   const [{ data: lo }, { data: hi }] = await Promise.all([
