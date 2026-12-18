@@ -3862,3 +3862,8 @@ a.ad-mtile:hover { background: var(--fill); }
 @media (max-width: 599px) { .cim-acts > .btn { flex: 1 1 100%; } .btn.cim-undo { margin-left: 0; } }
 /* Founder Admin profile pop-up on phones / tablets (top bar avatar): the shared .pm pop-up opens DOWN from the top right. */
 .rail-pop.pm.is-below { left: auto; right: 12px; top: 64px; bottom: auto; }
+
+/* One booking details body for desk + tech (Dec 18, BookingDetailsBody in src/components/booking/BookingDetails.tsx). */
+.ad-body { display: flex; flex-direction: column; gap: 14px; }
+.ad-tags { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ad-note-box { font-size: 14px; line-height: 1.5; background: var(--fill); border-radius: 10px; padding: 8px 12px; color: var(--ink); }

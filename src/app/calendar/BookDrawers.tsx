@@ -6,16 +6,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { SOURCE_KIND_KEY, sourceKind } from "@/lib/booking/sourceTag";
-import { Button, Chip, Dialog, Drawer, ListCard, ListRow, EventIcon } from "@/components/kit";
+import { Button, Chip, Dialog, Drawer } from "@/components/kit";
 import { e164, rpc } from "@/lib/auth";
 import { formatCents } from "@/lib/money";
-import { totals } from "@/lib/checkout/ticket";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { getActing, type Desk } from "@/lib/desk";
 import { getTicket, putTicket } from "@/lib/checkout/store";
+import { statusOf, finishedOf, dueOf } from "@/lib/booking/apptState";
 import { isBlocked, putAppt, type Appt, type ApptService, type ApptSource } from "@/lib/booking/appts";
 import { at, fmtMin, isFree, minutesOf, repeatDays } from "@/lib/booking/grid";
 import { parseTime } from "@/lib/booking/serviceCodes";
+import { BookingDetailsBody } from "@/components/booking/BookingDetails";
 import { BkReadBack, BkStep, MoreFold, BkStepper, BookFoot, RbRow, RbServices, ServicePicker, WhenFields, useMinWidth, useStepSpy } from "@/components/booking/BookParts";
 import { bookPowers, type BookPowers } from "@/lib/booking/bookPowers";
 
@@ -27,7 +28,6 @@ import { CustomService } from "./CustomService";
 import { ClientFacts } from "./ClientFacts";
 import { EditServices } from "./EditServices";
 import { canEditServices } from "@/lib/booking/editServices";
-import { last4 } from "@/lib/clients";
 import { useLang } from "@/components/AppProviders";
 import { canContact, dialFor, isMasked, logContact, reminderBody, seesFullPhone, smsHref, telHref, useContactSettings } from "@/lib/clientContact";
 import StatusIcon from "@/components/StatusIcon";
@@ -54,28 +54,8 @@ export function ticketFor(desk: Desk, a: Appt, staffId: string | null): string {
   return id;
 }
 
-/** What the calendar shows: a checked-in ticket that's paid = done. */
-export function statusOf(a: Appt): Appt["status"] {
-  if (a.status === "arrived" && a.ticketId && (getTicket(a.ticketId)?.status === "paid" || a.ticketStatus === "paid")) return "done";
-  return a.status;
-}
-
-/** The tech tapped Finish (tech_ready) on this booking's open ticket = ready to pay. This device's ticket copy wins
- *  (the desk may have let the tech add more), else the server's booking row. */
-export function finishedOf(a: Appt): { at: string; by: string } | null {
-  if (a.status !== "arrived" || !a.ticketId) return null;
-  const tk = getTicket(a.ticketId);
-  if (tk && tk.status !== "open") return null;
-  if (!tk && a.ticketStatus && a.ticketStatus !== "open") return null;
-  const at = tk ? tk.readyAt : a.readyAt;
-  return at ? { at, by: (tk ? tk.readyBy : a.readyBy) || "" } : null;
-}
-
-/** What the client owes before tip: the ticket if this device has it, else the booked services. */
-export function dueOf(a: Appt): number {
-  const tk = a.ticketId ? getTicket(a.ticketId) : undefined;
-  return tk && tk.lines.length ? totals(tk).toPay : a.services.reduce((x, s) => x + s.cents, 0);
-}
+// statusOf / finishedOf / dueOf live in src/lib/booking/apptState.ts (shared with the tech phone); re-exported for old imports.
+export { statusOf, finishedOf, dueOf } from "@/lib/booking/apptState";
 
 /** Where a desk booking came from: Online (a message, DM or link; saved as "text") · Phone · Walk-in (Oliver, Dec 14). */
 const FROM: [ApptSource, string][] = [["text", "src3_online"], ["phone", "src3_phone"], ["walk_in", "src3_walk_in"]];
@@ -286,7 +266,6 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   const canHere = (st === "booked" || st === "confirmed") && !here && a.source !== "kiosk" && a.source !== "walk_in";
   const markHere = () => { const before = { ...a }; putAppt({ ...a, arrivedAt: new Date().toISOString() }); const name = a.client?.name || t("walkIn");
     say(staff ? tc("hereTold", { name, tech: staff.name }) : t("hereMsg", { name }), () => putAppt(before)); onClose(); };
-  const hereMin = here ? Math.max(0, Math.round((Date.now() - new Date(a.arrivedAt!).getTime()) / 60_000)) : 0;
   const sm = minutesOf(a.start), em = minutesOf(a.end);
   if (isBlocked(a)) return (
     <Drawer title={t("brk")} onClose={onClose} footer={<Button className="ad-danger" onClick={() => setAskCancel(true)} data-testid="break-remove">{t("brkRemove")}</Button>}>
@@ -299,7 +278,6 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
         footer={<><Button onClick={() => setAskCancel(false)} data-testid="cancel-keep">{t("brkKeep")}</Button><Button variant="primary" className="ad-danger-yes" onClick={() => set("canceled", t("brkRemoved"))} data-testid="cancel-yes">{t("brkYes")}</Button></>} />}
     </Drawer>
   );
-  const total = a.services.reduce((x, s) => x + s.cents, 0);
   // Only the owner sees a client's full phone; everyone else sees the last 4 (Oliver, Nov 26).
   const acting = getActing();
   const viewer = acting?.role ?? desk.me.role;
@@ -315,14 +293,10 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
   };
   const reminder = reminderBody({ first: (a.client?.name ?? "").split(" ")[0], salon: desk.salonName,
     when: `${new Date(a.start).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-US", { weekday: "short", month: "short", day: "numeric" })} ${lang === "vi" ? "lúc" : "at"} ${fmtMin(sm)}` }, lang === "vi" ? "vi" : "en");
-  const len = em - sm;
-  const lenTxt = len >= 60 ? `${Math.floor(len / 60)}h${len % 60 ? ` ${t("min", { n: len % 60 })}` : ""}` : t("min", { n: len });
   // Ready to pay (Dec 14): the tech tapped Finish on their phone = its own step, and the main button becomes Charge $X.
   const fin = finishedOf(a);
   const due = dueOf(a);
   const finTime = fin ? new Date(fin.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
-  const STEPS = ["booked", "confirmed", "here", "chair", "ready", "paid"] as const;
-  const step = st === "done" ? 5 : fin ? 4 : st === "arrived" ? 3 : here ? 2 : st === "confirmed" ? 1 : st === "booked" ? 0 : -1;
   const pre = st === "booked" || st === "confirmed";
   return (
     <Drawer title={a.client?.name || t("walkIn")} onClose={onClose} footer={<div className="ad-acts">
@@ -349,27 +323,9 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
       {(st === "canceled" || st === "no_show") && <Button block onClick={() => set("booked", t("restoredMsg"))}>{t("restore")}</Button>}
       {st !== "done" && !fin && <span className="ad-note">{t("actsNote")}</span>}
     </div>}>
-      <div className="ad-hero">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <span className={`tag ${fin ? "ad-ready" : st === "confirmed" || st === "arrived" || here ? "jade" : st === "booked" ? "warn" : ""}`} data-testid="appt-status">{fin ? t("st_ready") : here ? t("hereTag", { min: hereMin }) : t(`st_${st}`)}</span>
-          <span className="cap">{t(SOURCE_KIND_KEY[sourceKind(a.source)])}</span>
-          {a.repeatRuleId && <span className="tag">{t("repeats")}</span>}
-        </div>
-        <div className="ad-time num">{fmtMin(sm)}</div>
-        <div className="cap ad-sub">{t("adUntil", { date: new Date(a.start).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), len: lenTxt, end: fmtMin(em) })} · {staff?.name ?? t("anyone")}</div>
-        {here && <ToldLine a={a} live={desk.mode !== "demo"} salonId={desk.salonId} />}
-        {fin && <div className="ad-fin" data-testid="ready-line"><EventIcon kind="fin" size="sm" /><span>{t("finLine", { name: fin.by || t("theTech"), time: finTime })}</span></div>}
-        {step >= 0 && <ol className="ad-steps" aria-label={t(`st_${st}`)}>
-          {STEPS.map((k, i) => <li key={k} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}><i />{t(`adStep_${k}`)}</li>)}
-        </ol>}
-        <div className="ad-who">
-          {phone ? seesFullPhone(viewer) && !isMasked(phone)
-            ? <span className="num" data-testid="appt-phone">{fmtPhone(phone)} <span className="tag">{t("adOwnerOnly")}</span></span>
-            : <span className="num cap" data-testid="appt-phone">{t("adPhone", { last4: last4(phone) })}</span>
-            : <span className="cap">—</span>}
-          {a.client?.id && <a href={`/clients/${a.client.id}`} className="btn sm">{t("profile")} ›</a>}
-        </div>
-        {phone && (canContact(contact, viewer, "call") || canContact(contact, viewer, "text")) && <div className="ad-reach">
+      <BookingDetailsBody a={a} techName={staff?.name} fullPhone={seesFullPhone(viewer)}
+        heroExtra={here && <ToldLine a={a} live={desk.mode !== "demo"} salonId={desk.salonId} />}
+        reach={<>{phone && (canContact(contact, viewer, "call") || canContact(contact, viewer, "text")) && <div className="ad-reach">
           {/* Reach the client without seeing the number (only the owner sees it); every tap is logged. */}
           {canContact(contact, viewer, "call") && <a className="ad-reach-btn" href={isMasked(phone) ? "#" : telHref(phone)} data-testid="appt-call" onClick={reach("call")}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" /></svg>{t("adCall")}</a>}
@@ -377,21 +333,12 @@ export function DetailsDrawer({ desk, a, onClose, say }: { desk: Desk; a: Appt; 
             href={isMasked(phone) ? "#" : smsHref(phone, reminder)} onClick={reach("text", reminder)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z" /></svg>{t("adText")}</a>}
         </div>}
-        {reachErr && <div className="hint err" data-testid="appt-reach-err">{reachErr}</div>}
-      </div>
-      {a.client?.care && <div className="card cl-care"><b>▲ {t("care")}</b></div>}
-      {editing && <EditServices desk={desk} a={a} say={say} onDone={() => setEditing(false)} />}
-      {!editing && a.services.length > 0 && <>
-        <ListCard title={<span className="ad-svc-h">{t("adServices", { n: a.services.length })}
-          {canEditServices(a) && <button type="button" className="ad-link" data-testid="svc-edit-open" onClick={() => setEditing(true)}>{t("svcEdit")}</button>}</span>}>
-          {a.services.map((s, i) => <ListRow key={i} className="ad-svc" title={s.name} meta={t("min", { n: s.minutes })} value={formatCents(s.cents)} />)}
-          <ListRow kind="total" className="ad-total" title={t("totalPreTip")} value={<span data-testid="appt-total">{formatCents(total)}</span>} />
-        </ListCard>
-      </>}
-      <ClientFacts desk={desk} client={a.client} line />
-      {a.note && <div className="cap" style={{ background: "#F5F5F7", borderRadius: 8, padding: "6px 8px" }}>{a.note}</div>}
-      <div className="cap">{t("dragHint")}</div>
-      {a.client?.textsOk === false && <div className="cap">{t("noTexts")}</div>}
+        {reachErr && <div className="hint err" data-testid="appt-reach-err">{reachErr}</div>}</>}
+        svcEdit={canEditServices(a) && <button type="button" className="ad-link" data-testid="svc-edit-open" onClick={() => setEditing(true)}>{t("svcEdit")}</button>}
+        editing={editing ? <EditServices desk={desk} a={a} say={say} onDone={() => setEditing(false)} /> : undefined}
+        after={<><ClientFacts desk={desk} client={a.client} line />
+          <div className="cap">{t("dragHint")}</div>
+          {a.client?.textsOk === false && <div className="cap">{t("noTexts")}</div>}</>} />
       {askCancel && <Dialog title={t("cancelAsk", { name: a.client?.name || t("walkIn"), time: fmtMin(sm) })} onClose={() => setAskCancel(false)} testId="cancel-ask" help={t("actsNote")}
         footer={<><Button onClick={() => setAskCancel(false)} data-testid="cancel-keep">{t("cancelKeep")}</Button><Button variant="primary" className="ad-danger-yes" onClick={() => set("canceled", t("canceledMsg"))} data-testid="cancel-yes">{t("cancelYes")}</Button></>} />}
     </Drawer>

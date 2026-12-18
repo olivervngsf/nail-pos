@@ -60,7 +60,7 @@ test("tech taps Start on a booking, lands on its ticket, then Finish ticket", as
     else await page.keyboard.press("Escape");
   }
   test.skip(!found, "no booking left to start in the sample day");
-  const svc = (await page.getByTestId("appt-detail").locator(".row .grow").first().textContent()) ?? "";
+  const svc = (await page.getByTestId("appt-detail").locator(".ad-svc .lr-t").first().textContent()) ?? "";
   await page.getByTestId("sched-start").click();
   await expect(page).toHaveURL(/\/t\/ticket\/demo-start-/);
   await expect(page.getByTestId("my-lines")).toContainText(svc.replace(/\d+ min.*/, "").trim());

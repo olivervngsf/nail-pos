@@ -2,6 +2,7 @@
 // A + H = "Today": one to-do per salon (the most urgent thing), tick it off, ticked ones stay struck until tomorrow.
 // K = a table with preset views (All / Needs you / Setting up / Pilot / Paying / Check-in due) + a side panel.
 // Pure rules only, tested in today.test.ts.
+import { isDemoSalon } from "@/lib/demoSalon";
 import { setupLabel } from "@/lib/onboarding/data";
 import {
   CHECKIN_EVERY_DAYS, PILOT_ENDS_SOON_DAYS, alertsFor, checkinDue, daysSinceCheckin, income, needDueIn, pilotDaysLeft, planOf,
@@ -10,12 +11,13 @@ import {
 import { COLUMNS, COLUMN_LABEL, healthRows, isOff, type HealthRow } from "./signals";
 
 /* ---------- stage: where the salon is in its life with us ---------- */
-export type Stage = "invited" | "setup" | "pilot" | "paying" | "late" | "noplan";
+export type Stage = "demo" | "invited" | "setup" | "pilot" | "paying" | "late" | "noplan";
 export const STAGE_LABEL: Record<Stage, string> = {
-  invited: "Invited", setup: "Setting up", pilot: "Pilot", paying: "Paying", late: "Payment late", noplan: "Live · no plan",
+  demo: "Demo", invited: "Invited", setup: "Setting up", pilot: "Pilot", paying: "Paying", late: "Payment late", noplan: "Live · no plan",
 };
 const SETUP_DONE = 9;
 export function stageOf(s: SalonFacts): Stage {
+  if (isDemoSalon(s.salon_id)) return "demo";
   if (!s.owner_joined) return "invited";
   if (s.setup_step < SETUP_DONE) return "setup";
   const p = planOf(s);
@@ -24,6 +26,7 @@ export function stageOf(s: SalonFacts): Stage {
 /** The words under the stage: "Step 7 of 10" / "Day 12 of 30" / "Since Nov 2". Setting up is normal, never a problem. */
 export function stageMeta(s: SalonFacts, nowIso: string): { label: string; sub: string } {
   const st = stageOf(s);
+  if (st === "demo") return { label: STAGE_LABEL.demo, sub: "Sales demo · sample data" };
   if (st === "invited") return { label: STAGE_LABEL.invited, sub: s.invite_open ? "Owner hasn’t joined" : "Invite expired" };
   if (st === "setup") return { label: STAGE_LABEL.setup, sub: setupLabel(s.setup_step) };
   if (st === "pilot") { const left = pilotDaysLeft(s, nowIso); return { label: STAGE_LABEL.pilot, sub: left === null ? "" : `${left} day${left === 1 ? "" : "s"} left` }; }
@@ -61,6 +64,7 @@ export const DONE_TITLE: Record<string, string> = {
 
 /** Every to-do for one salon, most urgent first. Today shows the first one not ticked today. */
 export function todosFor(s: SalonFacts, nowIso: string): Todo[] {
+  if (isDemoSalon(s.salon_id)) return []; // the demo salon never needs us
   const base = { salon_id: s.salon_id, salon: s.salon_name };
   const f = first(s);
   const out: Todo[] = [];
@@ -141,7 +145,7 @@ export function inView(v: View, r: HealthRow, nowIso: string, need?: Set<string>
   const st = stageOf(r.s);
   switch (v) {
     case "all": return true;
-    case "needs": return r.tone === "bad" || (need ? need.has(r.s.salon_id) : false);
+    case "needs": return !isDemoSalon(r.s.salon_id) && (r.tone === "bad" || (need ? need.has(r.s.salon_id) : false));
     case "setup": return st === "invited" || st === "setup";
     case "pilot": return st === "pilot";
     case "paying": return st === "paying" || st === "late";

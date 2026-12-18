@@ -24,7 +24,7 @@ When a step is done: tick it here, write the date, and tick the same check in **
 | Area | Test setup (today) | Live (real salons) |
 |---|---|---|
 | App | Preview links (every PR) run on the TEST database + Stripe sandbox | **polishosapp.com runs on the LIVE database since Nov 20** (Stripe still sandbox) |
-| Database | `nail-pos-test`: every change tried here first | `nail-pos-live`: gets every change from main (`db-live.yml`, on). Holds the demo salon "Lotus Demo Nails" + demo phones (see `docs/test-accounts.md`); remove before the first real salon |
+| Database | `nail-pos-test`: every change tried here first | `nail-pos-live`: gets every change from main (`db-live.yml`, on). Holds the demo salon "Lotus Demo Nails" + demo phones (see `docs/test-accounts.md`); it STAYS for good next to real salons (Oliver, Dec 18: sales demo) |
 | Card payments | Sandbox works; webhook On (made by hand Nov 19) | Stripe live mode not set up |
 | Plans + text credit | Sandbox: webhook On (Admin → System button, Nov 20); text credit test payment started Nov 20 (Stripe page reached, paying with test card 4242 still to finish) | Same button again after the live key, then one real $5 credit + refund (step 5) |
 | Sign-in codes by text | Twilio Verify works | Done Nov 20: live phone sign-in on (Twilio Verify) + test numbers 555-010-0001…0009 = 123456 |
