@@ -8,8 +8,8 @@
       "cost": 10.0
     },
     {
-      "label": "Stripe Connect active account",
-      "cost": 2.0
+      "label": "Stripe Connect active account ($0: Stripe collects its fees from the salon, so Connect has no platform fee; Dec 18)",
+      "cost": 0.0
     },
     {
       "label": "Login codes (Twilio Verify, ~20/mo)",

@@ -59,7 +59,7 @@ Deeper math: `founder/cfo.md` (inputs in `founder/numbers.json`). Price reasonin
 | Item | Cost |
 |---|---|
 | Service texts (~600, local number, 10DLC) | ~$10.00 |
-| Stripe Connect active account | $2.00 |
+| Stripe Connect | **$0** (Stripe collects its fees from the salon = "Stripe handles pricing", no Connect fee for us; checked on stripe.com/pricing Dec 18. The $2/active account + 0.25% + 25¢ per payout is only for platforms that set their own card prices) |
 | Login codes (~20) | $1.20 |
 | Stripe fee on the $49 we collect + Billing 0.7% | $2.06 |
 | Guarantee reserve | $1.50 |

@@ -27,7 +27,7 @@ Every number below comes from the input file. Nothing is looked up or guessed.
 | --- | ---: |
 | Price | $45.00 |
 | Service texts (local number, ~600 texts, 10DLC share) | -$10.00 |
-| Stripe Connect active account | -$2.00 |
+| Stripe Connect active account (now $0, Dec 18: Stripe collects fees from the salon; table below still uses $2, re-run /founder-cfo) | -$2.00 |
 | Login codes (Twilio Verify, ~20/mo) | -$1.20 |
 | Stripe card fee on the $49 plan (2.9% + 30c) | -$1.72 |
 | Stripe Billing (0.7%) | -$0.34 |
