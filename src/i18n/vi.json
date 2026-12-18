@@ -2153,7 +2153,9 @@
     "salons": "{n} tiệm",
     "planSalon": "Salon · $49",
     "changePin": "Đổi PIN của tôi",
-    "myAlerts": "Thông báo của tôi"
+    "myAlerts": "Thông báo của tôi",
+    "openToday": "Mở Hôm nay",
+    "yourSalon": "Tiệm của bạn"
   },
   "me": {
     "title": "Hồ sơ của tôi",

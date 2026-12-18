@@ -2153,7 +2153,9 @@
     "salons": "{n} salons",
     "planSalon": "Salon · $49",
     "changePin": "Change my PIN",
-    "myAlerts": "My alerts"
+    "myAlerts": "My alerts",
+    "openToday": "Open Today",
+    "yourSalon": "Your salon"
   },
   "me": {
     "title": "My profile",

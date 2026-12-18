@@ -4,11 +4,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SMS_ON, isSignedIn, myMemberships, rpc, signOut } from "@/lib/auth";
+import { SMS_ON, isSignedIn, myEmail, myMemberships, rpc, signOut } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/client";
 import { openAlerts, sampleOverview, type Mood, type Overview } from "@/lib/admin/health";
 import { Button, OfflineBanner, Toast, TopBar, Page, type PageWidth } from "@/components/kit";
 import { AdminFind, FindButton, useAdminFind } from "./AdminFind";
+import { useTranslations } from "next-intl";
+import { IC, LangAndSize, PmRow, SUPPORT_MAIL } from "@/components/ProfileMenu";
 
 const CACHE = "nailpos.admin";
 type Gate = "loading" | "no" | "live" | "demo";
@@ -163,37 +165,50 @@ export function AdminShell({ tab, admin, title, actions, width = "contained", ch
   );
 }
 
-/** Bottom-left profile (same place as every other role, Oliver Nov 20): who you are, your profile, Today (if you also
- *  work in a salon), Sign out. On phones the menu sits in the top bar (the admin has tabs instead of a left menu). */
+/** Bottom-left profile (same place as every other role, Oliver Nov 20), built from the SAME pieces as the desk pop-up
+ *  (ProfileMenu: PmRow, Language / Text size side menus; Oliver Dec 18: "use our component"): who you are on top,
+ *  My profile, Open Today, Settings (no salon = System), Activity log + What's new (salon pages, so only with a salon),
+ *  Language, Text size, Get help, Sign out.
+ *  On phones the menu sits in the top bar (the admin has tabs instead of a left menu). */
 function AdminAccount({ admin, onOut, below }: { admin: Admin; onOut: () => void; below?: boolean }) {
+  const t = useTranslations("account");
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [sub, setSub] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!open) return;
+    if (!open) { setSub(null); return; }
     const close = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && (sub ? setSub(null) : setOpen(false));
     window.addEventListener("pointerdown", close); window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("pointerdown", close); window.removeEventListener("keydown", esc); };
-  }, [open]);
+  }, [open, sub]);
+  const [email, setEmail] = useState<string | null>(null);
+  useEffect(() => { if (open && admin.gate === "live") void myEmail().then(setEmail).catch(() => {}); }, [open, admin.gate]);
   const name = admin.data?.me || "Admin";
   const ini = name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "A";
+  const go = (href: string) => { setOpen(false); router.push(href); };
+  const noSub = () => setSub(null);
   return (
     <div className="rail-acct" ref={box}>
-      <button type="button" className="rail-acct-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Your account" data-testid="admin-account" onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="rail-acct-btn" aria-haspopup="menu" aria-expanded={open} aria-label={t("menu")} data-testid="admin-account" onClick={() => setOpen((o) => !o)}>
         <span className="av" aria-hidden>{ini}</span>
       </button>
       {open && (
-        <div className={`rail-pop card${below ? " is-below" : ""}`} role="menu" aria-label="Your account">
-          <div className="rail-pop-h"><span className="av lg" aria-hidden>{ini}</span>
-            <span style={{ minWidth: 0 }}><b style={{ display: "block" }}>{name}</b><span className="cap">PolishOS admin</span></span></div>
-          <div className="rail-pop-list">
-            <button type="button" role="menuitem" className="opt" onClick={() => { setOpen(false); router.push(admin.hasSalon ? "/me" : "/admin/profile"); }}>Profile<span className="cap">Name, 2-step login, password</span></button>
-            {admin.hasSalon && <button type="button" role="menuitem" className="opt" onClick={() => { setOpen(false); router.push("/today"); }}>Open Today<span className="cap">Your salon</span></button>}
-          </div>
+        <div className={`rail-pop pm${below ? " is-below" : ""}`} role="menu" aria-label={t("menu")} data-testid="admin-pop">
+          <div className="pm-h" data-testid="pm-email">{email || `${name} · PolishOS admin`}</div>
+          <PmRow icon={IC.user} label={t("profile")} onHover={noSub} onClick={() => go(admin.hasSalon ? "/me" : "/admin/profile")} testid="go-me" />
+          {admin.hasSalon && <PmRow icon={IC.home} label={t("openToday")} right={t("yourSalon")} onHover={noSub} onClick={() => go("/today")} testid="go-today" />}
+          <PmRow icon={IC.gear} label={t("settings")} right={admin.hasSalon ? undefined : "System"} onHover={noSub} onClick={() => go(admin.hasSalon ? "/settings" : "/admin/system")} testid="go-settings" />
+          {admin.hasSalon && <PmRow icon={IC.log} label={t("activity")} onHover={noSub} onClick={() => go("/settings/activity")} testid="go-activity" />}
+          {admin.hasSalon && <PmRow icon={IC.news} label={t("whatsNew")} onHover={noSub} onClick={() => go("/settings/whats-new")} testid="pm-news" />}
+          <div className="pm-sep" />
+          <LangAndSize sub={sub} setSub={setSub} />
+          <PmRow icon={IC.help} label={t("help")} href={SUPPORT_MAIL} onHover={noSub} testid="pm-help" />
+          <div className="pm-sep" />
           {admin.gate === "live"
-            ? <button type="button" role="menuitem" className="btn block" data-testid="sign-out" onClick={onOut}>Sign out</button>
-            : <p className="cap" style={{ margin: 0 }}>Test version: no sign-in.</p>}
+            ? <PmRow icon={IC.out} label={t("signOut")} onHover={noSub} onClick={onOut} testid="sign-out" />
+            : <p className="pm-note">Test version: no sign-in.</p>}
         </div>
       )}
     </div>
