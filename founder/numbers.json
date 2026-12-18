@@ -8,8 +8,8 @@
       "cost": 10.0
     },
     {
-      "label": "Stripe Connect active account",
-      "cost": 2.0
+      "label": "Stripe Connect active account ($0: Stripe collects its fees from the salon, so Connect has no platform fee; Dec 18)",
+      "cost": 0.0
     },
     {
       "label": "Login codes (Twilio Verify, ~20/mo)",
@@ -86,6 +86,10 @@
     {
       "label": "LLC filing $70 + Statement of Info $20 + EIN (free) + Twilio business switch",
       "cost": 300
+    },
+    {
+      "label": "CPA call: CA LLC with a Florida owner, CA/FL tax split, S-corp timing",
+      "cost": 250
     },
     {
       "label": "Launch: flyers, supply-store QR, Facebook/Zalo video, travel to salons",
