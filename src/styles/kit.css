@@ -528,6 +528,8 @@ a.srow:hover .srow-l{text-decoration:underline;text-underline-offset:3px}
    Card = background + soft shadow, never a border (P2). Title 500, meta 400 (Oliver: not everything bold). */
 .lr-sec{display:flex;flex-direction:column;gap:8px}
 .lr-h{margin:0;font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+/* One edge (DESIGN.md P9, Dec 18): a title over a card list starts where the rows' content starts (row padding 16), never at the card edge. */
+.lr-h:has(+ .lr-card,+ .lr-inset),.eyebrow:has(+ .group,+ .lr-card,+ .lr-inset,+ .lr-sec .lr-card){padding-left:16px}
 .lr-list{display:flex;flex-direction:column}
 .lr-card,.lr-inset{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden}
 .lr{display:flex;align-items:center;gap:16px;min-height:56px;padding:10px 16px;position:relative;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;text-decoration:none;line-height:var(--lh,1.5)}

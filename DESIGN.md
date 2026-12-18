@@ -319,6 +319,7 @@ From a designer's 9 tips, adapted for a POS staff use all day. Check every new o
 | P6 | Gradient + grain, rarely | No glows. Kit `.lux` (two-stop wash + film grain `--grain`) or `.lux.warm` only on special moments: sign-in, the Paid card, the booking page top. Never on work screens, lists or tables. |
 | P7 | Numbers come alive | Dashboard numbers count up once when they show (`COUNT` in motion.ts: `[data-count]`, `.stat .v`, Numbers KPIs, Checkout strip), `--t-count` 600ms ease-out; the headline (`data-count="hero"`: Paid total, admin today) 1.5x slower so the eye rests there. Cards settle in one after another (`STAGGERS`). Reduced motion = final number at once. |
 | P8 | Skipped: 3D tilt with the cursor | Staff tap; a moving target hurts precise taps and phones have no cursor. Marketing pages only, if ever. |
+| P9 | One edge for titles and icons (Dec 18) | A small title over a group of rows starts where the row's first thing starts (its icon, avatar or word), never at the hover box or card edge. Title-to-icon gap = 0px. Kit does it: `.eyebrow` / `.lr-h` right before a card list (`.group`, `.lr-card`, `.lr-inset`) gets the row padding (16px); Settings list + profile pop-up + side menu dividers use the same inset as their rows. A plain list (no card, `.srow`, `.lr-open`) = title at 0, rows at 0. Hand-made section? Match its row padding. Guard: `e2e/one-edge.spec.ts`. |
 
 Guard: `npm run design:check` fails if a screen uses the `pulse` class, a pulsing `dot`, or a raw `infinite` animation outside spinners + skeletons.
 
