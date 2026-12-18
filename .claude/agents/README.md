@@ -1,6 +1,6 @@
 # Agents (sub-agents for Claude Code)
 
-10 role agents picked from **The Agency** pack (github.com/msitarzewski/agency-agents, MIT, commit dca2ec4, Dec 3 2026). Picked Dec 18 to fill gaps the skills in `.claude/skills` don't cover. Each file has a "PolishOS note" on top; `CLAUDE.md` always wins.
+13 role agents picked from **The Agency** pack (github.com/msitarzewski/agency-agents, MIT, commit dca2ec4, Dec 3 2026). Picked Dec 18 to fill gaps the skills in `.claude/skills` don't cover. Each file has a "PolishOS note" on top; `CLAUDE.md` always wins.
 
 | Agent | Use it for |
 |---|---|
@@ -14,8 +14,11 @@
 | sales-discovery-coach | Salon demos + sales calls |
 | customer-success-manager | Salon onboarding, check-ins, churn |
 | legal-compliance-checker | Texting consent, tip laws, privacy vs code (not legal advice) |
+| pricing-analyst | Price, plans, discounts: the math + ±20% test (PolishOS facts added) |
+| product-manager | What to build next: specs, Now / Next / Later, RICE (PolishOS facts added) |
+| growth-marketer | Winning salons: funnel, channels, referral loop (written for PolishOS) |
 
-Skipped on purpose (already covered): design/UX/UI (design skills), accessibility (`guidance:wcag`), business plan, pricing, marketing, brand (`founder-*`), code review + security review (built-in), project management. Add more from the pack only when a real gap shows up.
+Skipped on purpose (already covered): design/UX/UI (design skills), accessibility (`guidance:wcag`), business plan, brand (`founder-*`). Pricing + marketing: the `founder-*` skills were built for shops (matcha examples); `founder-pricing` and `founder-marketing` now also have a monthly-software / sell-to-businesses section, and the 3 agents above carry the PolishOS facts, code review + security review (built-in), project management. Add more from the pack only when a real gap shows up.
 
 ## Skills from Tekkiiiii/the-agency (Dec 18)
 

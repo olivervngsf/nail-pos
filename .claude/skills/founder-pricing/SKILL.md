@@ -72,6 +72,18 @@ Write `founder/pricing.md`:
    them (two landing pages, a pre-sale at each, A/B on the menu board).
 5. The panel's verbatim price objections (top three), so marketing can answer them.
 
+## Step 5: test the price (always)
+
+- **±20% table:** show revenue, margin and break-even at the price, −20%, −10%, +10%, +20% (run the CFO tool at each). Say which way the risk is bigger.
+- **Segments:** price per segment if buyers differ a lot (for PolishOS: salon size 1–5 / 5–10 / 10–20 techs). One price is fine if the table shows it works for all; say so.
+- **Discount discipline:** every discount or offer has a reason, a limit and an end date. Prefer giving more (setup help, extra months on a yearly plan) over cutting the price.
+
+## If it's software sold by the month (PolishOS)
+
+- Price per month per business, not per unit: use monthly revenue, months a customer stays (churn), lifetime value and cost to win one.
+- Compare with what the buyer pays today in total (their old POS + card fee markup + hardware), not just the sticker price.
+- Read project decisions first (`CLAUDE.md`, `.claude/agents/pricing-analyst.md`): one price, no free pilot, $49 vs $59 still open.
+
 ## Rules
 
 - Price answers from simulated buyers pick what to test. They are not proof.
