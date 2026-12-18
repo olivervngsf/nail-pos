@@ -20,7 +20,7 @@ export default function TwoStepGate() {
     if (!c) return;
     const look = () => void needsSecondStep().then(setNeed).catch(() => {});
     look();
-    const { data } = c.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "MFA_CHALLENGE_VERIFIED") setTimeout(look, 0); });
+    const { data } = c.auth.onAuthStateChange((ev) => { if (ev === "INITIAL_SESSION" || ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "MFA_CHALLENGE_VERIFIED") setTimeout(look, 0); });
     return () => data.subscription.unsubscribe();
   }, []);
   if (!need) return null;

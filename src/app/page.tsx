@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SMS_ON, amPlatformAdmin, homeFor, isSignedIn, myMemberships } from "@/lib/auth";
 import { useTranslations } from "next-intl";
+import { afterSecondStep } from "@/lib/mfa";
 import { useLang } from "@/components/AppProviders";
 import { Segmented } from "@/components/kit";
 
@@ -19,6 +20,7 @@ export default function Home() {
   useEffect(() => {
     void isSignedIn().then(async (yes) => {
       if (!yes) { if (SMS_ON) router.replace("/waitlist" + window.location.search); return; }
+      await afterSecondStep(); // 2-step on: salons only show after the code
       const ms = await myMemberships();
       router.replace(homeFor(ms, !ms.length && (await amPlatformAdmin()))); // admin with no salon → /admin
     }).catch(() => setReady(true) /* offline: show the start card */);
