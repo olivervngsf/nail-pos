@@ -140,7 +140,8 @@ function SentryTest() {
     const browserOn = !!Sentry.getClient();
     if (browserOn) { Sentry.captureException(new Error("PolishOS test error (browser) · sent from Admin → System")); await Sentry.flush(3000); }
     let serverOn = false;
-    try { serverOn = !!(await api<{ on: boolean }>("/api/admin/sentry-test")).on; } catch { /* shown below */ }
+    // POST (an empty body): the route only answers POST.
+    try { serverOn = !!(await api<{ on: boolean }>("/api/admin/sentry-test", {})).on; } catch { /* shown below */ }
     setMsg(browserOn && serverOn ? "Sent 2 test errors (browser + server). They show on sentry.io in about a minute."
       : browserOn || serverOn ? `Only the ${browserOn ? "browser" : "server"} side is on. Check both Sentry settings in Vercel, then redeploy.`
       : "Sentry is off on this site: no Sentry address (DSN) in Vercel yet.");
