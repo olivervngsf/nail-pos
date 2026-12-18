@@ -13,17 +13,15 @@ export async function needsSecondStep(): Promise<boolean> {
   return !!data && data.currentLevel === "aal1" && data.nextLevel === "aal2";
 }
 
-/** Resolves once this session owes no 2nd step (right away if it never did). Used after sign-in
- *  (Google, email, password) so we only look up salons after the code: until then the database
- *  shows nothing, and we'd wrongly send an owner to the invite screen. */
+/** Waits until this session has passed the 2nd step (or never needed it). Pages that ask the
+ *  database "am I an admin / member?" call this first: before the code, the database answers "no". */
 export async function afterSecondStep(): Promise<void> {
   const c = getSupabase();
   if (!c || !(await needsSecondStep())) return;
   await new Promise<void>((done) => {
     const { data } = c.auth.onAuthStateChange((ev) => {
-      if (ev !== "MFA_CHALLENGE_VERIFIED") return;
-      data.subscription.unsubscribe();
-      done();
+      if (ev !== "MFA_CHALLENGE_VERIFIED" && ev !== "SIGNED_OUT") return;
+      data.subscription.unsubscribe(); done();
     });
   });
 }
