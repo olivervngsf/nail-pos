@@ -31,15 +31,13 @@ test("admin System tab: checks + costs", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-// Demo logins lock (Oliver, Dec 18): open on this device for 12h, then lock again.
-test("admin System tab: demo logins open + lock", async ({ page }) => {
+// Open the demo (Oliver, Dec 19): one button per demo person, no numbers or codes to type.
+test("admin System tab: open the demo as a person", async ({ page }) => {
   await page.goto("/admin/system");
   const card = page.getByTestId("demo-logins");
-  await expect(page.getByTestId("demo-state")).toContainText("Locked on this device");
-  await card.getByTestId("demo-unlock").click();
-  await expect(page.getByTestId("demo-state")).toContainText("Open on this device until");
-  await card.getByTestId("demo-lock").click();
-  await expect(page.getByTestId("demo-state")).toContainText("Locked on this device");
+  for (const role of ["owner", "manager", "front-desk", "tech"]) await expect(card.getByTestId(`demo-open-${role}`)).toBeVisible();
+  await card.getByTestId("demo-open-owner").click();
+  await expect(page.getByText("Test version: on polishosapp.com this opens Lotus Demo Nails")).toBeVisible();
 });
 
 // Sentry check: "Send a test error" says plainly when Sentry is off (no DSN on this copy).

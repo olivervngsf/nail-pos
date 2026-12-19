@@ -4,16 +4,16 @@
 // live facts (2-step, texting 10DLC, Stripe) + checks we tick by hand with a note (backups, restore test, Sentry, uptime…).
 // Our monthly costs typed in by hand. Data: admin_system / admin_check_set / admin_cost_set (migration admin_system).
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { rpc } from "@/lib/auth";
+import { homeFor, myMemberships, rpc } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { income } from "@/lib/admin/health";
 import * as Sentry from "@sentry/nextjs";
 import { STATUS_LABEL, checks, sampleSystem, sortChecks, summary, totalCents, type Check, type CheckStatus, type Cost, type SystemFacts } from "@/lib/admin/system";
-import { Button, Chip, Drawer, Field, ListCard, ListRow, Skeleton } from "@/components/kit";
+import { Avatar, Button, Chip, Drawer, Field, ListCard, ListRow, Skeleton } from "@/components/kit";
 import type { Tone } from "@/lib/admin/signals";
 import { AdminTile, StatusWord } from "../AdminParts";
-import { lockDemo, savedPass, unlockDemo } from "@/lib/demoGate";
-import { PASS_HOURS } from "@/lib/demoLock";
+import { lockDemo, savedPass } from "@/lib/demoGate";
+import { DEMO_PEOPLE, openDemoAs } from "@/lib/demoAdmin";
 import { AdminShell, useAdmin } from "../shell";
 
 const CACHE = "nailpos.admin.system";
@@ -221,33 +221,34 @@ function StripeHooks({ live, say }: { live: boolean; say: (m: string) => void })
   );
 }
 
-/** Demo logins (555-010-0001…0008 = Lotus Demo Nails): only work on a device an admin unlocked here (src/lib/demoLock.ts). */
+/** Demo logins (Lotus Demo Nails): one tap opens the demo as a person (src/lib/demoAdmin.ts). Any other device asking
+ *  for a demo number is refused, and an open demo login there is signed out (src/lib/demoLock.ts). */
 function DemoLogins({ live, say }: { live: boolean; say: (m: string) => void }) {
   const [exp, setExp] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   useEffect(() => { setExp(savedPass()?.exp ?? null); }, []);
   const until = exp ? new Date(exp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
-  const unlock = async () => {
-    setBusy(true); setErr("");
-    try {
-      if (live) setExp((await unlockDemo()).exp);
-      else setExp(Date.now() + PASS_HOURS * 3600_000);
-      say(`Demo logins open on this device for ${PASS_HOURS}h`);
-    } catch (e) { setErr((e as Error).message); }
-    setBusy(false);
+  const open = async (phone: string) => {
+    if (!live) { say("Test version: on polishosapp.com this opens Lotus Demo Nails as that person"); return; }
+    setBusy(phone); setErr("");
+    const e = await openDemoAs(phone);
+    if (e) { setBusy(""); setErr(e); return; }
+    location.assign(homeFor(await myMemberships().catch(() => [])));
   };
   return (
     <ListCard look="card" aria-label="Demo logins" data-testid="demo-logins"
-      title={<span className="ad-lh">Demo logins<span className="cap">Lotus Demo Nails · 555-010-0001…0008</span>
-        <span className="ad-lh-r">
-          <StatusWord tone={exp ? "watch" : "good"} testId="demo-state">{exp ? `Open on this device until ${until}` : "Locked on this device"}</StatusWord>
-          {exp
-            ? <Button size="sm" data-testid="demo-lock" onClick={() => { lockDemo(); setExp(null); say("Demo logins locked on this device"); }}>Lock now</Button>
-            : <Button size="sm" variant="primary" disabled={busy} data-testid="demo-unlock" onClick={() => void unlock()}>{busy ? "Opening…" : `Open on this device · ${PASS_HOURS}h`}</Button>}
-        </span></span>}>
-      <ListRow title="How it works" meta={`Tap Open, sign out, then sign in with a demo number + its code. Any other device asking for a demo number is refused, and an open demo login there is signed out. Ends by itself after ${PASS_HOURS}h.`} />
-      {err && <ListRow title={<span className="hint err">{err}</span>} />}
+      title={<span className="ad-lh">Open the demo<span className="cap">Lotus Demo Nails · you sign out of admin</span>
+        {exp && <span className="ad-lh-r">
+          <StatusWord tone="watch" testId="demo-state">{`Open on this device until ${until}`}</StatusWord>
+          <Button size="sm" data-testid="demo-lock" onClick={() => { lockDemo(); setExp(null); say("Demo logins locked on this device"); }}>Lock now</Button>
+        </span>}</span>}>
+      {DEMO_PEOPLE.map((p, i) => (
+        <ListRow key={p.phone} lead={<Avatar name={p.name} />} title={p.name} meta={p.role}
+          trail={<Button size="sm" variant={i === 0 ? "primary" : undefined} disabled={!!busy} data-testid={`demo-open-${p.role.toLowerCase().replace(/\s+/g, "-")}`}
+            onClick={() => void open(p.phone)}>{busy === p.phone ? "Opening…" : `Open as ${p.name}`}</Button>} />
+      ))}
+      {err && <ListRow title={<span className="hint err" role="alert">{err}</span>} />}
     </ListCard>
   );
 }

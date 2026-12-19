@@ -31,6 +31,6 @@ export function readPass(raw: string | null, now = Date.now()): DemoPass | null 
 
 /** Shown when a demo number is used on a device nobody unlocked. */
 export const DEMO_LOCKED = {
-  en: "This is a PolishOS demo login. Only PolishOS admins can open it. Ask PolishOS for a walkthrough.",
-  vi: "Đây là tài khoản demo của PolishOS. Chỉ quản trị PolishOS mới mở được. Hãy liên hệ PolishOS để được hướng dẫn.",
+  en: "This number is for demos. Ask us for a walkthrough.",
+  vi: "Số này chỉ dùng để demo. Hãy liên hệ PolishOS để được hướng dẫn.",
 };
