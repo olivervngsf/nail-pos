@@ -3,25 +3,33 @@
 import { useEffect, useRef, useState } from "react";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { SMS_ON, sendCode, verifyCode } from "@/lib/auth";
+import { isDemoPhone } from "@/lib/demoLock";
+import { demoUnlocked } from "@/lib/demoGate";
 
 export default function PhoneCodeLogin({
-  phone, setPhone, onDone, title = "Sign in", lead = "Your phone number is your login. We text you a code. No password.", extra, sendLabel = "Text me a code", lockedPhone, autoSend,
+  phone, setPhone, onDone, title = "Sign in", lead = "Your phone number is your login. We text you a code. No password.", extra, sendLabel = "Text me a code", lockedPhone, autoSend, onDemoLocked,
 }: {
   phone: string; setPhone: (p: string) => void; onDone: () => void | Promise<void>;
   title?: string; lead?: string; extra?: React.ReactNode; sendLabel?: string; lockedPhone?: boolean;
   /** send the code as soon as a good phone is filled in (invite link: the phone is already known) */ autoSend?: boolean;
+  /** /login only: a demo number (555-010-xxxx) on a device nobody opened for demos. The code screen shows as usual
+   *  (nothing is sent), then the typed code goes here and the page asks "Confirm you're an admin" (src/lib/demoAdmin.ts). */
+  onDemoLocked?: (phone: string, code: string) => void;
 }) {
   const [stage, setStage] = useState<"phone" | "code">("phone");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [tried, setTried] = useState(false);
+  const [demoWait, setDemoWait] = useState(false); // demo number on a locked device: the code waits for an admin
   const bad = !phoneOk(phone);
 
   const send = async () => {
     setTried(true);
     if (bad) return;
     setBusy(true); setErr("");
+    if (onDemoLocked && SMS_ON && isDemoPhone(phone) && !(await demoUnlocked())) { setBusy(false); setDemoWait(true); setStage("code"); return; }
+    setDemoWait(false);
     const e = await sendCode(phone);
     setBusy(false);
     if (e) setErr(e); else setStage("code");
@@ -32,6 +40,7 @@ export default function PhoneCodeLogin({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoSend, bad]);
   const verify = async () => {
+    if (demoWait && onDemoLocked) { onDemoLocked(phone, code); return; }
     setBusy(true); setErr("");
     const e = await verifyCode(phone, code);
     if (e) { setBusy(false); setErr(e); setCode(""); return; }
@@ -69,7 +78,7 @@ export default function PhoneCodeLogin({
         </div>
       )}
       <button className="btn primary block" type="button" disabled={code.length !== 6 || busy} onClick={verify}>{busy ? "Checking…" : "Verify"}</button>
-      {SMS_ON && <button className="btn ghost" type="button" disabled={busy} onClick={() => sendCode(phone).then((e) => e && setErr(e))}>Send a new code</button>}
+      {SMS_ON && !demoWait && <button className="btn ghost" type="button" disabled={busy} onClick={() => sendCode(phone).then((e) => e && setErr(e))}>Send a new code</button>}
       <button className="btn ghost" type="button" onClick={() => setStage("phone")}>Change number</button>
     </>
   );
