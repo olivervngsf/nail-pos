@@ -3,13 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { fmtPhone, phoneOk } from "@/lib/onboarding/data";
 import { SMS_ON, sendCode, verifyCode } from "@/lib/auth";
+import { isDemoPhone } from "@/lib/demoLock";
+import { demoUnlocked } from "@/lib/demoGate";
 
 export default function PhoneCodeLogin({
-  phone, setPhone, onDone, title = "Sign in", lead = "Your phone number is your login. We text you a code. No password.", extra, sendLabel = "Text me a code", lockedPhone, autoSend,
+  phone, setPhone, onDone, title = "Sign in", lead = "Your phone number is your login. We text you a code. No password.", extra, sendLabel = "Text me a code", lockedPhone, autoSend, onDemoNumber,
 }: {
   phone: string; setPhone: (p: string) => void; onDone: () => void | Promise<void>;
   title?: string; lead?: string; extra?: React.ReactNode; sendLabel?: string; lockedPhone?: boolean;
   /** send the code as soon as a good phone is filled in (invite link: the phone is already known) */ autoSend?: boolean;
+  /** A demo number (555-010-xxxx) on a device nobody opened for demos: ask "are you an admin?" instead of an error (/login). */
+  onDemoNumber?: (phone: string) => void;
 }) {
   const [stage, setStage] = useState<"phone" | "code">("phone");
   const [code, setCode] = useState("");
@@ -22,6 +26,7 @@ export default function PhoneCodeLogin({
     setTried(true);
     if (bad) return;
     setBusy(true); setErr("");
+    if (onDemoNumber && SMS_ON && isDemoPhone(phone) && !(await demoUnlocked())) { setBusy(false); onDemoNumber(phone); return; }
     const e = await sendCode(phone);
     setBusy(false);
     if (e) setErr(e); else setStage("code");
